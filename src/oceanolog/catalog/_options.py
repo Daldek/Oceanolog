@@ -36,6 +36,7 @@ __all__ = [
     "PROFILE_FILE",
     "PROFILE_ONE_OF",
     "RECORDS",
+    "SECTORS",
     "SERIES_FILE",
     "TIMES",
     "TIME_COLUMN",
@@ -250,6 +251,21 @@ CHECK: Final = Option(
         "Z `output`: plan bez skutków, zwróć plik i jego działanie (`write`, "
         "`replace` lub `conflict`), niczego nie zapisując. Bez `output` wynik jest "
         "liczony jak zwykle."
+    ),
+)
+SECTORS: Final = Option(
+    name="sectors",
+    type="integer",
+    minimum=4,
+    maximum=360,
+    default=16,
+    description=(
+        "The number of equal direction sectors of a rose, the first centred on north "
+        "(8, 16 or 36 are usual); 16 by default."
+    ),
+    description_pl=(
+        "Liczba równych sektorów kierunku róży, pierwszy ze środkiem na północy "
+        "(zwykle 8, 16 lub 36); domyślnie 16."
     ),
 )
 ATTRIBUTION: Final = Option(

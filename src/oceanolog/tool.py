@@ -43,6 +43,7 @@ TOOL: Final = Tool(
     groups=(
         "oceanolog.catalog.seawater",
         "oceanolog.catalog.profile",
+        "oceanolog.catalog.current",
         CONFIG_GROUP,
         META_GROUP,
     ),

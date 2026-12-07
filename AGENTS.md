@@ -74,6 +74,9 @@ One line per command: name, `operation_id`, summary.
 ### profile: Monthly depth profiles and stratification
 - `profile monthly` (`oceanolog_profile_monthly`): Monthly depth profiles: temperature, salinity and TEOS-10 density
 - `profile stratification` (`oceanolog_profile_stratification`): Stratification per month: halocline, thermocline, N² maximum, contrast
+### current: Current roses and vector statistics
+- `current rose` (`oceanolog_current_rose`): Current rose by depth and period: hours by direction and speed class
+- `current vector` (`oceanolog_current_vector`): Mean current and persistence by depth; inflow and outflow along a strait
 ### config: Effective settings
 - `config show` (`oceanolog_config_show`): Show the effective settings of the tool and the source of each.
 ### commands: The command catalog and this guide

@@ -1,0 +1,784 @@
+{
+  "command": "current vector",
+  "computation_version": 1,
+  "cases": [
+    {
+      "name": "example-1",
+      "options": {
+        "profile_file": "tests/fixtures/current_drogden.json"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "oceanolog-current-vector/1",
+          "station": "CMEMS-DrogdenCU",
+          "dataset": "xx.cmems.mooring_profiles",
+          "convention": "to",
+          "periods": "record",
+          "first_time": "2009-07-29T00:00:00Z",
+          "last_time": "2009-08-01T23:00:00Z",
+          "layer_depths_m": null,
+          "axis_deg": null,
+          "threshold_m_per_s": null,
+          "vectors": [
+            {
+              "depth_m": 1.0,
+              "period": {
+                "kind": "record",
+                "label": "record",
+                "year": null,
+                "season": null,
+                "month": null
+              },
+              "first_time": "2009-07-29T00:00:00Z",
+              "last_time": "2009-08-01T23:00:00Z",
+              "hours": 96,
+              "missing": 0,
+              "mean_east_m_per_s": 0.011140246453388005,
+              "mean_north_m_per_s": 0.12272138207348833,
+              "resultant_direction_deg": 5.186907576637262,
+              "resultant_speed_m_per_s": 0.12322598228080524,
+              "mean_speed_m_per_s": 0.5080833418749999,
+              "persistence": 0.2425310419075334,
+              "mean_along_axis_m_per_s": null,
+              "inflow_hours": null,
+              "outflow_hours": null,
+              "inflow_share": null,
+              "outflow_share": null
+            },
+            {
+              "depth_m": 3.0,
+              "period": {
+                "kind": "record",
+                "label": "record",
+                "year": null,
+                "season": null,
+                "month": null
+              },
+              "first_time": "2009-07-29T00:00:00Z",
+              "last_time": "2009-08-01T23:00:00Z",
+              "hours": 96,
+              "missing": 0,
+              "mean_east_m_per_s": 0.040501592165587394,
+              "mean_north_m_per_s": 0.07926597378175816,
+              "resultant_direction_deg": 27.065129230608875,
+              "resultant_speed_m_per_s": 0.08901389536200481,
+              "mean_speed_m_per_s": 0.5182708440625,
+              "persistence": 0.1717516938909076,
+              "mean_along_axis_m_per_s": null,
+              "inflow_hours": null,
+              "outflow_hours": null,
+              "inflow_share": null,
+              "outflow_share": null
+            },
+            {
+              "depth_m": 4.0,
+              "period": {
+                "kind": "record",
+                "label": "record",
+                "year": null,
+                "season": null,
+                "month": null
+              },
+              "first_time": "2009-07-29T00:00:00Z",
+              "last_time": "2009-08-01T23:00:00Z",
+              "hours": 96,
+              "missing": 0,
+              "mean_east_m_per_s": 0.0821427899093965,
+              "mean_north_m_per_s": 0.027430549576544967,
+              "resultant_direction_deg": 71.53390747241201,
+              "resultant_speed_m_per_s": 0.08660180704910575,
+              "mean_speed_m_per_s": 0.43715625635416666,
+              "persistence": 0.1981026367353288,
+              "mean_along_axis_m_per_s": null,
+              "inflow_hours": null,
+              "outflow_hours": null,
+              "inflow_share": null,
+              "outflow_share": null
+            }
+          ],
+          "flows": []
+        },
+        "notices": []
+      },
+      "sha256": "16923612ed5ab237cd59c72860e9e80817e9691b48473b45fbdcb9fc8ac4c6f2"
+    },
+    {
+      "name": "example-2",
+      "options": {
+        "profile_file": "tests/fixtures/current_drogden.json",
+        "layer": true,
+        "axis": 180.0,
+        "threshold": 0.1,
+        "min_duration": 3,
+        "max_gap": 1
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "oceanolog-current-vector/1",
+          "station": "CMEMS-DrogdenCU",
+          "dataset": "xx.cmems.mooring_profiles",
+          "convention": "to",
+          "periods": "record",
+          "first_time": "2009-07-29T00:00:00Z",
+          "last_time": "2009-08-01T23:00:00Z",
+          "layer_depths_m": [
+            1.0,
+            3.0,
+            4.0
+          ],
+          "axis_deg": 180.0,
+          "threshold_m_per_s": 0.1,
+          "vectors": [
+            {
+              "depth_m": null,
+              "period": {
+                "kind": "record",
+                "label": "record",
+                "year": null,
+                "season": null,
+                "month": null
+              },
+              "first_time": "2009-07-29T00:00:00Z",
+              "last_time": "2009-08-01T23:00:00Z",
+              "hours": 96,
+              "missing": 0,
+              "mean_east_m_per_s": 0.044594876176124,
+              "mean_north_m_per_s": 0.07647263514393048,
+              "resultant_direction_deg": 30.248520350059596,
+              "resultant_speed_m_per_s": 0.08852551557048703,
+              "mean_speed_m_per_s": 0.4812712267961479,
+              "persistence": 0.18394101006163785,
+              "mean_along_axis_m_per_s": -0.07647263514393048,
+              "inflow_hours": 32,
+              "outflow_hours": 53,
+              "inflow_share": 0.3333333333333333,
+              "outflow_share": 0.5520833333333334
+            }
+          ],
+          "flows": [
+            {
+              "depth_m": null,
+              "kind": "outflow",
+              "start": "2009-07-29T07:00:00Z",
+              "end": "2009-07-31T02:00:00Z",
+              "duration_h": 43,
+              "missing_hours": 0,
+              "mean_speed_m_per_s": 0.43539074815590406,
+              "max_speed_m_per_s": 0.6625555110595251,
+              "distance_km": 67.39848781453395
+            },
+            {
+              "depth_m": null,
+              "kind": "inflow",
+              "start": "2009-07-31T04:00:00Z",
+              "end": "2009-08-01T12:00:00Z",
+              "duration_h": 32,
+              "missing_hours": 0,
+              "mean_speed_m_per_s": 0.4638889201636187,
+              "max_speed_m_per_s": 0.7054627418244391,
+              "distance_km": 53.440003602848876
+            },
+            {
+              "depth_m": null,
+              "kind": "outflow",
+              "start": "2009-08-01T13:00:00Z",
+              "end": "2009-08-02T00:00:00Z",
+              "duration_h": 11,
+              "missing_hours": 0,
+              "mean_speed_m_per_s": 0.3150734546922242,
+              "max_speed_m_per_s": 0.481355023511366,
+              "distance_km": 12.476908805812078
+            }
+          ]
+        },
+        "notices": []
+      },
+      "sha256": "bbdcbdd8fc0b939fcab07669ffbfec31ed5d5241a5725cc92247c9544e428079"
+    },
+    {
+      "name": "example-3",
+      "options": {
+        "series_file": "tests/fixtures/current_drogden_3m.csv",
+        "periods": "year_month",
+        "axis": 180.0
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "oceanolog-current-vector/1",
+          "station": null,
+          "dataset": null,
+          "convention": "to",
+          "periods": "year_month",
+          "first_time": "2009-07-29T00:00:00Z",
+          "last_time": "2009-08-01T23:00:00Z",
+          "layer_depths_m": null,
+          "axis_deg": 180.0,
+          "threshold_m_per_s": 0.0,
+          "vectors": [
+            {
+              "depth_m": null,
+              "period": {
+                "kind": "year_month",
+                "label": "2009-07",
+                "year": 2009,
+                "season": null,
+                "month": 7
+              },
+              "first_time": "2009-07-29T00:00:00Z",
+              "last_time": "2009-07-31T23:00:00Z",
+              "hours": 71,
+              "missing": 1,
+              "mean_east_m_per_s": 0.09429390573242949,
+              "mean_north_m_per_s": 0.12303962981187874,
+              "resultant_direction_deg": 37.46547988484666,
+              "resultant_speed_m_per_s": 0.1550164222349376,
+              "mean_speed_m_per_s": 0.5160000130985914,
+              "persistence": 0.30041941530981864,
+              "mean_along_axis_m_per_s": -0.12303962981187874,
+              "inflow_hours": 25,
+              "outflow_hours": 46,
+              "inflow_share": 0.352112676056338,
+              "outflow_share": 0.647887323943662
+            },
+            {
+              "depth_m": null,
+              "period": {
+                "kind": "year_month",
+                "label": "2009-08",
+                "year": 2009,
+                "season": null,
+                "month": 8
+              },
+              "first_time": "2009-08-01T00:00:00Z",
+              "last_time": "2009-08-01T23:00:00Z",
+              "hours": 24,
+              "missing": 0,
+              "mean_east_m_per_s": -0.13615988300651596,
+              "mean_north_m_per_s": -0.0725182521380289,
+              "resultant_direction_deg": 241.96039956154573,
+              "resultant_speed_m_per_s": 0.15426733495300568,
+              "mean_speed_m_per_s": 0.5145833375,
+              "persistence": 0.299790769950855,
+              "mean_along_axis_m_per_s": 0.0725182521380289,
+              "inflow_hours": 12,
+              "outflow_hours": 12,
+              "inflow_share": 0.5,
+              "outflow_share": 0.5
+            }
+          ],
+          "flows": [
+            {
+              "depth_m": null,
+              "kind": "outflow",
+              "start": "2009-07-29T00:00:00Z",
+              "end": "2009-07-29T02:00:00Z",
+              "duration_h": 2,
+              "missing_hours": 0,
+              "mean_speed_m_per_s": 0.07479052319157126,
+              "max_speed_m_per_s": 0.0979802731266695,
+              "distance_km": 0.5384917669793131
+            },
+            {
+              "depth_m": null,
+              "kind": "inflow",
+              "start": "2009-07-29T02:00:00Z",
+              "end": "2009-07-29T06:00:00Z",
+              "duration_h": 4,
+              "missing_hours": 0,
+              "mean_speed_m_per_s": 0.05482839850165191,
+              "max_speed_m_per_s": 0.09056570335062064,
+              "distance_km": 0.7895289384237875
+            },
+            {
+              "depth_m": null,
+              "kind": "outflow",
+              "start": "2009-07-29T06:00:00Z",
+              "end": "2009-07-30T12:00:00Z",
+              "duration_h": 30,
+              "missing_hours": 0,
+              "mean_speed_m_per_s": 0.5326720533030684,
+              "max_speed_m_per_s": 0.7497063915946377,
+              "distance_km": 57.52858175673139
+            },
+            {
+              "depth_m": null,
+              "kind": "outflow",
+              "start": "2009-07-30T13:00:00Z",
+              "end": "2009-07-31T03:00:00Z",
+              "duration_h": 14,
+              "missing_hours": 0,
+              "mean_speed_m_per_s": 0.24388952283964094,
+              "max_speed_m_per_s": 0.596746674955182,
+              "distance_km": 12.292031951117904
+            },
+            {
+              "depth_m": null,
+              "kind": "inflow",
+              "start": "2009-07-31T03:00:00Z",
+              "end": "2009-08-01T12:00:00Z",
+              "duration_h": 33,
+              "missing_hours": 0,
+              "mean_speed_m_per_s": 0.4866486301278211,
+              "max_speed_m_per_s": 0.7623782711857793,
+              "distance_km": 57.81385725918515
+            },
+            {
+              "depth_m": null,
+              "kind": "outflow",
+              "start": "2009-08-01T12:00:00Z",
+              "end": "2009-08-02T00:00:00Z",
+              "duration_h": 12,
+              "missing_hours": 0,
+              "mean_speed_m_per_s": 0.3108248406937695,
+              "max_speed_m_per_s": 0.5192770386635772,
+              "distance_km": 13.427633117970842
+            }
+          ]
+        },
+        "notices": [
+          {
+            "level": "info",
+            "code": "missing_values",
+            "details": {
+              "variable": "current_direction",
+              "missing": 1,
+              "total": 96
+            }
+          }
+        ]
+      },
+      "sha256": "d58c272fd673777e4b1487bd577840e8a937e705f152fb8ffc340c7a8f706f70"
+    },
+    {
+      "name": "axis-threshold-gap",
+      "options": {
+        "times": [
+          "2020-01-01T00:00:00Z",
+          "2020-01-01T01:00:00Z",
+          "2020-01-01T02:00:00Z",
+          "2020-01-01T03:00:00Z",
+          "2020-01-01T04:00:00Z",
+          "2020-01-01T05:00:00Z"
+        ],
+        "speeds": [
+          0.3,
+          0.4,
+          0.2,
+          0.5,
+          0.5,
+          0.3
+        ],
+        "directions": [
+          180.0,
+          180.0,
+          0.0,
+          180.0,
+          180.0,
+          0.0
+        ],
+        "axis": 180.0,
+        "threshold": 0.25,
+        "max_gap": 1,
+        "attribution": [
+          "Test line"
+        ]
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "oceanolog-current-vector/1",
+          "station": null,
+          "dataset": null,
+          "convention": "to",
+          "periods": "record",
+          "first_time": "2020-01-01T00:00:00Z",
+          "last_time": "2020-01-01T05:00:00Z",
+          "layer_depths_m": null,
+          "axis_deg": 180.0,
+          "threshold_m_per_s": 0.25,
+          "vectors": [
+            {
+              "depth_m": null,
+              "period": {
+                "kind": "record",
+                "label": "record",
+                "year": null,
+                "season": null,
+                "month": null
+              },
+              "first_time": "2020-01-01T00:00:00Z",
+              "last_time": "2020-01-01T05:00:00Z",
+              "hours": 6,
+              "missing": 0,
+              "mean_east_m_per_s": 3.469832597584168e-17,
+              "mean_north_m_per_s": -0.19999999999999998,
+              "resultant_direction_deg": 180.0,
+              "resultant_speed_m_per_s": 0.19999999999999998,
+              "mean_speed_m_per_s": 0.36666666666666664,
+              "persistence": 0.5454545454545454,
+              "mean_along_axis_m_per_s": 0.19999999999999998,
+              "inflow_hours": 4,
+              "outflow_hours": 1,
+              "inflow_share": 0.6666666666666666,
+              "outflow_share": 0.16666666666666666
+            }
+          ],
+          "flows": [
+            {
+              "depth_m": null,
+              "kind": "inflow",
+              "start": "2020-01-01T00:00:00Z",
+              "end": "2020-01-01T05:00:00Z",
+              "duration_h": 5,
+              "missing_hours": 0,
+              "mean_speed_m_per_s": 0.3,
+              "max_speed_m_per_s": 0.5,
+              "distance_km": 5.4
+            },
+            {
+              "depth_m": null,
+              "kind": "outflow",
+              "start": "2020-01-01T05:00:00Z",
+              "end": "2020-01-01T06:00:00Z",
+              "duration_h": 1,
+              "missing_hours": 0,
+              "mean_speed_m_per_s": 0.3,
+              "max_speed_m_per_s": 0.3,
+              "distance_km": 1.08
+            }
+          ]
+        },
+        "notices": []
+      },
+      "sha256": "273681b8e6b1b55da91963b43e0a1ed8be18f1055e14bbc0f409e5fceb70d471"
+    },
+    {
+      "name": "profile-month-depths-axis",
+      "options": {
+        "profile_file": "tests/fixtures/current_drogden.json",
+        "periods": "month",
+        "depths": [
+          1.0,
+          4.0
+        ],
+        "axis": 190.0,
+        "min_duration": 6
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "oceanolog-current-vector/1",
+          "station": "CMEMS-DrogdenCU",
+          "dataset": "xx.cmems.mooring_profiles",
+          "convention": "to",
+          "periods": "month",
+          "first_time": "2009-07-29T00:00:00Z",
+          "last_time": "2009-08-01T23:00:00Z",
+          "layer_depths_m": null,
+          "axis_deg": 190.0,
+          "threshold_m_per_s": 0.0,
+          "vectors": [
+            {
+              "depth_m": 1.0,
+              "period": {
+                "kind": "month",
+                "label": "07",
+                "year": null,
+                "season": null,
+                "month": 7
+              },
+              "first_time": "2009-07-29T00:00:00Z",
+              "last_time": "2009-07-31T23:00:00Z",
+              "hours": 72,
+              "missing": 0,
+              "mean_east_m_per_s": 0.07153894438351628,
+              "mean_north_m_per_s": 0.16145503919695234,
+              "resultant_direction_deg": 23.897603000242416,
+              "resultant_speed_m_per_s": 0.17659430977694965,
+              "mean_speed_m_per_s": 0.5188750086111111,
+              "persistence": 0.34034075036615297,
+              "mean_along_axis_m_per_s": -0.17142478168846206,
+              "inflow_hours": 25,
+              "outflow_hours": 47,
+              "inflow_share": 0.3472222222222222,
+              "outflow_share": 0.6527777777777778
+            },
+            {
+              "depth_m": 1.0,
+              "period": {
+                "kind": "month",
+                "label": "08",
+                "year": null,
+                "season": null,
+                "month": 8
+              },
+              "first_time": "2009-08-01T00:00:00Z",
+              "last_time": "2009-08-01T23:00:00Z",
+              "hours": 24,
+              "missing": 0,
+              "mean_east_m_per_s": -0.17005584733699677,
+              "mean_north_m_per_s": 0.00652041070309634,
+              "resultant_direction_deg": 272.19580273322043,
+              "resultant_speed_m_per_s": 0.17018080670052368,
+              "mean_speed_m_per_s": 0.4757083416666667,
+              "persistence": 0.3577419014858709,
+              "mean_along_axis_m_per_s": 0.023108536978442163,
+              "inflow_hours": 12,
+              "outflow_hours": 12,
+              "inflow_share": 0.5,
+              "outflow_share": 0.5
+            },
+            {
+              "depth_m": 4.0,
+              "period": {
+                "kind": "month",
+                "label": "07",
+                "year": null,
+                "season": null,
+                "month": 7
+              },
+              "first_time": "2009-07-29T00:00:00Z",
+              "last_time": "2009-07-31T23:00:00Z",
+              "hours": 72,
+              "missing": 0,
+              "mean_east_m_per_s": 0.11695993544665947,
+              "mean_north_m_per_s": 0.08253635243092011,
+              "resultant_direction_deg": 54.790124690898026,
+              "resultant_speed_m_per_s": 0.14314983748606844,
+              "mean_speed_m_per_s": 0.44119445291666665,
+              "persistence": 0.32445974000744465,
+              "mean_along_axis_m_per_s": -0.10159231942967238,
+              "inflow_hours": 23,
+              "outflow_hours": 49,
+              "inflow_share": 0.3194444444444444,
+              "outflow_share": 0.6805555555555556
+            },
+            {
+              "depth_m": 4.0,
+              "period": {
+                "kind": "month",
+                "label": "08",
+                "year": null,
+                "season": null,
+                "month": 8
+              },
+              "first_time": "2009-08-01T00:00:00Z",
+              "last_time": "2009-08-01T23:00:00Z",
+              "hours": 24,
+              "missing": 0,
+              "mean_east_m_per_s": -0.022308646702392434,
+              "mean_north_m_per_s": -0.13788685898658046,
+              "resultant_direction_deg": 189.19022073999315,
+              "resultant_speed_m_per_s": 0.1396798539477948,
+              "mean_speed_m_per_s": 0.4250416666666667,
+              "persistence": 0.32862626161622144,
+              "mean_along_axis_m_per_s": 0.13966590361457132,
+              "inflow_hours": 14,
+              "outflow_hours": 10,
+              "inflow_share": 0.5833333333333334,
+              "outflow_share": 0.4166666666666667
+            }
+          ],
+          "flows": [
+            {
+              "depth_m": 1.0,
+              "kind": "outflow",
+              "start": "2009-07-29T05:00:00Z",
+              "end": "2009-07-31T03:00:00Z",
+              "duration_h": 46,
+              "missing_hours": 0,
+              "mean_speed_m_per_s": 0.4993877638324763,
+              "max_speed_m_per_s": 0.8123267559148747,
+              "distance_km": 82.69861369065808
+            },
+            {
+              "depth_m": 1.0,
+              "kind": "inflow",
+              "start": "2009-07-31T03:00:00Z",
+              "end": "2009-08-01T12:00:00Z",
+              "duration_h": 33,
+              "missing_hours": 0,
+              "mean_speed_m_per_s": 0.46017272499340206,
+              "max_speed_m_per_s": 0.8270847580646377,
+              "distance_km": 54.668519729216165
+            },
+            {
+              "depth_m": 1.0,
+              "kind": "outflow",
+              "start": "2009-08-01T12:00:00Z",
+              "end": "2009-08-02T00:00:00Z",
+              "duration_h": 12,
+              "missing_hours": 0,
+              "mean_speed_m_per_s": 0.3480150781423379,
+              "max_speed_m_per_s": 0.6045280053152705,
+              "distance_km": 15.034251375748998
+            },
+            {
+              "depth_m": 4.0,
+              "kind": "outflow",
+              "start": "2009-07-29T06:00:00Z",
+              "end": "2009-07-31T03:00:00Z",
+              "duration_h": 45,
+              "missing_hours": 0,
+              "mean_speed_m_per_s": 0.38963601617577703,
+              "max_speed_m_per_s": 0.6379190636539531,
+              "distance_km": 63.12103462047588
+            },
+            {
+              "depth_m": 4.0,
+              "kind": "inflow",
+              "start": "2009-07-31T03:00:00Z",
+              "end": "2009-08-01T14:00:00Z",
+              "duration_h": 35,
+              "missing_hours": 0,
+              "mean_speed_m_per_s": 0.4817330779591451,
+              "max_speed_m_per_s": 0.7046048231227877,
+              "distance_km": 60.69836782285228
+            },
+            {
+              "depth_m": 4.0,
+              "kind": "outflow",
+              "start": "2009-08-01T14:00:00Z",
+              "end": "2009-08-02T00:00:00Z",
+              "duration_h": 10,
+              "missing_hours": 0,
+              "mean_speed_m_per_s": 0.3080180334184075,
+              "max_speed_m_per_s": 0.41754539241602195,
+              "distance_km": 11.08864920306267
+            }
+          ]
+        },
+        "notices": []
+      },
+      "sha256": "cd9657c22aad3fa3e8fb43120f08193bbe107210720bc6ca55a9cb1703b885c1"
+    },
+    {
+      "name": "opposite",
+      "options": {
+        "times": [
+          "2020-01-01T00:00:00Z",
+          "2020-01-01T01:00:00Z"
+        ],
+        "speeds": [
+          0.5,
+          0.5
+        ],
+        "directions": [
+          0.0,
+          180.0
+        ]
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "oceanolog-current-vector/1",
+          "station": null,
+          "dataset": null,
+          "convention": "to",
+          "periods": "record",
+          "first_time": "2020-01-01T00:00:00Z",
+          "last_time": "2020-01-01T01:00:00Z",
+          "layer_depths_m": null,
+          "axis_deg": null,
+          "threshold_m_per_s": null,
+          "vectors": [
+            {
+              "depth_m": null,
+              "period": {
+                "kind": "record",
+                "label": "record",
+                "year": null,
+                "season": null,
+                "month": null
+              },
+              "first_time": "2020-01-01T00:00:00Z",
+              "last_time": "2020-01-01T01:00:00Z",
+              "hours": 2,
+              "missing": 0,
+              "mean_east_m_per_s": 3.061616997868383e-17,
+              "mean_north_m_per_s": 0.0,
+              "resultant_direction_deg": 90.0,
+              "resultant_speed_m_per_s": 3.061616997868383e-17,
+              "mean_speed_m_per_s": 0.5,
+              "persistence": 6.123233995736766e-17,
+              "mean_along_axis_m_per_s": null,
+              "inflow_hours": null,
+              "outflow_hours": null,
+              "inflow_share": null,
+              "outflow_share": null
+            }
+          ],
+          "flows": []
+        },
+        "notices": []
+      },
+      "sha256": "099d374322b8016ba95175f6d37aa54142a5a45607b7248755ea116921d361b9"
+    },
+    {
+      "name": "error-off-the-hour",
+      "options": {
+        "times": [
+          "2020-01-01T00:00:00Z",
+          "2020-01-01T00:30:00Z"
+        ],
+        "speeds": [
+          0.3,
+          0.3
+        ],
+        "directions": [
+          180.0,
+          180.0
+        ],
+        "axis": 180.0
+      },
+      "canonical": {
+        "error": {
+          "code": "validation_error",
+          "details": {
+            "option": "times",
+            "reason": "off_the_hour",
+            "time": "2020-01-01T00:30:00Z"
+          }
+        }
+      },
+      "sha256": "774084a27d52f5e85d2ea3161cd3f621e0e6f36f4144bc8ac9dbb62d9f926190"
+    },
+    {
+      "name": "error-threshold-without-axis",
+      "options": {
+        "series_file": "tests/fixtures/current_drogden_3m.csv",
+        "threshold": 0.1
+      },
+      "canonical": {
+        "error": {
+          "code": "validation_error",
+          "details": {
+            "option": "threshold",
+            "reason": "not_applicable"
+          }
+        }
+      },
+      "sha256": "f0297cc2c7328977d33fbfd9bf26cf223318cd5aedb5759a994f3414c89dd57d"
+    },
+    {
+      "name": "error-layer-of-a-series",
+      "options": {
+        "series_file": "tests/fixtures/current_drogden_3m.csv",
+        "layer": true
+      },
+      "canonical": {
+        "error": {
+          "code": "validation_error",
+          "details": {
+            "option": "layer",
+            "reason": "not_applicable"
+          }
+        }
+      },
+      "sha256": "27ad37cbd68632951c3c5cfbd9449e9ebb55749191aebc9f8c3d1dbf9d32c45e"
+    }
+  ]
+}

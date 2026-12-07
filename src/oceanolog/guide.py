@@ -35,6 +35,7 @@ GUIDE: Final = Guide(
     group_titles={
         "seawater": "TEOS-10 seawater properties",
         "profile": "Monthly depth profiles and stratification",
+        "current": "Current roses and vector statistics",
         "config": "Effective settings",
         "commands": "The command catalog and this guide",
     },

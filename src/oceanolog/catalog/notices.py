@@ -43,6 +43,23 @@ _PROFILE: Final[tuple[NoticeSpec, ...]] = (
     ),
 )
 
+_CURRENT: Final[tuple[NoticeSpec, ...]] = (
+    NoticeSpec(
+        "components_used",
+        "info",
+        "{records} record(s) without the provider's speed and direction took those of "
+        "their east and north components",
+        ("records",),
+    ),
+    NoticeSpec(
+        "period_without_current",
+        "warning",
+        "The period {period} at {depth_m} m has no hour with a speed and a direction: "
+        "it is left out",
+        ("depth_m", "period"),
+    ),
+)
+
 _STATYSTYK: Final[tuple[NoticeSpec, ...]] = tuple(
     STATYSTYK_NOTICES[code]
     for code in (
@@ -60,7 +77,7 @@ _STATYSTYK: Final[tuple[NoticeSpec, ...]] = tuple(
 once here for every group that calls it."""
 
 NOTICES: Final[NoticeRegistry] = FRAMEWORK_NOTICES.extended(
-    (*_INPUTS, *_PROFILE, *_STATYSTYK)
+    (*_INPUTS, *_PROFILE, *_CURRENT, *_STATYSTYK)
 )
 """Every notice code of Oceanolog and its spec (read-only), the framework's first."""
 
