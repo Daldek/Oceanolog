@@ -1,0 +1,175 @@
+[build-system]
+requires = ["setuptools>=77.0.3"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "oceanolog"
+dynamic = ["version"]
+description = "The sea from in situ observations: TEOS-10 seawater properties, monthly depth profiles of temperature, salinity and density, current roses and vector statistics, wave roses, scatter diagrams and wave parameters, stratification, Major Baltic Inflows, sea level, tides and marine heatwaves. Python library, CLI, MCP and REST server on Szkarpawa; runs offline."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.12"
+authors = [
+    {name = "Piotr de Bever", email = "git@debever.pl"}
+]
+keywords = [
+    "oceanography",
+    "teos-10",
+    "seawater",
+    "baltic-sea",
+    "currents",
+    "waves",
+    "rose",
+    "stratification",
+    "tides",
+    "marine-heatwaves",
+    "copernicus-marine",
+    "mcp",
+    "nogat",
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Science/Research",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering",
+    "Topic :: Scientific/Engineering :: Hydrology",
+    "Topic :: Scientific/Engineering :: Physics",
+    "Typing :: Typed",
+]
+# Szkarpawa and Statystyk are pinned by their release tags until the members publish to
+# PyPI (Nogat REL-5.1, ECO-106); a release set pins one version for every tool
+# (REL-6.6). gsw is TEOS-10 (BSD-3-Clause), utide the harmonic analysis of tides (MIT).
+dependencies = [
+    "numpy>=2",
+    "scipy>=1.10",
+    "gsw>=3.6",
+    "utide>=0.3",
+    "szkarpawa @ git+https://github.com/Daldek/Szkarpawa@v0.3.0",
+    "statystyk @ git+https://github.com/Daldek/Statystyk@v0.2.0",
+]
+
+[project.optional-dependencies]
+# The MCP server (`oceanolog mcp`, MCP SDK v2) and the REST server (`oceanolog server`)
+# are Szkarpawa's extras; "all" repeats both.
+mcp = [
+    "szkarpawa[mcp] @ git+https://github.com/Daldek/Szkarpawa@v0.3.0",
+]
+server = [
+    "szkarpawa[server] @ git+https://github.com/Daldek/Szkarpawa@v0.3.0",
+]
+all = [
+    "szkarpawa[mcp,server] @ git+https://github.com/Daldek/Szkarpawa@v0.3.0",
+]
+
+[project.scripts]
+oceanolog = "oceanolog.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/Daldek/Oceanolog"
+Source = "https://github.com/Daldek/Oceanolog.git"
+Documentation = "https://github.com/Daldek/Oceanolog/blob/main/docs/USAGE.md"
+Changelog = "https://github.com/Daldek/Oceanolog/blob/main/CHANGELOG.md"
+Issues = "https://github.com/Daldek/Oceanolog/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["oceanolog*"]
+
+[tool.setuptools.package-data]
+oceanolog = ["py.typed", "_data/agents/*.md", "schemas/*.json"]
+
+[tool.setuptools.dynamic]
+version = {attr = "oceanolog.__version__"}
+
+[dependency-groups]
+dev = [
+    "ruff>=0.8",
+    "mypy>=1.13",
+    "pytest>=8.0",
+    "pytest-cov>=5.0",
+    "jsonschema>=4.18",
+    # Starlette's TestClient (the REST tests), which uses httpx2.
+    "httpx2>=2.16,<3",
+    # The generated range, type and property tests of the formulas (Hypothesis, Nogat
+    # CMP-6.5, CMP-6.9), at the version of Nogat's release set (CMP-8.3).
+    "hypothesis>=6.170.15",
+    # Exact oracles of the formulas, evaluated at 50 digits (Nogat CMP-6.2).
+    "mpmath>=1.4.1",
+]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 88
+# Local Claude Code settings (also in .gitignore); Markdown code blocks are
+# documentation examples.
+extend-exclude = [".claude", "*.md"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM", "C4", "D"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "numpy"
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["D"]
+
+[tool.ruff.format]
+quote-style = "double"
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+files = ["src", "tests"]
+exclude = ['^\.claude/']
+
+[[tool.mypy.overrides]]
+# SciPy, gsw, UTide, jsonschema and mpmath ship neither a py.typed marker nor bundled
+# stubs.
+module = [
+    "scipy", "scipy.*",
+    "gsw", "gsw.*",
+    "utide", "utide.*",
+    "jsonschema", "jsonschema.*",
+    "mpmath", "mpmath.*",
+]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+# Shortfall of the tests (DEV-7.3; a deviation listed in CLAUDE.md)
+module = ["tests", "tests.*"]
+disallow_untyped_defs = false
+disallow_incomplete_defs = false
+disallow_untyped_calls = false
+disallow_untyped_decorators = false
+disallow_any_generics = false
+warn_return_any = false
+check_untyped_defs = false
+warn_unused_ignores = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_functions = ["test_*"]
+# The default run and the gate exclude `live` (DEV-10.1) and `nightly`; `-m nightly`
+# replaces it.
+addopts = "--strict-markers -m 'not live and not nightly' --tb=short"
+markers = [
+    "live: real network services; none in this project",
+    "slow: more than ~10 s or Docker",
+    "db: needs a database (none in this project)",
+    "formula: a test of a formula of the computation standard (Nogat CMP-6.8)",
+    "nightly: the long property runs of the formulas (Nogat CMP-6.9), nightly and before each release, never in the gate",
+]
+
+[tool.coverage.run]
+source = ["oceanolog"]
+branch = true
+
+[tool.coverage.report]
+fail_under = 80
+show_missing = true

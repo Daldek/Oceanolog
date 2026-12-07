@@ -1,0 +1,104 @@
+# Oceanolog - guide for agents
+
+> Generated from the command catalog: `oceanolog commands guide --format agents`. Do not edit it by hand.
+
+## Purpose and scope
+
+Oceanolog is a Python library, the `oceanolog` CLI, an MCP server and a REST server for the sea from in situ observations: TEOS-10 seawater properties (absolute salinity, conservative temperature, σ₀, in-situ density), monthly depth profiles of temperature, salinity and density with the halocline and thermocline, current roses by depth and the vector statistics of currents, wave roses, scatter diagrams and wave parameters with storms and return values, stratification, Major Baltic Inflows, sea level and surges, tides and marine heatwaves. All interfaces come from one command catalog, on the framework Szkarpawa; the general statistics are Statystyk's.
+
+Use it on numbers or local files that Obserwator exports (Copernicus Marine's Baltic platforms); it computes offline, with no network and no keys. Times are UTC; depths are metres, positive down; a current's direction is where the water flows to, a wave's where the waves come from. Not for:
+
+- fetching observations: Obserwator syncs Copernicus Marine's platforms (`obserwator profiles read`, `obserwator series export`);
+- general statistics of any series (trends, homogeneity, frequency of maxima): use Statystyk;
+- rivers and catchments: use Hydrolog; the weather and the wind rose of a land station: use Meteorolog.
+
+## Install
+
+Python >= 3.12: `pip install "oceanolog @ git+https://github.com/Daldek/Oceanolog.git@v0.1.0"`. Extras: `mcp` (the MCP server), `server` (the REST server), `all`.
+
+## Interfaces
+
+- Python: `oceanolog.run_command("seawater properties", practical_salinity=[8.2, 17.5], temperature=[4.1, 7.0], depth=[2.0, 19.0], longitude=12.7, latitude=54.7)` (keyword arguments are the options). Also `check_command`, `validate_command`, `list_commands`, `command_schema`, `format_command` and `parse_command` of `oceanolog`. `run_command` returns the envelope (`to_dict()`, `to_json()`); errors raise `oceanolog.SzkarpawaError` subclasses (`code`, `hint`, `details`).
+- CLI: `oceanolog <group> <verb> --option value --json`, e.g. `oceanolog seawater properties --practical-salinity 8.2,17.5 --temperature 4.1,7 --depth 2,19 --longitude 12.7 --latitude 54.7 --json`. A flag is `--` and the option name with `-` for `_`; lists are comma-separated (`--depths 2,19`), objects JSON text. `--json` prints the envelope on one line of stdout; `--lang pl|en` only changes human output.
+- MCP: `oceanolog mcp --allow-dir DIR [--allow-writes] [--tools FAMILIES]`. `--allow-dir` can be repeated; `--tools` selects families (a command group or `core`). A tool is named like the `operation_id`, its arguments are the options.
+- REST: `oceanolog server [--host HOST] [--port PORT]`: `POST /api/v1/<group>/<verb>` with the options as a JSON object, `GET /api/v1/server` (`nogat-server/1`) and `GET /api/v1/openapi.json`. The server takes no file path: give `records` or `times` with values in the request.
+- Settings: `oceanolog config show` prints each setting with its source.
+
+## Workflow rules
+
+Discover (`oceanolog commands list`, then `oceanolog commands schema --command "<name>"`), check (`--check` first for a call that writes a file: an `output` drawing, `commands guide`, `commands batch` with `output`), run, read `result` and `notices`.
+
+Rules:
+
+1. **Discover, do not guess:** `commands list` lists the commands, `commands schema` (option `command`) gives options, units, bounds and examples; in MCP use `tools/list`.
+2. **Files, not arrays:** give a platform's records as the file of `obserwator profiles read` or `obserwator series export`, not as a long list.
+3. **Conventions:** times are UTC; depths metres, positive down; a current's direction is where it flows to, a wave's where it comes from; salinity is practical (PSS-78) unless a field says absolute.
+4. **Errors by code:** decide by `code`, `details.option` and `details.reason` (or the exit code), fix the argument as `hint` says and call again; never present an error as a result.
+5. **Absolute paths in allowed directories:** MCP refuses (`forbidden`) files outside `--allow-dir`, and every path option without it.
+6. **Read `notices`:** non-fatal warnings (records without a value, short records); pass them on with the result.
+7. **Other sources:** observations come from Obserwator (Copernicus Marine's platforms); Oceanolog computes offline.
+
+## Result envelope
+
+A command returns `oceanolog-result/1`: `schema`, `tool` (`oceanolog`), `version`, `command`, `check` (true for a `--check` plan), `status` (`ok`; `partial` or `failed`, with `items`, for a batch with failed calls; a failing command raises an error), `result`, `computation_version`, `formula_versions`, `notices`, `inputs`, and `attribution` and `terms_notice` when the input carries providers' lines (Copernicus Marine's credit).
+
+- `result`: the values of the command with its own `schema` (`oceanolog-<group>-<verb>/1`); field names carry their units (`depth_m`, `speed_m_per_s`, `sigma0_kg_per_m3`); `NaN` and infinities are `null`; `files` lists a written drawing.
+- `computation_version`: an integer per command, raised whenever its result for the same input and options can change; store it with a result to know which results to compute again.
+- `notices`: non-fatal `{level, code, message}` entries, values in `details`.
+- `inputs`: the options after normalization (defaults filled in, paths absolute).
+
+## Error codes
+
+Errors are `oceanolog-error/1` documents (`schema`, `code`, `title`, `message`, `hint`, `details`, `exit_code`, `command`; with `--json` the last line of stderr). The code is the same in Python, the CLI exit code, MCP and REST. Registry: https://github.com/Daldek/Nogat/blob/main/standards/ERROR_REGISTRY.md
+
+| Code | Exit | What to do |
+|---|---|---|
+| `internal_error` | 1 | bug in Oceanolog: report command, options, version |
+| `validation_error` | 2 | wrong or missing option: fix `details.option` (`hint`) |
+| `not_found` | 3 | unknown command (`details.suggestions`) or input file |
+| `conflict` | 4 | output file exists: another `output` or `force` |
+| `missing_dependency` | 6 | optional extra missing: install it (`hint`) |
+| `data_error` | 7 | malformed input file: see `details.path`, `details.reason` |
+| `io_error` | 9 | output cannot be written: check `details.path` |
+| `forbidden` | 12 | path outside allowed directories (`details.allowed_dirs`) |
+| `calculation_error` | 13 | valid input, no result: change the data |
+| `cancelled` | 130 | interrupted (Ctrl+C): nothing half written; run again |
+| `terminated` | 143 | ended by SIGTERM: nothing half written; run again |
+
+## Command index
+
+One line per command: name, `operation_id`, summary.
+
+### seawater: TEOS-10 seawater properties
+- `seawater properties` (`oceanolog_seawater_properties`): TEOS-10 properties of seawater: absolute salinity, Θ, σ₀, density
+### config: Effective settings
+- `config show` (`oceanolog_config_show`): Show the effective settings of the tool and the source of each.
+### commands: The command catalog and this guide
+- `commands batch` (`oceanolog_commands_batch`): Run catalog calls (a JSON Lines file or inline) in one process.
+- `commands guide` (`oceanolog_commands_guide`): Render the agent guide (AGENTS.md, llms.txt, block) from the catalog.
+- `commands list` (`oceanolog_commands_list`): List the catalog commands: name, operation id and summary.
+- `commands schema` (`oceanolog_commands_schema`): Return options, result and rules of one command or a catalog page.
+
+## Typical flows
+
+CLI lines; in MCP call the tool `operation_id` with the same options as arguments. Paths under `/data/` are examples: give your own (absolute, inside an allowed directory). `obserwator` lines are another tool.
+
+### 1. TEOS-10 properties of samples at the Darss Sill
+Practical salinity and temperature at two depths of a platform give its absolute salinity and densities.
+1. `oceanolog seawater properties --practical-salinity 8.2,17.5 --temperature 4.1,7 --depth 2,19 --longitude 12.7 --latitude 54.7` - absolute salinity, conservative temperature and density of each sample (`absolute_salinity_g_per_kg`, `sigma0_kg_per_m3`).
+
+## Things not to do
+
+- Do not compare sea levels of platforms with different datums, and do not read a current rose as a wind rose: a current's direction is where the water goes.
+- Do not repeat a call unchanged after `validation_error`, `data_error` or `calculation_error`, and do not parse `message` or `hint`: decide by `code`, `details.option`, `details.reason` or the exit code.
+- Do not drop the Copernicus Marine line (`attribution`) of a result or a drawing: its licence asks for it on every derived product.
+
+## Working on this repository
+
+Gate: `scripts/gate.sh`. To add a command:
+
+1. Write the operation in `src/oceanolog/operations/<group>.py` as `<group>_<verb>`.
+2. Declare `Command` and `Option` in `src/oceanolog/catalog/<group>.py` (`function="oceanolog.operations.<group>.<group>_<verb>"`); a new group goes into `groups` in `src/oceanolog/tool.py` and its title into `group_titles` in `src/oceanolog/guide.py`.
+3. Record its reference cases (`tests/reference`) and regenerate the guides: `oceanolog commands guide --format agents --output AGENTS.md --force` and `oceanolog commands guide --format llms --output llms.txt --force`.
+
+Developing this repository? Read CLAUDE.md.

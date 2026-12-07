@@ -1,0 +1,62 @@
+"""The declaration of Oceanolog as a tool on Szkarpawa (:data:`TOOL`).
+
+Oceanolog declares its catalog (one module per command group), its notices, typical
+ranges, formula modules, providers' lines and guide once; Szkarpawa makes from it the
+Python functions of AGI-2.1, the command line (``oceanolog``), the MCP server
+(``oceanolog mcp``), the REST server (``oceanolog server``) and the agent guides. Every
+name it publishes carries the prefix ``oceanolog``: ``oceanolog-result/1``,
+``oceanolog_<group>_<verb>``, ``OCEANOLOG_*`` and ``[oceanolog]`` of ``nogat.toml``.
+"""
+
+from __future__ import annotations
+
+from typing import Final
+
+from szkarpawa import Tool
+from szkarpawa.tool import CONFIG_GROUP, META_GROUP
+
+from oceanolog import __version__
+from oceanolog._attribution import Attribution
+from oceanolog._formulas import FORMULA_MODULES
+from oceanolog._ranges import TYPICAL_RANGES
+from oceanolog.catalog.notices import NOTICES
+from oceanolog.guide import GUIDE
+
+__all__ = ["TOOL"]
+
+TOOL: Final = Tool(
+    name="oceanolog",
+    title="Oceanolog",
+    version=__version__,
+    package="oceanolog",
+    ref="oceanolog.tool:TOOL",
+    summary=(
+        "The sea from in situ observations: TEOS-10 seawater properties, monthly depth "
+        "profiles, current and wave roses, wave parameters, stratification, inflows, "
+        "sea level, tides and marine heatwaves."
+    ),
+    summary_pl=(
+        "Morze z obserwacji in situ: właściwości wody morskiej wg TEOS-10, miesięczne "
+        "profile głębokości, róże prądów i fal, parametry falowania, stratyfikacja, "
+        "wlewy, poziom morza, pływy i morskie fale upałów."
+    ),
+    groups=(
+        "oceanolog.catalog.seawater",
+        CONFIG_GROUP,
+        META_GROUP,
+    ),
+    notices=NOTICES,
+    ranges=TYPICAL_RANGES,
+    formula_modules=FORMULA_MODULES,
+    attribution=Attribution.from_lines,
+    guide=GUIDE,
+    mcp_instructions=(
+        "Oceanolog computes offline on numbers or local files exported by Obserwator: "
+        "a profile platform's records (obserwator-profile/1 of `obserwator profiles "
+        "read`) or an hourly series (`obserwator series export`), e.g. Copernicus "
+        "Marine's Baltic platforms. Times are UTC; depths are metres, positive down; "
+        "current directions are where the water flows to, wave directions where the "
+        "waves come from."
+    ),
+)
+"""Oceanolog."""
