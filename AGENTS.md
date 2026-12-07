@@ -77,6 +77,12 @@ One line per command: name, `operation_id`, summary.
 ### current: Current roses and vector statistics
 - `current rose` (`oceanolog_current_rose`): Current rose by depth and period: hours by direction and speed class
 - `current vector` (`oceanolog_current_vector`): Mean current and persistence by depth; inflow and outflow along a strait
+### wave: Wave roses, scatter diagrams, parameters, storms and extremes
+- `wave joint-frequency` (`oceanolog_wave_joint_frequency`): Joint table of Hm0 and the peak period, the mean period or the direction
+- `wave parameters` (`oceanolog_wave_parameters`): Wave parameters by period: Hm0, Hmax, Tp and Tm02 statistics and the wave power
+- `wave return-values` (`oceanolog_wave_return_values`): Return values of Hm0 from the annual maxima of the years a buoy covers
+- `wave rose` (`oceanolog_wave_rose`): Wave rose by period: hours by direction the waves come from and Hm0
+- `wave storms` (`oceanolog_wave_storms`): Storms over an Hm0 threshold: duration, peak and direction, counted by period
 ### config: Effective settings
 - `config show` (`oceanolog_config_show`): Show the effective settings of the tool and the source of each.
 ### commands: The command catalog and this guide
@@ -97,6 +103,17 @@ Obserwator reads a profile platform's hourly records by depth; its position is i
 1. `obserwator profiles read --dataset xx.cmems.mooring_profiles --station CMEMS-6600024 --variables T,salinity --start 2014-11-01 --end 2015-01-31 --json > /data/oceanolog/darss-profiles.json` - Obserwator: the temperature and salinity of the Darss Sill.
 2. `oceanolog profile monthly --profile-file /data/oceanolog/darss-profiles.json --longitude 12.7 --latitude 54.7` - per month and depth the hours, mean, median and percentiles of each quantity (`levels`, `sigma0_kg_per_m3`); the option output draws the mean profiles as SVG.
 3. `oceanolog profile stratification --profile-file /data/oceanolog/darss-profiles.json --longitude 12.7 --latitude 54.7` - per month the `halocline`, `thermocline` and `pycnocline` of the mean profile and its `salinity_difference`.
+### 3. The current rose and the inflows through the Drogden strait
+Obserwator reads the currents of a profile platform by depth; a direction is where the water flows to.
+1. `obserwator profiles read --dataset xx.cmems.mooring_profiles --station CMEMS-DrogdenCU --variables current_speed,current_direction --start 2009-07-29 --end 2009-08-01 --json > /data/oceanolog/drogden-currents.json` - Obserwator: the currents of DrogdenCU by depth.
+2. `oceanolog current rose --profile-file /data/oceanolog/drogden-currents.json` - per depth the hours by direction and speed class (`roses`, `prevailing_direction_deg`); the option output draws them as SVG.
+3. `oceanolog current vector --profile-file /data/oceanolog/drogden-currents.json --layer --axis 180` - the mean current of the layer (`vectors`, `persistence`) and the periods of inflow and outflow along the strait (`flows`).
+### 4. The wave climate of a wave buoy
+Obserwator exports a buoy's hourly series; a wave direction is where the waves come from.
+1. `obserwator series export --dataset xx.cmems.mooring_hourly --station CMEMS-6600379 --start 2023-05-01 --end 2023-05-10 --format csv --output /data/oceanolog/fino2-waves.csv` - Obserwator: the hourly waves of FINO2.
+2. `oceanolog wave rose --series-file /data/oceanolog/fino2-waves.csv` - the hours by direction and Hm0 class (`roses`, `class_bounds_m`); the option output draws them as SVG.
+3. `oceanolog wave parameters --series-file /data/oceanolog/fino2-waves.csv --periods year_month` - per month the statistics of Hm0, Hmax, Tp and Tm02 and the wave power (`hm0_m`, `power_kw_per_m`, `te_source`).
+4. `oceanolog wave storms --series-file /data/oceanolog/fino2-waves.csv` - the storms over 1.5 times the mean Hm0 (`storms`, `threshold_m`).
 
 ## Things not to do
 

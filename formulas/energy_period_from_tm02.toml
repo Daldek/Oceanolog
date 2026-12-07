@@ -1,0 +1,141 @@
+schema = "nogat-formula-card/1"
+name = "energy_period_from_tm02"
+title = "Energy period of a sea state from its mean zero-crossing period"
+function = "oceanolog.waves.energy_period"
+family = "empirical"
+formula_version = 1
+status = "oracle only"
+equation = "Te = alpha Tm02, alpha the ratio Te / Tm02 of the sea's spectral shape (1.206 for the Bretschneider spectrum, 1.18 for JONSWAP with gamma 3.3)"
+latex = "T_e = \\alpha \\, T_{m02}"
+validation = "Cahill and Lewis (2014, Tables 2 to 5): the annual means of Te / T02 of buoys measuring spectra are 1.205 to 1.378, the Bretschneider value 1.206 at the US East Coast, more for broad and bimodal spectra"
+conventions = ["Te = m-1 / m0 (EPRI 2011, eq. A-5) and Tm02 = sqrt(m0 / m2) (Holthuijsen 2007, eq. 4.2.4); Te >= Tm02 for every spectrum (the energy-weighted harmonic mean of the frequencies is at most their quadratic mean), so the ratio is at least 1", "the ratio is an assumption on the spectral shape, one value for every sea state of a call; the commands state it in their results"]
+assumptions = ["every sea state of the call has the spectral shape whose ratio is given"]
+notices = []
+reference_cases = []
+no_traps_reason = "a product of two positive inputs: no denominator, no root or logarithm at a bound, no exponential"
+constraints = []
+constants = []
+traps = []
+tables = []
+
+[properties]
+units = "homogeneous"
+conservation = []
+symmetries = []
+
+[properties.monotonic]
+tm02_s = 1
+period_ratio = 1
+
+[[properties.scalings]]
+name = "periods_in_another_unit"
+
+[properties.scalings.inputs]
+tm02_s = 1.0
+
+[properties.scalings.outputs]
+te_s = 1.0
+
+[properties.scalings.tolerance]
+reason = "doubling a factor doubles a product exactly, except for subnormal periods, whose products round to the subnormal spacing of 4.9e-324 s"
+abs = 1e-320
+rel = 0.0
+
+[[properties.limits]]
+name = "single_frequency"
+text = "a sea of a single frequency has Te = Tm02: the ratio 1"
+
+[[properties.limits]]
+name = "bretschneider_spectrum"
+text = "the ratio Gamma(5/4) pi^(1/4) of the Bretschneider spectrum turns its Tm02 into its Te (Cahill and Lewis 2014, eqs. 3 to 7)"
+
+[[sources]]
+citation = "Cahill, B. and Lewis, T. (2014). Wave period ratios and the calculation of wave power. Proceedings of the 2nd Marine Energy Technology Symposium (METS2014), Seattle, WA"
+access = "open"
+locator = "eq. 1: P = 0.49 Hm0^2 TE [kW/m] in deep water; eqs. 3 to 7: TE = 1.206 T02 for the Bretschneider spectrum; Table 1: TE / T02 = 1.22 to 1.12 for the JONSWAP spectrum with gamma 1 to 10, 1.18 for gamma 3.3; Tables 2 to 5: measured annual mean ratios 1.205 to 1.378; Figure 2: single sea states up to 1.76"
+url = "https://vtechworks.lib.vt.edu/items/512d7cab-6bc9-4409-aa27-7ad93837efec"
+
+[[sources]]
+citation = "Holthuijsen, L. H. (2007). Waves in Oceanic and Coastal Waters. Cambridge University Press, Cambridge"
+access = "open"
+locator = "eq. 4.2.24: Hm0 = 4 sqrt(m0); eq. 4.2.4: T0 = Tm02 = sqrt(m0 / m2); eq. 4.2.6: Tm01 = m0 / m1; sect. 5.5.2, eq. 5.5.13: the energy transport per unit time per unit crest length P = E c_g, with E = rho g a^2 / 2 (eq. 5.5.5) and c_g = n c, n = 1/2 in deep water (eqs. 5.4.31 and 5.4.32)"
+url = "https://doi.org/10.1017/CBO9780511618536"
+
+[[sources]]
+citation = "EPRI (2011). Mapping and Assessment of the United States Ocean Wave Energy Resource. Technical report 1024637, Electric Power Research Institute, Palo Alto, CA"
+access = "open"
+locator = "Appendix A: eq. A-5, Te = m-1 / m0; eq. A-6, P = rho g integral of c_G(f, d) S(f) df; eq. A-7, in deep water (a depth over half a wavelength) P0 = rho g^2 m-1 / (4 pi) = rho g^2 Te Hm0^2 / (64 pi) = 490 Te Hm0^2 W/m for a seawater density of 1025 kg/m3 and g = 9.8067 m/s2"
+url = "https://www1.eere.energy.gov/water/pdfs/mappingandassessment.pdf"
+
+[[variables]]
+name = "tm02_s"
+symbol = "T_{m02}"
+unit = "s"
+kind = "real_array"
+description = "Mean zero-crossing period of each sea state, sqrt(m0 / m2) (CMEMS's VTM02)."
+applicability = "unstated"
+gaps_allowed = false
+dims = 1
+min_length = 1
+
+[variables.physical]
+low = 0.0
+low_inclusive = false
+test_high = 30.0
+test_reason = "the longest swell periods buoys report are about 25 s: 30 s leaves room"
+
+[variables.typical]
+low = 1.0
+low_inclusive = true
+high = 13.0
+high_inclusive = true
+
+[variables.typical.source]
+citation = "Björkqvist, J.-V. et al. (2017). Brief communication: Characteristic properties of extreme wave events observed in the northern Baltic Proper, Baltic Sea. Natural Hazards and Earth System Sciences 17, 1653-1658"
+access = "open"
+locator = "Table 1: the largest peak periods of the five severest storms measured in the northern Baltic Proper (1996-2017), 12.0 to 12.8 s; a sea's energy and mean periods lie below its peak period (Te / Tp = 0.85 for the Bretschneider spectrum, Cahill and Lewis 2014)"
+url = "https://doi.org/10.5194/nhess-17-1653-2017"
+
+[[variables]]
+name = "period_ratio"
+symbol = "\\alpha"
+unit = "-"
+kind = "real"
+description = "The ratio Te / Tm02 of the spectral shape the seas are assumed to have."
+applicability = "unstated"
+
+[variables.physical]
+low = 1.0
+low_inclusive = true
+test_high = 3.0
+test_reason = "Te / Tm02 grows with the spectrum's width: single measured sea states reach 1.76 (Cahill and Lewis 2014, Figure 2); 3 leaves room"
+
+[variables.typical]
+low = 1.12
+low_inclusive = true
+high = 1.41
+high_inclusive = true
+
+[variables.typical.source]
+citation = "Cahill, B. and Lewis, T. (2014). Wave period ratios and the calculation of wave power. Proceedings of the 2nd Marine Energy Technology Symposium (METS2014), Seattle, WA"
+access = "open"
+locator = "eq. 1: P = 0.49 Hm0^2 TE [kW/m] in deep water; eqs. 3 to 7: TE = 1.206 T02 for the Bretschneider spectrum; Table 1: TE / T02 = 1.22 to 1.12 for the JONSWAP spectrum with gamma 1 to 10, 1.18 for gamma 3.3; Tables 2 to 5: measured annual mean ratios 1.205 to 1.378; Figure 2: single sea states up to 1.76"
+url = "https://vtechworks.lib.vt.edu/items/512d7cab-6bc9-4409-aa27-7ad93837efec"
+
+[[outputs]]
+name = "te_s"
+unit = "s"
+kind = "real_array"
+symbol = "T_e"
+description = "Estimated energy period of each sea state."
+gaps_allowed = false
+
+[outputs.physical]
+low = 0.0
+low_inclusive = false
+
+[[oracles]]
+kind = "exact"
+description = "the moments m-1, m0 and m2 of Bretschneider spectra integrated by scipy.integrate.quad (SciPy 1.18) against the closed-form ratio Gamma(5/4) pi^(1/4)"
+test = "tests/unit/test_formulas_waves.py (limit bretschneider_spectrum)"
+conventions = ["the spectrum f^-5 exp(-5/4 (fp/f)^4); its moments m_n are proportional to Gamma(1 - n/4) (Cahill and Lewis 2014, eq. 5)"]

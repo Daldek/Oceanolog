@@ -29,6 +29,8 @@ _EXAMPLE: Final[tuple[str, Mapping[str, object]]] = (
 _DARSS: Final = {"longitude": 12.7, "latitude": 54.7}
 """The Darss Sill platform CMEMS-6600024 (Obserwator's catalog)."""
 _PROFILES: Final = "/data/oceanolog/darss-profiles.json"
+_CURRENTS: Final = "/data/oceanolog/drogden-currents.json"
+_WAVES: Final = "/data/oceanolog/fino2-waves.csv"
 
 GUIDE: Final = Guide(
     templates=("oceanolog", "_data", "agents"),
@@ -36,6 +38,7 @@ GUIDE: Final = Guide(
         "seawater": "TEOS-10 seawater properties",
         "profile": "Monthly depth profiles and stratification",
         "current": "Current roses and vector statistics",
+        "wave": "Wave roses, scatter diagrams, parameters, storms and extremes",
         "config": "Effective settings",
         "commands": "The command catalog and this guide",
     },
@@ -115,6 +118,66 @@ GUIDE: Final = Guide(
                     "mean profile and its `salinity_difference`.",
                     "profile stratification",
                     {"profile_file": _PROFILES, **_DARSS},
+                ),
+            ),
+        ),
+        Flow(
+            "The current rose and the inflows through the Drogden strait",
+            "Obserwator reads the currents of a profile platform by depth; a direction "
+            "is where the water flows to.",
+            (
+                Step(
+                    "Obserwator: the currents of DrogdenCU by depth.",
+                    external=(
+                        "obserwator profiles read --dataset xx.cmems.mooring_profiles "
+                        "--station CMEMS-DrogdenCU --variables "
+                        "current_speed,current_direction --start 2009-07-29 --end "
+                        f"2009-08-01 --json > {_CURRENTS}"
+                    ),
+                ),
+                Step(
+                    "per depth the hours by direction and speed class (`roses`, "
+                    "`prevailing_direction_deg`); the option output draws them as SVG.",
+                    "current rose",
+                    {"profile_file": _CURRENTS},
+                ),
+                Step(
+                    "the mean current of the layer (`vectors`, `persistence`) and the "
+                    "periods of inflow and outflow along the strait (`flows`).",
+                    "current vector",
+                    {"profile_file": _CURRENTS, "layer": True, "axis": 180.0},
+                ),
+            ),
+        ),
+        Flow(
+            "The wave climate of a wave buoy",
+            "Obserwator exports a buoy's hourly series; a wave direction is where the "
+            "waves come from.",
+            (
+                Step(
+                    "Obserwator: the hourly waves of FINO2.",
+                    external=(
+                        "obserwator series export --dataset xx.cmems.mooring_hourly "
+                        "--station CMEMS-6600379 --start 2023-05-01 --end 2023-05-10 "
+                        f"--format csv --output {_WAVES}"
+                    ),
+                ),
+                Step(
+                    "the hours by direction and Hm0 class (`roses`, `class_bounds_m`); "
+                    "the option output draws them as SVG.",
+                    "wave rose",
+                    {"series_file": _WAVES},
+                ),
+                Step(
+                    "per month the statistics of Hm0, Hmax, Tp and Tm02 and the wave "
+                    "power (`hm0_m`, `power_kw_per_m`, `te_source`).",
+                    "wave parameters",
+                    {"series_file": _WAVES, "periods": "year_month"},
+                ),
+                Step(
+                    "the storms over 1.5 times the mean Hm0 (`storms`, `threshold_m`).",
+                    "wave storms",
+                    {"series_file": _WAVES},
                 ),
             ),
         ),

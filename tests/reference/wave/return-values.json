@@ -1,0 +1,1557 @@
+{
+  "command": "wave return-values",
+  "computation_version": 1,
+  "cases": [
+    {
+      "name": "example-1",
+      "options": {
+        "times": [
+          "2023-10-20T17:00:00Z",
+          "2024-12-09T12:00:00Z",
+          "2025-10-04T10:00:00Z",
+          "2026-01-09T20:00:00Z"
+        ],
+        "heights": [
+          4.9079,
+          2.8315,
+          3.3241,
+          3.5627
+        ],
+        "min_coverage": 0.0,
+        "return_periods": [
+          10.0,
+          50.0
+        ]
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "oceanolog-wave-return-values/1",
+          "station": null,
+          "dataset": null,
+          "first_time": "2023-10-20T17:00:00Z",
+          "last_time": "2026-01-09T20:00:00Z",
+          "min_coverage": 0.0,
+          "years": [
+            {
+              "year": 2023,
+              "hm0_m": 4.9079,
+              "time": "2023-10-20T17:00:00Z",
+              "hours_with_value": 1,
+              "hours": 8760,
+              "coverage": 0.00011415525114155251,
+              "kept": true
+            },
+            {
+              "year": 2024,
+              "hm0_m": 2.8315,
+              "time": "2024-12-09T12:00:00Z",
+              "hours_with_value": 1,
+              "hours": 8784,
+              "coverage": 0.00011384335154826958,
+              "kept": true
+            },
+            {
+              "year": 2025,
+              "hm0_m": 3.3241,
+              "time": "2025-10-04T10:00:00Z",
+              "hours_with_value": 1,
+              "hours": 8760,
+              "coverage": 0.00011415525114155251,
+              "kept": true
+            },
+            {
+              "year": 2026,
+              "hm0_m": 3.5627,
+              "time": "2026-01-09T20:00:00Z",
+              "hours_with_value": 1,
+              "hours": 8760,
+              "coverage": 0.00011415525114155251,
+              "kept": true
+            }
+          ],
+          "return_periods_years": [
+            10.0,
+            50.0
+          ],
+          "best_distribution": "log_normal",
+          "return_values_m": [
+            4.9468299415733465,
+            6.059670576765818
+          ],
+          "frequency": {
+            "n_years": 4,
+            "annual_maxima": [
+              4.9079,
+              2.8315,
+              3.3241,
+              3.5627
+            ],
+            "hydrological_years": null,
+            "best_distribution": "log_normal",
+            "distributions": [
+              {
+                "distribution_name": "log_normal",
+                "fit_method": "l_moments",
+                "parameters": {
+                  "shape": 0.2627676513547889,
+                  "loc": 0.0,
+                  "scale": 3.532467589596326
+                },
+                "return_periods": [
+                  10.0,
+                  50.0
+                ],
+                "quantiles": [
+                  4.9468299415733465,
+                  6.059670576765818
+                ],
+                "densities": [
+                  0.1350125415947088,
+                  0.030407950556670556
+                ],
+                "exceedance_probabilities": [
+                  0.1,
+                  0.02
+                ],
+                "ks_statistic": 0.23706385785651607,
+                "ks_p_value": 0.9394389353755963,
+                "ks_valid": false,
+                "ad_statistic": 0.25208373308313625,
+                "ad_critical_values": {
+                  "15%": 0.43673470082763455,
+                  "10%": 0.48093975141575707,
+                  "5%": 0.5590658674476893,
+                  "2.5%": 0.6416160058263841,
+                  "1%": 0.7665572231459095
+                },
+                "aic": 13.19574381802193,
+                "intervals": [
+                  {
+                    "confidence_level": 0.95,
+                    "ci_method": "parametric_bootstrap",
+                    "ci_lower": [
+                      3.371874948167648,
+                      3.7136331329853207
+                    ],
+                    "ci_upper": [
+                      6.733296778809369,
+                      9.567048866288149
+                    ],
+                    "ci_samples": 999
+                  }
+                ]
+              },
+              {
+                "distribution_name": "pearson3",
+                "fit_method": "l_moments",
+                "parameters": {
+                  "skew": 2.38108935201537,
+                  "loc": 3.65655,
+                  "scale": 1.1286367876220071
+                },
+                "return_periods": [
+                  10.0,
+                  50.0
+                ],
+                "quantiles": [
+                  5.083812864387395,
+                  7.063348674562445
+                ],
+                "densities": [
+                  0.08331939002216981,
+                  0.015974115555804105
+                ],
+                "exceedance_probabilities": [
+                  0.1,
+                  0.02
+                ],
+                "ks_statistic": 0.2792089898470508,
+                "ks_p_value": 0.8322045603427245,
+                "ks_valid": false,
+                "ad_statistic": 0.28554166261372416,
+                "ad_critical_values": {
+                  "15%": 5.504993028901377,
+                  "10%": 5.775147387880344,
+                  "5%": 6.296066503078274,
+                  "2.5%": 6.818085601898606,
+                  "1%": 7.341904390829935
+                },
+                "aic": 14.196082405625585,
+                "intervals": [
+                  {
+                    "confidence_level": 0.95,
+                    "ci_method": "parametric_bootstrap",
+                    "ci_lower": [
+                      2.917676632623068,
+                      3.2806198774022968
+                    ],
+                    "ci_upper": [
+                      8.484747530207663,
+                      19.618954900720567
+                    ],
+                    "ci_samples": 999
+                  }
+                ]
+              },
+              {
+                "distribution_name": "weibull",
+                "fit_method": "l_moments",
+                "parameters": {
+                  "shape": 0.8551365334835733,
+                  "loc": 2.686099529692532,
+                  "scale": 0.8953336510067138
+                },
+                "return_periods": [
+                  10.0,
+                  50.0
+                ],
+                "quantiles": [
+                  5.060540339085222,
+                  7.099175636038505
+                ],
+                "densities": [
+                  0.08292582517470701,
+                  0.01516091592872952
+                ],
+                "exceedance_probabilities": [
+                  0.1,
+                  0.02
+                ],
+                "ks_statistic": 0.27689416630535646,
+                "ks_p_value": 0.8386354862101599,
+                "ks_valid": false,
+                "ad_statistic": 0.27839780949400694,
+                "ad_critical_values": {
+                  "15%": 2.0466752413010374,
+                  "10%": 5.5470840244796475,
+                  "5%": 5.815491097857476,
+                  "2.5%": 6.019984692998974,
+                  "1%": 6.382529209289432
+                },
+                "aic": 14.23434471269719,
+                "intervals": [
+                  {
+                    "confidence_level": 0.95,
+                    "ci_method": null,
+                    "ci_lower": null,
+                    "ci_upper": null,
+                    "ci_samples": null
+                  }
+                ]
+              },
+              {
+                "distribution_name": "gev",
+                "fit_method": "l_moments",
+                "parameters": {
+                  "shape": -0.32343740838055623,
+                  "loc": 3.116241154816252,
+                  "scale": 0.5189229454801304
+                },
+                "return_periods": [
+                  10.0,
+                  50.0
+                ],
+                "quantiles": [
+                  4.833960043232235,
+                  7.179537445054954
+                ],
+                "densities": [
+                  0.08825005630968098,
+                  0.010800375053117428
+                ],
+                "exceedance_probabilities": [
+                  0.1,
+                  0.02
+                ],
+                "ks_statistic": 0.25350934667659786,
+                "ks_p_value": 0.8982257016256948,
+                "ks_valid": false,
+                "ad_statistic": 0.24056367047614113,
+                "ad_critical_values": {
+                  "15%": 0.43529024506097336,
+                  "10%": 0.4825556549481064,
+                  "5%": 0.584178509765816,
+                  "2.5%": 0.718996551125025,
+                  "1%": 0.86081202201297
+                },
+                "aic": 14.460252174737253,
+                "intervals": [
+                  {
+                    "confidence_level": 0.95,
+                    "ci_method": "parametric_bootstrap",
+                    "ci_lower": [
+                      3.1196700104897084,
+                      3.282320025687496
+                    ],
+                    "ci_upper": [
+                      7.4414748866319895,
+                      15.611122870840834
+                    ],
+                    "ci_samples": 999
+                  }
+                ]
+              }
+            ],
+            "empirical": {
+              "values_sorted": [
+                4.9079,
+                3.5627,
+                3.3241,
+                2.8315
+              ],
+              "exceedance_prob": [
+                0.2,
+                0.4,
+                0.6,
+                0.8
+              ],
+              "return_periods": [
+                5.0,
+                2.5,
+                1.6666666666666667,
+                1.25
+              ]
+            },
+            "incomplete_years": null,
+            "fit_method": "l_moments",
+            "source": "values"
+          }
+        },
+        "notices": [
+          {
+            "level": "warning",
+            "code": "small_sample",
+            "details": {
+              "years": 4,
+              "minimum": 10
+            }
+          },
+          {
+            "level": "warning",
+            "code": "ks_test_approximate"
+          },
+          {
+            "level": "warning",
+            "code": "interval_not_computed",
+            "details": {
+              "reason": "bootstrap_failures",
+              "confidence_levels": [
+                0.95
+              ],
+              "distribution": "weibull",
+              "fit_method": "l_moments",
+              "return_periods": null,
+              "complete_years": null,
+              "required_years": null
+            }
+          }
+        ]
+      },
+      "sha256": "5a37e6fd8350fea261ffb4052a433dc1512f55a288c66df99f6ac066162fc34a",
+      "iterative": "scipy.optimize.brentq of the GEV shape of the L-moments, also in the parametric bootstrap of the A² critical values"
+    },
+    {
+      "name": "example-2",
+      "options": {
+        "times": [
+          "2023-10-20T17:00:00Z",
+          "2024-12-09T12:00:00Z",
+          "2025-10-04T10:00:00Z",
+          "2026-01-09T20:00:00Z"
+        ],
+        "heights": [
+          4.9079,
+          2.8315,
+          3.3241,
+          3.5627
+        ],
+        "min_coverage": 0.0,
+        "distribution": "gev",
+        "confidence_level": [
+          0.95,
+          0.68
+        ]
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "oceanolog-wave-return-values/1",
+          "station": null,
+          "dataset": null,
+          "first_time": "2023-10-20T17:00:00Z",
+          "last_time": "2026-01-09T20:00:00Z",
+          "min_coverage": 0.0,
+          "years": [
+            {
+              "year": 2023,
+              "hm0_m": 4.9079,
+              "time": "2023-10-20T17:00:00Z",
+              "hours_with_value": 1,
+              "hours": 8760,
+              "coverage": 0.00011415525114155251,
+              "kept": true
+            },
+            {
+              "year": 2024,
+              "hm0_m": 2.8315,
+              "time": "2024-12-09T12:00:00Z",
+              "hours_with_value": 1,
+              "hours": 8784,
+              "coverage": 0.00011384335154826958,
+              "kept": true
+            },
+            {
+              "year": 2025,
+              "hm0_m": 3.3241,
+              "time": "2025-10-04T10:00:00Z",
+              "hours_with_value": 1,
+              "hours": 8760,
+              "coverage": 0.00011415525114155251,
+              "kept": true
+            },
+            {
+              "year": 2026,
+              "hm0_m": 3.5627,
+              "time": "2026-01-09T20:00:00Z",
+              "hours_with_value": 1,
+              "hours": 8760,
+              "coverage": 0.00011415525114155251,
+              "kept": true
+            }
+          ],
+          "return_periods_years": [
+            2.0,
+            5.0,
+            10.0,
+            20.0,
+            50.0,
+            100.0
+          ],
+          "best_distribution": "gev",
+          "return_values_m": [
+            3.3181651479168535,
+            4.118023722356988,
+            4.833960043232235,
+            5.7048646430773,
+            7.179537445054954,
+            8.615501199422484
+          ],
+          "frequency": {
+            "n_years": 4,
+            "annual_maxima": [
+              4.9079,
+              2.8315,
+              3.3241,
+              3.5627
+            ],
+            "hydrological_years": null,
+            "best_distribution": "gev",
+            "distributions": [
+              {
+                "distribution_name": "gev",
+                "fit_method": "l_moments",
+                "parameters": {
+                  "shape": -0.32343740838055623,
+                  "loc": 3.116241154816252,
+                  "scale": 0.5189229454801304
+                },
+                "return_periods": [
+                  2.0,
+                  5.0,
+                  10.0,
+                  20.0,
+                  50.0,
+                  100.0
+                ],
+                "quantiles": [
+                  3.3181651479168535,
+                  4.118023722356988,
+                  4.833960043232235,
+                  5.7048646430773,
+                  7.179537445054954,
+                  8.615501199422484
+                ],
+                "densities": [
+                  0.5932115393515003,
+                  0.21177722844985158,
+                  0.08825005630968098,
+                  0.035930781658974745,
+                  0.010800375053117428,
+                  0.00433055299530411
+                ],
+                "exceedance_probabilities": [
+                  0.5,
+                  0.2,
+                  0.1,
+                  0.05,
+                  0.02,
+                  0.01
+                ],
+                "ks_statistic": 0.25350934667659786,
+                "ks_p_value": 0.8982257016256948,
+                "ks_valid": false,
+                "ad_statistic": 0.24056367047614113,
+                "ad_critical_values": {
+                  "15%": 0.43529024506097336,
+                  "10%": 0.4825556549481064,
+                  "5%": 0.584178509765816,
+                  "2.5%": 0.718996551125025,
+                  "1%": 0.86081202201297
+                },
+                "aic": 14.460252174737253,
+                "intervals": [
+                  {
+                    "confidence_level": 0.95,
+                    "ci_method": "parametric_bootstrap",
+                    "ci_lower": [
+                      2.7451994800650557,
+                      2.9746778033922734,
+                      3.1196700104897084,
+                      3.209424543991113,
+                      3.282320025687496,
+                      3.2920322902358037
+                    ],
+                    "ci_upper": [
+                      4.556242251707402,
+                      6.056238091197545,
+                      7.4414748866319895,
+                      9.682801097392776,
+                      15.611122870840834,
+                      23.488291006733725
+                    ],
+                    "ci_samples": 999
+                  },
+                  {
+                    "confidence_level": 0.68,
+                    "ci_method": "parametric_bootstrap",
+                    "ci_lower": [
+                      2.9921354228940036,
+                      3.2960562784598357,
+                      3.5152841096364478,
+                      3.7337049189336375,
+                      3.9060036901533635,
+                      4.029797864804882
+                    ],
+                    "ci_upper": [
+                      3.7433762526740484,
+                      4.577446040128717,
+                      5.33283717576341,
+                      6.344176973014587,
+                      8.6209439589815,
+                      11.360029946187268
+                    ],
+                    "ci_samples": 999
+                  }
+                ]
+              }
+            ],
+            "empirical": {
+              "values_sorted": [
+                4.9079,
+                3.5627,
+                3.3241,
+                2.8315
+              ],
+              "exceedance_prob": [
+                0.2,
+                0.4,
+                0.6,
+                0.8
+              ],
+              "return_periods": [
+                5.0,
+                2.5,
+                1.6666666666666667,
+                1.25
+              ]
+            },
+            "incomplete_years": null,
+            "fit_method": "l_moments",
+            "source": "values"
+          }
+        },
+        "notices": [
+          {
+            "level": "warning",
+            "code": "small_sample",
+            "details": {
+              "years": 4,
+              "minimum": 10
+            }
+          },
+          {
+            "level": "warning",
+            "code": "ks_test_approximate"
+          }
+        ]
+      },
+      "sha256": "b0263ad7f8933cfbbf51520909a552edaabf0a34e56db140ca1ac4b57e60db4f",
+      "iterative": "scipy.optimize.brentq of the GEV shape of the L-moments"
+    },
+    {
+      "name": "fit-method-mle",
+      "options": {
+        "times": [
+          "2023-10-20T17:00:00Z",
+          "2024-12-09T12:00:00Z",
+          "2025-10-04T10:00:00Z",
+          "2026-01-09T20:00:00Z"
+        ],
+        "heights": [
+          4.9079,
+          2.8315,
+          3.3241,
+          3.5627
+        ],
+        "min_coverage": 0.0,
+        "fit_method": "mle",
+        "return_periods": [
+          10.0,
+          100.0
+        ]
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "oceanolog-wave-return-values/1",
+          "station": null,
+          "dataset": null,
+          "first_time": "2023-10-20T17:00:00Z",
+          "last_time": "2026-01-09T20:00:00Z",
+          "min_coverage": 0.0,
+          "years": [
+            {
+              "year": 2023,
+              "hm0_m": 4.9079,
+              "time": "2023-10-20T17:00:00Z",
+              "hours_with_value": 1,
+              "hours": 8760,
+              "coverage": 0.00011415525114155251,
+              "kept": true
+            },
+            {
+              "year": 2024,
+              "hm0_m": 2.8315,
+              "time": "2024-12-09T12:00:00Z",
+              "hours_with_value": 1,
+              "hours": 8784,
+              "coverage": 0.00011384335154826958,
+              "kept": true
+            },
+            {
+              "year": 2025,
+              "hm0_m": 3.3241,
+              "time": "2025-10-04T10:00:00Z",
+              "hours_with_value": 1,
+              "hours": 8760,
+              "coverage": 0.00011415525114155251,
+              "kept": true
+            },
+            {
+              "year": 2026,
+              "hm0_m": 3.5627,
+              "time": "2026-01-09T20:00:00Z",
+              "hours_with_value": 1,
+              "hours": 8760,
+              "coverage": 0.00011415525114155251,
+              "kept": true
+            }
+          ],
+          "return_periods_years": [
+            10.0,
+            100.0
+          ],
+          "best_distribution": "log_normal",
+          "return_values_m": [
+            4.628386472424902,
+            5.7042570089205995
+          ],
+          "frequency": {
+            "n_years": 4,
+            "annual_maxima": [
+              4.9079,
+              2.8315,
+              3.3241,
+              3.5627
+            ],
+            "hydrological_years": null,
+            "best_distribution": "log_normal",
+            "distributions": [
+              {
+                "distribution_name": "log_normal",
+                "fit_method": "mle",
+                "parameters": {
+                  "shape": 0.20004322831057117,
+                  "loc": 0.0,
+                  "scale": 3.5817180977595964
+                },
+                "return_periods": [
+                  10.0,
+                  100.0
+                ],
+                "quantiles": [
+                  4.628386472424902,
+                  5.7042570089205995
+                ],
+                "densities": [
+                  0.18954813809615387,
+                  0.023356576300145645
+                ],
+                "exceedance_probabilities": [
+                  0.1,
+                  0.01
+                ],
+                "ks_statistic": 0.26061612883767915,
+                "ks_p_value": 0.8812096618537668,
+                "ks_valid": false,
+                "ad_statistic": 0.29329513376932326,
+                "ad_critical_values": null,
+                "aic": 12.684474718667799,
+                "intervals": [
+                  {
+                    "confidence_level": 0.95,
+                    "ci_method": "delta",
+                    "ci_lower": [
+                      3.552499074220878,
+                      3.91111194094609
+                    ],
+                    "ci_upper": [
+                      6.03011032249854,
+                      8.319513354544585
+                    ],
+                    "ci_samples": null
+                  }
+                ]
+              },
+              {
+                "distribution_name": "gev",
+                "fit_method": "mle",
+                "parameters": {
+                  "shape": -0.30950330228017625,
+                  "loc": 3.2219130950364105,
+                  "scale": 0.4767263986610268
+                },
+                "return_periods": [
+                  10.0,
+                  100.0
+                ],
+                "quantiles": [
+                  4.772542127536939,
+                  8.07801820055209
+                ],
+                "densities": [
+                  0.09912125089389291,
+                  0.0050259117489020325
+                ],
+                "exceedance_probabilities": [
+                  0.1,
+                  0.01
+                ],
+                "ks_statistic": 0.19371169563636925,
+                "ks_p_value": 0.9914403917558589,
+                "ks_valid": false,
+                "ad_statistic": 0.2213169999353095,
+                "ad_critical_values": null,
+                "aic": 14.091221466869658,
+                "intervals": [
+                  {
+                    "confidence_level": 0.95,
+                    "ci_method": "delta",
+                    "ci_lower": [
+                      2.1430017812222584,
+                      null
+                    ],
+                    "ci_upper": [
+                      7.402082473851619,
+                      25.573702588539334
+                    ],
+                    "ci_samples": null
+                  }
+                ]
+              }
+            ],
+            "empirical": {
+              "values_sorted": [
+                4.9079,
+                3.5627,
+                3.3241,
+                2.8315
+              ],
+              "exceedance_prob": [
+                0.2,
+                0.4,
+                0.6,
+                0.8
+              ],
+              "return_periods": [
+                5.0,
+                2.5,
+                1.6666666666666667,
+                1.25
+              ]
+            },
+            "incomplete_years": null,
+            "fit_method": "mle",
+            "source": "values"
+          }
+        },
+        "notices": [
+          {
+            "level": "warning",
+            "code": "small_sample",
+            "details": {
+              "years": 4,
+              "minimum": 10
+            }
+          },
+          {
+            "level": "warning",
+            "code": "ks_test_approximate"
+          },
+          {
+            "level": "warning",
+            "code": "interval_not_computed",
+            "details": {
+              "reason": "below_physical_range",
+              "confidence_levels": [
+                0.95
+              ],
+              "distribution": "gev",
+              "fit_method": "mle",
+              "return_periods": [
+                100.0
+              ],
+              "complete_years": null,
+              "required_years": null
+            }
+          },
+          {
+            "level": "warning",
+            "code": "distribution_left_out",
+            "details": {
+              "distribution": "pearson3",
+              "fit_method": "mle",
+              "reason": "unbounded_likelihood",
+              "cause": "The method of maximum likelihood cannot fit the Pearson type III distribution to these annual maxima: its precondition likelihood_has_a_maximum fails (the likelihood has a maximum inside the shapes searched: the search ends neither within 1e-3 of the shapes whose density is infinite at a bound of the support (GEV c >= 1, Pearson III |G| >= 2, Weibull shape <= 1), nor of GEV c = -1 (no mean) or Weibull shape 50, nor at a scale of a millionth of the standard deviation; a GEV has at most half the values tied at the smallest; and the search settles)"
+            }
+          },
+          {
+            "level": "warning",
+            "code": "distribution_left_out",
+            "details": {
+              "distribution": "weibull",
+              "fit_method": "mle",
+              "reason": "unbounded_likelihood",
+              "cause": "The method of maximum likelihood cannot fit the Weibull distribution to these annual maxima: its precondition likelihood_has_a_maximum fails (the likelihood has a maximum inside the shapes searched: the search ends neither within 1e-3 of the shapes whose density is infinite at a bound of the support (GEV c >= 1, Pearson III |G| >= 2, Weibull shape <= 1), nor of GEV c = -1 (no mean) or Weibull shape 50, nor at a scale of a millionth of the standard deviation; a GEV has at most half the values tied at the smallest; and the search settles)"
+            }
+          }
+        ]
+      },
+      "sha256": "1a1a4b07ce91f4be74dc5a2f73b8814114a57e982c90626afb38df5d9adbc8c7",
+      "iterative": "scipy.optimize.minimize (Nelder-Mead) of the maximum likelihood; scipy.optimize.brentq of a GEV shape"
+    },
+    {
+      "name": "pearson3",
+      "options": {
+        "times": [
+          "2023-10-20T17:00:00Z",
+          "2024-12-09T12:00:00Z",
+          "2025-10-04T10:00:00Z",
+          "2026-01-09T20:00:00Z"
+        ],
+        "heights": [
+          4.9079,
+          2.8315,
+          3.3241,
+          3.5627
+        ],
+        "min_coverage": 0.0,
+        "distribution": "pearson3"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "oceanolog-wave-return-values/1",
+          "station": null,
+          "dataset": null,
+          "first_time": "2023-10-20T17:00:00Z",
+          "last_time": "2026-01-09T20:00:00Z",
+          "min_coverage": 0.0,
+          "years": [
+            {
+              "year": 2023,
+              "hm0_m": 4.9079,
+              "time": "2023-10-20T17:00:00Z",
+              "hours_with_value": 1,
+              "hours": 8760,
+              "coverage": 0.00011415525114155251,
+              "kept": true
+            },
+            {
+              "year": 2024,
+              "hm0_m": 2.8315,
+              "time": "2024-12-09T12:00:00Z",
+              "hours_with_value": 1,
+              "hours": 8784,
+              "coverage": 0.00011384335154826958,
+              "kept": true
+            },
+            {
+              "year": 2025,
+              "hm0_m": 3.3241,
+              "time": "2025-10-04T10:00:00Z",
+              "hours_with_value": 1,
+              "hours": 8760,
+              "coverage": 0.00011415525114155251,
+              "kept": true
+            },
+            {
+              "year": 2026,
+              "hm0_m": 3.5627,
+              "time": "2026-01-09T20:00:00Z",
+              "hours_with_value": 1,
+              "hours": 8760,
+              "coverage": 0.00011415525114155251,
+              "kept": true
+            }
+          ],
+          "return_periods_years": [
+            2.0,
+            5.0,
+            10.0,
+            20.0,
+            50.0,
+            100.0
+          ],
+          "best_distribution": "pearson3",
+          "return_values_m": [
+            3.262901427356977,
+            4.266443819757832,
+            5.083812864387395,
+            5.926171589209224,
+            7.063348674562445,
+            7.935674420626715
+          ],
+          "frequency": {
+            "n_years": 4,
+            "annual_maxima": [
+              4.9079,
+              2.8315,
+              3.3241,
+              3.5627
+            ],
+            "hydrological_years": null,
+            "best_distribution": "pearson3",
+            "distributions": [
+              {
+                "distribution_name": "pearson3",
+                "fit_method": "l_moments",
+                "parameters": {
+                  "skew": 2.38108935201537,
+                  "loc": 3.65655,
+                  "scale": 1.1286367876220071
+                },
+                "return_periods": [
+                  2.0,
+                  5.0,
+                  10.0,
+                  20.0,
+                  50.0,
+                  100.0
+                ],
+                "quantiles": [
+                  3.262901427356977,
+                  4.266443819757832,
+                  5.083812864387395,
+                  5.926171589209224,
+                  7.063348674562445,
+                  7.935674420626715
+                ],
+                "densities": [
+                  0.495875616582106,
+                  0.17332808323778243,
+                  0.08331939002216981,
+                  0.040706904929133786,
+                  0.015974115555804105,
+                  0.007909005017258304
+                ],
+                "exceedance_probabilities": [
+                  0.5,
+                  0.2,
+                  0.1,
+                  0.05,
+                  0.02,
+                  0.01
+                ],
+                "ks_statistic": 0.2792089898470508,
+                "ks_p_value": 0.8322045603427245,
+                "ks_valid": false,
+                "ad_statistic": 0.28554166261372416,
+                "ad_critical_values": {
+                  "15%": 5.504993028901377,
+                  "10%": 5.775147387880344,
+                  "5%": 6.296066503078274,
+                  "2.5%": 6.818085601898606,
+                  "1%": 7.341904390829935
+                },
+                "aic": 14.196082405625585,
+                "intervals": [
+                  {
+                    "confidence_level": 0.95,
+                    "ci_method": "parametric_bootstrap",
+                    "ci_lower": [
+                      2.71704010214833,
+                      2.77754042233539,
+                      2.917676632623068,
+                      3.1429949642606974,
+                      3.2806198774022968,
+                      3.350269962410493
+                    ],
+                    "ci_upper": [
+                      4.65886948899747,
+                      6.418606396331239,
+                      8.484747530207663,
+                      12.20541306690442,
+                      19.618954900720567,
+                      30.640996277812278
+                    ],
+                    "ci_samples": 999
+                  }
+                ]
+              }
+            ],
+            "empirical": {
+              "values_sorted": [
+                4.9079,
+                3.5627,
+                3.3241,
+                2.8315
+              ],
+              "exceedance_prob": [
+                0.2,
+                0.4,
+                0.6,
+                0.8
+              ],
+              "return_periods": [
+                5.0,
+                2.5,
+                1.6666666666666667,
+                1.25
+              ]
+            },
+            "incomplete_years": null,
+            "fit_method": "l_moments",
+            "source": "values"
+          }
+        },
+        "notices": [
+          {
+            "level": "warning",
+            "code": "small_sample",
+            "details": {
+              "years": 4,
+              "minimum": 10
+            }
+          },
+          {
+            "level": "warning",
+            "code": "ks_test_approximate"
+          }
+        ]
+      },
+      "sha256": "da1205e14b064b495fd3606f2a2157d9ae9a98ed00a1dacb2c19f52f18a25a2d"
+    },
+    {
+      "name": "log-normal",
+      "options": {
+        "times": [
+          "2023-10-20T17:00:00Z",
+          "2024-12-09T12:00:00Z",
+          "2025-10-04T10:00:00Z",
+          "2026-01-09T20:00:00Z"
+        ],
+        "heights": [
+          4.9079,
+          2.8315,
+          3.3241,
+          3.5627
+        ],
+        "min_coverage": 0.0,
+        "distribution": "log_normal"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "oceanolog-wave-return-values/1",
+          "station": null,
+          "dataset": null,
+          "first_time": "2023-10-20T17:00:00Z",
+          "last_time": "2026-01-09T20:00:00Z",
+          "min_coverage": 0.0,
+          "years": [
+            {
+              "year": 2023,
+              "hm0_m": 4.9079,
+              "time": "2023-10-20T17:00:00Z",
+              "hours_with_value": 1,
+              "hours": 8760,
+              "coverage": 0.00011415525114155251,
+              "kept": true
+            },
+            {
+              "year": 2024,
+              "hm0_m": 2.8315,
+              "time": "2024-12-09T12:00:00Z",
+              "hours_with_value": 1,
+              "hours": 8784,
+              "coverage": 0.00011384335154826958,
+              "kept": true
+            },
+            {
+              "year": 2025,
+              "hm0_m": 3.3241,
+              "time": "2025-10-04T10:00:00Z",
+              "hours_with_value": 1,
+              "hours": 8760,
+              "coverage": 0.00011415525114155251,
+              "kept": true
+            },
+            {
+              "year": 2026,
+              "hm0_m": 3.5627,
+              "time": "2026-01-09T20:00:00Z",
+              "hours_with_value": 1,
+              "hours": 8760,
+              "coverage": 0.00011415525114155251,
+              "kept": true
+            }
+          ],
+          "return_periods_years": [
+            2.0,
+            5.0,
+            10.0,
+            20.0,
+            50.0,
+            100.0
+          ],
+          "best_distribution": "log_normal",
+          "return_values_m": [
+            3.532467589596326,
+            4.406794240348354,
+            4.9468299415733465,
+            5.4423501747433205,
+            6.059670576765818,
+            6.509649585832702
+          ],
+          "frequency": {
+            "n_years": 4,
+            "annual_maxima": [
+              4.9079,
+              2.8315,
+              3.3241,
+              3.5627
+            ],
+            "hydrological_years": null,
+            "best_distribution": "log_normal",
+            "distributions": [
+              {
+                "distribution_name": "log_normal",
+                "fit_method": "l_moments",
+                "parameters": {
+                  "shape": 0.2627676513547889,
+                  "loc": 0.0,
+                  "scale": 3.532467589596326
+                },
+                "return_periods": [
+                  2.0,
+                  5.0,
+                  10.0,
+                  20.0,
+                  50.0,
+                  100.0
+                ],
+                "quantiles": [
+                  3.532467589596326,
+                  4.406794240348354,
+                  4.9468299415733465,
+                  5.4423501747433205,
+                  6.059670576765818,
+                  6.509649585832702
+                ],
+                "densities": [
+                  0.42979363606714494,
+                  0.24177104712914438,
+                  0.1350125415947088,
+                  0.07211911492057917,
+                  0.030407950556670556,
+                  0.015581261319085282
+                ],
+                "exceedance_probabilities": [
+                  0.5,
+                  0.2,
+                  0.1,
+                  0.05,
+                  0.02,
+                  0.01
+                ],
+                "ks_statistic": 0.23706385785651607,
+                "ks_p_value": 0.9394389353755963,
+                "ks_valid": false,
+                "ad_statistic": 0.25208373308313625,
+                "ad_critical_values": {
+                  "15%": 0.43673470082763455,
+                  "10%": 0.48093975141575707,
+                  "5%": 0.5590658674476893,
+                  "2.5%": 0.6416160058263841,
+                  "1%": 0.7665572231459095
+                },
+                "aic": 13.19574381802193,
+                "intervals": [
+                  {
+                    "confidence_level": 0.95,
+                    "ci_method": "parametric_bootstrap",
+                    "ci_lower": [
+                      2.6740943982386716,
+                      3.1770418734030295,
+                      3.371874948167648,
+                      3.550431429947141,
+                      3.7136331329853207,
+                      3.8518752190186443
+                    ],
+                    "ci_upper": [
+                      4.522208645092762,
+                      5.755912362086454,
+                      6.733296778809369,
+                      7.898551062309239,
+                      9.567048866288149,
+                      10.874602194403408
+                    ],
+                    "ci_samples": 999
+                  }
+                ]
+              }
+            ],
+            "empirical": {
+              "values_sorted": [
+                4.9079,
+                3.5627,
+                3.3241,
+                2.8315
+              ],
+              "exceedance_prob": [
+                0.2,
+                0.4,
+                0.6,
+                0.8
+              ],
+              "return_periods": [
+                5.0,
+                2.5,
+                1.6666666666666667,
+                1.25
+              ]
+            },
+            "incomplete_years": null,
+            "fit_method": "l_moments",
+            "source": "values"
+          }
+        },
+        "notices": [
+          {
+            "level": "warning",
+            "code": "small_sample",
+            "details": {
+              "years": 4,
+              "minimum": 10
+            }
+          },
+          {
+            "level": "warning",
+            "code": "ks_test_approximate"
+          }
+        ]
+      },
+      "sha256": "5792490fbccc14655b8ab5e320e767277323f80230dfe400ec038a2d2d14b19c"
+    },
+    {
+      "name": "years-left-out",
+      "options": {
+        "times": [
+          "2019-06-01T00:00:00Z",
+          "2019-06-01T01:00:00Z",
+          "2019-06-01T02:00:00Z",
+          "2020-06-01T00:00:00Z",
+          "2020-06-01T01:00:00Z",
+          "2020-06-01T02:00:00Z",
+          "2021-06-01T00:00:00Z",
+          "2021-06-01T01:00:00Z",
+          "2021-06-01T02:00:00Z",
+          "2022-06-01T00:00:00Z",
+          "2022-06-01T01:00:00Z"
+        ],
+        "heights": [
+          2.1,
+          3.4,
+          2.2,
+          2.8,
+          2.6,
+          4.1,
+          3.0,
+          2.5,
+          3.6,
+          3.9,
+          1.7
+        ],
+        "min_coverage": 0.0003,
+        "distribution": "log_normal"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "oceanolog-wave-return-values/1",
+          "station": null,
+          "dataset": null,
+          "first_time": "2019-06-01T00:00:00Z",
+          "last_time": "2022-06-01T01:00:00Z",
+          "min_coverage": 0.0003,
+          "years": [
+            {
+              "year": 2019,
+              "hm0_m": 3.4,
+              "time": "2019-06-01T01:00:00Z",
+              "hours_with_value": 3,
+              "hours": 8760,
+              "coverage": 0.00034246575342465754,
+              "kept": true
+            },
+            {
+              "year": 2020,
+              "hm0_m": 4.1,
+              "time": "2020-06-01T02:00:00Z",
+              "hours_with_value": 3,
+              "hours": 8784,
+              "coverage": 0.00034153005464480874,
+              "kept": true
+            },
+            {
+              "year": 2021,
+              "hm0_m": 3.6,
+              "time": "2021-06-01T02:00:00Z",
+              "hours_with_value": 3,
+              "hours": 8760,
+              "coverage": 0.00034246575342465754,
+              "kept": true
+            },
+            {
+              "year": 2022,
+              "hm0_m": 3.9,
+              "time": "2022-06-01T00:00:00Z",
+              "hours_with_value": 2,
+              "hours": 8760,
+              "coverage": 0.00022831050228310502,
+              "kept": false
+            }
+          ],
+          "return_periods_years": [
+            2.0,
+            5.0,
+            10.0,
+            20.0,
+            50.0,
+            100.0
+          ],
+          "best_distribution": "log_normal",
+          "return_values_m": [
+            3.6769102655053616,
+            4.039998512338238,
+            4.2438439437842055,
+            4.419914743804839,
+            4.626834438975227,
+            4.77013613350947
+          ],
+          "frequency": {
+            "n_years": 3,
+            "annual_maxima": [
+              3.4,
+              4.1,
+              3.6
+            ],
+            "hydrological_years": null,
+            "best_distribution": "log_normal",
+            "distributions": [
+              {
+                "distribution_name": "log_normal",
+                "fit_method": "l_moments",
+                "parameters": {
+                  "shape": 0.11189300154307953,
+                  "loc": 0.0,
+                  "scale": 3.6769102655053616
+                },
+                "return_periods": [
+                  2.0,
+                  5.0,
+                  10.0,
+                  20.0,
+                  50.0,
+                  100.0
+                ],
+                "quantiles": [
+                  3.6769102655053616,
+                  4.039998512338238,
+                  4.2438439437842055,
+                  4.419914743804839,
+                  4.626834438975227,
+                  4.77013613350947
+                ],
+                "densities": [
+                  0.9696703377163031,
+                  0.6193196143943174,
+                  0.36958187417559535,
+                  0.20854124079174924,
+                  0.09352359259839632,
+                  0.04993423770939937
+                ],
+                "exceedance_probabilities": [
+                  0.5,
+                  0.2,
+                  0.1,
+                  0.05,
+                  0.02,
+                  0.01
+                ],
+                "ks_statistic": 0.24204105740620369,
+                "ks_p_value": 0.9794452271630434,
+                "ks_valid": false,
+                "ad_statistic": 0.24490166742333663,
+                "ad_critical_values": {
+                  "15%": 0.3925249434099746,
+                  "10%": 0.41787726797170793,
+                  "5%": 0.4522704304916802,
+                  "2.5%": 0.46593952032592456,
+                  "1%": 0.48160747022413003
+                },
+                "aic": 5.676559246310596,
+                "intervals": [
+                  {
+                    "confidence_level": 0.95,
+                    "ci_method": "parametric_bootstrap",
+                    "ci_lower": [
+                      3.2078117134277764,
+                      3.461485961100918,
+                      3.561177286132174,
+                      3.625273242197335,
+                      3.6821347625733267,
+                      3.7194284282939685
+                    ],
+                    "ci_upper": [
+                      4.143290369708638,
+                      4.668370314500448,
+                      5.14596103687752,
+                      5.632935525217905,
+                      6.241319401190699,
+                      6.6539376464423965
+                    ],
+                    "ci_samples": 999
+                  }
+                ]
+              }
+            ],
+            "empirical": {
+              "values_sorted": [
+                4.1,
+                3.6,
+                3.4
+              ],
+              "exceedance_prob": [
+                0.25,
+                0.5,
+                0.75
+              ],
+              "return_periods": [
+                4.0,
+                2.0,
+                1.3333333333333333
+              ]
+            },
+            "incomplete_years": null,
+            "fit_method": "l_moments",
+            "source": "values"
+          }
+        },
+        "notices": [
+          {
+            "level": "info",
+            "code": "years_left_out",
+            "details": {
+              "count": 1,
+              "min_coverage": 0.0003,
+              "years": [
+                2022
+              ]
+            }
+          },
+          {
+            "level": "warning",
+            "code": "small_sample",
+            "details": {
+              "years": 3,
+              "minimum": 10
+            }
+          },
+          {
+            "level": "warning",
+            "code": "ks_test_approximate"
+          }
+        ]
+      },
+      "sha256": "3e4c54e6341821e13164c8fba4ce00d3434474ef7800da9ab8b76d9e6ecc0ca6"
+    },
+    {
+      "name": "error-too-few-years",
+      "options": {
+        "series_file": "tests/fixtures/wave_fino2.csv",
+        "min_coverage": 0.0
+      },
+      "canonical": {
+        "error": {
+          "code": "calculation_error",
+          "details": {
+            "count": 1,
+            "minimum": 3,
+            "years_left_out": []
+          }
+        }
+      },
+      "sha256": "69abd221417929a882fff6d0dd76af4220234805b9e7faeafd0fafc669b81366"
+    },
+    {
+      "name": "error-return-period",
+      "options": {
+        "times": [
+          "2023-10-20T17:00:00Z"
+        ],
+        "heights": [
+          4.9079
+        ],
+        "return_periods": [
+          1.0
+        ]
+      },
+      "canonical": {
+        "error": {
+          "code": "validation_error",
+          "details": {
+            "option": "return_periods",
+            "reason": "exclusive_minimum",
+            "index": 0,
+            "exclusive_minimum": 1,
+            "value": 1.0
+          }
+        }
+      },
+      "sha256": "4892ec1cc8f202164489d829e0098f751cf616bb9f98438c75ac3219590126a4"
+    }
+  ]
+}

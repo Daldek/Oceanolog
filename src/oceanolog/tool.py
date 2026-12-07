@@ -44,6 +44,7 @@ TOOL: Final = Tool(
         "oceanolog.catalog.seawater",
         "oceanolog.catalog.profile",
         "oceanolog.catalog.current",
+        "oceanolog.catalog.wave",
         CONFIG_GROUP,
         META_GROUP,
     ),

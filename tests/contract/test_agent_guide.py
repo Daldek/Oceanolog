@@ -28,6 +28,8 @@ GUIDES = {"AGENTS.md": "agents", "llms.txt": "llms"}
 # The example paths of the flows and the fixtures that stand for them.
 EXAMPLE_FILES: dict[str, Path] = {
     "/data/oceanolog/darss-profiles.json": FIXTURES / "profile_darss.json",
+    "/data/oceanolog/drogden-currents.json": FIXTURES / "current_drogden.json",
+    "/data/oceanolog/fino2-waves.csv": FIXTURES / "wave_fino2.csv",
 }
 
 

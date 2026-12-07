@@ -1,0 +1,543 @@
+{
+  "command": "wave storms",
+  "computation_version": 1,
+  "cases": [
+    {
+      "name": "example-1",
+      "options": {
+        "series_file": "tests/fixtures/wave_fino2.csv"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "oceanolog-wave-storms/1",
+          "station": null,
+          "dataset": null,
+          "first_time": "2023-05-01T00:00:00Z",
+          "last_time": "2023-05-10T23:00:00Z",
+          "threshold_m": 1.438960625,
+          "threshold_rule": "boccotti",
+          "mean_hm0_m": 0.9593070833333334,
+          "min_duration_h": 1,
+          "max_gap_h": 12,
+          "periods": "year",
+          "hours": 240,
+          "hours_with_value": 240,
+          "hours_above": 47,
+          "storms": [
+            {
+              "start": "2023-05-04T23:00:00Z",
+              "end": "2023-05-06T22:00:00Z",
+              "duration_h": 47,
+              "hours_above": 47,
+              "missing_hours": 0,
+              "peak_hm0_m": 3.5253,
+              "peak_time": "2023-05-05T21:00:00Z",
+              "mean_hm0_m": 2.498595744680851,
+              "max_hmax_m": 5.4835,
+              "mean_direction_deg": 98.23221553368704,
+              "direction_steadiness": 0.9951744771518314,
+              "open_start": false,
+              "open_end": false
+            }
+          ],
+          "summary": [
+            {
+              "period": {
+                "kind": "year",
+                "label": "2023",
+                "year": 2023,
+                "season": null,
+                "month": null
+              },
+              "storms": 1,
+              "storm_hours": 47,
+              "hours_above": 47,
+              "hours_with_value": 240,
+              "hours": 240
+            }
+          ]
+        },
+        "notices": []
+      },
+      "sha256": "6f818edb740663fa2b325a440706d7ad54f14b42647e4ac4ab50ef96c2ecc389"
+    },
+    {
+      "name": "example-2",
+      "options": {
+        "series_file": "tests/fixtures/wave_fino2.csv",
+        "threshold": 2.0,
+        "min_duration": 3,
+        "max_gap": 0,
+        "periods": "record"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "oceanolog-wave-storms/1",
+          "station": null,
+          "dataset": null,
+          "first_time": "2023-05-01T00:00:00Z",
+          "last_time": "2023-05-10T23:00:00Z",
+          "threshold_m": 2.0,
+          "threshold_rule": "given",
+          "mean_hm0_m": 0.9593070833333334,
+          "min_duration_h": 3,
+          "max_gap_h": 0,
+          "periods": "record",
+          "hours": 240,
+          "hours_with_value": 240,
+          "hours_above": 36,
+          "storms": [
+            {
+              "start": "2023-05-05T02:00:00Z",
+              "end": "2023-05-06T09:00:00Z",
+              "duration_h": 31,
+              "hours_above": 31,
+              "missing_hours": 0,
+              "peak_hm0_m": 3.5253,
+              "peak_time": "2023-05-05T21:00:00Z",
+              "mean_hm0_m": 2.8034193548387085,
+              "max_hmax_m": 5.4835,
+              "mean_direction_deg": 100.33121976136263,
+              "direction_steadiness": 0.9983865274213797,
+              "open_start": false,
+              "open_end": false
+            },
+            {
+              "start": "2023-05-06T14:00:00Z",
+              "end": "2023-05-06T18:00:00Z",
+              "duration_h": 4,
+              "hours_above": 4,
+              "missing_hours": 0,
+              "peak_hm0_m": 2.1871,
+              "peak_time": "2023-05-06T17:00:00Z",
+              "mean_hm0_m": 2.1072249999999997,
+              "max_hmax_m": 3.7305,
+              "mean_direction_deg": 92.41324041140128,
+              "direction_steadiness": 0.9971906380009811,
+              "open_start": false,
+              "open_end": false
+            }
+          ],
+          "summary": [
+            {
+              "period": {
+                "kind": "record",
+                "label": "record",
+                "year": null,
+                "season": null,
+                "month": null
+              },
+              "storms": 2,
+              "storm_hours": 35,
+              "hours_above": 36,
+              "hours_with_value": 240,
+              "hours": 240
+            }
+          ]
+        },
+        "notices": []
+      },
+      "sha256": "62ddf23faadaf6ce3eef3436c7ab99082d67f26c0103beb02729f0f597765990"
+    },
+    {
+      "name": "example-3",
+      "options": {
+        "times": [
+          "2023-05-05T18:00:00Z",
+          "2023-05-05T19:00:00Z",
+          "2023-05-05T20:00:00Z",
+          "2023-05-05T21:00:00Z"
+        ],
+        "heights": [
+          3.061,
+          3.2235,
+          3.4755,
+          3.5253
+        ],
+        "directions": [
+          100.26,
+          97.94,
+          98.81,
+          104.76
+        ],
+        "threshold": 3.2
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "oceanolog-wave-storms/1",
+          "station": null,
+          "dataset": null,
+          "first_time": "2023-05-05T18:00:00Z",
+          "last_time": "2023-05-05T21:00:00Z",
+          "threshold_m": 3.2,
+          "threshold_rule": "given",
+          "mean_hm0_m": 3.321325,
+          "min_duration_h": 1,
+          "max_gap_h": 12,
+          "periods": "year",
+          "hours": 4,
+          "hours_with_value": 4,
+          "hours_above": 3,
+          "storms": [
+            {
+              "start": "2023-05-05T19:00:00Z",
+              "end": "2023-05-05T22:00:00Z",
+              "duration_h": 3,
+              "hours_above": 3,
+              "missing_hours": 0,
+              "peak_hm0_m": 3.5253,
+              "peak_time": "2023-05-05T21:00:00Z",
+              "mean_hm0_m": 3.4080999999999997,
+              "max_hmax_m": null,
+              "mean_direction_deg": 100.50239430956802,
+              "direction_steadiness": 0.9986014188238135,
+              "open_start": false,
+              "open_end": true
+            }
+          ],
+          "summary": [
+            {
+              "period": {
+                "kind": "year",
+                "label": "2023",
+                "year": 2023,
+                "season": null,
+                "month": null
+              },
+              "storms": 1,
+              "storm_hours": 3,
+              "hours_above": 3,
+              "hours_with_value": 4,
+              "hours": 4
+            }
+          ]
+        },
+        "notices": [
+          {
+            "level": "info",
+            "code": "quantity_absent",
+            "details": {
+              "variable": "max_heights"
+            }
+          }
+        ]
+      },
+      "sha256": "efe744b36431e9da4b4894bc1faa97e84baba61489f1a05c46d6a2a81d3c93f5"
+    },
+    {
+      "name": "threshold-duration-gap-by-month",
+      "options": {
+        "series_file": "tests/fixtures/wave_fino2.csv",
+        "threshold": 1.0,
+        "min_duration": 6,
+        "max_gap": 2,
+        "periods": "year_month"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "oceanolog-wave-storms/1",
+          "station": null,
+          "dataset": null,
+          "first_time": "2023-05-01T00:00:00Z",
+          "last_time": "2023-05-10T23:00:00Z",
+          "threshold_m": 1.0,
+          "threshold_rule": "given",
+          "mean_hm0_m": 0.9593070833333334,
+          "min_duration_h": 6,
+          "max_gap_h": 2,
+          "periods": "year_month",
+          "hours": 240,
+          "hours_with_value": 240,
+          "hours_above": 75,
+          "storms": [
+            {
+              "start": "2023-05-04T20:00:00Z",
+              "end": "2023-05-07T05:00:00Z",
+              "duration_h": 57,
+              "hours_above": 57,
+              "missing_hours": 0,
+              "peak_hm0_m": 3.5253,
+              "peak_time": "2023-05-05T21:00:00Z",
+              "mean_hm0_m": 2.2736368421052635,
+              "max_hmax_m": 5.4835,
+              "mean_direction_deg": 96.20986380255553,
+              "direction_steadiness": 0.9904064034591282,
+              "open_start": false,
+              "open_end": false
+            },
+            {
+              "start": "2023-05-10T03:00:00Z",
+              "end": "2023-05-10T16:00:00Z",
+              "duration_h": 13,
+              "hours_above": 13,
+              "missing_hours": 0,
+              "peak_hm0_m": 1.2463,
+              "peak_time": "2023-05-10T11:00:00Z",
+              "mean_hm0_m": 1.1619692307692309,
+              "max_hmax_m": 2.1225,
+              "mean_direction_deg": 121.42990062140552,
+              "direction_steadiness": 0.9826479384009507,
+              "open_start": false,
+              "open_end": false
+            }
+          ],
+          "summary": [
+            {
+              "period": {
+                "kind": "year_month",
+                "label": "2023-05",
+                "year": 2023,
+                "season": null,
+                "month": 5
+              },
+              "storms": 2,
+              "storm_hours": 70,
+              "hours_above": 75,
+              "hours_with_value": 240,
+              "hours": 240
+            }
+          ]
+        },
+        "notices": []
+      },
+      "sha256": "327428fa43e4835798d6ef1e3a8f9f17415d3b46b2136aa84f6c0d93b8bc25e2"
+    },
+    {
+      "name": "boccotti-by-season",
+      "options": {
+        "series_file": "tests/fixtures/wave_fino2.csv",
+        "periods": "season"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "oceanolog-wave-storms/1",
+          "station": null,
+          "dataset": null,
+          "first_time": "2023-05-01T00:00:00Z",
+          "last_time": "2023-05-10T23:00:00Z",
+          "threshold_m": 1.438960625,
+          "threshold_rule": "boccotti",
+          "mean_hm0_m": 0.9593070833333334,
+          "min_duration_h": 1,
+          "max_gap_h": 12,
+          "periods": "season",
+          "hours": 240,
+          "hours_with_value": 240,
+          "hours_above": 47,
+          "storms": [
+            {
+              "start": "2023-05-04T23:00:00Z",
+              "end": "2023-05-06T22:00:00Z",
+              "duration_h": 47,
+              "hours_above": 47,
+              "missing_hours": 0,
+              "peak_hm0_m": 3.5253,
+              "peak_time": "2023-05-05T21:00:00Z",
+              "mean_hm0_m": 2.498595744680851,
+              "max_hmax_m": 5.4835,
+              "mean_direction_deg": 98.23221553368704,
+              "direction_steadiness": 0.9951744771518314,
+              "open_start": false,
+              "open_end": false
+            }
+          ],
+          "summary": [
+            {
+              "period": {
+                "kind": "season",
+                "label": "MAM",
+                "year": null,
+                "season": "MAM",
+                "month": null
+              },
+              "storms": 1,
+              "storm_hours": 47,
+              "hours_above": 47,
+              "hours_with_value": 240,
+              "hours": 240
+            }
+          ]
+        },
+        "notices": []
+      },
+      "sha256": "145dc0c48ab72c2fef9d3b037d3f5605ee76935029854f25c0dbfd0040a7e51b"
+    },
+    {
+      "name": "no-storm",
+      "options": {
+        "series_file": "tests/fixtures/wave_fino2.csv",
+        "threshold": 5.0
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "oceanolog-wave-storms/1",
+          "station": null,
+          "dataset": null,
+          "first_time": "2023-05-01T00:00:00Z",
+          "last_time": "2023-05-10T23:00:00Z",
+          "threshold_m": 5.0,
+          "threshold_rule": "given",
+          "mean_hm0_m": 0.9593070833333334,
+          "min_duration_h": 1,
+          "max_gap_h": 12,
+          "periods": "year",
+          "hours": 240,
+          "hours_with_value": 240,
+          "hours_above": 0,
+          "storms": [],
+          "summary": [
+            {
+              "period": {
+                "kind": "year",
+                "label": "2023",
+                "year": 2023,
+                "season": null,
+                "month": null
+              },
+              "storms": 0,
+              "storm_hours": 0,
+              "hours_above": 0,
+              "hours_with_value": 240,
+              "hours": 240
+            }
+          ]
+        },
+        "notices": []
+      },
+      "sha256": "fd06aa813101ada10d3a2859091f6dca6cbaf2381a78584ac2476049d7d2ee51"
+    },
+    {
+      "name": "inline-gap-bridged",
+      "options": {
+        "times": [
+          "2023-05-01T00:00:00Z",
+          "2023-05-01T01:00:00Z",
+          "2023-05-01T02:00:00Z",
+          "2023-05-01T03:00:00Z",
+          "2023-05-01T05:00:00Z"
+        ],
+        "heights": [
+          2.1,
+          0.8,
+          2.4,
+          0.5,
+          2.2
+        ],
+        "max_heights": [
+          3.3,
+          1.4,
+          3.9,
+          0.9,
+          3.6
+        ],
+        "threshold": 2.0,
+        "max_gap": 1
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "oceanolog-wave-storms/1",
+          "station": null,
+          "dataset": null,
+          "first_time": "2023-05-01T00:00:00Z",
+          "last_time": "2023-05-01T05:00:00Z",
+          "threshold_m": 2.0,
+          "threshold_rule": "given",
+          "mean_hm0_m": 1.6,
+          "min_duration_h": 1,
+          "max_gap_h": 1,
+          "periods": "year",
+          "hours": 6,
+          "hours_with_value": 5,
+          "hours_above": 3,
+          "storms": [
+            {
+              "start": "2023-05-01T00:00:00Z",
+              "end": "2023-05-01T03:00:00Z",
+              "duration_h": 3,
+              "hours_above": 2,
+              "missing_hours": 0,
+              "peak_hm0_m": 2.4,
+              "peak_time": "2023-05-01T02:00:00Z",
+              "mean_hm0_m": 1.7666666666666668,
+              "max_hmax_m": 3.9,
+              "mean_direction_deg": null,
+              "direction_steadiness": null,
+              "open_start": true,
+              "open_end": false
+            },
+            {
+              "start": "2023-05-01T05:00:00Z",
+              "end": "2023-05-01T06:00:00Z",
+              "duration_h": 1,
+              "hours_above": 1,
+              "missing_hours": 0,
+              "peak_hm0_m": 2.2,
+              "peak_time": "2023-05-01T05:00:00Z",
+              "mean_hm0_m": 2.2,
+              "max_hmax_m": 3.6,
+              "mean_direction_deg": null,
+              "direction_steadiness": null,
+              "open_start": true,
+              "open_end": true
+            }
+          ],
+          "summary": [
+            {
+              "period": {
+                "kind": "year",
+                "label": "2023",
+                "year": 2023,
+                "season": null,
+                "month": null
+              },
+              "storms": 2,
+              "storm_hours": 4,
+              "hours_above": 3,
+              "hours_with_value": 5,
+              "hours": 6
+            }
+          ]
+        },
+        "notices": [
+          {
+            "level": "info",
+            "code": "quantity_absent",
+            "details": {
+              "variable": "directions"
+            }
+          }
+        ]
+      },
+      "sha256": "63652045b097ae4f024535caaf137d541de76c1289b882b9703fef2300da319b"
+    },
+    {
+      "name": "error-not-applicable",
+      "options": {
+        "times": [
+          "2023-05-01T00:00:00Z"
+        ],
+        "heights": [
+          0.5
+        ],
+        "height_column": "Hs"
+      },
+      "canonical": {
+        "error": {
+          "code": "validation_error",
+          "details": {
+            "option": "height_column",
+            "reason": "not_applicable"
+          }
+        }
+      },
+      "sha256": "911e72f561e3094336c0f166be4cfd6065c33fa75562991d37050d9cb2f11031"
+    }
+  ]
+}

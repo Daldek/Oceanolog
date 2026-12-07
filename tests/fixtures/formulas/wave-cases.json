@@ -1,0 +1,54 @@
+[
+  {
+    "formula": "wave_power",
+    "case_id": "epri-2011-eq-a7-coefficient",
+    "source": {
+      "citation": "EPRI (2011). Mapping and Assessment of the United States Ocean Wave Energy Resource. Technical report 1024637, Electric Power Research Institute, Palo Alto, CA",
+      "locator": "Appendix A, eq. A-7: in deep water P0 = rho g^2 Te Hm0^2 / (64 pi) = 490 Te (Hm0)^2 for a seawater density of 1025 kg/m3 and an acceleration due to gravity of 9.8067 m/s2",
+      "url": "https://www1.eere.energy.gov/water/pdfs/mappingandassessment.pdf",
+      "access": "open"
+    },
+    "inputs": {
+      "hm0_m": [1.0],
+      "te_s": [1.0],
+      "density_kg_per_m3": 1025.0
+    },
+    "expected": {
+      "power_kw_per_m": [0.49]
+    },
+    "printed_precision": {
+      "power_kw_per_m": 0.001
+    },
+    "conventions": [
+      "the printed coefficient 490 W/m is the power of a sea state of Hm0 = 1 m and Te = 1 s, in kW/m 0.490 to the watt",
+      "EPRI rounds g to 9.8067 m/s2; the formula takes the standard 9.80665 m/s2, which moves the coefficient by 1e-5 of it, well inside the printed watt"
+    ],
+    "status": "single_source"
+  },
+  {
+    "formula": "wave_power",
+    "case_id": "wmo-702-sect-1-3-8-coefficient",
+    "source": {
+      "citation": "WMO (1998). Guide to Wave Analysis and Forecasting, second edition, WMO-No. 702. World Meteorological Organization, Geneva",
+      "locator": "sect. 1.3.8 (wave parameters derived from the spectrum), after eqs. 1.24 and 1.25: Tm-10 = m-1 / m0, the energy wave period, so called for its role in computing wave power J in wave energy studies, J = 0.49 Hm0^2 Tm-10 in kW/m of wave front",
+      "url": "https://www.jodc.go.jp/jodcweb/info/ioc_doc/JCOMM_Other/WMO702.pdf",
+      "access": "open"
+    },
+    "inputs": {
+      "hm0_m": [1.0],
+      "te_s": [1.0],
+      "density_kg_per_m3": 1025.0
+    },
+    "expected": {
+      "power_kw_per_m": [0.49]
+    },
+    "printed_precision": {
+      "power_kw_per_m": 0.01
+    },
+    "conventions": [
+      "the printed coefficient 0.49 kW/m is the power of a sea state of Hm0 = 1 m and Tm-10 = 1 s",
+      "WMO names no density; 0.49 is the deep-water coefficient of sea water of 1025 kg/m3 (EPRI 2011, eq. A-7)"
+    ],
+    "status": "single_source"
+  }
+]

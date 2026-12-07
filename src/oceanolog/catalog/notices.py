@@ -60,6 +60,28 @@ _CURRENT: Final[tuple[NoticeSpec, ...]] = (
     ),
 )
 
+_WAVE: Final[tuple[NoticeSpec, ...]] = (
+    NoticeSpec(
+        "quantity_absent",
+        "info",
+        "The input has no {variable}: the results that need it are empty",
+        ("variable",),
+    ),
+    NoticeSpec(
+        "period_without_waves",
+        "warning",
+        "The period {period} has no hour with {quantities}: it is left out",
+        ("period", "quantities"),
+    ),
+    NoticeSpec(
+        "years_left_out",
+        "info",
+        "{count} year(s) with Hm0 on fewer than {min_coverage} of their hours were "
+        "left out of the frequency analysis: {years}",
+        ("count", "min_coverage", "years"),
+    ),
+)
+
 _STATYSTYK: Final[tuple[NoticeSpec, ...]] = tuple(
     STATYSTYK_NOTICES[code]
     for code in (
@@ -77,7 +99,7 @@ _STATYSTYK: Final[tuple[NoticeSpec, ...]] = tuple(
 once here for every group that calls it."""
 
 NOTICES: Final[NoticeRegistry] = FRAMEWORK_NOTICES.extended(
-    (*_INPUTS, *_PROFILE, *_CURRENT, *_STATYSTYK)
+    (*_INPUTS, *_PROFILE, *_CURRENT, *_WAVE, *_STATYSTYK)
 )
 """Every notice code of Oceanolog and its spec (read-only), the framework's first."""
 

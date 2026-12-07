@@ -1,0 +1,183 @@
+schema = "nogat-formula-card/1"
+name = "wave_power"
+title = "Wave power per metre of crest of a sea state in deep water"
+function = "oceanolog.waves.wave_power"
+family = "empirical"
+formula_version = 1
+status = "referenced"
+equation = "P = rho g^2 Hm0^2 Te / (64 pi) / 1000 [kW/m], the energy flux E c_g of linear waves in deep water with E = rho g Hm0^2 / 16 and c_g = g Te / (4 pi)"
+latex = "P = \\frac{\\rho g^2 H_{m0}^2 T_e}{64 \\pi} \\cdot 10^{-3}"
+validation = "none: a deduction of linear wave theory for deep water; the sources apply it to measured and modelled sea states, they do not test it against measured power"
+conventions = ["Hm0 = 4 sqrt(m0) and Te = m-1 / m0 of the variance density spectrum (Holthuijsen 2007, eq. 4.2.24; EPRI 2011, eq. A-5): the energy period, never Tm01 = m0 / m1, which is shorter for every spectrum (the energy-weighted harmonic mean of the frequencies is at most their arithmetic mean)", "the power of all directions together per metre of crest, in kW/m: the flux in W/m divided by 1000", "g is the standard acceleration of gravity g_n, as EPRI (2011) takes it; the local gravity at 55 N (9.815 m/s2) would give about 0.2 % more", "the density of the sea water is an input: 1025 kg/m3 of the open ocean in EPRI (2011) and Cahill and Lewis (2014), about 1005 kg/m3 in the Baltic Proper (TEOS-10)"]
+assumptions = ["deep water: the depth exceeds half the wavelength of the energy period (EPRI 2011, eq. A-7); in shallower water the group velocity depends on the depth (eq. A-6) and the formula is an approximation", "linear waves without a current; the sea state's spectrum is represented by its Hm0 and Te"]
+notices = []
+reference_cases = ["tests/fixtures/formulas/wave-cases.json"]
+no_traps_reason = "a product of powers of inputs that are not negative: no difference in a denominator, no root or logarithm at a bound (Hm0 = 0 gives 0, limit calm_sea), no exponential"
+traps = []
+tables = []
+
+[properties]
+units = "unit_specific"
+scalings = []
+conservation = []
+symmetries = []
+
+[properties.monotonic]
+hm0_m = 1
+te_s = 1
+density_kg_per_m3 = 1
+
+[[properties.limits]]
+name = "calm_sea"
+text = "a sea without waves carries no power"
+
+[[properties.limits]]
+name = "powers_of_two"
+text = "the power grows with the square of Hm0 and linearly with Te"
+
+[[properties.limits]]
+name = "bretschneider_flux"
+text = "the flux integrated over a Bretschneider spectrum (EPRI's eq. A-6 in deep water) equals the formula at its Hm0 and Te"
+
+[[sources]]
+citation = "Holthuijsen, L. H. (2007). Waves in Oceanic and Coastal Waters. Cambridge University Press, Cambridge"
+access = "open"
+locator = "eq. 4.2.24: Hm0 = 4 sqrt(m0); eq. 4.2.4: T0 = Tm02 = sqrt(m0 / m2); eq. 4.2.6: Tm01 = m0 / m1; sect. 5.5.2, eq. 5.5.13: the energy transport per unit time per unit crest length P = E c_g, with E = rho g a^2 / 2 (eq. 5.5.5) and c_g = n c, n = 1/2 in deep water (eqs. 5.4.31 and 5.4.32)"
+url = "https://doi.org/10.1017/CBO9780511618536"
+
+[[sources]]
+citation = "EPRI (2011). Mapping and Assessment of the United States Ocean Wave Energy Resource. Technical report 1024637, Electric Power Research Institute, Palo Alto, CA"
+access = "open"
+locator = "Appendix A: eq. A-5, Te = m-1 / m0; eq. A-6, P = rho g integral of c_G(f, d) S(f) df; eq. A-7, in deep water (a depth over half a wavelength) P0 = rho g^2 m-1 / (4 pi) = rho g^2 Te Hm0^2 / (64 pi) = 490 Te Hm0^2 W/m for a seawater density of 1025 kg/m3 and g = 9.8067 m/s2"
+url = "https://www1.eere.energy.gov/water/pdfs/mappingandassessment.pdf"
+
+[[sources]]
+citation = "Cahill, B. and Lewis, T. (2014). Wave period ratios and the calculation of wave power. Proceedings of the 2nd Marine Energy Technology Symposium (METS2014), Seattle, WA"
+access = "open"
+locator = "eq. 1: P = 0.49 Hm0^2 TE [kW/m] in deep water; eqs. 3 to 7: TE = 1.206 T02 for the Bretschneider spectrum; Table 1: TE / T02 = 1.22 to 1.12 for the JONSWAP spectrum with gamma 1 to 10, 1.18 for gamma 3.3; Tables 2 to 5: measured annual mean ratios 1.205 to 1.378; Figure 2: single sea states up to 1.76"
+url = "https://vtechworks.lib.vt.edu/items/512d7cab-6bc9-4409-aa27-7ad93837efec"
+
+[[variables]]
+name = "hm0_m"
+symbol = "H_{m0}"
+unit = "m"
+kind = "real_array"
+description = "Spectral significant wave height of each sea state, 4 sqrt(m0) (CMEMS's VHM0)."
+applicability = "unstated"
+gaps_allowed = false
+dims = 1
+min_length = 1
+
+[variables.physical]
+low = 0.0
+low_inclusive = true
+test_high = 30.0
+test_reason = "the highest significant wave height a buoy has measured on Earth is about 19 m (WMO's record, the North Atlantic, February 2013): 30 m leaves room"
+
+[variables.typical]
+low = 0.0
+low_inclusive = true
+high = 8.2
+high_inclusive = true
+
+[variables.typical.source]
+citation = "Finnish Meteorological Institute. Wave height records in the Baltic Sea"
+access = "open"
+locator = "the highest significant wave height measured in the Baltic Sea: 8.2 m in the northern Baltic Proper on 22 December 2004 (storm Rafael); the highest modelled one 9.5 m"
+url = "https://en.ilmatieteenlaitos.fi/wave-height-records-in-the-baltic-sea"
+
+[[variables]]
+name = "te_s"
+symbol = "T_e"
+unit = "s"
+kind = "real_array"
+description = "Energy period of each sea state, m-1 / m0 (CMEMS's VTM10), one per height."
+applicability = "unstated"
+gaps_allowed = false
+dims = 1
+min_length = 1
+
+[variables.physical]
+low = 0.0
+low_inclusive = false
+test_high = 30.0
+test_reason = "the longest swell periods buoys report are about 25 s: 30 s leaves room"
+
+[variables.typical]
+low = 1.0
+low_inclusive = true
+high = 13.0
+high_inclusive = true
+
+[variables.typical.source]
+citation = "Björkqvist, J.-V. et al. (2017). Brief communication: Characteristic properties of extreme wave events observed in the northern Baltic Proper, Baltic Sea. Natural Hazards and Earth System Sciences 17, 1653-1658"
+access = "open"
+locator = "Table 1: the largest peak periods of the five severest storms measured in the northern Baltic Proper (1996-2017), 12.0 to 12.8 s; a sea's energy and mean periods lie below its peak period (Te / Tp = 0.85 for the Bretschneider spectrum, Cahill and Lewis 2014)"
+url = "https://doi.org/10.5194/nhess-17-1653-2017"
+
+[[variables]]
+name = "density_kg_per_m3"
+symbol = "\\rho"
+unit = "kg/m3"
+kind = "real"
+description = "Density of the sea water at the surface."
+applicability = "unstated"
+
+[variables.physical]
+low = 950.0
+low_inclusive = true
+high = 1250.0
+high_inclusive = true
+
+[variables.typical]
+low = 997.0
+low_inclusive = true
+high = 1028.0
+high_inclusive = true
+
+[variables.typical.source]
+citation = "IOC, SCOR and IAPSO (2010). The international thermodynamic equation of seawater - 2010 (TEOS-10). Intergovernmental Oceanographic Commission, Manuals and Guides No. 56, UNESCO"
+access = "open"
+locator = "the density of its equation of state at the sea surface (gsw.rho at 0 dbar): 997 kg/m3 for fresh water at 25 degC, 1028 kg/m3 for practical salinity 35 at its freezing point, 1005 kg/m3 for the Baltic Proper's surface water (practical salinity 7, 10 degC)"
+url = "https://www.teos-10.org/pubs/TEOS-10_Manual.pdf"
+
+[[constraints]]
+name = "same_length"
+class = "physical"
+text = "one energy period per height"
+
+[constraints.source]
+citation = "EPRI (2011). Mapping and Assessment of the United States Ocean Wave Energy Resource. Technical report 1024637, Electric Power Research Institute, Palo Alto, CA"
+access = "open"
+locator = "Appendix A: eq. A-5, Te = m-1 / m0; eq. A-6, P = rho g integral of c_G(f, d) S(f) df; eq. A-7, in deep water (a depth over half a wavelength) P0 = rho g^2 m-1 / (4 pi) = rho g^2 Te Hm0^2 / (64 pi) = 490 Te Hm0^2 W/m for a seawater density of 1025 kg/m3 and g = 9.8067 m/s2"
+url = "https://www1.eere.energy.gov/water/pdfs/mappingandassessment.pdf"
+
+[[constants]]
+name = "g"
+value = 9.80665
+unit = "m/s2"
+symbol = "g"
+
+[constants.source]
+citation = "NIST. The NIST Reference on Constants, Units, and Uncertainty: standard acceleration of gravity (an adopted value, 3rd CGPM 1901)"
+access = "open"
+locator = "g_n = 9.806 65 m s^-2, exact"
+url = "https://physics.nist.gov/cgi-bin/cuu/Value?gn"
+
+[[outputs]]
+name = "power_kw_per_m"
+unit = "kW/m"
+kind = "real_array"
+symbol = "P"
+description = "Wave power, the energy flux per metre of wave crest, of each sea state."
+gaps_allowed = false
+
+[outputs.physical]
+low = 0.0
+low_inclusive = true
+
+[[oracles]]
+kind = "algorithm"
+description = "the deep-water energy flux of EPRI's eq. A-6 integrated over Bretschneider spectra by scipy.integrate.quad (SciPy 1.18)"
+test = "tests/unit/test_formulas_waves.py (limit bretschneider_flux)"
+conventions = ["the spectrum S(f) = 5/16 Hm0^2 fp^4 f^-5 exp(-5/4 (fp/f)^4), whose m0 is Hm0^2 / 16; Te = m-1 / m0 of the same integrals"]
