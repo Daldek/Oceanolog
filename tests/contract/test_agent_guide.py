@@ -26,7 +26,9 @@ FIXTURES = REPOSITORY / "tests" / "fixtures"
 RAW = "https://raw.githubusercontent.com/Daldek/Oceanolog/main/"
 GUIDES = {"AGENTS.md": "agents", "llms.txt": "llms"}
 # The example paths of the flows and the fixtures that stand for them.
-EXAMPLE_FILES: dict[str, Path] = {}
+EXAMPLE_FILES: dict[str, Path] = {
+    "/data/oceanolog/darss-profiles.json": FIXTURES / "profile_darss.json",
+}
 
 
 @pytest.mark.parametrize(("name", "format"), GUIDES.items())

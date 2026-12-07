@@ -26,11 +26,15 @@ _EXAMPLE: Final[tuple[str, Mapping[str, object]]] = (
         "latitude": 54.7,
     },
 )
+_DARSS: Final = {"longitude": 12.7, "latitude": 54.7}
+"""The Darss Sill platform CMEMS-6600024 (Obserwator's catalog)."""
+_PROFILES: Final = "/data/oceanolog/darss-profiles.json"
 
 GUIDE: Final = Guide(
     templates=("oceanolog", "_data", "agents"),
     group_titles={
         "seawater": "TEOS-10 seawater properties",
+        "profile": "Monthly depth profiles and stratification",
         "config": "Effective settings",
         "commands": "The command catalog and this guide",
     },
@@ -82,6 +86,34 @@ GUIDE: Final = Guide(
                     "absolute salinity, conservative temperature and density of each "
                     "sample (`absolute_salinity_g_per_kg`, `sigma0_kg_per_m3`).",
                     *_EXAMPLE,
+                ),
+            ),
+        ),
+        Flow(
+            "Monthly depth profiles and the halocline of a platform",
+            "Obserwator reads a profile platform's hourly records by depth; its "
+            "position is in `obserwator stations`.",
+            (
+                Step(
+                    "Obserwator: the temperature and salinity of the Darss Sill.",
+                    external=(
+                        "obserwator profiles read --dataset xx.cmems.mooring_profiles "
+                        "--station CMEMS-6600024 --variables T,salinity --start "
+                        f"2014-11-01 --end 2015-01-31 --json > {_PROFILES}"
+                    ),
+                ),
+                Step(
+                    "per month and depth the hours, mean, median and percentiles of "
+                    "each quantity (`levels`, `sigma0_kg_per_m3`); the option output "
+                    "draws the mean profiles as SVG.",
+                    "profile monthly",
+                    {"profile_file": _PROFILES, **_DARSS},
+                ),
+                Step(
+                    "per month the `halocline`, `thermocline` and `pycnocline` of the "
+                    "mean profile and its `salinity_difference`.",
+                    "profile stratification",
+                    {"profile_file": _PROFILES, **_DARSS},
                 ),
             ),
         ),

@@ -33,6 +33,15 @@ _INPUTS: Final[tuple[NoticeSpec, ...]] = (
     ),
 )
 
+_PROFILE: Final[tuple[NoticeSpec, ...]] = (
+    NoticeSpec(
+        "variable_absent",
+        "info",
+        "The input has no value of {variable}: its statistics are empty and the "
+        "TEOS-10 properties, which need both temperature and salinity, are left out",
+        ("variable",),
+    ),
+)
 
 _STATYSTYK: Final[tuple[NoticeSpec, ...]] = tuple(
     STATYSTYK_NOTICES[code]
@@ -50,7 +59,9 @@ _STATYSTYK: Final[tuple[NoticeSpec, ...]] = tuple(
 (``statystyk.operations.series_frequency``), with Statystyk's own specs; registered
 once here for every group that calls it."""
 
-NOTICES: Final[NoticeRegistry] = FRAMEWORK_NOTICES.extended((*_INPUTS, *_STATYSTYK))
+NOTICES: Final[NoticeRegistry] = FRAMEWORK_NOTICES.extended(
+    (*_INPUTS, *_PROFILE, *_STATYSTYK)
+)
 """Every notice code of Oceanolog and its spec (read-only), the framework's first."""
 
 

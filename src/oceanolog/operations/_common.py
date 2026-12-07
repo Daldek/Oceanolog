@@ -11,11 +11,13 @@ the run under the drawing (:func:`footer_lines`).
 from __future__ import annotations
 
 import os
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+import numpy as np
+from numpy.typing import NDArray
 from szkarpawa import (
     OperationOutput,
     OutputPlan,
@@ -28,10 +30,13 @@ from szkarpawa.exceptions import InvalidParameterError, OutputError
 
 __all__ = [
     "Drawing",
+    "first_and_last",
     "footer_lines",
     "forbid_options",
+    "iso",
     "option_error",
     "plan_drawing",
+    "select_depths",
     "write_drawing",
 ]
 
@@ -97,6 +102,81 @@ def forbid_options(
                 f"Option {option!r} does not apply when {context}",
                 hint=hint,
             )
+
+
+def iso(time: np.datetime64) -> str:
+    """Return a time as ISO 8601 in UTC to the second (``2014-12-22T00:00:00Z``).
+
+    Parameters
+    ----------
+    time : numpy.datetime64
+        The time (UTC).
+
+    Returns
+    -------
+    str
+        The time with its ``Z``.
+    """
+    return f"{np.datetime64(time, 's')}Z"
+
+
+def first_and_last(times: NDArray[np.datetime64]) -> tuple[str, str]:
+    """Return the first and the last of some times (ISO 8601, UTC).
+
+    Parameters
+    ----------
+    times : ndarray of datetime64
+        At least one time, in any order.
+
+    Returns
+    -------
+    (str, str)
+        The earliest and the latest.
+    """
+    return iso(times.min()), iso(times.max())
+
+
+def select_depths(
+    depths: NDArray[np.float64], requested: Sequence[float], *, option: str
+) -> NDArray[np.bool_]:
+    """Return which records lie at the requested depths, each one in the data.
+
+    Parameters
+    ----------
+    depths : ndarray of float64
+        The depth of each record [m].
+    requested : sequence of float
+        The depths asked [m]; a depth matches to a nanometre, so a depth rounded by
+        ``depth_step`` matches the number written.
+    option : str
+        The option of the request, for an error.
+
+    Returns
+    -------
+    ndarray of bool
+        Per record whether its depth is one asked.
+
+    Raises
+    ------
+    InvalidParameterError
+        ``validation_error`` with reason ``depth_not_found`` naming the first depth
+        asked that no record has, and the depths there are.
+    """
+    available = np.unique(depths)
+    keep = np.zeros(depths.size, dtype=bool)
+    for depth in requested:
+        if not np.isclose(available, depth, rtol=0.0, atol=1e-9).any():
+            shown = ", ".join(f"{value:g}" for value in available)
+            raise option_error(
+                option,
+                "depth_not_found",
+                f"Option {option!r}: no record lies at {depth:g} m (depths: {shown})",
+                hint="Give depths the data has, after `depth_step`.",
+                value=float(depth),
+                available=[float(value) for value in available],
+            )
+        keep |= np.isclose(depths, depth, rtol=0.0, atol=1e-9)
+    return keep
 
 
 @dataclass(frozen=True)

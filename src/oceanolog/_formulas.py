@@ -19,7 +19,11 @@ from szkarpawa.nogat_formulas import Delegated
 
 __all__ = ["DELEGATED", "FORMULA_MODULES"]
 
-FORMULA_MODULES: Final[tuple[str, ...]] = ("oceanolog._periods",)
+FORMULA_MODULES: Final[tuple[str, ...]] = (
+    "oceanolog._periods",
+    "oceanolog._statistics",
+    "oceanolog.profiles",
+)
 """The modules whose ``SPECS`` (and ``TIER_B``) declare Oceanolog's formulas, in the
 order of ``docs/FORMULAS.md``."""
 
@@ -74,6 +78,20 @@ _TEOS10: Final[tuple[Delegated, ...]] = (
     ),
 )
 
-DELEGATED: Final[tuple[Delegated, ...]] = (*_TEOS10,)
+_PROFILES_TEST: Final = "tests/unit/test_profiles.py::"
+
+_STRATIFICATION: Final[tuple[Delegated, ...]] = (
+    Delegated(
+        name="teos10_buoyancy_frequency",
+        library="gsw.Nsquared (the squared buoyancy frequency N^2 of the layers "
+        "between neighbouring pressures, from absolute salinity and conservative "
+        "temperature)",
+        versions=_GSW_VERSIONS,
+        smoke_case=f"Nsquared of {_CHECK_VALUES}: n2 within n2_ca",
+        test=_PROFILES_TEST + "test_the_buoyancy_frequency_is_the_toolboxs",
+    ),
+)
+
+DELEGATED: Final[tuple[Delegated, ...]] = (*_TEOS10, *_STRATIFICATION)
 """The computations Oceanolog leaves to libraries, each pinned by a smoke test
 (CMP-1.2)."""

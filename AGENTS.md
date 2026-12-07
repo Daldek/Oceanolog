@@ -71,6 +71,9 @@ One line per command: name, `operation_id`, summary.
 
 ### seawater: TEOS-10 seawater properties
 - `seawater properties` (`oceanolog_seawater_properties`): TEOS-10 properties of seawater: absolute salinity, Θ, σ₀, density
+### profile: Monthly depth profiles and stratification
+- `profile monthly` (`oceanolog_profile_monthly`): Monthly depth profiles: temperature, salinity and TEOS-10 density
+- `profile stratification` (`oceanolog_profile_stratification`): Stratification per month: halocline, thermocline, N² maximum, contrast
 ### config: Effective settings
 - `config show` (`oceanolog_config_show`): Show the effective settings of the tool and the source of each.
 ### commands: The command catalog and this guide
@@ -86,6 +89,11 @@ CLI lines; in MCP call the tool `operation_id` with the same options as argument
 ### 1. TEOS-10 properties of samples at the Darss Sill
 Practical salinity and temperature at two depths of a platform give its absolute salinity and densities.
 1. `oceanolog seawater properties --practical-salinity 8.2,17.5 --temperature 4.1,7 --depth 2,19 --longitude 12.7 --latitude 54.7` - absolute salinity, conservative temperature and density of each sample (`absolute_salinity_g_per_kg`, `sigma0_kg_per_m3`).
+### 2. Monthly depth profiles and the halocline of a platform
+Obserwator reads a profile platform's hourly records by depth; its position is in `obserwator stations`.
+1. `obserwator profiles read --dataset xx.cmems.mooring_profiles --station CMEMS-6600024 --variables T,salinity --start 2014-11-01 --end 2015-01-31 --json > /data/oceanolog/darss-profiles.json` - Obserwator: the temperature and salinity of the Darss Sill.
+2. `oceanolog profile monthly --profile-file /data/oceanolog/darss-profiles.json --longitude 12.7 --latitude 54.7` - per month and depth the hours, mean, median and percentiles of each quantity (`levels`, `sigma0_kg_per_m3`); the option output draws the mean profiles as SVG.
+3. `oceanolog profile stratification --profile-file /data/oceanolog/darss-profiles.json --longitude 12.7 --latitude 54.7` - per month the `halocline`, `thermocline` and `pycnocline` of the mean profile and its `salinity_difference`.
 
 ## Things not to do
 
