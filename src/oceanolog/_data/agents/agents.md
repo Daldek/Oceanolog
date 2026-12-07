@@ -4,7 +4,7 @@
 
 ## Purpose and scope
 
-Oceanolog is a Python library, the `oceanolog` CLI, an MCP server and a REST server for the sea from in situ observations: TEOS-10 seawater properties (absolute salinity, conservative temperature, σ₀, in-situ density), monthly depth profiles of temperature, salinity and density with the halocline and thermocline, current roses by depth and the vector statistics of currents, wave roses, scatter diagrams and wave parameters with storms and return values, stratification, Major Baltic Inflows, sea level and surges, tides and marine heatwaves. All interfaces come from one command catalog, on the framework Szkarpawa; the general statistics are Statystyk's.
+Oceanolog is a Python library, the `oceanolog` CLI, an MCP server and a REST server for the sea from in situ observations: TEOS-10 seawater properties (absolute salinity, conservative temperature, σ₀, in-situ density), monthly depth profiles of temperature, salinity and density with their stratification (halocline, thermocline, pycnocline), current roses by depth and the vector statistics of currents with the flows along a strait, and wave roses, scatter diagrams and wave parameters with storms and return values. All interfaces come from one command catalog, on the framework Szkarpawa; the general statistics are Statystyk's.
 
 Use it on numbers or local files that Obserwator exports (Copernicus Marine's Baltic platforms); it computes offline, with no network and no keys. Times are UTC; depths are metres, positive down; a current's direction is where the water flows to, a wave's where the waves come from. Not for:
 
@@ -61,7 +61,7 @@ CLI lines; in MCP call the tool `operation_id` with the same options as argument
 
 ## Things not to do
 
-- Do not compare sea levels of platforms with different datums, and do not read a current rose as a wind rose: a current's direction is where the water goes.
+- Do not read a current rose as a wind rose: a current's direction is where the water goes, a wave's where the waves come from; and do not take the maxima of hourly wave records for those of the buoy's 10-minute records, which peak higher.
 - Do not repeat a call unchanged after `validation_error`, `data_error` or `calculation_error`, and do not parse `message` or `hint`: decide by `code`, `details.option`, `details.reason` or the exit code.
 - Do not drop the Copernicus Marine line (`attribution`) of a result or a drawing: its licence asks for it on every derived product.
 

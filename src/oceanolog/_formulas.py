@@ -5,7 +5,7 @@ its module, and every Tier B formula in its ``TIER_B``; :data:`FORMULA_MODULES` 
 those modules in the order of ``docs/FORMULAS.md``, and the tool declares them
 (:attr:`szkarpawa.Tool.formula_modules`), so Szkarpawa reads the specs
 (:meth:`szkarpawa.Tool.formula_specs`). :data:`DELEGATED` names the computations left
-to a library (TEOS-10's toolbox ``gsw``, UTide), each with the smoke test that pins it
+to a library (TEOS-10's toolbox ``gsw``), each with the smoke test that pins it
 (CMP-1.2), for ``scripts/generate_formulas.py``. The general statistics (the rose, the
 mean vector, threshold runs, frequency analysis) are Statystyk's formulas, declared
 there. The module is a leaf: the catalog reads it without the numerical libraries.

@@ -1,6 +1,6 @@
 # Oceanolog
 
-> A Python library, CLI, MCP server and REST server for the sea from in situ observations: TEOS-10 seawater properties, monthly depth profiles of temperature, salinity and density, current roses by depth and the vector statistics of currents, wave roses, scatter diagrams and wave parameters, stratification, Major Baltic Inflows, sea level and surges, tides and marine heatwaves. It computes offline on numbers or local files that Obserwator exports.
+> A Python library, CLI, MCP server and REST server for the sea from in situ observations: TEOS-10 seawater properties, monthly depth profiles of temperature, salinity and density and their stratification, current roses by depth and the vector statistics of currents, and wave roses, scatter diagrams, wave parameters, storms and return values. It computes offline on numbers or local files that Obserwator exports.
 
 Oceanolog does not fetch observations, which Obserwator syncs from Copernicus Marine's Baltic platforms (`obserwator profiles read`, `obserwator series export`), and it leaves the general statistics of a series to Statystyk. Times are UTC, depths metres positive down; a current's direction is where it flows to, a wave's where it comes from.
 

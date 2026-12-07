@@ -1,7 +1,7 @@
 <!-- BEGIN oceanolog -->
 ## Oceanolog
 
-Oceanolog computes the sea from in situ observations locally: TEOS-10 seawater properties, monthly depth profiles of temperature, salinity and density, current and wave roses, wave parameters, stratification, Major Baltic Inflows, sea level, tides and marine heatwaves. Times are UTC, depths metres positive down; a current's direction is where it flows to, a wave's where it comes from. Not for fetching observations (use Obserwator) or general statistics of a series (use Statystyk).
+Oceanolog computes the sea from in situ observations locally: TEOS-10 seawater properties, monthly depth profiles of temperature, salinity and density and their stratification, current roses and vectors, wave roses, scatter diagrams, wave parameters, storms and return values. Times are UTC, depths metres positive down; a current's direction is where it flows to, a wave's where it comes from. Not for fetching observations (use Obserwator) or general statistics of a series (use Statystyk).
 
 Rule: discover, check, run, read.
 

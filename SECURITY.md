@@ -25,5 +25,5 @@ Oceanolog. Reports about path handling (the sandbox of the MCP server, `--allow-
 the REST server (its key `X-API-Key`, the refusal of path options, jobs, request
 sizes), unsafe parsing of input files (CSV and JSON tables, Obserwator's
 `obserwator-profile/1` and `obserwator-series-export/1`), the SVG files it writes, or
-the supply chain of the package (Szkarpawa, Statystyk, NumPy, SciPy, gsw, UTide) are in
+the supply chain of the package (Szkarpawa, Statystyk, NumPy, SciPy, gsw) are in
 scope.

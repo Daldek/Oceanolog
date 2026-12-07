@@ -876,7 +876,6 @@ dependencies = [
     { name = "scipy" },
     { name = "statystyk" },
     { name = "szkarpawa" },
-    { name = "utide" },
 ]
 
 [package.optional-dependencies]
@@ -912,7 +911,6 @@ requires-dist = [
     { name = "szkarpawa", extras = ["mcp"], marker = "extra == 'mcp'", git = "https://github.com/Daldek/Szkarpawa?rev=v0.3.0" },
     { name = "szkarpawa", extras = ["mcp", "server"], marker = "extra == 'all'", git = "https://github.com/Daldek/Szkarpawa?rev=v0.3.0" },
     { name = "szkarpawa", extras = ["server"], marker = "extra == 'server'", git = "https://github.com/Daldek/Szkarpawa?rev=v0.3.0" },
-    { name = "utide", specifier = ">=0.3" },
 ]
 provides-extras = ["mcp", "server", "all"]
 
@@ -1499,19 +1497,6 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/ff/50/0195198eb1d75bab716bb0a813abea4cc394bfa17a92a189f021a34859af/typing_inspection-0.4.5.tar.gz", hash = "sha256:7f16c411e7930dc79596d42ab44672a3fe5f60eb34b781a1647e7872363120c7", size = 81194, upload-time = "2026-11-04T14:13:23.774Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/de/0c/ea2544850a7c135e15033a5c7a8e7211136184b7ae63e2239d557c2b3019/typing_inspection-0.4.5-py3-none-any.whl", hash = "sha256:bc210535442b39e1bf2805e0c7a17dfd6a4ace760c84c7f7d16245d23a6b1c39", size = 14874, upload-time = "2026-11-04T14:13:22.616Z" },
-]
-
-[[package]]
-name = "utide"
-version = "0.4.0"
-source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "numpy" },
-    { name = "scipy" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/0c/4c/9ae7928fa16818363e1f25d720c1699a2310c6d0dc2862e653e86d238969/utide-0.4.0.tar.gz", hash = "sha256:5293fc10d52b37ff8092a2b99c20dbdd84b6a3e30dc8c013e28610491882ce55", size = 74946, upload-time = "2026-09-03T12:39:44.064Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/22/8e/59d4a03b5f647a00604d08e68c6d89ac7551228cc23fa7a80ee5adfedc15/utide-0.4.0-py3-none-any.whl", hash = "sha256:537949945f4ea54a0409f1de19b8af55d5105c2bbdb08b0d879f6dcdb82b1517", size = 75232, upload-time = "2026-09-03T12:39:42.365Z" },
 ]
 
 [[package]]
