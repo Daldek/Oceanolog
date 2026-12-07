@@ -1,0 +1,262 @@
+# Oceanolog: usage guide
+
+Task-oriented guide to the commands on Copernicus Marine's Baltic platforms as
+Obserwator exports them. What each command computes exactly, with its fields:
+[SPEC.md](SPEC.md); why: [DECISIONS.md](DECISIONS.md); the formulas:
+[FORMULAS.md](FORMULAS.md).
+
+The examples below ran on real exports of Obserwator 3.7.0 (2026-12-07): the Darss Sill
+mooring `CMEMS-6600024` (54.7° N, 12.7° E; temperature and salinity at 2 to 21 m), the
+Drogden current meter `CMEMS-DrogdenCU` (55.534° N, 12.712° E; currents at 0 to 7 m)
+and the FINO2 platform `CMEMS-6600379` (55.008° N, 13.154° E; hourly waves). Numbers
+are rounded here; the commands print them in full.
+
+## 1. Interfaces
+
+The same commands and options everywhere (one catalog, Szkarpawa):
+
+- **CLI.** `oceanolog <group> <verb> --option value`; a flag is the option name with
+  `-` for `_`, lists are comma-separated (`--depths 2,19`), objects JSON text.
+  `--json` prints one `oceanolog-result/1` envelope on stdout; without it a summary in
+  Polish (`--lang en` for English). `oceanolog <group> <verb> --help` lists the options.
+- **Python.** `oceanolog.run_command("wave rose", series_file="fino2.csv")` returns the
+  envelope (`.to_dict()`, `.to_json()`); errors raise `oceanolog.SzkarpawaError`
+  subclasses. The modules (`oceanolog.seawater`, `oceanolog.profiles`,
+  `oceanolog.currents`, `oceanolog.waves`) hold the computations with NumPy arrays.
+- **MCP.** `oceanolog mcp --allow-dir DIR`: one tool per command, named by its
+  `operation_id` (`oceanolog_wave_rose`).
+- **REST.** `oceanolog server`: `POST /api/v1/<group>/<verb>` with the options as a
+  JSON object; no file paths, give `records` or `times` with the values.
+
+## 2. Inputs
+
+### Profiles of a platform
+
+`obserwator profiles read` writes `obserwator-profile/1`: one row per hour, depth and
+variable (`T`, `salinity`, `current_speed`, `current_direction`, `current_east`,
+`current_north`). Give the file to `--profile-file`, as printed with `--json` (the
+envelope) or the document alone:
+
+```bash
+obserwator profiles read --dataset xx.cmems.mooring_profiles --station CMEMS-6600024 \
+  --variables T,salinity --start 2010-01-01 --end 2021-07-01 --json > darss-ts.json
+```
+
+A record whose QC flag is neither 1 (good) nor 2 (probably good) has no value; such
+records are counted in the notice `missing_records` and left out. A mooring redeployed
+a little deeper or shallower reports levels such as 1.0 and 1.3 m: `--depth-step 0.5`
+merges them; `--depths 2,19` keeps only those levels.
+
+### Hourly series
+
+`obserwator series export` of an hourly dataset (`xx.cmems.mooring_hourly`) writes a CSV
+(or JSON) with `time` in UTC and a column per variable, e.g. `wave_height [m]`. The wave
+commands find their columns by Obserwator's names (`wave_height`, `wave_height_max`,
+`wave_period_peak`, `wave_period_mean`, `wave_direction`); `--height-column` and the
+other `*_column` options name others. Any CSV or JSON table with a time column works.
+
+```bash
+obserwator series export --dataset xx.cmems.mooring_hourly --station CMEMS-6600379 \
+  --start 2023-04-10 --end 2023-10-01 --format csv --output fino2-waves.csv
+```
+
+Inline, give `times` (ISO 8601 UTC, strictly increasing) and the value lists
+(`heights`, `directions`, `speeds`, ...).
+
+### Periods
+
+`--periods` groups the hours: `record` (all), `year`, `season` (DJF, MAM, JJA, SON over
+all years), `month` (over all years), `year_season` (`2015-DJF` holds December 2014),
+`year_month`. An hour belongs to the period of its start in UTC.
+
+### Conventions
+
+Depths are metres, positive down. A current's direction is where the water flows
+**to**; a wave's where the waves come **from**; every result with directions says
+which in `convention`. Field names carry their units; shares are fractions 0 to 1.
+
+### The providers' lines
+
+Copernicus Marine's licence asks for its line on every derived product. Obserwator's
+files carry it (`attribution`, `terms_notice`); Oceanolog passes it into the envelope's
+`attribution` and under every drawing. For inline values give it with
+`--attribution '["Generated using E.U. Copernicus Marine Service Information; https://doi.org/10.48670/moi-00032"]'`.
+
+## 3. Seawater: `seawater properties`
+
+TEOS-10 at a place: the Baltic Sea has its own composition, so `--longitude` and
+`--latitude` are required.
+
+```bash
+oceanolog seawater properties --practical-salinity 8.2,17.5 --temperature 4.1,7.0 \
+  --depth 2,19 --longitude 12.7 --latitude 54.7 --lang en
+```
+
+```text
+    practical_salinity  temperature_c  depth_m  pressure_dbar  absolute_salinity_g_per_kg  conservative_temperature_c  potential_temperature_c  sigma0_kg_per_m3  density_kg_per_m3
+                   8.2            4.1        2        2.01815                     8.30528                     4.30228                  4.09996           6.56522            1006.58
+                  17.5              7       19        19.1732                      17.626                     7.21632                  6.99878           13.6989            1013.79
+```
+
+`--pressure` [dbar] replaces `--depth` for a CTD's samples.
+
+## 4. The water column: `profile monthly`, `profile stratification`
+
+The climatological months of the Darss Sill, 2010 to mid-2021, with the drawing:
+
+```bash
+oceanolog profile monthly --profile-file darss-ts.json --longitude 12.7 --latitude 54.7 \
+  --output darss-profile-monthly.svg --json > darss-profile-monthly.json
+```
+
+Per month and depth: `hours`, `mean`, `median`, `p10`, `p90` of `temperature_c`,
+`practical_salinity`, `absolute_salinity_g_per_kg`, `conservative_temperature_c`,
+`sigma0_kg_per_m3` and `density_kg_per_m3`. The SVG draws the mean profiles of
+temperature, absolute salinity and σ₀ of the twelve months, depth downwards, with
+Copernicus Marine's line under them. `--periods year_month` gives each month of each
+year instead.
+
+The stratification of the same months:
+
+```bash
+oceanolog profile stratification --profile-file darss-ts.json --longitude 12.7 --latitude 54.7 --json
+```
+
+August (the mean profile of the Augusts 2010 to 2019): the halocline between 17 and
+19 m (`depth_m` 18, salinity gradient 1.03 per m, `present`), the thermocline in the
+same layer (−0.29 °C/m, warmer water above), the largest N² there too (0.0081 s⁻²);
+bottom minus top salinity 5.9, σ₀ 5.2 kg/m³. `--halocline-gradient` and
+`--thermocline-gradient` change the thresholds of `present` (0.07 per m and 0.05 °C/m).
+
+## 5. Currents: `current rose`, `current vector`
+
+The current rose of Drogden per depth, 2004 to 2012:
+
+```bash
+oceanolog current rose --profile-file drogden-currents.json --output drogden-rose.svg --json
+```
+
+One rose per depth (0 to 7 m; 52,762 hours at 3 m): the share of hours by sector
+(16 by default) and speed class (0.1 m/s steps up to the largest speed), the
+prevailing direction; the SVG draws one panel per depth. `--periods month` gives a
+rose per depth and month, `--sectors 8`, `--bounds 0,0.2,0.4,0.8` and `--calm 0.05`
+change the table. A single-level hourly series works too (`--series-file` with
+`current_speed` and `current_direction` columns).
+
+The flows through the strait at 3 m, per year, the axis pointing south into the
+Baltic (180°), hours beyond 0.1 m/s, runs of at least 6 h with gaps up to 2 h bridged:
+
+```bash
+oceanolog current vector --profile-file drogden-currents.json --depths 3 --axis 180 \
+  --threshold 0.1 --min-duration 6 --max-gap 2 --periods year --json
+```
+
+2009 at 3 m: 7,855 hours, mean speed 0.40 m/s, resultant 0.094 m/s towards 33°
+(persistence 0.24), mean along-axis component −0.079 m/s (a net outflow), 2,298 hours
+of inflow and 4,230 of outflow. The longest inflow of the record ran from 2009-09-21
+20:00 to 2009-09-29 10:00 UTC: 182 h at 0.46 m/s on average (largest 0.82 m/s), about
+301 km of water along the axis. `--layer` averages the components of the chosen depths
+hour by hour (an hour counts only when every depth has a current).
+
+## 6. Waves
+
+The examples use FINO2's hourly export, 2023-04-10 to 2023-09-30.
+
+### Wave rose: `wave rose`
+
+```bash
+oceanolog wave rose --series-file fino2-waves.csv --periods month --output fino2-wave-rose.svg --json
+```
+
+One rose per month by the direction the waves come from and Hm0 class (0.5 m steps);
+July 2023 is dominated by waves from the south-west. `--calm 0.25` counts lower seas
+apart.
+
+### Scatter diagram: `wave joint-frequency`
+
+```bash
+oceanolog wave joint-frequency --series-file fino2-waves.csv --json
+```
+
+The hours by Hm0 class (rows) and Tp class (columns, 1 s), here 3,386 hours with both;
+`--against mean_period` uses Tm02, `--against direction --sectors 8` the direction.
+
+### Parameters and wave power: `wave parameters`
+
+```bash
+oceanolog wave parameters --series-file fino2-waves.csv --periods year_month --percentiles 50,90,99 --json
+```
+
+July 2023: Hm0 on all 744 hours, mean 0.80 m, P90 1.50 m, maximum 2.60 m at
+2023-07-05 23:00 UTC (Hmax 4.09 m the same hour); Tp on 727 hours; Te = 1.2 Tm02
+(`te_source` `tm02`, mean 4.34 s); mean wave power 2.24 kW/m, P99 15.2 kW/m. These
+statistics equal those of the month's raw NetCDF file read by Obserwator's record rule.
+A buoy that reports Tm-1,0 (CMEMS's `VTM10`) gives the energy period itself: name its
+column with `--energy-period-column` (`te_source` `given`). `--density 1005`
+fits the Baltic Proper better than the default 1025 kg/m³.
+
+**Hourly against 10-minute records.** Obserwator's hourly series takes one record per
+hour; a buoy's raw file has a record every 10 minutes (FINO2) or 30 minutes. Hourly
+maxima therefore peak lower than the raw records: in July 2023 FINO2's largest Hm0 is
+2.60 m at 23:00 in the hourly series and 2.65 m at 23:30 in the 10-minute file. Read the
+maxima and return values as those of hourly sea states.
+
+### Storms: `wave storms`
+
+```bash
+oceanolog wave storms --series-file fino2-waves.csv --periods month --json
+```
+
+By default a storm is Boccotti's: Hm0 at or above 1.5 times the mean Hm0 of the series
+(here 1.06 m from a mean of 0.70 m), gaps up to 12 h bridged. April 2023 has 6 storms,
+139 storm hours. Each storm lists its start, end, duration, peak Hm0 and its hour, the
+largest Hmax, the mean direction and its steadiness; `open_start` or `open_end` mark a
+storm cut by the record. `--threshold 2 --min-duration 3 --max-gap 0` sets a fixed
+rule.
+
+### Return values: `wave return-values`
+
+The largest Hm0 of each calendar year whose hours have Hm0 on at least 0.8 of them,
+fitted by Statystyk's frequency analysis:
+
+```bash
+oceanolog wave return-values --series-file darss-waves-hourly.csv --json
+```
+
+On the Darss Sill wave buoy `CMEMS-6600367`, 1991 to 2026: 8 years have enough hours
+(23 are named in `years_left_out`), log-normal fits best, Hm0 of the 100-year return
+period 4.60 m (50 years 4.42 m). FINO2's wave record (2023-04 to 2026-11) is too short:
+only 2025 reaches 0.8 (0.83), and a fit needs 3 years. `--min-coverage` lowers the share, `--distribution gev`,
+`--fit-method mle` and `--confidence-level 0.95,0.68` are Statystyk's options.
+
+## 7. Results, notices and versions
+
+Every command returns `oceanolog-result/1`: `result` (its own schema
+`oceanolog-<group>-<verb>/1`), `computation_version` (1 for every command), the
+`formula_versions` of the specs used, `notices` (`{level, code, message, details}`),
+`inputs` (the options after defaults) and `attribution`. Decide by a notice's `code`:
+
+| Code | Meaning |
+|---|---|
+| `missing_records` | records of a profile without a value were left out |
+| `missing_values` | hours of a series without a value were left out |
+| `variable_absent` | the profile has no temperature or salinity |
+| `components_used` | records took their speed and direction from the components |
+| `period_without_current`, `period_without_waves` | a period with no usable hour was left out |
+| `quantity_absent` | the series has no Hmax, Tp, Tm02 or direction |
+| `years_left_out` | years below `min_coverage` were not fitted |
+
+Statystyk's notices of the frequency analysis (`small_sample`, `ks_test_approximate`,
+...) pass through `wave return-values`.
+
+## 8. Batches, MCP and REST
+
+`oceanolog commands batch --input-file calls.jsonl --output results.jsonl` runs several calls
+in one process. In MCP, `--allow-dir` names the directories the tools may read (a path
+outside is `forbidden`) and `--allow-writes` lets the drawings and batches write there.
+The REST server takes the values in the request:
+
+```bash
+curl -s -X POST http://127.0.0.1:8070/api/v1/seawater/properties -H 'Content-Type: application/json' \
+  -d '{"practical_salinity": [7.5], "temperature": [10.0], "depth": [5.0], "longitude": 18.0, "latitude": 55.0}'
+```

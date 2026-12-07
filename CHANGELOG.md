@@ -1,0 +1,56 @@
+# Changelog
+
+All notable changes to Oceanolog. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow
+[Semantic Versioning](https://semver.org/) (Nogat REL-1.1).
+
+## [Unreleased]
+
+The first version of Oceanolog, to be released as 0.1.0: the sea from in situ
+observations, step X1 of Nogat's plan `2026-12-06-computation-tools`, on Szkarpawa
+`v0.3.0` and Statystyk `v0.2.0`
+([ADR-001](docs/decisions/001-oceanolog.md)).
+
+### Added
+
+- The tool `oceanolog` (Python library, CLI, MCP server `oceanolog mcp`, REST server
+  `oceanolog server`, agent guides), declared once in `oceanolog.tool.TOOL`; it reads
+  Obserwator's profiles (`obserwator-profile/1`) and hourly series exports from files
+  or inline, carries Copernicus Marine's attribution line into every result and
+  drawing, and groups hours by record, year, season, month, each year's season or
+  month, in UTC.
+- `seawater properties`: sea pressure, absolute salinity, conservative and potential
+  temperature, σ₀ and in-situ density by TEOS-10 (gsw), the Baltic Sea's composition
+  inside it.
+- `profile monthly`: per calendar month (or each year's month) and depth of a profile
+  platform, the hours, mean, median and 10th and 90th percentiles of in-situ
+  temperature, practical and absolute salinity, conservative temperature, σ₀ and
+  in-situ density; with `output` the mean profiles as SVG, depth downwards.
+- `profile stratification`: per month of the mean profile the halocline (largest
+  salinity increase downwards, present from 0.07 per m), the thermocline (largest
+  temperature change, present from 0.05 °C/m), the pycnocline (largest N²) and the
+  bottom-minus-top salinity and σ₀.
+- `current rose`: per depth (or a single-level series) and period, the hours by
+  direction sector the water flows to and speed class (0.1 m/s by default), calms
+  apart when asked (Statystyk's rose); with `output` the roses as SVG.
+- `current vector`: per depth, layer or series and period, the mean vector, mean
+  speed and persistence; with `axis` the along-axis component, the hours of inflow and
+  outflow beyond `threshold` and the runs of inflow and outflow with their duration,
+  speeds and distance.
+- `wave rose`: per period the hours by direction sector the waves come from and Hm0
+  class (0.5 m by default); with `output` the roses as SVG.
+- `wave joint-frequency`: the scatter table of Hm0 against Tp, Tm02 or the direction,
+  with its margins (Statystyk's joint table).
+- `wave parameters`: per period the hours, mean, percentiles and maximum with its hour
+  of Hm0, Hmax, Tp, Tm02, the energy period and the wave power per metre of crest;
+  Te from the buoy's Tm-1,0 when given, else 1.2 Tm02 (`te_source` states which).
+- `wave storms`: runs of hours at or above an Hm0 threshold (by default Boccotti's
+  1.5 times the mean Hm0, gaps up to 12 h bridged) with their duration, peak, largest
+  Hmax and mean direction, counted per period.
+- `wave return-values`: Hm0's return values from the annual maxima of the years with
+  Hm0 on at least 0.8 of their hours, fitted by Statystyk's frequency analysis.
+- Each command with `computation_version` 1, a result schema
+  `oceanolog-<group>-<verb>/1` and its reference corpus (83 cases); the formulas of
+  the wave power and the energy period as specs of Nogat's computation standard with
+  their reference cases; the Tier B conventions of the periods, profiles, currents and
+  waves declared with their sources.

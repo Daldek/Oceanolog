@@ -1,0 +1,348 @@
+# Oceanolog — specification
+
+**Date:** 2026-12-07
+**Status:** living specification of the first version (`0.1.0`, unreleased): the sea
+from in situ observations, step X1 of Nogat's plan
+[`2026-12-06-computation-tools`](https://github.com/Daldek/Nogat/blob/main/docs/plans/2026-12-06-computation-tools.md);
+decisions: [DECISIONS.md](DECISIONS.md); usage: [USAGE.md](USAGE.md); formulas:
+[FORMULAS.md](FORMULAS.md) (generated from the specs).
+**Dependencies:** Szkarpawa `v0.3.0` (git tag, Nogat REL-5.1): the `Tool` declaration,
+the catalog and dispatch, the envelope `oceanolog-result/1`, the error registry, the
+CLI, the MCP and REST servers, the guides, the formula machinery and
+`szkarpawa.testing`; Statystyk `v0.2.0`: the rose, the mean vector, the joint table,
+the threshold runs and the frequency analysis; gsw (TEOS-10); NumPy and SciPy.
+**Standard:** Nogat 1.8 (DEVELOPMENT_STANDARDS, AGENT_INTERFACE, COMPUTATIONS).
+
+Document conventions: names of the code, options and fields in `code`; „ADR-001” is
+Oceanolog's record; „CMP-”, „AGI-”, „DEV-”, „ECO-” are Nogat's requirements and
+decisions.
+
+## 1. Purpose and users
+
+### 1.1 Problem
+
+Obserwator syncs Copernicus Marine's Baltic in situ product: the profiles of moored
+platforms (temperature, salinity, currents by depth) and the hourly series of buoys
+(waves, sea level). The Nogat tools could read them but compute nothing of the sea:
+seawater density, the monthly structure of the water column, where and how steadily
+the currents flow, the wave climate of a site.
+
+### 1.2 Purpose
+
+Oceanolog computes the sea from those observations, offline, from numbers or local
+files, through four interfaces with one catalog (Python, CLI, MCP, REST). Each command
+publishes a `computation_version` so that stored results can be carried across
+releases (CMP-2.9).
+
+### 1.3 Boundaries
+
+Oceanolog is not:
+
+- a source of data: it fetches nothing (Obserwator reads and exports the platforms);
+- a general statistics tool: the rose, the mean vector, the joint table, threshold
+  runs and frequency analysis are Statystyk's, called as a library;
+- a store or a GUI: it writes no file but an `output` drawing or the `--output` of
+  `commands guide` and `commands batch`; Obserwator's GUI draws its stored results;
+- in this version, a tool of Major Baltic Inflows, sea level and surges, tides or
+  marine heatwaves: those are planned for 0.2.0 (ADR-001, decision 12; PROGRESS).
+
+### 1.4 Users and modes
+
+| User | Mode |
+|---|---|
+| An oceanographer or engineer | CLI, Python |
+| An AI agent | MCP (`oceanolog mcp`), CLI with `--json`, the guides `AGENTS.md`, `llms.txt` |
+| Obserwator (step O3) | its registry runs `oceanolog ...` for CMEMS stations and draws the results on the sea's cards |
+| A web client, Latarnik | REST (`oceanolog server`) |
+
+## 2. Glossary
+
+| Term | Meaning |
+|---|---|
+| Profile platform | a mooring with sensors at several depths (CMEMS's `MO` platforms with a `DEPTH` dimension), read as `obserwator-profile/1` |
+| Hourly series | Obserwator's `series export` of an hourly dataset (`xx.cmems.mooring_hourly`): `time` and a column per variable |
+| Period | `record`, `year`, `season` (DJF, MAM, JJA, SON over all years), `month` (over all years), `year_season`, `year_month`, in UTC |
+| Practical salinity | PSS-78, dimensionless (CMEMS's `PSAL`, Obserwator's `salinity`) |
+| Absolute salinity, Θ, σ₀ | TEOS-10's absolute salinity [g/kg], conservative temperature [°C], potential density anomaly at 0 dbar [kg/m³] |
+| Convention | `to`: the direction a current flows to; `from`: the direction waves come from |
+| Hm0, Hmax, Tp, Tm02, Te | spectral significant wave height, maximum wave height, peak period, mean zero-crossing period, energy period Tm-1,0 |
+| Persistence | the resultant speed of a period over its mean speed, 0 to 1 |
+| Envelope | the document `oceanolog-result/1` a command returns |
+| Computation version | an integer per command, raised whenever its result for the same input can change (CMP-2.9) |
+| Providers' lines | `attribution` and `terms_notice`, the lines a data provider's terms require (DEV §20) |
+
+## 3. Use cases
+
+- **UC-01. Density of a sample.** Practical salinity, temperature and depth at a place
+  → `seawater properties`.
+- **UC-02. The water column of a sill.** The profiles of the Darss Sill → `profile
+  monthly` (climatological months, SVG) → `profile stratification` (halocline,
+  thermocline, pycnocline per month).
+- **UC-03. Currents through a strait.** The profiles of DrogdenCU → `current rose` per
+  depth (SVG) → `current vector` with `axis` (net flow, hours and runs of inflow and
+  outflow).
+- **UC-04. Wave climate of a site.** A buoy's hourly series → `wave rose`, `wave
+  joint-frequency`, `wave parameters` (power), `wave storms`, `wave return-values`.
+- **UC-05. A registry of results.** Obserwator stores envelopes and recomputes a result
+  only when the command's `computation_version` differs from the stored one (C3).
+- **UC-06. An agent.** Discovers the commands (`commands list`, `commands schema`),
+  checks, runs, reads `result` and `notices` (AGI-8).
+
+## 4. Commands
+
+Every command has `computation_version` 1, a route `/api/v1/<group>/<verb>` (`POST`),
+the errors `validation_error`, `not_found`, `data_error`, `calculation_error` and
+`forbidden`, and takes the providers' lines of inline data as `attribution`. A result
+carries `station` and `dataset` when the input names them, and `first_time` and
+`last_time` of the hours used. A value outside its physical range is refused
+(`validation_error` or `data_error` with `details.reason` `outside_physical_range`,
+CMP-3.1). The profile inputs are `profile_file` or `records`; the hourly inputs
+`series_file` (with its `*_column` options) or `times` with value lists. Common
+notices: `missing_records` (records without a value), `missing_values` (hours without
+a value of a variable).
+
+### 4.1 `seawater properties`
+
+- **Input:** `practical_salinity`, `temperature` [°C] per sample; `depth` [m] or
+  `pressure` [dbar] (one value or one per sample); `longitude`, `latitude` (required).
+- **Result `oceanolog-seawater-properties/1`:** `longitude_deg`, `latitude_deg`,
+  `samples[]`: `practical_salinity`, `temperature_c`, `depth_m`, `pressure_dbar`,
+  `absolute_salinity_g_per_kg`, `conservative_temperature_c`,
+  `potential_temperature_c`, `sigma0_kg_per_m3`, `density_kg_per_m3`.
+- **Computation:** TEOS-10 (IOC, SCOR and IAPSO 2010) by gsw: `p_from_z`,
+  `SA_from_SP` (the Baltic Sea's composition, Feistel et al. 2010, inside the
+  Baltic), `CT_from_t`, `pt0_from_t`, `sigma0`, `rho` (delegated, pinned by the
+  toolbox's check values).
+
+### 4.2 `profile monthly`
+
+- **Input:** a profile platform with `T` and `salinity`; `longitude`, `latitude`.
+- **Options:** `periods` (`month` default, `year_month`), `depth_step`, `depths`,
+  `output`, `force`, `check`.
+- **Result `oceanolog-profile-monthly/1`:** `depths_m`, `profiles[]` per period:
+  `period`, `first_time`, `last_time`, `levels[]` per depth: `depth_m` and per
+  quantity (`temperature_c`, `practical_salinity`, `absolute_salinity_g_per_kg`,
+  `conservative_temperature_c`, `sigma0_kg_per_m3`, `density_kg_per_m3`) `{hours,
+  mean, median, p10, p90}`; `files` with `output`.
+- **Rules:** the TEOS-10 quantities of a record need its temperature and salinity of
+  the same hour and depth; percentiles linear between order statistics. The SVG draws
+  the mean profiles of temperature, absolute salinity and σ₀, depth downwards.
+  **Notices:** `variable_absent`.
+
+### 4.3 `profile stratification`
+
+- **Input, options:** as `profile monthly` without the drawing, and
+  `halocline_gradient` (0.07 per m), `thermocline_gradient` (0.05 °C/m).
+- **Result `oceanolog-profile-stratification/1`:** per period `depths_m`,
+  `top_depth_m`, `bottom_depth_m`, `salinity_difference`,
+  `sigma0_difference_kg_per_m3`, `layers[]` (`upper_depth_m`, `lower_depth_m`,
+  `salinity_gradient_per_m`, `temperature_gradient_c_per_m`,
+  `sigma0_gradient_kg_per_m4`, `n2_per_s2`), `halocline`, `thermocline` (each
+  `depth_m`, its layer, gradient, `present`) and `pycnocline` (`depth_m`, its layer,
+  `n2_per_s2`).
+- **Computation:** the mean profile of the period; gradients between neighbouring
+  depths; the halocline is the layer of the largest salinity increase downwards (Väli
+  et al. 2013), present from `halocline_gradient` (Liblik and Lips 2011); the
+  thermocline the layer of the largest |dT/dz| (Hao et al. 2012), present from
+  `thermocline_gradient`; the pycnocline the layer of the largest N² (`gsw.Nsquared`);
+  a cline's depth is the middle of its layer. A period needs two depths with both
+  quantities.
+
+### 4.4 `current rose`
+
+- **Input:** a profile platform with `current_speed` and `current_direction` (or
+  `current_east`, `current_north`), or an hourly series (`speed_column`,
+  `direction_column`; `speeds`, `directions`).
+- **Options:** `periods` (`record` default), `depth_step`, `depths`, `sectors` (16),
+  `bounds` (0.1 m/s steps), `calm` (none), `output`, `force`, `check`.
+- **Result `oceanolog-current-rose/1`:** `convention` (`to`), `sectors`,
+  `sector_width_deg`, `sector_centres_deg`, `sector_edges_deg`,
+  `class_bounds_m_per_s`, `calm_m_per_s`, `roses[]` per depth and period: `depth_m`,
+  `period`, `hours`, `missing`, `calm_count`, `calm_share`, `counts`, `shares` (sector
+  × class), `sector_counts`, `sector_shares`, `class_counts`, `class_shares`,
+  `prevailing_sector`, `prevailing_direction_deg`; `files` with `output`.
+- **Computation:** Statystyk's `rose` (its ADR-002). **Notices:** `components_used`,
+  `period_without_current`.
+
+### 4.5 `current vector`
+
+- **Input:** as `current rose`.
+- **Options:** `periods`, `depth_step`, `depths`, `layer`, `axis`, `threshold` (0 m/s),
+  `min_duration` (1 h), `max_gap` (0 h).
+- **Result `oceanolog-current-vector/1`:** `convention`, `layer_depths_m`, `axis_deg`,
+  `threshold_m_per_s`, `vectors[]` per depth (or layer) and period: `hours`,
+  `missing`, `mean_east_m_per_s`, `mean_north_m_per_s`, `resultant_direction_deg`,
+  `resultant_speed_m_per_s`, `mean_speed_m_per_s`, `persistence`, and with `axis`
+  `mean_along_axis_m_per_s`, `inflow_hours`, `outflow_hours`, `inflow_share`,
+  `outflow_share`; `flows[]` with `axis` over the whole input: `depth_m`, `kind`
+  (`inflow`, `outflow`), `start`, `end`, `duration_h`, `missing_hours`,
+  `mean_speed_m_per_s`, `max_speed_m_per_s`, `distance_km`.
+- **Computation:** Statystyk's `mean_vector` (Tier A `resultant_vector`); persistence
+  = resultant speed / mean speed (EPA 2000); along-axis component
+  a = u sin α + v cos α; an hour flows in when a > T, out when a < −T; runs by
+  Statystyk's `threshold_runs` on the hourly calendar; distance = Σ |a| · 3.6 km per
+  m/s-hour. `layer`: the components of the depths averaged hour by hour, an hour only
+  when every depth has one. Runs need hourly records (else `data_error`).
+  **Notices:** `components_used`, `period_without_current`.
+
+### 4.6 `wave rose`
+
+- **Input:** an hourly series with Hm0 and the direction (`height_column`,
+  `direction_column`; `heights`, `directions`).
+- **Options:** `periods` (`record`), `sectors` (16), `bounds` (0.5 m steps), `calm`
+  (none), `output`, `force`, `check`.
+- **Result `oceanolog-wave-rose/1`:** as `current rose` without `depth_m`, with
+  `convention` `from`, `class_bounds_m`, `calm_m`. **Notices:**
+  `period_without_waves`.
+
+### 4.7 `wave joint-frequency`
+
+- **Input:** Hm0 and the quantity of `against`: `peak_period` (default), `mean_period`
+  or `direction`.
+- **Options:** `periods`, `height_bounds` (0.5 m), `period_bounds` (1 s), `sectors`
+  (16, with `direction`).
+- **Result `oceanolog-wave-joint-frequency/1`:** `against`, `height_bounds_m`,
+  `period_bounds_s`, `convention`, `sectors`, `sector_centres_deg` (with
+  `direction`), `tables[]` per period: `hours`, `missing`, `counts`, `shares` (Hm0
+  class × column), `height_counts`, `height_shares`, `column_counts`,
+  `column_shares`.
+- **Computation:** Statystyk's `joint_frequency`; directions by its `sector_indices`.
+  **Notices:** `period_without_waves`.
+
+### 4.8 `wave parameters`
+
+- **Input:** Hm0, Hmax, Tp, Tm02 and optionally the energy period Tm-1,0
+  (`energy_period_column`, `energy_periods`).
+- **Options:** `periods`, `percentiles` (10, 25, 50, 75, 90, 95, 99), `period_ratio`
+  (1.2), `density` (1025 kg/m³).
+- **Result `oceanolog-wave-parameters/1`:** `percentiles`, `te_source` (`given`,
+  `tm02`), `period_ratio`, `density_kg_per_m3`, `parameters[]` per period:
+  `calendar_hours` and for each of `hm0_m`, `hmax_m`, `tp_s`, `tm02_s`, `te_s`,
+  `power_kw_per_m`: `{hours, mean, percentiles, maximum, maximum_time}`.
+- **Computation:** Te = Tm-1,0 when given, else `period_ratio` × Tm02 (Tier A
+  `energy_period_from_tm02`; Cahill and Lewis 2014); P = ρ g² Hm0² Te / (64 π) per
+  hour (Tier A `wave_power`; EPRI 2011 eq. A-7, WMO-No. 702 sect. 1.3.8).
+  **Notices:** `quantity_absent`, `period_without_waves`.
+
+### 4.9 `wave storms`
+
+- **Input:** Hm0, optionally Hmax and the direction.
+- **Options:** `periods` (`year`), `threshold` (by default 1.5 × the mean Hm0),
+  `min_duration` (1 h), `max_gap` (12 h).
+- **Result `oceanolog-wave-storms/1`:** `threshold_m`, `threshold_rule` (`boccotti`,
+  `given`), `mean_hm0_m`, `min_duration_h`, `max_gap_h`, `hours`,
+  `hours_with_value`, `hours_above`, `storms[]`: `start`, `end`, `duration_h`,
+  `hours_above`, `missing_hours`, `peak_hm0_m`, `peak_time`, `mean_hm0_m`,
+  `max_hmax_m`, `mean_direction_deg`, `direction_steadiness`, `open_start`,
+  `open_end`; `summary[]` per period: `storms`, `storm_hours`, `hours_above`,
+  `hours_with_value`, `hours`.
+- **Computation:** runs of hours with Hm0 ≥ threshold on the hourly calendar,
+  bridged over up to `max_gap` hours below it or without a value (Statystyk's
+  `threshold_runs`); Boccotti's sea storm (Fedele and Arena 2010) by default; a storm
+  counts in the period of its start; `open_start`/`open_end` mark a storm cut by the
+  record's edge. **Notices:** `quantity_absent`.
+
+### 4.10 `wave return-values`
+
+- **Input:** Hm0.
+- **Options:** `min_coverage` (0.8), `return_periods` (2 to 100 years),
+  `distribution` (`all`), `fit_method` (`l_moments`), `confidence_level` (0.95).
+- **Result `oceanolog-wave-return-values/1`:** `min_coverage`, `years[]` (`year`,
+  `hm0_m`, `time`, `hours_with_value`, `hours`, `coverage`, `kept`),
+  `return_periods_years`, `best_distribution`, `return_values_m`, `frequency`
+  (Statystyk's `series frequency` result).
+- **Computation:** the largest Hm0 of each calendar year with coverage ≥
+  `min_coverage` (WMO-No. 1203 sect. 4.4.2 by analogy), at least 3 years, fitted by
+  Statystyk. **Notices:** `years_left_out` and Statystyk's `small_sample`,
+  `short_record`, `ks_test_approximate`, `distribution_left_out`, `outside_support`,
+  `interval_not_computed`, `incomplete_years`.
+
+### 4.11 The framework's commands
+
+`config show`, `commands list`, `commands schema`, `commands guide` and `commands
+batch` are Szkarpawa's, the same in every tool on it (AGI-2.4, AGI-3.8, DEV-18.6).
+
+## 5. Inputs
+
+| Input | Read by | Notes |
+|---|---|---|
+| `obserwator-profile/1` | `profile_file` | alone or as the `result` of its `obserwator-result/1` envelope; rows `time`, `depth`, `variable`, `value` (null when the QC flag is neither 1 nor 2) |
+| `records` | profile commands | the same rows inline |
+| Hourly CSV | `series_file` | comma or semicolon, a header row; a column found by its name without the unit (`wave_height` → `wave_height [m]`); Obserwator's export unchanged, its `attribution` and `terms_notice` columns read as providers' lines |
+| Hourly JSON | `series_file` | `obserwator-series-export/1`, a list of records or an object of columns |
+| `times` and lists | hourly commands | ISO 8601 UTC, strictly increasing |
+
+Malformed input is `data_error` with `details.path` and `details.reason`; a missing file
+`not_found`; a path outside the MCP server's `--allow-dir` is `forbidden`; the REST
+server refuses every path option.
+
+## 6. Architecture
+
+```
+oceanolog/
+├── tool.py         # TOOL: the Tool of Szkarpawa (groups, notices, ranges, formula modules, guide)
+├── catalog/        # seawater.py, profile.py, current.py, wave.py (Command, Option); _options.py; inputs.py; notices.py
+├── operations/     # one function per command (seawater.py, profile.py, current.py, wave.py, _common.py)
+├── seawater.py, profiles.py, currents.py, waves.py   # the computations and their specs
+├── _periods.py, _statistics.py, _physical.py, _svg.py
+├── _formulas.py, _ranges.py, _attribution.py
+├── guide.py, _data/agents/                         # the guide's texts and templates
+├── schemas/        # the JSON Schemas of the result documents (generated)
+└── cli.py          # main(): szkarpawa.cli.main(TOOL)
+```
+
+Szkarpawa makes the Python functions (`oceanolog.run_command`, ...), the CLI, the MCP
+server and the REST server from `TOOL`; Oceanolog adds no interface code of its own.
+Every published name carries the prefix `oceanolog` (`oceanolog-result/1`,
+`oceanolog_<group>_<verb>`, `OCEANOLOG_*`, `[oceanolog]` of `nogat.toml`).
+
+## 7. Computation standard
+
+- **Formulas.** Tier A: `wave_power` and `energy_period_from_tm02` (`waves.SPECS`),
+  with reference cases (EPRI 2011's 490 W/m, WMO-No. 702's 0.49 kW/m). Tier B: the
+  periods, the hourly statistics, the profiles and clines, the components, axis and
+  runs of currents, the wave classes, calendar, storms and annual maxima (`TIER_B` of
+  each module). Delegated: TEOS-10 to gsw with smoke tests at the toolbox's check
+  values (`_formulas.DELEGATED`). The rose, the mean vector (`resultant_vector`), the
+  joint table, the runs and the frequency analysis are Statystyk's formulas.
+  `docs/FORMULAS.md` and `formulas/<name>.toml` are generated from them
+  (`scripts/generate_formulas.py`); the envelope's `formula_versions` names the
+  version of each spec a run used.
+- **Generated tests.** `szkarpawa.testing.formulas` runs Nogat's range, type and
+  property tests on each spec (CMP-6.5, CMP-6.9).
+- **Computation versions.** `computation_version` per command (C1), 1 for each. It is
+  raised whenever the result or error for the same input and options can change.
+- **Reference corpus.** `tests/reference/<group>/<verb>.json`: 83 cases (C2,
+  `szkarpawa.testing.corpus`), three of them `iterative` (`wave return-values` fits
+  by Statystyk's optimizers).
+
+## 8. Settings
+
+From the command-line option, `OCEANOLOG_<KEY>`, `NOGAT_<KEY>`, `nogat.toml`
+(`[oceanolog]`, then `[nogat]`, at `NOGAT_CONFIG` or in the user config directory),
+then the default (DEV-18.1): `lang` (`pl`), `log_level` (`warning`), `data_dir`,
+`state_dir` (the REST server's logs in `<state_dir>/oceanolog/logs`), `request_limit`
+(300), `request_window` (60). Credentials from the environment only: the REST server's
+key `OCEANOLOG_API_KEY` or the file in `OCEANOLOG_API_KEY_FILE`. `config show` lists
+each with its source; `.env.example` describes them.
+
+## 9. Non-functional requirements
+
+- Offline: no network request in any command.
+- Deterministic: the same input and options give the same result and the same SVG
+  text on the same dependencies.
+- Machine output is English JSON (`NaN` and infinities as `null`); human output Polish
+  by default, English with `--lang en`.
+- Errors carry the codes of Nogat's registry, the same in Python, the CLI's exit code,
+  MCP and REST.
+- The guides `AGENTS.md` and `llms.txt` are generated from the catalog and compared
+  byte for byte in the tests.
+- Python 3.12 or newer; `mypy --strict` on `src/`; coverage at least 80 %.
+
+## 10. Versions
+
+`0.1.0` is the first version (unreleased). Semantic versioning (REL-1.1): in 0.y a
+minor release may break the interface. A new command, option or optional result field
+is additive within a result schema's `/1` (AGI-4.1); a removed or renamed one is a new
+schema version and a minor release of 0.y. `0.2.0` is planned to add Major Baltic
+Inflows, sea level and surges, tides and marine heatwaves.
