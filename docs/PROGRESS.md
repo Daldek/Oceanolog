@@ -21,6 +21,7 @@ it pins Szkarpawa `v0.3.0` and Statystyk `v0.2.0` (REL-5.1).
 | Real-data checks | done | FINO2 July 2023 hourly statistics equal the raw monthly NetCDF's (Hm0, Hmax, Tp, Tm02 within 5.4e-8 relative); samples of the Darss Sill, Drogden and FINO2 drawn from Obserwator 3.7.0's exports |
 | Generated files | done | `AGENTS.md`, `llms.txt`, `docs/FORMULAS.md`, `formulas/*.toml`, ten result schemas |
 | Docs | done | README, SPEC, USAGE, DECISIONS (ADR-001), CHANGELOG, CLAUDE, SECURITY, `.env.example` |
+| Gate and CI | done | gate green as a user unit on `d06e29e` (Python 3.15: 420 passed, 91.03 %, 6 commits checked); CI on `d06e29e`: Linux, macOS and the audit green, Windows (not blocking) failed only the corpus's path separators (`$CASE\tests\...`), so the corpus is checked on Linux only, as Meteorolog's |
 
 ## Next (0.2.0)
 

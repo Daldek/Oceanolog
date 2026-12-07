@@ -70,9 +70,10 @@ Record the corpus only for a new command or a raised version (or a dependency up
 within the relative 1e-12, named in the commit); a case whose code path runs an
 iterative optimizer (Statystyk's maximum-likelihood or bounded fits) is flagged
 `iterative` and holds within 1e-6. Files a case reads live under
-`tests/reference/<group>/<verb>/` at the paths of the catalog's examples. Python 3.12 or
-newer. The tests are offline; tests never use the developer's settings or
-`nogat.toml`. Coverage floor 80 %.
+`tests/reference/<group>/<verb>/` at the paths of the catalog's examples. The corpus is
+recorded and checked on Linux only (ECO-097): elsewhere the path separators in the
+results differ. Python 3.12 or newer. The tests are offline; tests never use the
+developer's settings or `nogat.toml`. Coverage floor 80 %.
 
 ## Code map
 

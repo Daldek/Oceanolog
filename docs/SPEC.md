@@ -314,7 +314,8 @@ Every published name carries the prefix `oceanolog` (`oceanolog-result/1`,
   raised whenever the result or error for the same input and options can change.
 - **Reference corpus.** `tests/reference/<group>/<verb>.json`: 83 cases (C2,
   `szkarpawa.testing.corpus`), three of them `iterative` (`wave return-values` fits
-  by Statystyk's optimizers).
+  by Statystyk's optimizers); recorded and checked on Linux, the priority platform
+  (ECO-097), since the path separators in the results differ elsewhere.
 
 ## 8. Settings
 
