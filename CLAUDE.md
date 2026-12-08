@@ -4,7 +4,7 @@ Oceanolog computes the sea from in situ observations: TEOS-10 seawater propertie
 monthly depth profiles and their stratification, the current rose and the vector
 statistics of currents, the wave rose, the scatter table, the wave parameters, storms
 and return values. Profile `tool` (DEV-1.1), on the framework Szkarpawa (pinned by its
-tag `v0.3.0`) with Statystyk (`v0.2.0`) for the general statistics: Oceanolog declares
+tag `v0.4.0`) with Statystyk (`v0.2.1`) for the general statistics: Oceanolog declares
 `oceanolog.tool.TOOL` and Szkarpawa makes its Python API, CLI (`oceanolog`), MCP server
 (`oceanolog mcp`), REST server (`oceanolog server`) and agent guides. It computes
 offline from Obserwator's exports and keeps no store. Step X1 of Nogat's plan
