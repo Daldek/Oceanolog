@@ -4,12 +4,13 @@ All notable changes to Oceanolog. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow
 [Semantic Versioning](https://semver.org/) (Nogat REL-1.1).
 
-## [Unreleased]
+## [0.1.0] - 2026-12-08
 
-The first version of Oceanolog, to be released as 0.1.0: the sea from in situ
-observations, step X1 of Nogat's plan `2026-12-06-computation-tools`, on Szkarpawa
-`v0.3.0` and Statystyk `v0.2.0`
-([ADR-001](docs/decisions/001-oceanolog.md)).
+The first release of Oceanolog: the sea from in situ observations, step X1 of Nogat's
+plan `2026-12-06-computation-tools`, on Szkarpawa `v0.3.0` and Statystyk `v0.2.0`
+([ADR-001](docs/decisions/001-oceanolog.md)). A tool depends on it by this tag,
+`oceanolog @ git+https://github.com/Daldek/Oceanolog@v0.1.0` (Nogat REL-5.1). An
+individual release by Nogat REL-2.1, approved by the author on 2026-12-08.
 
 ### Added
 
