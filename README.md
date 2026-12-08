@@ -51,15 +51,15 @@ flows to, a wave's where the waves come from, and every result says which.
 
 ## Install
 
-Python 3.12 or newer. Oceanolog is not released yet (the first release will be
-`v0.1.0`) and is not on PyPI; it depends on Szkarpawa and Statystyk by their tags
+Python 3.12 or newer. The current release is `v0.1.0` (2026-12-08). Oceanolog is not
+on PyPI; it depends on Szkarpawa and Statystyk by their tags
 (`szkarpawa @ git+https://github.com/Daldek/Szkarpawa@v0.3.0`,
 `statystyk @ git+https://github.com/Daldek/Statystyk@v0.2.0`, Nogat REL-5.1) and on gsw.
 
 ```sh
-uv tool install "git+https://github.com/Daldek/Oceanolog.git@develop"                    # CLI: oceanolog
-uv add "oceanolog @ git+https://github.com/Daldek/Oceanolog.git@develop"                  # Python library
-uv tool install "oceanolog[all] @ git+https://github.com/Daldek/Oceanolog.git@develop"    # CLI with MCP and REST
+uv tool install "git+https://github.com/Daldek/Oceanolog.git@v0.1.0"                     # CLI: oceanolog
+uv add "oceanolog @ git+https://github.com/Daldek/Oceanolog.git@v0.1.0"                   # Python library
+uv tool install "oceanolog[all] @ git+https://github.com/Daldek/Oceanolog.git@v0.1.0"     # CLI with MCP and REST
 ```
 
 | Extra | Brings | Needed for |
@@ -153,7 +153,7 @@ Nogat's computation standard ([FORMULAS](docs/FORMULAS.md)).
 by its `operation_id`. Replace `/path/to/data` with the directory of your exports.
 
 ```sh
-claude mcp add oceanolog -- uvx --from "oceanolog[mcp] @ git+https://github.com/Daldek/Oceanolog.git@develop" oceanolog mcp --allow-dir /path/to/data
+claude mcp add oceanolog -- uvx --from "oceanolog[mcp] @ git+https://github.com/Daldek/Oceanolog.git@v0.1.0" oceanolog mcp --allow-dir /path/to/data
 ```
 
 - `--allow-dir DIR` (repeatable): the only directories in which tools read files;
@@ -222,7 +222,7 @@ ruff format and check, mypy, the tests with coverage and the commit checks. See 
 
 ## Status, licence, author
 
-Alpha, before its first release `0.1.0`. Semantic versioning applies: in 0.y a minor
+Alpha: release `0.1.0` (tag `v0.1.0`). Semantic versioning applies: in 0.y a minor
 release may break the public interface, from 1.0.0 only a major one. Licence: MIT.
 Author: Piotr de Bever ([Daldek](https://github.com/Daldek)). Oceanolog is part of the
 [Nogat](https://github.com/Daldek/Nogat) ecosystem and follows its standard 1.8.
