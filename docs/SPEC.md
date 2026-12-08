@@ -1,8 +1,8 @@
 # Oceanolog — specification
 
 **Date:** 2026-12-07
-**Status:** living specification of the first version (`0.1.0`, unreleased): the sea
-from in situ observations, step X1 of Nogat's plan
+**Status:** living specification of the first release (`0.1.0`, tag `v0.1.0`,
+2026-12-08): the sea from in situ observations, step X1 of Nogat's plan
 [`2026-12-06-computation-tools`](https://github.com/Daldek/Nogat/blob/main/docs/plans/2026-12-06-computation-tools.md);
 decisions: [DECISIONS.md](DECISIONS.md); usage: [USAGE.md](USAGE.md); formulas:
 [FORMULAS.md](FORMULAS.md) (generated from the specs).
@@ -342,8 +342,8 @@ each with its source; `.env.example` describes them.
 
 ## 10. Versions
 
-`0.1.0` is the first version (unreleased). Semantic versioning (REL-1.1): in 0.y a
-minor release may break the interface. A new command, option or optional result field
-is additive within a result schema's `/1` (AGI-4.1); a removed or renamed one is a new
-schema version and a minor release of 0.y. `0.2.0` is planned to add Major Baltic
-Inflows, sea level and surges, tides and marine heatwaves.
+`0.1.0` is the first release, tagged on 2026-12-08 (X1). Semantic versioning
+(REL-1.1): in 0.y a minor release may break the interface. A new command, option or
+optional result field is additive within a result schema's `/1` (AGI-4.1); a removed
+or renamed one is a new schema version and a minor release of 0.y. `0.2.0` is planned
+to add Major Baltic Inflows, sea level and surges, tides and marine heatwaves.
