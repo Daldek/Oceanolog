@@ -4,6 +4,21 @@ All notable changes to Oceanolog. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow
 [Semantic Versioning](https://semver.org/) (Nogat REL-1.1).
 
+## [0.1.1] - 2026-12-08
+
+A patch that only re-pins Szkarpawa to `v0.4.0` (a command replaced by another
+program's command, for Hydrolog `0.14.0`'s aliases) and Statystyk to `v0.2.1` (the
+same re-pin), so that Oceanolog installs beside the tools on Szkarpawa `0.4.0`: one
+environment holds one Szkarpawa. Oceanolog declares no `replaced_by`; its catalog,
+interfaces and results are unchanged. A hotfix from `v0.1.0` by Nogat REL-2.4,
+approved by the author on 2026-12-08. A tool pins
+`oceanolog @ git+https://github.com/Daldek/Oceanolog@v0.1.1` (Nogat REL-5.1).
+
+### Changed
+
+- Szkarpawa `v0.3.0` → `v0.4.0` in the dependencies and the extras `mcp`, `server` and
+  `all`, Statystyk `v0.2.0` → `v0.2.1`; `uv.lock` updated.
+
 ## [0.1.0] - 2026-12-08
 
 The first release of Oceanolog: the sea from in situ observations, step X1 of Nogat's

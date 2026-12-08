@@ -1,14 +1,16 @@
 # Oceanolog: progress
 
-The current release is 0.1.0 (tag `v0.1.0`, 2026-12-08), the first, an individual
-release by Nogat REL-2.1 from `chore/release-0.1.0` off `develop` (`a007cb3`), approved
-by the author on 2026-12-08 („Masz zgode na wydanie Hydrologa, Meterologa i
-Oceanologa.”); tools pin `git+https://github.com/Daldek/Oceanolog@v0.1.0` (REL-5.1).
-Step X1 of Nogat's plan
+The current release is 0.1.1 (tag `v0.1.1`, 2026-12-08), a patch by Nogat REL-2.4 from
+`hotfix/szkarpawa-0.4.0` off `v0.1.0` (`b27f366`) that only re-pins Szkarpawa to
+`v0.4.0` and Statystyk to `v0.2.1`, approved by the author on 2026-12-08; tools pin
+`git+https://github.com/Daldek/Oceanolog@v0.1.1` (REL-5.1). Before it: 0.1.0 (tag
+`v0.1.0`, 2026-12-08), the first, an individual release by Nogat REL-2.1 from
+`chore/release-0.1.0` off `develop` (`a007cb3`), approved by the author on 2026-12-08
+(„Masz zgode na wydanie Hydrologa, Meterologa i Oceanologa.”). Step X1 of Nogat's plan
 `docs/plans/2026-12-06-computation-tools.md`, requested by the author on 2026-12-07
 („kontynuuj prace”, repositories created), plan approved by Fable under the author's
 delegation („Plany zatwierdza Fable”). Repository `https://github.com/Daldek/Oceanolog`;
-it pins Szkarpawa `v0.3.0` and Statystyk `v0.2.0` (REL-5.1).
+it pins Szkarpawa `v0.4.0` and Statystyk `v0.2.1` (REL-5.1).
 [ADR-001](decisions/001-oceanolog.md) records the names, conventions and defaults.
 
 ## Status
@@ -25,7 +27,7 @@ it pins Szkarpawa `v0.3.0` and Statystyk `v0.2.0` (REL-5.1).
 | Real-data checks | done | FINO2 July 2023 hourly statistics equal the raw monthly NetCDF's (Hm0, Hmax, Tp, Tm02 within 5.4e-8 relative); samples of the Darss Sill, Drogden and FINO2 drawn from Obserwator 3.7.0's exports |
 | Generated files | done | `AGENTS.md`, `llms.txt`, `docs/FORMULAS.md`, `formulas/*.toml`, ten result schemas |
 | Docs | done | README, SPEC, USAGE, DECISIONS (ADR-001), CHANGELOG, CLAUDE, SECURITY, `.env.example` |
-| Gate and CI | done | gate green as a user unit on the release branch (Python 3.15: 420 passed, 91.03 %); CI green on `develop` `a007cb3` (Linux, macOS, Windows, the audit), the corpus checked on Linux only, as Meteorolog's, since Windows wrote its path separators (`$CASE\tests\...`) on `d06e29e` |
+| Gate and CI | done | 0.1.1: gate green as a user unit on `hotfix/szkarpawa-0.4.0` (Szkarpawa `v0.4.0`, Statystyk `v0.2.1`: 420 passed, 91.03 %, as 0.1.0); 0.1.0: green as a user unit on the release branch (Python 3.15: 420 passed, 91.03 %); CI green on `develop` `a007cb3` (Linux, macOS, Windows, the audit), the corpus checked on Linux only, as Meteorolog's, since Windows wrote its path separators (`$CASE\tests\...`) on `d06e29e` |
 
 ## Next (0.2.0)
 
