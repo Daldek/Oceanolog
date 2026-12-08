@@ -3,12 +3,13 @@
 The inputs (:mod:`oceanolog.catalog.inputs`): a profile platform's records from
 Obserwator's ``profiles read`` (``profile_file``) or inline (``records``), an hourly
 series from Obserwator's ``series export`` (``series_file``, ``time_column``) or inline
-(``times`` beside the command's value lists); the platform's position (``longitude``,
-``latitude``), which TEOS-10 needs; the kind of period of a statistic (``periods``);
-the selection and rounding of depths; the SVG file of a drawing (``output``, ``force``,
-``check``) and the providers' lines of inline data (``attribution``). A command takes
-these declarations as they are or with :func:`dataclasses.replace` for its own
-default or wording.
+(``times`` beside the command's value lists), a tide gauge's sea level of such a series
+(``level_column``, ``levels``); the platform's position (``longitude``, ``latitude``),
+which TEOS-10 needs; the kind of period of a statistic (``periods``); the selection
+and rounding of depths; the file a command writes (``output``, ``force``, ``check``)
+and the providers' lines of inline data (``attribution``). A command takes these
+declarations as they are or with :func:`dataclasses.replace` for its own default or
+wording.
 
 This module is not a command group: the tool does not list it.
 """
@@ -28,6 +29,8 @@ __all__ = [
     "DEPTH_STEP",
     "FORCE",
     "LATITUDE",
+    "LEVELS",
+    "LEVEL_COLUMN",
     "LONGITUDE",
     "OUTPUT",
     "PERIODS",
@@ -57,6 +60,32 @@ PROFILE_FILE: Final = Option(
         "z `obserwator profiles read` (koperta obserwator-result/1 wypisana z --json "
         "albo sam dokument), np. CMEMS-6600024 ze zbioru xx.cmems.mooring_profiles. "
         "Rekordy bez wartości są pomijane."
+    ),
+)
+LEVEL_COLUMN: Final = Option(
+    name="level_column",
+    type="string",
+    description=(
+        "The sea level column of `series_file` [m above the gauge's datum]; "
+        "`sea_level` (Obserwator's export of xx.cmems.tide_gauge_hourly) by default."
+    ),
+    description_pl=(
+        "Kolumna poziomu morza w `series_file` [m nad poziomem odniesienia "
+        "mareografu]; domyślnie `sea_level` (eksport Obserwatora ze zbioru "
+        "xx.cmems.tide_gauge_hourly)."
+    ),
+)
+LEVELS: Final = Option(
+    name="levels",
+    type="number_list",
+    unit="m",
+    description=(
+        "The sea level of each of `times` [m above the gauge's datum] inline; null "
+        "without one."
+    ),
+    description_pl=(
+        "Poziom morza w każdej z chwil `times` [m nad poziomem odniesienia "
+        "mareografu] podany wprost; null bez wartości."
     ),
 )
 RECORDS: Final = Option(

@@ -1,15 +1,18 @@
-"""Helpers shared by the operations: option errors, the SVG output and its lines.
+"""Helpers shared by the operations: option errors, the files they write, their lines.
 
 Errors raised here carry the same ``details`` vocabulary as the catalog's validation
 (``option`` and ``reason``), so an error raised by an operation looks like one raised by
-the catalog. A command that draws plans its ``output`` before any computation
-(:func:`plan_drawing`: a ``check`` run returns the plan, a conflict is refused before
-any work) and writes it last (:func:`write_drawing`), atomically, with the lines of
-the run under the drawing (:func:`footer_lines`).
+the catalog. A command that writes a file (an SVG drawing, a CSV series) plans its
+``output`` before any computation (:func:`plan_drawing`: a ``check`` run returns the
+plan, a conflict is refused before any work) and writes it last (:func:`write_drawing`),
+atomically, with the lines of the run under the drawing (:func:`footer_lines`) or in
+the series' first row (:func:`series_csv`).
 """
 
 from __future__ import annotations
 
+import csv
+import io
 import os
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
@@ -37,6 +40,7 @@ __all__ = [
     "option_error",
     "plan_drawing",
     "select_depths",
+    "series_csv",
     "write_drawing",
 ]
 
@@ -249,16 +253,56 @@ def footer_lines() -> tuple[str, ...]:
     lines = current_attribution()
     return (*lines.lines, *lines.terms_notice)
 
+def series_csv(
+    times: NDArray[np.datetime64], columns: Mapping[str, NDArray[np.float64]]
+) -> str:
+    """Return an hourly series as CSV in the form of Obserwator's export.
+
+    Parameters
+    ----------
+    times : ndarray of datetime64
+        The hours (UTC).
+    columns : mapping of str to ndarray of float64
+        Each column by its header with its unit (``sea_level [m]``), one value per
+        hour; NaN is an empty cell.
+
+    Returns
+    -------
+    str
+        The header ``time,<columns>,attribution,terms_notice`` and one row per hour;
+        the first row carries the lines the run has met (DEV-20.5), one per line of
+        its cells, which :func:`oceanolog.catalog.inputs.load_hourly` reads back as
+        lines.
+    """
+    lines = current_attribution()
+    attribution = "\n".join(lines.lines)
+    terms = "\n".join(lines.terms_notice)
+    buffer = io.StringIO()
+    writer = csv.writer(buffer, lineterminator="\n")
+    writer.writerow(["time", *columns, "attribution", "terms_notice"])
+    values = list(columns.values())
+    for index, time in enumerate(times):
+        cells = [
+            repr(float(column[index])) if np.isfinite(column[index]) else ""
+            for column in values
+        ]
+        first = index == 0
+        writer.writerow(
+            [iso(time), *cells, attribution if first else "", terms if first else ""]
+        )
+    return buffer.getvalue()
+
+
 
 def write_drawing(drawing: Drawing, text: str) -> tuple[Path, ...]:
-    """Write an SVG drawing atomically where :func:`plan_drawing` planned it.
+    """Write a planned file (an SVG drawing, a CSV series) atomically.
 
     Parameters
     ----------
     drawing : Drawing
         The planned file; nothing is written without one.
     text : str
-        The SVG document.
+        The document.
 
     Returns
     -------
@@ -279,7 +323,7 @@ def write_drawing(drawing: Drawing, text: str) -> tuple[Path, ...]:
             temporary.write_text(text, encoding="utf-8", newline="\n")
     except OSError as exc:
         raise OutputError(
-            f"Cannot write the drawing {drawing.target}: {exc}",
+            f"Cannot write the file {drawing.target}: {exc}",
             details={"path": str(drawing.target), "reason": "output_unwritable"},
         ) from exc
     return (drawing.target,)

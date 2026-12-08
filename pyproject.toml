@@ -41,11 +41,13 @@ classifiers = [
 ]
 # Szkarpawa and Statystyk are pinned by their release tags until the members publish to
 # PyPI (Nogat REL-5.1, ECO-106); a release set pins one version for every tool
-# (REL-6.6). gsw is TEOS-10 (BSD-3-Clause).
+# (REL-6.6). gsw is TEOS-10 (BSD-3-Clause); UTide is the harmonic analysis of the tides
+# (MIT), held below its next minor, whose results may differ (`tide harmonics`).
 dependencies = [
     "numpy>=2",
     "scipy>=1.10",
     "gsw>=3.6",
+    "utide>=0.4.0,<0.5",
     "szkarpawa @ git+https://github.com/Daldek/Szkarpawa@v0.3.0",
     "statystyk @ git+https://github.com/Daldek/Statystyk@v0.2.0",
 ]
@@ -125,10 +127,12 @@ files = ["src", "tests"]
 exclude = ['^\.claude/']
 
 [[tool.mypy.overrides]]
-# SciPy, gsw, jsonschema and mpmath ship neither a py.typed marker nor bundled stubs.
+# SciPy, gsw, UTide, jsonschema and mpmath ship neither a py.typed marker nor bundled
+# stubs.
 module = [
     "scipy", "scipy.*",
     "gsw", "gsw.*",
+    "utide", "utide.*",
     "jsonschema", "jsonschema.*",
     "mpmath", "mpmath.*",
 ]
