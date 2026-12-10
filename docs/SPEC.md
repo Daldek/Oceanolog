@@ -1,7 +1,7 @@
 # Oceanolog — specification
 
-**Date:** 2026-12-08
-**Status:** living specification of version `0.1.1` (tag `v0.1.1`, 2026-12-08): the
+**Date:** 2026-12-10
+**Status:** living specification of version `0.2.0` (tag `v0.2.0`, 2026-12-10): the
 sea from in situ observations, step X1 of Nogat's plan
 [`2026-12-06-computation-tools`](https://github.com/Daldek/Nogat/blob/main/docs/plans/2026-12-06-computation-tools.md);
 decisions: [DECISIONS.md](DECISIONS.md); usage: [USAGE.md](USAGE.md); formulas:
@@ -47,8 +47,8 @@ Oceanolog is not:
   stored results.
 
 Major Baltic Inflows (§ 4.11), sea level on one datum and storm surges (§ 4.12,
-§ 4.13), the tidal constituents (§ 4.14) and marine heatwaves (§ 4.15) are on
-`feature/0.2.0` (ADR-002), not in the released 0.1.x.
+§ 4.13), the tidal constituents (§ 4.14) and marine heatwaves (§ 4.15) came in 0.2.0
+(ADR-002).
 
 ### 1.4 Users and modes
 
@@ -276,7 +276,7 @@ a value of a variable).
   `short_record`, `ks_test_approximate`, `distribution_left_out`, `outside_support`,
   `interval_not_computed`, `incomplete_years`.
 
-### 4.11 `inflow major` (unreleased, `feature/0.2.0`)
+### 4.11 `inflow major` (since 0.2.0)
 
 - **Input:** a sill mooring's `salinity` records (`profile_file`, `records`);
   `surface_depth` and `bottom_depth` [m], required (7 and 19 at the Darss Sill);
@@ -300,7 +300,7 @@ a value of a variable).
   **Errors:** `not_below_surface`, `depth_not_found`, `not_hourly`. **Notices:**
   `missing_records`, `missing_values` (per level).
 
-### 4.12 `sealevel datum` (unreleased, `feature/0.2.0`)
+### 4.12 `sealevel datum` (since 0.2.0)
 
 - **Input:** a tide gauge's hourly sea level (`series_file` with `level_column`,
   `sea_level` by default, or `times` with `levels`) [m above the gauge's datum].
@@ -324,7 +324,7 @@ a value of a variable).
   `not_hourly`, `no_annual_mean` (`calculation_error`). **Notices:**
   `missing_values`, `years_without_annual_mean`.
 
-### 4.13 `sealevel surge` (unreleased, `feature/0.2.0`)
+### 4.13 `sealevel surge` (since 0.2.0)
 
 - **Input:** as `sealevel datum`; also the series `sealevel datum` and `tide
   harmonics` write (`level_column` residual for the non-tidal residual).
@@ -346,7 +346,7 @@ a value of a variable).
   Normalmittelwasser, the gauge zero + 5.00 m (0.021 m above NHN at Warnemünde).
   **Notices:** `missing_values`.
 
-### 4.14 `tide harmonics` (unreleased, `feature/0.2.0`)
+### 4.14 `tide harmonics` (since 0.2.0)
 
 - **Input:** as `sealevel datum`; `latitude` [degrees north] is required (UTide's
   nodal corrections).
@@ -377,7 +377,7 @@ a value of a variable).
   `utide_failed` (`calculation_error`: no year analysed, or the record). **Notices:**
   `missing_values`, `period_without_tide` (a year that cannot be analysed).
 
-### 4.15 `heatwave events` (unreleased, `feature/0.2.0`)
+### 4.15 `heatwave events` (since 0.2.0)
 
 - **Input:** a station's water temperature (`series_file` with `temperature_column`,
   `T` by default, or `times` with `temperatures`) [°C], hourly (Obserwator's export of a
@@ -507,6 +507,6 @@ each with its source; `.env.example` describes them.
 re-pins Szkarpawa `v0.4.0` and Statystyk `v0.2.1`. Semantic versioning
 (REL-1.1): in 0.y a minor release may break the interface. A new command, option or
 optional result field is additive within a result schema's `/1` (AGI-4.1); a removed
-or renamed one is a new schema version and a minor release of 0.y. `0.2.0` is planned
-to add Major Baltic Inflows, sea level on one datum, storm surges, the tidal
-constituents and marine heatwaves (on `feature/0.2.0`).
+or renamed one is a new schema version and a minor release of 0.y. `0.2.0`
+(2026-12-10) adds Major Baltic Inflows, sea level on one datum, storm surges, the
+tidal constituents and marine heatwaves (ADR-002).

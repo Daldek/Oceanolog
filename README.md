@@ -34,19 +34,19 @@ depth and the hourly series of a buoy.
   statistics of Hm0, Hmax, Tp, Tm02, the energy period and the wave power (`wave
   parameters`); storms over a threshold (`wave storms`); Hm0's return values from the
   annual maxima (`wave return-values`);
-- Major Baltic Inflows at a sill (unreleased, on `feature/0.2.0`): the hours of a
+- Major Baltic Inflows at a sill (since 0.2.0): the hours of a
   mooring that meet Franck et al.'s criteria at two named levels, joined into inflows
   with their duration, mean salinity, intensity index and class (`inflow major`);
-- sea level of a tide gauge (unreleased, on `feature/0.2.0`): the monthly and annual
+- sea level of a tide gauge (since 0.2.0): the monthly and annual
   mean sea levels by PSMSL's rules and the series on one datum, the mean sea level of
   reference years or a named shift (`sealevel datum`); storm surges and storm low
   waters over a threshold, with the BSH's classes of the German Baltic coast
   (`sealevel surge`);
-- tides of a tide gauge (unreleased, on `feature/0.2.0`): the tidal constituents of
+- tides of a tide gauge (since 0.2.0): the tidal constituents of
   the record or of each year by UTide, with their amplitudes, Greenwich phase lags,
   confidence intervals and signal-to-noise ratios, and the predicted level with the
   non-tidal residual that `sealevel surge` reads (`tide harmonics`);
-- marine heatwaves of a station's water temperature (unreleased, on `feature/0.2.0`):
+- marine heatwaves of a station's water temperature (since 0.2.0):
   the events of Hobday et al. (2016) above the 90th percentile of the climatology of
   baseline years, with their intensities, rates and categories (moderate to extreme,
   Hobday et al. 2018), as Oliver's marineHeatWaves computes them (`heatwave events`).
@@ -65,16 +65,16 @@ flows to, a wave's where the waves come from, and every result says which.
 
 ## Install
 
-Python 3.12 or newer. The current release is `v0.1.1` (2026-12-08). Oceanolog is not
+Python 3.12 or newer. The current release is `v0.2.0` (2026-12-10). Oceanolog is not
 on PyPI; it depends on Szkarpawa and Statystyk by their tags
 (`szkarpawa @ git+https://github.com/Daldek/Szkarpawa@v0.4.0`,
 `statystyk @ git+https://github.com/Daldek/Statystyk@v0.2.1`, Nogat REL-5.1), on gsw
-and, on `feature/0.2.0`, on UTide (MIT).
+and on UTide (MIT).
 
 ```sh
-uv tool install "git+https://github.com/Daldek/Oceanolog.git@v0.1.1"                     # CLI: oceanolog
-uv add "oceanolog @ git+https://github.com/Daldek/Oceanolog.git@v0.1.1"                   # Python library
-uv tool install "oceanolog[all] @ git+https://github.com/Daldek/Oceanolog.git@v0.1.1"     # CLI with MCP and REST
+uv tool install "git+https://github.com/Daldek/Oceanolog.git@v0.2.0"                     # CLI: oceanolog
+uv add "oceanolog @ git+https://github.com/Daldek/Oceanolog.git@v0.2.0"                   # Python library
+uv tool install "oceanolog[all] @ git+https://github.com/Daldek/Oceanolog.git@v0.2.0"     # CLI with MCP and REST
 ```
 
 | Extra | Brings | Needed for |
@@ -134,10 +134,10 @@ The modules `oceanolog.seawater`, `oceanolog.profiles`, `oceanolog.currents` and
 | `profile` | `monthly`, `stratification` | `monthly`: mean profiles, depth downwards |
 | `current` | `rose`, `vector` | `rose`: one rose per depth and period |
 | `wave` | `rose`, `joint-frequency`, `parameters`, `storms`, `return-values` | `rose`: one rose per period |
-| `inflow` (`feature/0.2.0`) | `major` | – |
-| `sealevel` (`feature/0.2.0`) | `datum`, `surge` | – (`datum` writes the series on the datum as CSV) |
-| `tide` (`feature/0.2.0`) | `harmonics` | – (writes the predicted level and the residual as CSV) |
-| `heatwave` (`feature/0.2.0`) | `events` | – |
+| `inflow` | `major` | – |
+| `sealevel` | `datum`, `surge` | – (`datum` writes the series on the datum as CSV) |
+| `tide` | `harmonics` | – (writes the predicted level and the residual as CSV) |
+| `heatwave` | `events` | – |
 
 Every drawing is deterministic SVG in the kit's style with Copernicus Marine's line
 under it; `--check` plans it, `--force` replaces an existing file.
@@ -148,9 +148,9 @@ Each command publishes an integer `computation_version` (Nogat CMP-2.9), 1 for e
 command, in `commands list`, `commands schema` and every envelope. It is raised
 whenever the command's result or error for the same input and options can change, so
 a consumer that stores results knows which ones to compute again. The reference corpus
-`tests/reference/<group>/<verb>.json` (`szkarpawa.testing.corpus`, 115 cases) holds
+`tests/reference/<group>/<verb>.json` (`szkarpawa.testing.corpus`, 117 cases) holds
 recorded cases of every command; the tests fail when a result changes under an
-unchanged version. The formulas (wave power, energy period; on `feature/0.2.0` the
+unchanged version. The formulas (wave power, energy period; the
 stratification coefficient and intensity of a Major Baltic Inflow, the class of a
 storm surge and the category of a marine heatwave) are declared as specs of Nogat's
 computation standard ([FORMULAS](docs/FORMULAS.md)).
@@ -174,7 +174,7 @@ computation standard ([FORMULAS](docs/FORMULAS.md)).
 by its `operation_id`. Replace `/path/to/data` with the directory of your exports.
 
 ```sh
-claude mcp add oceanolog -- uvx --from "oceanolog[mcp] @ git+https://github.com/Daldek/Oceanolog.git@v0.1.1" oceanolog mcp --allow-dir /path/to/data
+claude mcp add oceanolog -- uvx --from "oceanolog[mcp] @ git+https://github.com/Daldek/Oceanolog.git@v0.2.0" oceanolog mcp --allow-dir /path/to/data
 ```
 
 - `--allow-dir DIR` (repeatable): the only directories in which tools read files;
@@ -243,7 +243,7 @@ ruff format and check, mypy, the tests with coverage and the commit checks. See 
 
 ## Status, licence, author
 
-Alpha: release `0.1.1` (tag `v0.1.1`). Semantic versioning applies: in 0.y a minor
+Alpha: release `0.2.0` (tag `v0.2.0`). Semantic versioning applies: in 0.y a minor
 release may break the public interface, from 1.0.0 only a major one. Licence: MIT.
 Author: Piotr de Bever ([Daldek](https://github.com/Daldek)). Oceanolog is part of the
 [Nogat](https://github.com/Daldek/Nogat) ecosystem and follows its standard 1.8.
