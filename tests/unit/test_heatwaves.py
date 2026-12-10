@@ -90,9 +90,14 @@ def test_the_climatology_is_olivers_on_gedser():
     found = climatology(days, temperatures, (years >= 2007) & (years <= 2025))
     oracle = _oracle("marine_heatwaves_oliver_climatology.csv")
 
-    assert np.array_equal(
-        found.threshold, [float(row["thresh"]) for row in oracle]
-    )  # the same order statistics, interpolated alike: equal to the last bit
+    # The same order statistics, interpolated alike: equal to the last bit on Linux;
+    # macOS's NumPy sums the 31-day smoothing in another order (CI, 2026-12-10).
+    assert np.allclose(
+        found.threshold,
+        [float(row["thresh"]) for row in oracle],
+        rtol=0,
+        atol=LAST_BITS,
+    )
     assert np.allclose(
         found.mean, [float(row["seas"]) for row in oracle], rtol=0, atol=LAST_BITS
     )

@@ -69,7 +69,7 @@ uv run oceanolog commands guide --format llms --output llms.txt --force
 
 Record the corpus only for a new command or a raised version (or a dependency update
 within the relative 1e-12, named in the commit); a case whose code path runs an
-iterative optimizer (Statystyk's maximum-likelihood or bounded fits) is flagged
+iterative optimizer (Statystyk's maximum-likelihood or bounded fits, UTide's least squares) is flagged
 `iterative` and holds within 1e-6. Files a case reads live under
 `tests/reference/<group>/<verb>/` at the paths of the catalog's examples. The corpus is
 recorded and checked on Linux only (ECO-097): elsewhere the path separators in the

@@ -255,9 +255,11 @@ record decides the commands as they land.
   the same years (`sealevel datum`), never on their national datums' zeros.
 - A tidal analysis of less than a year mixes the weather into its constituents; a
   consumer reads `significant` and compares phases only as Greenwich lags in UTC.
-- UTide's least squares repeat to the last bit only on the same BLAS kernels: the
-  corpus is recorded and checked with OpenBLAS's Haswell kernels on one thread
-  (`tests/__init__.py`).
+- UTide's least squares (`numpy.linalg.lstsq`, LAPACK's iterative SVD) repeat to the
+  last bit only on the same BLAS kernels and CPU: the corpus is recorded with
+  OpenBLAS's Haswell kernels on one thread (`tests/__init__.py`), and its four cases
+  that run `utide.solve` are flagged `iterative` (1e-6), since GitHub's Linux runners
+  gave up to 2.5e-12 apart from the recording on the same kernels.
 - A marine heatwave's category depends on its baseline: against 2007–2016 Gedser's
   record has 58 events, 12 of them strong; against 2007–2025, 31 events, 3 strong. A
   consumer reads `first_year` and `last_year` with the categories; Hobday et al.
