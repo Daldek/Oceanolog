@@ -1,0 +1,113 @@
+schema = "nogat-formula-card/1"
+name = "mbi_intensity_class"
+title = "Class of the intensity index of a Major Baltic Inflow (Matthäus 1993)"
+function = "oceanolog.inflows.intensity_class"
+family = "classification"
+formula_version = 1
+status = "referenced"
+equation = "Q <= 15 weak, (15, 30] moderate, (30, 45] strong, above 45 very strong"
+latex = "Q \\le 15,\\ (15, 30],\\ (30, 45],\\ > 45"
+validation = "none: a classification"
+conventions = ["each limit belongs to the class below it, as the source prints (Q <= 15 weak)"]
+assumptions = []
+notices = []
+reference_cases = ["tests/fixtures/formulas/inflow-cases.json"]
+constraints = []
+oracles = []
+tables = []
+
+[properties]
+units = "unit_specific"
+scalings = []
+conservation = []
+symmetries = []
+
+[properties.monotonic]
+
+[[properties.limits]]
+name = "ordered_classes"
+text = "a larger index never gives a weaker class"
+
+[[sources]]
+citation = "Matthäus, W. (1993). Major inflows of highly saline water into the Baltic Sea - a review. ICES C.M. 1993/C:52, ICES Statutory Meeting, Dublin"
+access = "open"
+locator = "p. 4-5: 'Q, called intensity index, is a function of the duration k of the inflow and the mean salinity S of the inflowing water: Q = 50 ((k - 5)/25 + (S - 17)/7). Q ranged between 0 (k = 5 days, S = 17 PSU) and 100 (k = 30 days, S = 24 PSU). Major inflows can be classified according to their intensity index into weak (Q <= 15), moderate (15 < Q <= 30), strong (30 < Q <= 45) and very strong (Q > 45)'; Table 1, p. 7: Q, k and S of 13 inflows 1913-1976"
+url = "https://www.vliz.be/imisdocs/publications/274879.pdf"
+
+[[variables]]
+name = "intensity_index"
+symbol = "Q"
+unit = "-"
+kind = "real"
+description = "The intensity index of an inflow (mbi_intensity_index)."
+applicability = "unstated"
+
+[variables.physical]
+test_low = -120.0
+test_high = 400.0
+test_reason = "the index of a five-day inflow of salinity 0 is about -121 and that of an inflow of 120 days of salinity 42 about 409, the test bounds of mbi_intensity_index"
+
+[variables.typical]
+low = 0.0
+low_inclusive = true
+high = 79.1
+high_inclusive = true
+
+[variables.typical.source]
+citation = "Matthäus, W. (1993). Major inflows of highly saline water into the Baltic Sea - a review. ICES C.M. 1993/C:52, ICES Statutory Meeting, Dublin"
+access = "open"
+locator = "p. 4-5: 'Q, called intensity index, is a function of the duration k of the inflow and the mean salinity S of the inflowing water: Q = 50 ((k - 5)/25 + (S - 17)/7). Q ranged between 0 (k = 5 days, S = 17 PSU) and 100 (k = 30 days, S = 24 PSU). Major inflows can be classified according to their intensity index into weak (Q <= 15), moderate (15 < Q <= 30), strong (30 < Q <= 45) and very strong (Q > 45)'; Table 1, p. 7: Q, k and S of 13 inflows 1913-1976"
+url = "https://www.vliz.be/imisdocs/publications/274879.pdf"
+
+[[constants]]
+name = "weak_to"
+value = 15.0
+unit = "-"
+symbol = "15"
+
+[constants.source]
+citation = "Matthäus, W. (1993). Major inflows of highly saline water into the Baltic Sea - a review. ICES C.M. 1993/C:52, ICES Statutory Meeting, Dublin"
+access = "open"
+locator = "p. 4-5: 'Q, called intensity index, is a function of the duration k of the inflow and the mean salinity S of the inflowing water: Q = 50 ((k - 5)/25 + (S - 17)/7). Q ranged between 0 (k = 5 days, S = 17 PSU) and 100 (k = 30 days, S = 24 PSU). Major inflows can be classified according to their intensity index into weak (Q <= 15), moderate (15 < Q <= 30), strong (30 < Q <= 45) and very strong (Q > 45)'; Table 1, p. 7: Q, k and S of 13 inflows 1913-1976"
+url = "https://www.vliz.be/imisdocs/publications/274879.pdf"
+
+[[constants]]
+name = "moderate_to"
+value = 30.0
+unit = "-"
+symbol = "30"
+
+[constants.source]
+citation = "Matthäus, W. (1993). Major inflows of highly saline water into the Baltic Sea - a review. ICES C.M. 1993/C:52, ICES Statutory Meeting, Dublin"
+access = "open"
+locator = "p. 4-5: 'Q, called intensity index, is a function of the duration k of the inflow and the mean salinity S of the inflowing water: Q = 50 ((k - 5)/25 + (S - 17)/7). Q ranged between 0 (k = 5 days, S = 17 PSU) and 100 (k = 30 days, S = 24 PSU). Major inflows can be classified according to their intensity index into weak (Q <= 15), moderate (15 < Q <= 30), strong (30 < Q <= 45) and very strong (Q > 45)'; Table 1, p. 7: Q, k and S of 13 inflows 1913-1976"
+url = "https://www.vliz.be/imisdocs/publications/274879.pdf"
+
+[[constants]]
+name = "strong_to"
+value = 45.0
+unit = "-"
+symbol = "45"
+
+[constants.source]
+citation = "Matthäus, W. (1993). Major inflows of highly saline water into the Baltic Sea - a review. ICES C.M. 1993/C:52, ICES Statutory Meeting, Dublin"
+access = "open"
+locator = "p. 4-5: 'Q, called intensity index, is a function of the duration k of the inflow and the mean salinity S of the inflowing water: Q = 50 ((k - 5)/25 + (S - 17)/7). Q ranged between 0 (k = 5 days, S = 17 PSU) and 100 (k = 30 days, S = 24 PSU). Major inflows can be classified according to their intensity index into weak (Q <= 15), moderate (15 < Q <= 30), strong (30 < Q <= 45) and very strong (Q > 45)'; Table 1, p. 7: Q, k and S of 13 inflows 1913-1976"
+url = "https://www.vliz.be/imisdocs/publications/274879.pdf"
+
+[[outputs]]
+name = "intensity"
+unit = "-"
+kind = "choice"
+description = "The class, weakest first."
+choices = ["weak", "moderate", "strong", "very_strong"]
+
+[[traps]]
+name = "class_limit"
+description = "A value exactly at a limit of a published class or table."
+test = "reference cases matthaeus-1993-limit-*: each limit and just above it"
+
+[[traps]]
+name = "gap_propagation"
+description = "A gap (NaN) that propagates through a sum, a convolution or a moving window."
+test = "type case intensity_index-nan: NaN is refused"

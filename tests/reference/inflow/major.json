@@ -1,0 +1,328 @@
+{
+  "command": "inflow major",
+  "computation_version": 1,
+  "cases": [
+    {
+      "name": "example-1",
+      "options": {
+        "profile_file": "tests/fixtures/inflow_darss_2014.json",
+        "surface_depth": 7.0,
+        "bottom_depth": 19.0
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "oceanolog-inflow-major/1",
+          "station": "CMEMS-6600024",
+          "dataset": "xx.cmems.mooring_profiles",
+          "first_time": "2014-12-11T00:00:00Z",
+          "last_time": "2014-12-26T23:00:00Z",
+          "surface_depth_m": 7.0,
+          "bottom_depth_m": 19.0,
+          "bottom_salinity_threshold": 17.0,
+          "stratification_threshold": 0.2,
+          "min_duration_days": 5,
+          "max_gap_h": 47,
+          "hours": 384,
+          "hours_with_both": 253,
+          "hours_meeting": 154,
+          "inflows": [
+            {
+              "start": "2014-12-13T07:00:00Z",
+              "end": "2014-12-22T13:00:00Z",
+              "duration_days": 9.25,
+              "hours": 222,
+              "hours_meeting": 149,
+              "hours_unknown": 67,
+              "mean_salinity": 17.63246979865772,
+              "mean_surface_salinity": 16.654154362416108,
+              "mean_bottom_salinity": 18.610785234899325,
+              "max_bottom_salinity": 21.682,
+              "max_bottom_salinity_time": "2014-12-22T12:00:00Z",
+              "mean_stratification": 0.10346615246539935,
+              "intensity_index": 13.017641418983713,
+              "intensity": "weak",
+              "open_start": false,
+              "open_end": true
+            }
+          ]
+        },
+        "notices": [
+          {
+            "level": "info",
+            "code": "missing_records",
+            "details": {
+              "missing": 234
+            }
+          },
+          {
+            "level": "info",
+            "code": "missing_values",
+            "details": {
+              "variable": "salinity at 7 m",
+              "missing": 131,
+              "total": 384
+            }
+          }
+        ]
+      },
+      "sha256": "f77a4bef3a3ba5b750d00264e1733f93e8c16bb744479011f0e79af13f036a68"
+    },
+    {
+      "name": "example-2",
+      "options": {
+        "profile_file": "tests/fixtures/inflow_darss_2003.json",
+        "surface_depth": 7.0,
+        "bottom_depth": 19.0
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "oceanolog-inflow-major/1",
+          "station": "CMEMS-6600024",
+          "dataset": "xx.cmems.mooring_profiles",
+          "first_time": "2003-01-14T00:00:00Z",
+          "last_time": "2003-01-25T23:00:00Z",
+          "surface_depth_m": 7.0,
+          "bottom_depth_m": 19.0,
+          "bottom_salinity_threshold": 17.0,
+          "stratification_threshold": 0.2,
+          "min_duration_days": 5,
+          "max_gap_h": 47,
+          "hours": 288,
+          "hours_with_both": 288,
+          "hours_meeting": 148,
+          "inflows": [
+            {
+              "start": "2003-01-16T10:00:00Z",
+              "end": "2003-01-22T21:00:00Z",
+              "duration_days": 6.458333333333333,
+              "hours": 155,
+              "hours_meeting": 148,
+              "hours_unknown": 0,
+              "mean_salinity": 18.28827702702703,
+              "mean_surface_salinity": 17.219527027027027,
+              "mean_bottom_salinity": 19.357027027027026,
+              "max_bottom_salinity": 20.76,
+              "max_bottom_salinity_time": "2003-01-22T10:00:00Z",
+              "mean_stratification": 0.10970704086894831,
+              "intensity_index": 12.118645431145442,
+              "intensity": "weak",
+              "open_start": false,
+              "open_end": false
+            }
+          ]
+        },
+        "notices": []
+      },
+      "sha256": "576e90d53efb862eac39935af06a89cfd803487ef08e653e7460aec9b42a38f6"
+    },
+    {
+      "name": "example-3",
+      "options": {
+        "profile_file": "tests/fixtures/inflow_darss_2014.json",
+        "surface_depth": 2.0,
+        "bottom_depth": 19.0
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "oceanolog-inflow-major/1",
+          "station": "CMEMS-6600024",
+          "dataset": "xx.cmems.mooring_profiles",
+          "first_time": "2014-12-11T00:00:00Z",
+          "last_time": "2014-12-26T23:00:00Z",
+          "surface_depth_m": 2.0,
+          "bottom_depth_m": 19.0,
+          "bottom_salinity_threshold": 17.0,
+          "stratification_threshold": 0.2,
+          "min_duration_days": 5,
+          "max_gap_h": 47,
+          "hours": 384,
+          "hours_with_both": 281,
+          "hours_meeting": 85,
+          "inflows": []
+        },
+        "notices": [
+          {
+            "level": "info",
+            "code": "missing_records",
+            "details": {
+              "missing": 234
+            }
+          },
+          {
+            "level": "info",
+            "code": "missing_values",
+            "details": {
+              "variable": "salinity at 2 m",
+              "missing": 103,
+              "total": 384
+            }
+          }
+        ]
+      },
+      "sha256": "e439a25697d1936fa3aa8ea543ec9260872292530a36dcf444db51150e68bb7a"
+    },
+    {
+      "name": "no-bridging-2003",
+      "options": {
+        "profile_file": "tests/fixtures/inflow_darss_2003.json",
+        "surface_depth": 7.0,
+        "bottom_depth": 19.0,
+        "max_gap": 0
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "oceanolog-inflow-major/1",
+          "station": "CMEMS-6600024",
+          "dataset": "xx.cmems.mooring_profiles",
+          "first_time": "2003-01-14T00:00:00Z",
+          "last_time": "2003-01-25T23:00:00Z",
+          "surface_depth_m": 7.0,
+          "bottom_depth_m": 19.0,
+          "bottom_salinity_threshold": 17.0,
+          "stratification_threshold": 0.2,
+          "min_duration_days": 5,
+          "max_gap_h": 0,
+          "hours": 288,
+          "hours_with_both": 288,
+          "hours_meeting": 148,
+          "inflows": [
+            {
+              "start": "2003-01-16T10:00:00Z",
+              "end": "2003-01-22T07:00:00Z",
+              "duration_days": 5.875,
+              "hours": 141,
+              "hours_meeting": 141,
+              "hours_unknown": 0,
+              "mean_salinity": 18.276347517730496,
+              "mean_surface_salinity": 17.25141843971631,
+              "mean_bottom_salinity": 19.30127659574468,
+              "max_bottom_salinity": 20.44,
+              "max_bottom_salinity_time": "2003-01-22T05:00:00Z",
+              "mean_stratification": 0.10569215947945286,
+              "intensity_index": 10.866767983789257,
+              "intensity": "weak",
+              "open_start": false,
+              "open_end": false
+            }
+          ]
+        },
+        "notices": []
+      },
+      "sha256": "0371a5e01369c9f48c7420e0d0b687d89a76848b183786595533a3388d226511"
+    },
+    {
+      "name": "depth-step-2014",
+      "options": {
+        "profile_file": "tests/fixtures/inflow_darss_2014.json",
+        "surface_depth": 7.0,
+        "bottom_depth": 19.0,
+        "depth_step": 1.0,
+        "max_gap": 23
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "oceanolog-inflow-major/1",
+          "station": "CMEMS-6600024",
+          "dataset": "xx.cmems.mooring_profiles",
+          "first_time": "2014-12-11T00:00:00Z",
+          "last_time": "2014-12-26T23:00:00Z",
+          "surface_depth_m": 7.0,
+          "bottom_depth_m": 19.0,
+          "bottom_salinity_threshold": 17.0,
+          "stratification_threshold": 0.2,
+          "min_duration_days": 5,
+          "max_gap_h": 23,
+          "hours": 384,
+          "hours_with_both": 253,
+          "hours_meeting": 154,
+          "inflows": [
+            {
+              "start": "2014-12-13T07:00:00Z",
+              "end": "2014-12-22T13:00:00Z",
+              "duration_days": 9.25,
+              "hours": 222,
+              "hours_meeting": 149,
+              "hours_unknown": 67,
+              "mean_salinity": 17.63246979865772,
+              "mean_surface_salinity": 16.654154362416108,
+              "mean_bottom_salinity": 18.610785234899325,
+              "max_bottom_salinity": 21.682,
+              "max_bottom_salinity_time": "2014-12-22T12:00:00Z",
+              "mean_stratification": 0.10346615246539935,
+              "intensity_index": 13.017641418983713,
+              "intensity": "weak",
+              "open_start": false,
+              "open_end": true
+            }
+          ]
+        },
+        "notices": [
+          {
+            "level": "info",
+            "code": "missing_records",
+            "details": {
+              "missing": 234
+            }
+          },
+          {
+            "level": "info",
+            "code": "missing_values",
+            "details": {
+              "variable": "salinity at 7 m",
+              "missing": 131,
+              "total": 384
+            }
+          }
+        ]
+      },
+      "sha256": "cfaf1be94d1e0e21086bec0fe4004bb5e1a426fc4c1f302e0f50c936f4d21356"
+    },
+    {
+      "name": "error-bottom-not-below-surface",
+      "options": {
+        "profile_file": "tests/fixtures/inflow_darss_2003.json",
+        "surface_depth": 19.0,
+        "bottom_depth": 7.0
+      },
+      "canonical": {
+        "error": {
+          "code": "validation_error",
+          "details": {
+            "option": "bottom_depth",
+            "reason": "not_below_surface",
+            "value": 7.0
+          }
+        }
+      },
+      "sha256": "1fc6471a021936c5d6995c96475e0202e0c35ad4675918788a43c36adb5f7c36"
+    },
+    {
+      "name": "error-level-not-found",
+      "options": {
+        "profile_file": "tests/fixtures/inflow_darss_2003.json",
+        "surface_depth": 2.0,
+        "bottom_depth": 19.0
+      },
+      "canonical": {
+        "error": {
+          "code": "validation_error",
+          "details": {
+            "option": "surface_depth",
+            "reason": "depth_not_found",
+            "value": 2.0,
+            "available": [
+              7.0,
+              19.0
+            ]
+          }
+        }
+      },
+      "sha256": "e55d75ddc251cb2a7e7859373e932037f9df04d6651bc7dcedb87f7557a9ffe8"
+    }
+  ]
+}

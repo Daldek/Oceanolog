@@ -1,0 +1,163 @@
+schema = "nogat-formula-card/1"
+name = "stratification_coefficient"
+title = "Stratification coefficient of the salinity of a water column at a sill"
+function = "oceanolog.inflows.stratification_coefficient"
+family = "index"
+formula_version = 1
+status = "oracle only"
+equation = "G = 1 - S_s / S_b, S_s the salinity at the surface and S_b at the bottom"
+latex = "G = 1 - \\frac{S_s}{S_b}"
+validation = "none: a ratio of measured salinities; its threshold 0.2 is the convention of Franck et al. (1987), not a fitted value"
+conventions = ["practical salinity (PSS-78, CMEMS's PSAL), the 'g/kg' and 'PSU' of the sources' numbers; S_s and S_b at the two levels of the sill's mooring the caller names, the surface layer at 7 m and the near-bottom layer at 19 m at the Darss Sill (the Leibniz Institute for Baltic Sea Research)", "an hour is weakly stratified for an inflow at G <= 0.2 (Franck et al. 1987, Matthäus 2006)"]
+assumptions = []
+notices = []
+reference_cases = []
+constants = []
+tables = []
+
+[properties]
+units = "homogeneous"
+conservation = []
+symmetries = []
+
+[properties.monotonic]
+surface_salinity = -1
+bottom_salinity = 1
+
+[[properties.scalings]]
+name = "salinities_in_another_scale"
+
+[properties.scalings.inputs]
+surface_salinity = 1.0
+bottom_salinity = 1.0
+
+[properties.scalings.outputs]
+
+[properties.scalings.tolerance]
+reason = "scaling both salinities by a power of two leaves their quotient exactly unchanged"
+abs = 0.0
+
+[[properties.limits]]
+name = "mixed_column"
+text = "a column of one salinity from the surface to the bottom has G = 0"
+
+[[properties.limits]]
+name = "exact_ratio"
+text = "G equals 1 - S_s / S_b computed exactly in rational arithmetic"
+
+[[sources]]
+citation = "Matthäus, W. (2006). The history of investigation of salt water inflows into the Baltic Sea - from the early beginning to recent results. Meereswissenschaftliche Berichte 65, Leibniz Institute for Baltic Sea Research Warnemünde"
+access = "open"
+locator = "sect. 6, p. 36: the criteria of Franck et al. (1987) on the daily salinity of l/v Gedser Rev, 'GR 1: The stratification coefficient G = 1 - So/Sb at the Darss Sill must be <= 0.2 for at least 5 consecutive days; GR 2: The bottom salinity Sb must be >= 17 PSU', 'modified by specific criteria to decide whether or not single days before, after or between detected inflow events may be added to the inflow period'; p. 39: at the Drogden Sill Fischer and Matthäus (1996) count the days whose surface salinity is at least 17 PSU while the current flows into the Baltic Sea"
+url = "https://www.iow.de/files/forschung/meereswissenschaftliche-berichte/mebe65_2006.pdf"
+
+[[sources]]
+citation = "Mohrholz, V., Naumann, M., Nausch, G., Krüger, S. and Gräwe, U. (2015). Fresh oxygen for the Baltic Sea - An exceptional saline inflow after a decade of stagnation. Journal of Marine Systems 148, 152-166"
+access = "open"
+locator = "sect. 3: the MBI criteria, for at least five consecutive days the bottom salinity at least 17 g/kg and the stratification coefficient G at most 0.2; 'Using this intensity scale the MBI 2014 has an intensity index of QFMS87 = 26.1 (k = 12.46 d, S = 18.56), based on the observations at the MARNET station Darss Sill'"
+url = "https://doi.org/10.1016/j.jmarsys.2015.03.005"
+
+[[sources]]
+citation = "Naumann, M., Umlauf, L., Mohrholz, V., Kuss, J., Siegel, H., Waniek, J. and Schulz-Bull, D. (2017). Hydrographic-hydrochemical assessment of the Baltic Sea 2016. Meereswissenschaftliche Berichte 104, Leibniz Institute for Baltic Sea Research Warnemünde"
+access = "open"
+locator = "sect. 3.2: 'Figure 10 shows the development of water temperature and salinity in 2016 in the surface layer (7 m depth) and the near-bottom region (19 m depth)' of the MARNET station Darss Sill"
+url = "https://www.iow.de/files/forschung/meereswissenschaftliche-berichte/mebe104_2017_assessment-hc.pdf"
+
+[[variables]]
+name = "surface_salinity"
+symbol = "S_s"
+unit = "-"
+kind = "real_array"
+description = "Practical salinity at the surface of each hour (the shallowest level)."
+applicability = "unstated"
+gaps_allowed = false
+dims = 1
+min_length = 1
+
+[variables.physical]
+low = 0.0
+low_inclusive = true
+high = 42.0
+high_inclusive = true
+
+[variables.typical]
+low = 6.67
+low_inclusive = true
+high = 19.66
+high_inclusive = true
+
+[variables.typical.source]
+citation = "Copernicus Marine Service (2026). Baltic Sea in situ near real time observations, INSITU_BAL_PHYBGCWAV_DISCRETE_MYNRT_013_032 (doi 10.48670/moi-00032): platform 6600024, the MARNET station Darss Sill, hourly practical salinity with QC flag 1 or 2, 1995-2026"
+access = "open"
+locator = "the hourly salinity at 2 m (2006-2026) from 6.67 to 19.66, at 19 m (1995-2026) from 6.41 to 23.85; the stratification coefficient of 2 m and 19 m from -0.205 to 0.686"
+url = "https://doi.org/10.48670/moi-00032"
+
+[[variables]]
+name = "bottom_salinity"
+symbol = "S_b"
+unit = "-"
+kind = "real_array"
+description = "Practical salinity at the bottom of each hour (the deepest level), one per surface salinity."
+applicability = "unstated"
+gaps_allowed = false
+dims = 1
+min_length = 1
+
+[variables.physical]
+low = 2.0
+low_inclusive = true
+high = 42.0
+high_inclusive = true
+
+[variables.typical]
+low = 6.41
+low_inclusive = true
+high = 23.85
+high_inclusive = true
+
+[variables.typical.source]
+citation = "Copernicus Marine Service (2026). Baltic Sea in situ near real time observations, INSITU_BAL_PHYBGCWAV_DISCRETE_MYNRT_013_032 (doi 10.48670/moi-00032): platform 6600024, the MARNET station Darss Sill, hourly practical salinity with QC flag 1 or 2, 1995-2026"
+access = "open"
+locator = "the hourly salinity at 2 m (2006-2026) from 6.67 to 19.66, at 19 m (1995-2026) from 6.41 to 23.85; the stratification coefficient of 2 m and 19 m from -0.205 to 0.686"
+url = "https://doi.org/10.48670/moi-00032"
+
+[[constraints]]
+name = "same_length"
+class = "physical"
+text = "one bottom salinity per surface salinity"
+
+[constraints.source]
+citation = "Mohrholz, V., Naumann, M., Nausch, G., Krüger, S. and Gräwe, U. (2015). Fresh oxygen for the Baltic Sea - An exceptional saline inflow after a decade of stagnation. Journal of Marine Systems 148, 152-166"
+access = "open"
+locator = "sect. 3: the MBI criteria, for at least five consecutive days the bottom salinity at least 17 g/kg and the stratification coefficient G at most 0.2; 'Using this intensity scale the MBI 2014 has an intensity index of QFMS87 = 26.1 (k = 12.46 d, S = 18.56), based on the observations at the MARNET station Darss Sill'"
+url = "https://doi.org/10.1016/j.jmarsys.2015.03.005"
+
+[[outputs]]
+name = "stratification"
+unit = "-"
+kind = "real_array"
+symbol = "G"
+description = "The stratification coefficient of each hour: 0 for a mixed column, larger for a fresher surface, below 0 for a saltier one."
+gaps_allowed = false
+
+[outputs.physical]
+low = -20.0
+low_inclusive = true
+high = 1.0
+high_inclusive = true
+
+[[traps]]
+name = "difference_denominator"
+description = "A denominator that is a difference of inputs."
+test = "the denominator is an input, not a difference: its physical range starts at 2, so G stays finite (range cases at the bound)"
+
+[[traps]]
+name = "gap_propagation"
+description = "A gap (NaN) that propagates through a sum, a convolution or a moving window."
+test = "type case surface_salinity-nan_element: a gap is refused; the caller passes the hours with both salinities"
+
+[[oracles]]
+kind = "exact"
+description = "1 - S_s / S_b in rational arithmetic (fractions) of the same binary inputs"
+test = "tests/unit/test_formulas_inflows.py (limit exact_ratio)"
+conventions = []
