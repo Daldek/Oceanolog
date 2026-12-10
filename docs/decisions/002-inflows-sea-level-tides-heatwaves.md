@@ -57,7 +57,7 @@ record decides the commands as they land.
      barotropic MBI of December 2024. Fischer and Matthäus's (1996) own criterion at the
      Drogden Sill (surface salinity at least 17 while the current flows into the
      Baltic, on the days of an event found at the Darss Sill) is not implemented, and
-     the scale of Q is the Darss Sill's: an open question for the author (PROGRESS).
+     the scale of Q is the Darss Sill's; the author kept it so for 0.2.0 on 2026-12-10.
 2. **`sealevel datum`, `sealevel surge`** (group `sealevel`, results
    `oceanolog-sealevel-datum/1` and `oceanolog-sealevel-surge/1`, `computation_version`
    1 each). Input: a tide gauge's hourly sea level, Obserwator's `series export` of
@@ -70,8 +70,10 @@ record decides the commands as they land.
      BSCD2000(N2000), BSCD2000(EH2000), BSCD2000(LAS2000,5)), whose zero is the Normaal
      Amsterdams Peil, not the local mean sea level; the realizations coincide at the
      centimetre (Schwabe et al. 2020, IHR 23). Obserwator 3.9.3's export does not
-     carry the name and its catalog's `sea_level_datum` is empty for all 433
-     platforms, so the call names it (`series_datum`) and the result states it.
+     carry the name, so the call names it (`series_datum`) and the result states it.
+     Obserwator's catalog (`platform.sea_level_datum`) holds it from the rebuild of
+     2026-12-10; its first catalog of 2026-12-07 was built before the files and had it
+     empty for all 433 platforms.
    - **Mean sea levels** by PSMSL's rules (Data supply, treatment of incomplete
      records): a month's mean of its daily means unless more than 15 days lack one, a
      year's mean of 11 or more monthly means weighted by their days. A daily mean is
@@ -98,10 +100,11 @@ record decides the commands as they land.
      cases, the limits and Holfort's four peaks of October 2023 with the BSH's report
      as second source). A deviation is rounded to the nanometre, so a level whole
      centimetres above the reference level lands on its limit.
-   - **Reference level.** `reference_level` is 0, the datum's zero, by default. The
-     BSH counts from its Normalmittelwasser, the gauge zero + 500 cm (Holfort 2024;
-     the BSH's report of 20 October 2023); since 1 November 2019 the German gauges'
-     zeros lie 4.966 to 5.025 m below NHN, so NMW lies −2.5 to +3.4 cm from NHN, the
+   - **Reference level.** `reference_level` is 0, the datum's zero, by default (kept
+     by the author on 2026-12-10). The BSH counts from its Normalmittelwasser, the
+     gauge zero + 500 cm (Holfort 2024; the BSH's report of 20 October 2023); since
+     1 November 2019 the German gauges' zeros lie 4.966 to 5.025 m below NHN, so NMW
+     lies −2.5 to +3.4 cm from NHN, the
      zero of BSCD2000(DHHN2016). **Checked against the storm surge of 20 October
      2023:** with each gauge's NMW as `reference_level`, Copernicus Marine's hourly
      maxima give the BSH's class at all six gauges of its Tabelle 2 that the product
@@ -113,11 +116,17 @@ record decides the commands as they land.
      level (the BSH's classes count from NMW, and an MSL depends on its years); a
      Doodson-filtered daily mean (needless on a micro-tidal gauge, and the 24-hour
      mean already equals PSMSL's to the millimetre); the datum's name from
-     Obserwator's catalog (empty today).
+     Obserwator's catalog (a second read beside the series' file, which an export
+     does not carry).
    - **Poland.** Copernicus Marine states BSCD2000(PL-EVRF2007-NH) for IMGW-PIB's
-     gauges, while IMGW-PIB reads them on Amsterdam NN55, its zero 500 cm below NN
-     (Hydrographic Office of the Polish Navy, 2026); whether the product converts them
-     is not verified: an open question (PROGRESS).
+     gauges, while IMGW-PIB reads them on its gauge zeros (Amsterdam NN55, the zero
+     500 cm below NN; Hydrographic Office of the Polish Navy, 2026). **Checked
+     2026-12-10:** the product converts them. At Władysławowo, Gdańsk and Ustka, the
+     only Polish gauges it carries, every hour of January to November 2026 (about
+     7,100 a gauge) equals IMGW-PIB's level H/100 plus the gauge zero's height in
+     EVRF2007 from IMGW-PIB's station data (−4.944, −4.937, −4.914 m) to 0.000 mm, at
+     lag 0 (UTC); the NN55 reading H/100 − 5 m would differ by +5.6, +6.3 and +8.6
+     cm, the size of the Navy's NN55-to-BSCD2000 corrections there.
 3. **`tide harmonics`** (group `tide`, result `oceanolog-tide-harmonics/1`,
    `computation_version` 1). Input: a tide gauge's hourly sea level as in decision 2,
    its datum named by `series_datum`; `latitude` is required, never defaulted (UTide's

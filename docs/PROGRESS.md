@@ -55,17 +55,14 @@ roses and monthly profiles on the sea's cards; R1 (Retman, Latarnik) adds its ro
 
 ## Open questions
 
-- **Drogden (for the author).** `inflow major` runs on DrogdenCU's records (1 m and
-  11 m: an inflow 16 to 23 December 2024, the month of the IOW's weak MBI), but
-  Fischer and Matthäus's (1996) Drogden criterion (surface salinity of at least 17
-  while the current flows into the Baltic, on the days of an event at the Darss Sill)
-  and a Drogden scale of Q are not implemented; Copernicus Marine's Drogden salinity
-  (DrogdenTS 2001–2010, DrogdenCU 2024–) covers no published MBI with k and S.
-- **The Polish gauges' datum.** Copernicus Marine states BSCD2000(PL-EVRF2007-NH) for
-  IMGW-PIB's tide gauges, while IMGW-PIB reads them on Amsterdam NN55, its zero 500 cm
-  below NN (Hydrographic Office of the Polish Navy, 2026); whether the product converts
-  them is not verified. `sealevel datum` states whatever `series_datum` the call gives.
-- **Obserwator's catalog (for Obserwator).** Its `platform.sea_level_datum` is empty
-  for all 433 platforms of `cmems_stations` (2026-12-07), while every tide gauge's
-  NetCDF file names it in `SLEV:sea_level_datum`; Oceanolog takes the name from the
-  call (`series_datum`) instead.
+- None of Oceanolog's own. The author's decisions of 2026-12-10 („Reszta wg twoich
+  rekomendacji”): Drogden stays on the Darss Sill's criteria and scale for 0.2.0;
+  `sealevel surge` keeps `reference_level` 0; the heatwave category's ratio rounded to
+  nine decimals, the predicted tide from every significant constituent and the merge
+  of `develop` into `feature/0.2.0` (`b78024b`) stay; December 2014 stays a limit of
+  Copernicus Marine's near-real-time record (ADR-002).
+- Checked the same day (ADR-002, decision 2): Copernicus Marine's Polish gauges are
+  converted to PL-EVRF2007-NH (equal to IMGW-PIB's levels plus their gauge zeros in
+  EVRF2007 to 0.000 mm); Obserwator's empty `platform.sea_level_datum` came from a
+  catalog built before the files, rebuilt on 2026-12-10, its guide's order fixed on
+  Obserwator's `docs/cmems-catalog-after-files`.
