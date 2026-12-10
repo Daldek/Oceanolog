@@ -43,8 +43,9 @@ Oceanolog is not:
   runs and frequency analysis are Statystyk's, called as a library;
 - a store or a GUI: it writes no file but an `output` drawing or the `--output` of
   `commands guide` and `commands batch`; Obserwator's GUI draws its stored results;
-- in this version, a tool of Major Baltic Inflows, sea level and surges, tides or
-  marine heatwaves: those are planned for 0.2.0 (ADR-001, decision 12; PROGRESS).
+- in this version, a tool of sea level and surges, tides or marine heatwaves: those
+  are planned for 0.2.0 (ADR-001, decision 12; PROGRESS); Major Baltic Inflows are on
+  `feature/0.2.0` (§ 4.11, ADR-002).
 
 ### 1.4 Users and modes
 
@@ -257,7 +258,31 @@ a value of a variable).
   `short_record`, `ks_test_approximate`, `distribution_left_out`, `outside_support`,
   `interval_not_computed`, `incomplete_years`.
 
-### 4.11 The framework's commands
+### 4.11 `inflow major` (unreleased, `feature/0.2.0`)
+
+- **Input:** a sill mooring's `salinity` records (`profile_file`, `records`);
+  `surface_depth` and `bottom_depth` [m], required (7 and 19 at the Darss Sill);
+  `depth_step`.
+- **Options:** `max_gap` (47 h).
+- **Result `oceanolog-inflow-major/1`:** `surface_depth_m`, `bottom_depth_m`,
+  `bottom_salinity_threshold` (17), `stratification_threshold` (0.2),
+  `min_duration_days` (5), `max_gap_h`, `hours`, `hours_with_both`, `hours_meeting`,
+  `inflows[]`: `start`, `end`, `duration_days`, `hours`, `hours_meeting`,
+  `hours_unknown`, `mean_salinity`, `mean_surface_salinity`, `mean_bottom_salinity`,
+  `max_bottom_salinity`, `max_bottom_salinity_time`, `mean_stratification`,
+  `intensity_index`, `intensity` (`weak`, `moderate`, `strong`, `very_strong`),
+  `open_start`, `open_end`.
+- **Computation:** an hour meets the criteria when its bottom salinity is at least 17
+  and G = 1 − S_s/S_b at most 0.2 (Tier A `stratification_coefficient`; Franck et al.
+  1987, Matthäus 2006); runs merge across at most `max_gap` hours that fail or lack a
+  salinity (Statystyk's `threshold_runs`); an inflow needs five days of hours meeting
+  the criteria; k from its first to its last such hour, S the mean of the surface and
+  bottom salinity over them (Feistel et al. 2003), Q = 50 ((k − 5)/25 + (S − 17)/7)
+  and its class (Tier A `mbi_intensity_index`, `mbi_intensity_class`; Matthäus 1993).
+  **Errors:** `not_below_surface`, `depth_not_found`, `not_hourly`. **Notices:**
+  `missing_records`, `missing_values` (per level).
+
+### 4.12 The framework's commands
 
 `config show`, `commands list`, `commands schema`, `commands guide` and `commands
 batch` are Szkarpawa's, the same in every tool on it (AGI-2.4, AGI-3.8, DEV-18.6).
@@ -281,9 +306,9 @@ server refuses every path option.
 ```
 oceanolog/
 ├── tool.py         # TOOL: the Tool of Szkarpawa (groups, notices, ranges, formula modules, guide)
-├── catalog/        # seawater.py, profile.py, current.py, wave.py (Command, Option); _options.py; inputs.py; notices.py
-├── operations/     # one function per command (seawater.py, profile.py, current.py, wave.py, _common.py)
-├── seawater.py, profiles.py, currents.py, waves.py   # the computations and their specs
+├── catalog/        # seawater.py, profile.py, current.py, wave.py, inflow.py (Command, Option); _options.py; inputs.py; notices.py
+├── operations/     # one function per command (seawater.py, profile.py, current.py, wave.py, inflow.py, _common.py)
+├── seawater.py, profiles.py, currents.py, waves.py, inflows.py   # the computations and their specs
 ├── _periods.py, _statistics.py, _physical.py, _svg.py
 ├── _formulas.py, _ranges.py, _attribution.py
 ├── guide.py, _data/agents/                         # the guide's texts and templates
@@ -299,9 +324,13 @@ Every published name carries the prefix `oceanolog` (`oceanolog-result/1`,
 ## 7. Computation standard
 
 - **Formulas.** Tier A: `wave_power` and `energy_period_from_tm02` (`waves.SPECS`),
-  with reference cases (EPRI 2011's 490 W/m, WMO-No. 702's 0.49 kW/m). Tier B: the
+  with reference cases (EPRI 2011's 490 W/m, WMO-No. 702's 0.49 kW/m);
+  `stratification_coefficient`, `mbi_intensity_index` and `mbi_intensity_class`
+  (`inflows.SPECS`), with the reference cases of Matthäus (1993), Feistel et al.
+  (2003) and Mohrholz et al. (2015). Tier B: the
   periods, the hourly statistics, the profiles and clines, the components, axis and
-  runs of currents, the wave classes, calendar, storms and annual maxima (`TIER_B` of
+  runs of currents, the wave classes, calendar, storms and annual maxima, the daily
+  means of hours and the inflows of a sill (`TIER_B` of
   each module). Delegated: TEOS-10 to gsw with smoke tests at the toolbox's check
   values (`_formulas.DELEGATED`). The rose, the mean vector (`resultant_vector`), the
   joint table, the runs and the frequency analysis are Statystyk's formulas.
@@ -312,7 +341,7 @@ Every published name carries the prefix `oceanolog` (`oceanolog-result/1`,
   property tests on each spec (CMP-6.5, CMP-6.9).
 - **Computation versions.** `computation_version` per command (C1), 1 for each. It is
   raised whenever the result or error for the same input and options can change.
-- **Reference corpus.** `tests/reference/<group>/<verb>.json`: 83 cases (C2,
+- **Reference corpus.** `tests/reference/<group>/<verb>.json`: 90 cases (C2,
   `szkarpawa.testing.corpus`), three of them `iterative` (`wave return-values` fits
   by Statystyk's optimizers); recorded and checked on Linux, the priority platform
   (ECO-097), since the path separators in the results differ elsewhere.
@@ -347,4 +376,5 @@ re-pins Szkarpawa `v0.4.0` and Statystyk `v0.2.1`. Semantic versioning
 (REL-1.1): in 0.y a minor release may break the interface. A new command, option or
 optional result field is additive within a result schema's `/1` (AGI-4.1); a removed
 or renamed one is a new schema version and a minor release of 0.y. `0.2.0` is planned
-to add Major Baltic Inflows, sea level and surges, tides and marine heatwaves.
+to add Major Baltic Inflows (on `feature/0.2.0`), sea level and surges, tides and
+marine heatwaves.

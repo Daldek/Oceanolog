@@ -1,4 +1,4 @@
-"""The statistics of the hourly values of a period, and the daily means of an hour series.
+"""The statistics of the hourly values of a period, and the daily means of a series.
 
 Every command that summarises the hours of a period (a month of a profile's depth, a
 season of a wave buoy) takes the same statistics of the hours with a value: their
@@ -126,7 +126,6 @@ def hourly_statistics(
     )
 
 
-
 @dataclass(frozen=True)
 class DailyMeans:
     """The daily means of an hourly series on the calendar of its days.
@@ -179,6 +178,7 @@ def daily_means(
     kept = counts >= min_hours
     means[kept] = sums[kept] / counts[kept]
     return DailyMeans(calendar, means, counts.astype(np.int64))
+
 
 TIER_B: Final[tuple[TierBSpec, ...]] = (
     TierBSpec(

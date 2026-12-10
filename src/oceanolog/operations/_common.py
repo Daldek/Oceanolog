@@ -253,6 +253,7 @@ def footer_lines() -> tuple[str, ...]:
     lines = current_attribution()
     return (*lines.lines, *lines.terms_notice)
 
+
 def series_csv(
     times: NDArray[np.datetime64], columns: Mapping[str, NDArray[np.float64]]
 ) -> str:
@@ -291,7 +292,6 @@ def series_csv(
             [iso(time), *cells, attribution if first else "", terms if first else ""]
         )
     return buffer.getvalue()
-
 
 
 def write_drawing(drawing: Drawing, text: str) -> tuple[Path, ...]:

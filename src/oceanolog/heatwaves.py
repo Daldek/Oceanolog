@@ -1,4 +1,4 @@
-"""Marine heatwaves after Hobday et al. (2016): climatology, events, metrics, categories.
+"""Marine heatwaves after Hobday et al. (2016): climatology, events, their metrics.
 
 A marine heatwave (MHW) is "a prolonged discrete anomalously warm water event": daily
 temperatures above the seasonally varying 90th percentile of a baseline climatology
@@ -24,8 +24,10 @@ implementation: it is never above the threshold and its anomaly is 0.
 
 Examples
 --------
->>> heatwave_category(1.6, 1.0), heatwave_category(4.2, 1.0), heatwave_category(0.7, 1.0)
-('moderate', 'extreme', 'none')
+>>> heatwave_category(1.6, 1.0), heatwave_category(4.2, 1.0)
+('moderate', 'extreme')
+>>> heatwave_category(0.7, 1.0)
+'none'
 
 References
 ----------
@@ -221,7 +223,13 @@ HEATWAVE_CATEGORY: Final = FormulaSpec(
     ),
     sources=(_HOBDAY_2018, _OLIVER),
     constants=tuple(
-        Constant(name=f"{name}_from", value=float(n), unit="-", symbol=f"{n}", source=_HOBDAY_2018)
+        Constant(
+            name=f"{name}_from",
+            value=float(n),
+            unit="-",
+            symbol=f"{n}",
+            source=_HOBDAY_2018,
+        )
         for n, name in enumerate(CATEGORIES[1:], start=1)
     ),
     properties=Properties(

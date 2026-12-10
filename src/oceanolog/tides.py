@@ -227,7 +227,12 @@ def analyse(
                 phase="Greenwich",
                 verbose=False,
             )
-        except (ValueError, IndexError, ZeroDivisionError, np.linalg.LinAlgError) as exc:
+        except (
+            ValueError,
+            IndexError,
+            ZeroDivisionError,
+            np.linalg.LinAlgError,
+        ) as exc:
             raise TideFitError(f"UTide cannot analyse the record: {exc}") from exc
     parameters = 2 * (int(coef["nNR"]) + int(coef["nR"])) + 1 + int(trend)
     amplitude = np.asarray(coef["A"], dtype=np.float64)
@@ -317,10 +322,14 @@ def separate(
     coef = fit.coefficients
     mean_level = np.full(times.size, fit.mean_m)
     if fit.trend_m_per_day is not None:
-        mean_level = mean_level + fit.trend_m_per_day * (days - float(coef["aux"]["reftime"]))
+        mean_level = mean_level + fit.trend_m_per_day * (
+            days - float(coef["aux"]["reftime"])
+        )
     with warnings.catch_warnings(), np.errstate(all="ignore"):
         warnings.simplefilter("ignore")
-        predicted = utide.reconstruct(times, coef, min_SNR=min_snr, min_PE=0, verbose=False)
+        predicted = utide.reconstruct(
+            times, coef, min_SNR=min_snr, min_PE=0, verbose=False
+        )
     tide = np.asarray(predicted["h"], dtype=np.float64) - mean_level
     return Separation(mean_level, tide, levels - mean_level - tide)
 

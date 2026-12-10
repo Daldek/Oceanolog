@@ -83,6 +83,8 @@ One line per command: name, `operation_id`, summary.
 - `wave return-values` (`oceanolog_wave_return_values`): Return values of Hm0 from the annual maxima of the years a buoy covers
 - `wave rose` (`oceanolog_wave_rose`): Wave rose by period: hours by direction the waves come from and Hm0
 - `wave storms` (`oceanolog_wave_storms`): Storms over an Hm0 threshold: duration, peak and direction, counted by period
+### inflow: Major Baltic Inflows at a sill
+- `inflow major` (`oceanolog_inflow_major`): Major Baltic Inflows at a sill: their duration, salinity and intensity
 ### config: Effective settings
 - `config show` (`oceanolog_config_show`): Show the effective settings of the tool and the source of each.
 ### commands: The command catalog and this guide

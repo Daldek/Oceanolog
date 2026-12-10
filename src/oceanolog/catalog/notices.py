@@ -137,7 +137,16 @@ _STATYSTYK: Final[tuple[NoticeSpec, ...]] = tuple(
 once here for every group that calls it."""
 
 NOTICES: Final[NoticeRegistry] = FRAMEWORK_NOTICES.extended(
-    (*_INPUTS, *_PROFILE, *_CURRENT, *_WAVE, *_SEA_LEVEL, *_TIDE, *_HEATWAVE, *_STATYSTYK)
+    (
+        *_INPUTS,
+        *_PROFILE,
+        *_CURRENT,
+        *_WAVE,
+        *_SEA_LEVEL,
+        *_TIDE,
+        *_HEATWAVE,
+        *_STATYSTYK,
+    )
 )
 """Every notice code of Oceanolog and its spec (read-only), the framework's first."""
 

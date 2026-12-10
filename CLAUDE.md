@@ -83,13 +83,15 @@ src/oceanolog/
 ├── cli.py           # main(): szkarpawa.cli.main(TOOL)
 ├── __init__.py      # run_command, check_command, validate_command, list_commands, command_schema,
 │                    # format_command, parse_command; Szkarpawa's error classes
-├── catalog/         # seawater.py, profile.py, current.py, wave.py (Command, Option); _options.py
+├── catalog/         # seawater.py, profile.py, current.py, wave.py, inflow.py (Command, Option); _options.py
 │                    # (shared options); inputs.py (profiles, hourly series); notices.py
-├── operations/      # one function per command: seawater.py, profile.py, current.py, wave.py; _common.py
+├── operations/      # one function per command: seawater.py, profile.py, current.py, wave.py, inflow.py; _common.py
 ├── seawater.py      # TEOS-10 through gsw (delegated), physical ranges
 ├── profiles.py      # per-record TEOS-10, level statistics, mean profile, clines (Tier B)
 ├── currents.py      # components, along-axis, layer, inflow/outflow runs (Tier B)
 ├── waves.py         # wave power and energy period (Tier A), storms, annual maxima (Tier B)
+├── inflows.py       # stratification coefficient, MBI intensity and class (Tier A), inflows of a sill (Tier B)
+├── sealevels.py, heatwaves.py, tides.py   # drafted for 0.2.0, no command yet (PROGRESS)
 ├── _periods.py      # record, year, season, month, year_season, year_month (UTC)
 ├── _statistics.py, _physical.py, _svg.py        # hourly statistics; range refusals; SVG
 ├── _formulas.py     # FORMULA_MODULES, DELEGATED

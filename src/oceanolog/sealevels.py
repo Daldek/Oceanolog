@@ -262,7 +262,7 @@ def _class(x: Values) -> str:
 
 
 def surge_class(height_m: float) -> str:
-    """Return the class of a deviation from the mean water level, spec storm_surge_class.
+    """Return the class of a sea level's deviation, spec storm_surge_class.
 
     Parameters
     ----------
@@ -357,7 +357,8 @@ def mean_levels(
 ) -> tuple[list[MonthlyMean], list[AnnualMean]]:
     """Return the monthly and annual mean sea levels of an hourly series.
 
-    Daily means need all 24 hours of the day (:func:`oceanolog._statistics.daily_means`);
+    Daily means need all 24 hours of the day
+    (:func:`oceanolog._statistics.daily_means`);
     a month has a mean of its daily means unless more than :data:`MAX_MISSING_DAYS`
     of its days lack one; a year has the mean of its monthly means weighted by their
     days with a daily mean when at least :data:`MIN_MONTHS` months have one (PSMSL).
@@ -384,7 +385,10 @@ def mean_levels(
         inside = month_of_day == month
         valued = days.means[inside]
         valued = valued[np.isfinite(valued)]
-        length = int(((month + 1).astype("datetime64[D]") - month.astype("datetime64[D]")) / np.timedelta64(1, "D"))
+        length = int(
+            ((month + 1).astype("datetime64[D]") - month.astype("datetime64[D]"))
+            / np.timedelta64(1, "D")
+        )
         year = int(month.astype("datetime64[Y]").astype(np.int64)) + 1970
         number = int(month.astype(np.int64) % 12) + 1
         mean = (
@@ -439,7 +443,9 @@ def mean_sea_level(annual: Sequence[AnnualMean], years: Sequence[int]) -> float 
         [m]; ``None`` when none has.
     """
     chosen = {int(year) for year in years}
-    found = [row.mean_m for row in annual if row.year in chosen and row.mean_m is not None]
+    found = [
+        row.mean_m for row in annual if row.year in chosen and row.mean_m is not None
+    ]
     return float(np.mean(found)) if found else None
 
 

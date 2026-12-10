@@ -39,6 +39,7 @@ GUIDE: Final = Guide(
         "profile": "Monthly depth profiles and stratification",
         "current": "Current roses and vector statistics",
         "wave": "Wave roses, scatter diagrams, parameters, storms and extremes",
+        "inflow": "Major Baltic Inflows at a sill",
         "config": "Effective settings",
         "commands": "The command catalog and this guide",
     },

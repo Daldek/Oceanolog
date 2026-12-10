@@ -22,10 +22,12 @@ it pins Szkarpawa `v0.4.0` and Statystyk `v0.2.1` (REL-5.1).
 | W3: `profile monthly`, `profile stratification` | done | monthly profiles of T, S, SA, Θ, σ₀, ρ with SVG; halocline, thermocline, pycnocline |
 | W2: `current rose`, `current vector` | done | rose per depth with SVG (Statystyk's rose); mean vector, persistence, inflow and outflow along a strait |
 | W4: `wave rose`, `joint-frequency`, `parameters`, `storms`, `return-values` | done | Tier A `wave_power` and `energy_period_from_tm02`; Te = Tm-1,0, else 1.2 Tm02; Boccotti's storms; return values from annual maxima with coverage 0.8 |
-| Reference corpus (C2) | done | 83 cases in `tests/reference/<group>/<verb>.json`, three `iterative` (`wave return-values`) |
-| Tests | done | 420 passed, coverage 91.03 % |
+| 0.2.0 on `feature/0.2.0`: `inflow major` | done | ADR-002 decision 1: Franck et al.'s criteria hour by hour at two named levels, interruptions under two days bridged, five days of hours meeting them, S the mean of surface and bottom; Tier A `stratification_coefficient`, `mbi_intensity_index`, `mbi_intensity_class` with 18 reference cases; January 2003 at the Darss Sill as Feistel et al. (2003) |
+| 0.2.0: `sealevel datum`, `sealevel surge`, `heatwave events`, `tide harmonics` | in progress | functions and specs drafted in `147dc9e` (`sealevels.py`, `heatwaves.py` with the frozen oracle of Oliver's marineHeatWaves on Gedser, `tides.py`); no command, test or corpus yet |
+| Reference corpus (C2) | done | 90 cases in `tests/reference/<group>/<verb>.json` (`inflow major` 7), three `iterative` (`wave return-values`) |
+| Tests | done | `feature/0.2.0`: 608 passed, coverage 87.65 % (gate green, Python 3.15, 2026-12-10); 0.1.1: 420 passed, 91.03 % |
 | Real-data checks | done | FINO2 July 2023 hourly statistics equal the raw monthly NetCDF's (Hm0, Hmax, Tp, Tm02 within 5.4e-8 relative); samples of the Darss Sill, Drogden and FINO2 drawn from Obserwator 3.7.0's exports |
-| Generated files | done | `AGENTS.md`, `llms.txt`, `docs/FORMULAS.md`, `formulas/*.toml`, ten result schemas |
+| Generated files | done | `AGENTS.md`, `llms.txt`, `docs/FORMULAS.md`, `formulas/*.toml` (five cards), eleven result schemas |
 | Docs | done | README, SPEC, USAGE, DECISIONS (ADR-001), CHANGELOG, CLAUDE, SECURITY, `.env.example` |
 | Gate and CI | done | 0.1.1: gate green as a user unit on `hotfix/szkarpawa-0.4.0` (Szkarpawa `v0.4.0`, Statystyk `v0.2.1`: 420 passed, 91.03 %, as 0.1.0); 0.1.0: green as a user unit on the release branch (Python 3.15: 420 passed, 91.03 %); CI green on `develop` `a007cb3` (Linux, macOS, Windows, the audit), the corpus checked on Linux only, as Meteorolog's, since Windows wrote its path separators (`$CASE\tests\...`) on `d06e29e` |
 
@@ -34,8 +36,9 @@ it pins Szkarpawa `v0.4.0` and Statystyk `v0.2.1` (REL-5.1).
 The rest of the plan's Oceanolog row, left out of 0.1.0 so that the tool states only
 what it does (ADR-001, decision 12):
 
-- [ ] `inflow major`: Major Baltic Inflows at the Darss Sill and Drogden, checked
-  against published events (e.g. December 2014).
+- [x] `inflow major`: Major Baltic Inflows at a sill, checked against published events
+  of the Darss Sill (January 2003 to the published digit; December 2014 from the same
+  hour, shorter on Copernicus Marine's near real time 7 m record; ADR-002).
 - [ ] `sealevel datum`, `sealevel surge`: sea level on one datum and surges.
 - [ ] `tide harmonics`: tide separation by UTide (a new dependency then).
 - [ ] `heatwave events`: marine heatwaves (Hobday et al. 2016).
@@ -45,4 +48,9 @@ roses and monthly profiles on the sea's cards; R1 (Retman, Latarnik) adds its ro
 
 ## Open questions
 
-- None of Oceanolog's own.
+- **Drogden (for the author).** `inflow major` runs on DrogdenCU's records (1 m and
+  11 m: an inflow 16 to 23 December 2024, the month of the IOW's weak MBI), but
+  Fischer and Matthäus's (1996) Drogden criterion (surface salinity of at least 17
+  while the current flows into the Baltic, on the days of an event at the Darss Sill)
+  and a Drogden scale of Q are not implemented; Copernicus Marine's Drogden salinity
+  (DrogdenTS 2001–2010, DrogdenCU 2024–) covers no published MBI with k and S.

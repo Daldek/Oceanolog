@@ -2,10 +2,10 @@
 
 A Major Baltic Inflow (MBI) carries highly saline and oxygenated water from the
 Kattegat over the sills of the Danish straits into the deep basins of the Baltic Sea.
-It is told from the salinity of the water column at a sill (Franck et al. 1987;
-Matthäus and Franck 1992; Matthäus 1993): the bottom salinity is at least 17 and the
-stratification coefficient G = 1 - S_surface / S_bottom at most 0.2 for at least five
-consecutive days. This module holds:
+It is told from the salinity of the water column at a sill (Wolf 1972; Franck et al.
+1987; Matthäus and Franck 1992; Matthäus 2006): the bottom salinity is at least 17 and
+the stratification coefficient G = 1 - S_surface / S_bottom at most 0.2 for at least
+five days, two inflows parted by less than two days counting as one. This module holds:
 
 * the stratification coefficient of each hour (spec :data:`STRATIFICATION`, Tier A);
 * the intensity index of an inflow from its duration k [days] and the mean salinity S
@@ -13,15 +13,24 @@ consecutive days. This module holds:
   S = 17) to 100 (k = 30 d, S = 24) (spec :data:`INTENSITY_INDEX`, Tier A), and its
   class, weak, moderate, strong or very strong (spec :data:`INTENSITY_CLASS`, Tier A);
 * the inflows of an hourly series of the surface and bottom salinity of a sill
-  (:func:`find_inflows`, Tier B, :data:`TIER_B`): runs of hours meeting the criteria
-  (Statystyk's threshold runs), merged across fewer than two days of hours whose
-  outcome is unknown, kept from five days.
+  (:func:`find_inflows`, Tier B, :data:`TIER_B`): the hours meeting the criteria,
+  their runs merged across interruptions shorter than two days (Statystyk's threshold
+  runs), an inflow where the merged hours meeting the criteria add up to five days;
+  its S the mean of the surface and bottom salinity over those hours.
+
+At the Darss Sill the Leibniz Institute for Baltic Sea Research reads the surface
+layer at 7 m and the near-bottom layer at 19 m of the MARNET station; on Copernicus
+Marine's hourly records of these levels the criteria give the inflow of January 2003
+as Feistel et al. (2003) give it.
 
 Examples
 --------
-The inflow of December 2014 at the Darss Sill, its duration and mean bottom salinity
-as Mohrholz et al. (2015) give them, on the scale of Franck et al. (1987):
+The inflow of January 2003 at the Darss Sill as Feistel et al. (2003) give it, and that
+of December 2014 as Mohrholz et al. (2015) give it, on the scale of Franck et al.
+(1987):
 
+>>> round(intensity_index(6.4, 18.3), 1), intensity_class(12.1)
+(12.1, 'weak')
 >>> round(intensity_index(12.46, 18.56), 1), intensity_class(26.1)
 (26.1, 'moderate')
 >>> [round(float(g), 3) for g in stratification_coefficient([17.1, 13.3], [17.1, 21.6])]
@@ -29,6 +38,8 @@ as Mohrholz et al. (2015) give them, on the scale of Franck et al. (1987):
 
 References
 ----------
+Wolf, G. (1972): Salzwassereinbrüche im Gebiet der westlichen Ostsee. Beiträge zur
+    Meereskunde 29, 67-77.
 Franck, H., Matthäus, W. and Sammler, R. (1987): Major inflows of saline water into
     the Baltic Sea during the present century. Gerlands Beiträge zur Geophysik 96,
     517-531.
@@ -39,6 +50,9 @@ Matthäus, W. (1993): Major inflows of highly saline water into the Baltic Sea -
 Feistel, R., Nausch, G., Matthäus, W. and Hagen, E. (2003): Temporal and spatial
     evolution of the Baltic deep water renewal in spring 2003. Oceanologia 45(4),
     623-642.
+Matthäus, W. (2006): The history of investigation of salt water inflows into the
+    Baltic Sea - from the early beginning to recent results. Meereswissenschaftliche
+    Berichte 65, Leibniz Institute for Baltic Sea Research Warnemünde.
 Mohrholz, V., Naumann, M., Nausch, G., Krüger, S. and Gräwe, U. (2015): Fresh oxygen
     for the Baltic Sea - An exceptional saline inflow after a decade of stagnation.
     Journal of Marine Systems 148, 152-166.
@@ -75,6 +89,8 @@ from szkarpawa.nogat_formulas import (
     assert_within,
 )
 
+from oceanolog.waves import hourly_calendar
+
 __all__ = [
     "INTENSITY_CLASS",
     "INTENSITY_CLASSES",
@@ -99,11 +115,17 @@ SALINITY_THRESHOLD: Final = 17.0
 STRATIFICATION_THRESHOLD: Final = 0.2
 """The largest stratification coefficient of an hour of a major inflow."""
 MIN_DURATION_DAYS: Final = 5
-"""The shortest major inflow [days]: five consecutive days."""
+"""The shortest major inflow [days]: its hours meeting the criteria add up to five
+days."""
 MAX_GAP_H: Final = 47
-"""The longest stretch of hours of unknown outcome inside one inflow [h]: shorter than
-two days, Franck et al.'s (1987) interruption."""
-INTENSITY_CLASSES: Final[tuple[str, ...]] = ("weak", "moderate", "strong", "very_strong")
+"""The longest interruption inside one inflow [h]: hours not meeting the criteria or
+without a decided outcome, shorter than two days (Franck et al. 1987)."""
+INTENSITY_CLASSES: Final[tuple[str, ...]] = (
+    "weak",
+    "moderate",
+    "strong",
+    "very_strong",
+)
 """The classes of the intensity index, weakest first (Matthäus 1993)."""
 
 _HOUR: Final = np.timedelta64(1, "h")
@@ -129,8 +151,11 @@ _FEISTEL_2003: Final = Source(
     locator="p. 638: 'Following the criteria proposed by FMS87, an inflow intensity "
     "index of Q = 2 x k[d] + 7.143 x S[PSU] - 131.429 = 12.1, can be derived from "
     "these data, which ranks among the weak inflows (Q < 15). Here, k = 6.4 is the "
-    "duration in days and S = 18.3 PSU the average salinity'; the FMS87 formula was "
-    "designed for the Gedser Rev light vessel, west of the Darss Sill",
+    "duration in days and S = 18.3 PSU the average salinity for the time period "
+    "between 16th January, 12:00 hrs and 22nd January, 21:00 hrs'; 'the FMS87 formula "
+    "was designed for data from the Gedser Rev light vessel, which was anchored west "
+    "of the Darss Sill, while the actual measurements are taken from the Darss Sill "
+    "mast'",
     url="http://www.iopan.gda.pl/oceanologia/454feis2.pdf",
 )
 _MOHRHOLZ_2015: Final = Source(
@@ -141,18 +166,46 @@ _MOHRHOLZ_2015: Final = Source(
     "salinity at least 17 g/kg and the stratification coefficient G at most 0.2; "
     "'Using this intensity scale the MBI 2014 has an intensity index of QFMS87 = 26.1 "
     "(k = 12.46 d, S = 18.56), based on the observations at the MARNET station Darss "
-    "Sill'; 'a very strong inflow at this scale (>45)'",
+    "Sill'",
     url="https://doi.org/10.1016/j.jmarsys.2015.03.005",
 )
 _MOHRHOLZ_2018: Final = Source(
     citation="Mohrholz, V. (2018). Major Baltic Inflow statistics - revised. "
     "Frontiers in Marine Science 5, 384",
-    locator="Introduction: 'The classical approach used vertical salinity profiles "
-    "at the Darss Sill and the Sound assuming that barotropic inflow conditions are "
-    "characterized by high salinity and weak vertical stratification'; Methods: "
-    "'Franck et al. (1987) counted two consecutive inflow events as a single one, if "
-    "the interruption between both events was shorter than 2 days'",
+    locator="Methods: 'Franck et al. (1987) counted two consecutive inflow events as a "
+    "single one, if the interruption between both events was shorter than 2 days and "
+    "bottom salinity and stratification coefficient fit to certain limits'; "
+    "Discussion: 'The classical approach used vertical salinity profiles at the Darss "
+    "Sill and the Sound assuming that barotropic inflow conditions are characterized "
+    "by high salinity and weak vertical stratification'",
     url="https://doi.org/10.3389/fmars.2018.00384",
+)
+_MATTHAEUS_2006: Final = Source(
+    citation="Matthäus, W. (2006). The history of investigation of salt water inflows "
+    "into the Baltic Sea - from the early beginning to recent results. "
+    "Meereswissenschaftliche Berichte 65, Leibniz Institute for Baltic Sea Research "
+    "Warnemünde",
+    locator="sect. 6, p. 36: the criteria of Franck et al. (1987) on the daily "
+    "salinity of l/v Gedser Rev, 'GR 1: The stratification coefficient G = 1 - So/Sb "
+    "at the Darss Sill must be <= 0.2 for at least 5 consecutive days; GR 2: The "
+    "bottom salinity Sb must be >= 17 PSU', 'modified by specific criteria to decide "
+    "whether or not single days before, after or between detected inflow events may "
+    "be added to the inflow period'; p. 39: at the Drogden Sill Fischer and Matthäus "
+    "(1996) count the days whose surface salinity is at least 17 PSU while the "
+    "current flows into the Baltic Sea",
+    url="https://www.iow.de/files/forschung/meereswissenschaftliche-berichte/"
+    "mebe65_2006.pdf",
+)
+_IOW_DARSS: Final = Source(
+    citation="Naumann, M., Umlauf, L., Mohrholz, V., Kuss, J., Siegel, H., Waniek, J. "
+    "and Schulz-Bull, D. (2017). Hydrographic-hydrochemical assessment of the Baltic "
+    "Sea 2016. Meereswissenschaftliche Berichte 104, Leibniz Institute for Baltic Sea "
+    "Research Warnemünde",
+    locator="sect. 3.2: 'Figure 10 shows the development of water temperature and "
+    "salinity in 2016 in the surface layer (7 m depth) and the near-bottom region "
+    "(19 m depth)' of the MARNET station Darss Sill",
+    url="https://www.iow.de/files/forschung/meereswissenschaftliche-berichte/"
+    "mebe104_2017_assessment-hc.pdf",
 )
 _DARSS_SALINITY: Final = Source(
     citation="Copernicus Marine Service (2026). Baltic Sea in situ near real time "
@@ -196,7 +249,8 @@ def _exact_ratio(run: Callable[..., Values]) -> None:
         run(surface_salinity=surface, bottom_salinity=bottom)["stratification"]
     )
     exact = [
-        float(1 - Fraction(s) / Fraction(b)) for s, b in zip(surface, bottom, strict=True)
+        float(1 - Fraction(s) / Fraction(b))
+        for s, b in zip(surface, bottom, strict=True)
     ]
     assert_within(
         found,
@@ -243,13 +297,14 @@ STRATIFICATION: Final = FormulaSpec(
             physical=Range(low=-20.0, high=1.0),
         ),
     ),
-    sources=(_MATTHAEUS_1993, _MOHRHOLZ_2015),
+    sources=(_MATTHAEUS_2006, _MOHRHOLZ_2015, _IOW_DARSS),
     constraints=(
         Constraint(
             name="same_length",
             cls="physical",
-            check=lambda x: x.array("surface_salinity").shape
-            == x.array("bottom_salinity").shape,
+            check=lambda x: (
+                x.array("surface_salinity").shape == x.array("bottom_salinity").shape
+            ),
             text="one bottom salinity per surface salinity",
             source=_MOHRHOLZ_2015,
             satisfied={"bottom_salinity": [15.69, 17.1, 21.6]},
@@ -274,8 +329,12 @@ STRATIFICATION: Final = FormulaSpec(
         limits=(
             Limit(
                 name="mixed_column",
-                text="a column of one salinity from the surface to the bottom has G = 0",
-                inputs={"surface_salinity": [9.0, 17.5], "bottom_salinity": [9.0, 17.5]},
+                text="a column of one salinity from the surface to the bottom has "
+                "G = 0",
+                inputs={
+                    "surface_salinity": [9.0, 17.5],
+                    "bottom_salinity": [9.0, 17.5],
+                },
                 expected={"stratification": [0.0, 0.0]},
                 tolerance=Tolerance(abs=0.0, reason="x / x is exactly 1"),
             ),
@@ -292,9 +351,11 @@ STRATIFICATION: Final = FormulaSpec(
     status="oracle only",
     conventions=(
         "practical salinity (PSS-78, CMEMS's PSAL), the 'g/kg' and 'PSU' of the "
-        "sources' numbers; S_s at the shallowest and S_b at the deepest level of the "
-        "sill's mooring (2 m and 19 m at the Darss Sill)",
-        "a hour is weakly stratified for an inflow at G <= 0.2 (Mohrholz et al. 2015)",
+        "sources' numbers; S_s and S_b at the two levels of the sill's mooring the "
+        "caller names, the surface layer at 7 m and the near-bottom layer at 19 m "
+        "at the Darss Sill (the Leibniz Institute for Baltic Sea Research)",
+        "an hour is weakly stratified for an inflow at G <= 0.2 (Franck et al. 1987, "
+        "Matthäus 2006)",
     ),
     traps={
         "difference_denominator": "the denominator is an input, not a difference: its "
@@ -310,7 +371,10 @@ STRATIFICATION: Final = FormulaSpec(
             test="tests/unit/test_formulas_inflows.py (limit exact_ratio)",
         ),
     ),
-    base={"surface_salinity": [8.25, 17.1, 13.3], "bottom_salinity": [15.69, 17.1, 21.6]},
+    base={
+        "surface_salinity": [8.25, 17.1, 13.3],
+        "bottom_salinity": [15.69, 17.1, 21.6],
+    },
 )
 
 
@@ -364,7 +428,9 @@ _K0: Final = Constant(
 _K_SPAN: Final = Constant(
     name="k_span", value=25.0, unit="d", symbol="k_s", source=_MATTHAEUS_1993
 )
-_S0: Final = Constant(name="s_0", value=17.0, unit="-", symbol="S_0", source=_MATTHAEUS_1993)
+_S0: Final = Constant(
+    name="s_0", value=17.0, unit="-", symbol="S_0", source=_MATTHAEUS_1993
+)
 _S_SPAN: Final = Constant(
     name="s_span", value=7.0, unit="-", symbol="S_s", source=_MATTHAEUS_1993
 )
@@ -374,7 +440,7 @@ _SCALE: Final = Constant(
 
 
 def _ends_of_the_scale(run: Callable[..., Values]) -> None:
-    """The scale runs from 0 at its weakest inflow to 100 at its strongest."""
+    """Check that the scale runs from 0 at its weakest inflow to 100 at its top."""
     weakest = run(duration_days=5.0, salinity=17.0)["intensity_index"]
     strongest = run(duration_days=30.0, salinity=24.0)["intensity_index"]
     reason = "(k - 5) / 25 and (S - 17) / 7 are exactly 0 or 1 at the ends"
@@ -398,7 +464,8 @@ def _printed_form(run: Callable[..., Values]) -> None:
 
 INTENSITY_INDEX: Final = FormulaSpec(
     name="mbi_intensity_index",
-    title="Intensity index of a Major Baltic Inflow (Franck, Matthäus and Sammler 1987)",
+    title="Intensity index of a Major Baltic Inflow (Franck, Matthäus and Sammler "
+    "1987)",
     function="oceanolog.inflows.intensity_index",
     family="index",
     equation="Q = 50 ((k - 5) / 25 + (S - 17) / 7), k the duration of the inflow in "
@@ -410,8 +477,8 @@ INTENSITY_INDEX: Final = FormulaSpec(
             name="duration_days",
             symbol="k",
             unit="d",
-            description="Duration of the inflow: its hours meeting the criteria, from "
-            "the first to the last, in days.",
+            description="Duration of the inflow: from its first to its last hour "
+            "meeting the criteria, in days.",
             physical=Range(low=5.0, test_high=120.0, test_reason=_DURATION_REASON),
             applicability="unstated",
             typical=Range(low=5.0, high=29.0, source=_MATTHAEUS_1993),
@@ -420,8 +487,9 @@ INTENSITY_INDEX: Final = FormulaSpec(
             name="salinity",
             symbol="S",
             unit="-",
-            description="Mean practical salinity of the inflowing water.",
-            physical=Range(low=17.0, high=42.0),
+            description="Mean practical salinity of the inflowing water: the mean of "
+            "the surface and the bottom salinity over the inflow's hours.",
+            physical=Range(low=0.0, high=42.0),
             applicability="unstated",
             typical=Range(low=17.2, high=22.5, source=_MATTHAEUS_1993),
         ),
@@ -431,12 +499,13 @@ INTENSITY_INDEX: Final = FormulaSpec(
             name="intensity_index",
             unit="-",
             symbol="Q",
-            description="The intensity index: 0 for the weakest inflow, 100 for an "
-            "inflow of 30 days of salinity 24.",
-            physical=Range(low=0.0),
+            description="The intensity index: 0 for an inflow of 5 days of salinity "
+            "17, 100 for one of 30 days of salinity 24, below 0 for an inflow fresher "
+            "than 17 on average.",
+            physical=Range(),
         ),
     ),
-    sources=(_MATTHAEUS_1993, _FEISTEL_2003, _MOHRHOLZ_2015),
+    sources=(_MATTHAEUS_1993, _FEISTEL_2003, _MOHRHOLZ_2015, _MATTHAEUS_2006),
     constants=(_K0, _K_SPAN, _S0, _S_SPAN, _SCALE),
     properties=Properties(
         units="unit_specific",
@@ -464,9 +533,13 @@ INTENSITY_INDEX: Final = FormulaSpec(
     conventions=(
         "k in days (a fraction of a day for hourly records) and S practical salinity, "
         "the 'PSU' of the sources",
+        "S is the mean salinity of the water column at the sill, the mean of its "
+        "surface and bottom salinity, as Feistel et al.'s (2003) 'average salinity' "
+        "18.3 of January 2003; an inflow fresher than 17 on average has Q below 0",
         "the scale was set on the Gedser Rev light vessel, west of the Darss Sill; at "
         "the Darss Sill mast the same criteria give other durations (Feistel et al. "
-        "2003; Mohrholz 2018)",
+        "2003; Mohrholz 2018), and at the Drogden Sill, where the inflowing water is "
+        "saltier, the scale is not that of Franck et al. (1987)",
         "the printed form 2 k + 7.143 S - 131.429 rounds 50/7 and 920/7",
     ),
     no_traps_reason="a linear function of two scalar inputs with constant "
@@ -542,10 +615,11 @@ INTENSITY_CLASS: Final = FormulaSpec(
             unit="-",
             description="The intensity index of an inflow (mbi_intensity_index).",
             physical=Range(
-                low=0.0,
+                test_low=-120.0,
                 test_high=400.0,
-                test_reason="the index of an inflow of 120 days of salinity 30, the "
-                "test bounds of mbi_intensity_index, is about 410",
+                test_reason="the index of a five-day inflow of salinity 0 is about "
+                "-121 and that of an inflow of 120 days of salinity 42 about 409, the "
+                "test bounds of mbi_intensity_index",
             ),
             applicability="unstated",
             typical=Range(low=0.0, high=79.1, source=_MATTHAEUS_1993),
@@ -562,7 +636,13 @@ INTENSITY_CLASS: Final = FormulaSpec(
     ),
     sources=(_MATTHAEUS_1993,),
     constants=tuple(
-        Constant(name=name, value=value, unit="-", symbol=f"{value:g}", source=_MATTHAEUS_1993)
+        Constant(
+            name=name,
+            value=value,
+            unit="-",
+            symbol=f"{value:g}",
+            source=_MATTHAEUS_1993,
+        )
         for name, value in zip(_CLASS_TO, _CLASS_LIMITS, strict=True)
     ),
     properties=Properties(
@@ -579,8 +659,7 @@ INTENSITY_CLASS: Final = FormulaSpec(
     formula_version=1,
     status="referenced",
     conventions=(
-        "each limit belongs to the class below it, as the source prints (Q <= 15 "
-        "weak)",
+        "each limit belongs to the class below it, as the source prints (Q <= 15 weak)",
     ),
     traps={
         "class_limit": "reference cases matthaeus-1993-limit-*: each limit and just "
@@ -618,10 +697,16 @@ def intensity_class(intensity_index: float) -> str:
         If the spec refuses the index.
     """
     x = checked_inputs(INTENSITY_CLASS, intensity_index=intensity_index)
-    return checked_outputs(INTENSITY_CLASS, {"intensity": _class(x)}).choice("intensity")
+    return checked_outputs(INTENSITY_CLASS, {"intensity": _class(x)}).choice(
+        "intensity"
+    )
 
 
-SPECS: Final[tuple[FormulaSpec, ...]] = (STRATIFICATION, INTENSITY_INDEX, INTENSITY_CLASS)
+SPECS: Final[tuple[FormulaSpec, ...]] = (
+    STRATIFICATION,
+    INTENSITY_INDEX,
+    INTENSITY_CLASS,
+)
 """The Tier A formulas of the module, in the order of ``docs/FORMULAS.md``."""
 
 
@@ -635,7 +720,7 @@ def _iso(time: np.datetime64) -> str:
 
 @dataclass
 class Inflow(JsonResultMixin):
-    """One major inflow: a run of hours meeting the criteria for at least five days.
+    """One major inflow: hours meeting the criteria for at least five days.
 
     Attributes
     ----------
@@ -644,18 +729,18 @@ class Inflow(JsonResultMixin):
     end : str
         The end of its last one (ISO 8601, UTC).
     duration_days : float
-        Its hours from the first to the last, merged hours included, in days: k.
+        Its hours from the first to the last, interruptions included, in days: k.
     hours : int
         The same in hours.
     hours_meeting : int
-        Its hours meeting the criteria.
+        Its hours meeting the criteria, at least five days of them.
     hours_unknown : int
-        Its merged hours without a salinity that decides them.
-    mean_bottom_salinity : float
-        The mean bottom salinity of its hours with one: S, the salinity of the
-        inflowing water.
-    mean_surface_salinity : float or None
-        The mean surface salinity of its hours with one.
+        Its hours without the salinities that decide them.
+    mean_salinity : float
+        The mean of the surface and the bottom salinity over its hours meeting the
+        criteria: S, the salinity of the inflowing water.
+    mean_surface_salinity, mean_bottom_salinity : float
+        The mean surface and bottom salinity over those hours.
     max_bottom_salinity : float
         Its largest bottom salinity.
     max_bottom_salinity_time : str
@@ -663,12 +748,13 @@ class Inflow(JsonResultMixin):
     mean_stratification : float
         The mean stratification coefficient of its hours meeting the criteria.
     intensity_index : float
-        Q of its duration and mean bottom salinity.
+        Q of its duration and mean salinity.
     intensity : str
         The class of Q.
     open_start, open_end : bool
-        The hour before it (after it) has no decided outcome or lies outside the
-        series: the inflow may have begun earlier (lasted longer).
+        The hour before it (after it) has no decided outcome, or the series begins
+        (ends) closer to it than the longest interruption: the inflow may have begun
+        earlier (lasted longer).
     """
 
     start: str
@@ -677,8 +763,9 @@ class Inflow(JsonResultMixin):
     hours: int
     hours_meeting: int
     hours_unknown: int
+    mean_salinity: float
+    mean_surface_salinity: float
     mean_bottom_salinity: float
-    mean_surface_salinity: float | None
     max_bottom_salinity: float
     max_bottom_salinity_time: str
     mean_stratification: float
@@ -710,33 +797,6 @@ class Inflows:
     hours_meeting: int
 
 
-def _hourly(
-    times: NDArray[np.datetime64], values: NDArray[np.float64], first: np.datetime64, size: int
-) -> NDArray[np.float64]:
-    laid = np.full(size, np.nan)
-    laid[((times.astype("datetime64[h]") - first) // _HOUR).astype(np.intp)] = values
-    return laid
-
-
-def _merged(
-    starts: NDArray[np.intp],
-    ends: NDArray[np.intp],
-    unknown: NDArray[np.bool_],
-    max_gap_h: int,
-) -> list[tuple[int, int]]:
-    """Merge runs parted by at most ``max_gap_h`` hours, each of unknown outcome."""
-    merged: list[tuple[int, int]] = []
-    for start, end in zip(starts.tolist(), ends.tolist(), strict=True):
-        if merged:
-            first, last = merged[-1]
-            gap = start - last - 1
-            if gap <= max_gap_h and bool(unknown[last + 1 : start].all()):
-                merged[-1] = (first, end)
-                continue
-        merged.append((start, end))
-    return merged
-
-
 def find_inflows(
     times: NDArray[np.datetime64],
     surface_salinity: NDArray[np.float64],
@@ -746,17 +806,17 @@ def find_inflows(
 ) -> Inflows:
     """Find the major inflows of an hourly series of a sill's salinity.
 
-    The series is laid on the calendar of its hours. An hour meets the criteria when
+    The series is laid on the calendar of its hours
+    (:func:`oceanolog.waves.hourly_calendar`). An hour meets the criteria when
     its bottom salinity is at least :data:`SALINITY_THRESHOLD` and its stratification
     coefficient (:func:`stratification_coefficient`) at most
-    :data:`STRATIFICATION_THRESHOLD`; it fails when its bottom salinity is below the
-    threshold or its coefficient above its own; its outcome is unknown without a
-    bottom salinity, or without a surface salinity when the bottom passes. The runs of
-    hours meeting the criteria (Statystyk's ``threshold_runs``) merge when at most
-    ``max_gap_h`` hours of unknown outcome part them, and the merged runs of at least
-    :data:`MIN_DURATION_DAYS` days are the inflows, each with its duration, mean
-    salinities, intensity index (:func:`intensity_index`) and class
-    (:func:`intensity_class`).
+    :data:`STRATIFICATION_THRESHOLD`; its outcome is unknown without a bottom
+    salinity, or without a surface salinity when the bottom passes. The runs of hours
+    meeting the criteria merge across interruptions of at most ``max_gap_h`` hours
+    that do not meet them (Statystyk's ``threshold_runs``), and a merged run whose
+    hours meeting the criteria add up to :data:`MIN_DURATION_DAYS` days is an inflow,
+    with its duration, the mean salinity of those hours, its intensity index
+    (:func:`intensity_index`) and class (:func:`intensity_class`).
 
     Parameters
     ----------
@@ -766,19 +826,24 @@ def find_inflows(
         The practical salinity at the surface and the bottom at each time; NaN without
         a value.
     max_gap_h : int, optional
-        The longest stretch of hours of unknown outcome inside one inflow [h], 47 by
-        default.
+        The longest interruption inside one inflow [h], 47 by default.
 
     Returns
     -------
     Inflows
         The inflows in time order and the counts of the series' hours.
+
+    Raises
+    ------
+    ValueError
+        If two times fall in one hour.
     """
-    first = times[0].astype("datetime64[h]")
-    size = int((times[-1].astype("datetime64[h]") - first) // _HOUR) + 1
-    surface = _hourly(times, surface_salinity, first, size)
-    bottom = _hourly(times, bottom_salinity, first, size)
-    calendar = first + np.arange(size) * _HOUR
+    calendar, positions = hourly_calendar(times)
+    size = calendar.size
+    surface = np.full(size, np.nan)
+    surface[positions] = surface_salinity
+    bottom = np.full(size, np.nan)
+    bottom[positions] = bottom_salinity
     both = np.isfinite(surface) & np.isfinite(bottom)
     with np.errstate(invalid="ignore"):
         salty = np.isfinite(bottom) & (bottom >= SALINITY_THRESHOLD)
@@ -791,41 +856,38 @@ def find_inflows(
     with np.errstate(invalid="ignore"):
         meets = salty & both & (stratification <= STRATIFICATION_THRESHOLD)
     unknown = ~np.isfinite(bottom) | (salty & ~np.isfinite(surface))
-    starts, ends = threshold_runs(meets)
+    starts, ends = threshold_runs(meets, max_gap_days=max_gap_h + 1)
     inflows: list[Inflow] = []
-    for start, end in _merged(starts, ends, unknown, max_gap_h):
-        hours = end - start + 1
-        if hours < MIN_DURATION_DAYS * _HOURS_PER_DAY:
-            continue
+    for start, end in zip(starts.tolist(), ends.tolist(), strict=True):
         window = slice(start, end + 1)
-        bottoms = bottom[window]
-        surfaces = surface[window]
-        with_bottom = np.isfinite(bottoms)
-        peak = int(np.nanargmax(bottoms))
+        meeting = meets[window]
+        if int(meeting.sum()) < MIN_DURATION_DAYS * _HOURS_PER_DAY:
+            continue
+        surfaces = surface[window][meeting]
+        bottoms = bottom[window][meeting]
+        hours = end - start + 1
         duration = hours / _HOURS_PER_DAY
-        salinity = float(np.mean(bottoms[with_bottom]))
+        salinity = float(np.mean(0.5 * (surfaces + bottoms)))
         index = intensity_index(duration, salinity)
+        peak = int(np.nanargmax(bottom[window]))
         inflows.append(
             Inflow(
                 start=_iso(calendar[start]),
                 end=_iso(calendar[end] + _HOUR),
                 duration_days=duration,
                 hours=hours,
-                hours_meeting=int(meets[window].sum()),
+                hours_meeting=int(meeting.sum()),
                 hours_unknown=int(unknown[window].sum()),
-                mean_bottom_salinity=salinity,
-                mean_surface_salinity=(
-                    float(np.mean(surfaces[np.isfinite(surfaces)]))
-                    if np.isfinite(surfaces).any()
-                    else None
-                ),
-                max_bottom_salinity=float(bottoms[peak]),
+                mean_salinity=salinity,
+                mean_surface_salinity=float(np.mean(surfaces)),
+                mean_bottom_salinity=float(np.mean(bottoms)),
+                max_bottom_salinity=float(bottom[start + peak]),
                 max_bottom_salinity_time=_iso(calendar[start + peak]),
-                mean_stratification=float(np.mean(stratification[window][meets[window]])),
+                mean_stratification=float(np.mean(stratification[window][meeting])),
                 intensity_index=index,
                 intensity=intensity_class(index),
-                open_start=start == 0 or bool(unknown[start - 1]),
-                open_end=end == size - 1 or bool(unknown[end + 1]),
+                open_start=start <= max_gap_h or bool(unknown[start - 1]),
+                open_end=size - 1 - end <= max_gap_h or bool(unknown[end + 1]),
             )
         )
     return Inflows(
@@ -843,20 +905,21 @@ TIER_B: Final[tuple[TierBSpec, ...]] = (
         definition="On the hourly calendar of a sill's surface and bottom salinity, "
         "an hour meets the criteria of a major inflow when its bottom salinity is at "
         "least 17 and its stratification coefficient at most 0.2; runs of such hours "
-        "(Statystyk's threshold_runs) parted only by hours of unknown outcome, at "
-        "most max_gap_h of them, merge; a merged run of at least five days is an "
-        "inflow, with its duration k (from its first to its last hour meeting the "
-        "criteria, in days), its mean bottom salinity S (of its hours with one), its "
-        "mean surface salinity, its largest bottom salinity, its intensity index Q(k, "
-        "S) and class",
-        convention="the criteria hour by hour, as Mohrholz et al. (2015) applied them "
-        "to the hourly records of the MARNET station Darss Sill; an hour without a "
-        "bottom salinity, or without a surface salinity when the bottom passes, has "
-        "an unknown outcome and never ends an inflow by itself; max_gap_h 47 by "
-        "default, Franck et al.'s (1987) interruption 'shorter than 2 days' (Mohrholz "
-        "2018), applied to hours of unknown outcome only; S is the bottom salinity, "
-        "the inflowing saline water at the sill",
-        source=_MOHRHOLZ_2018,
+        "parted by at most max_gap_h hours that do not meet them merge (Statystyk's "
+        "threshold_runs); a merged run whose hours meeting the criteria add up to five "
+        "days is an inflow, with its duration k (from its first to its last hour "
+        "meeting the criteria, in days), its mean salinity S (the mean of the surface "
+        "and the bottom salinity over those hours), its largest bottom salinity, its "
+        "intensity index Q(k, S) and class",
+        convention="the criteria of Franck et al. (1987) hour by hour on the records "
+        "of a sill's mooring, as Feistel et al. (2003) applied them to the Darss Sill "
+        "mast; an hour without a bottom salinity, or without a surface salinity when "
+        "the bottom passes, has an unknown outcome and interrupts like an hour that "
+        "fails; max_gap_h 47 by default, Franck et al.'s interruption 'shorter than 2 "
+        "days' (Mohrholz 2018), without its unpublished limits on the salinity of the "
+        "interruption; S the 'average salinity' of the water column, which reproduces "
+        "Feistel et al.'s 18.3 of January 2003 at the Darss Sill's 7 m and 19 m",
+        source=_MATTHAEUS_2006,
     ),
 )
 """The Tier B formulas of the module (CMP-2.2)."""

@@ -4,6 +4,21 @@ All notable changes to Oceanolog. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow
 [Semantic Versioning](https://semver.org/) (Nogat REL-1.1).
 
+## [Unreleased]
+
+### Added
+
+- `inflow major`: the Major Baltic Inflows in a sill mooring's hourly salinity at the
+  two levels the call names (`surface_depth`, `bottom_depth`; 7 m and 19 m at the
+  Darss Sill): the hours with a bottom salinity of at least 17 and a stratification
+  coefficient of at most 0.2 (Franck et al. 1987), merged across interruptions of up
+  to `max_gap` hours (47), an inflow once they add up to five days, with its duration
+  k, mean salinity S of the surface and the bottom, largest bottom salinity and the
+  intensity index Q with its class (Matthäus 1993); the stratification coefficient,
+  the index and the class as Tier A specs with reference cases. On Copernicus Marine's
+  records of the Darss Sill it gives the inflow of January 2003 as Feistel et al.
+  (2003) do (k 6.46 against 6.4 d, S 18.29 against 18.3, Q 12.1) ([ADR-002](docs/decisions/002-inflows-sea-level-tides-heatwaves.md)).
+
 ## [0.1.1] - 2026-12-08
 
 A patch that only re-pins Szkarpawa to `v0.4.0` (a command replaced by another

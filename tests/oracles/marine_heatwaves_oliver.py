@@ -33,6 +33,7 @@ import urllib.request
 from datetime import date
 from importlib.metadata import version
 from pathlib import Path
+from types import ModuleType
 
 import numpy as np
 
@@ -61,7 +62,7 @@ FIELDS = (
 )
 
 
-def _module() -> object:
+def _module() -> ModuleType:
     """Return marineHeatWaves of the pinned commit, read from GitHub."""
     folder = Path(tempfile.mkdtemp())
     path = folder / "marineHeatWaves.py"
@@ -91,7 +92,9 @@ def main() -> int:
         return 1
     mhw_module = _module()
     ordinals, temperatures = _series()
-    mhw, clim = mhw_module.detect(ordinals, temperatures, climatologyPeriod=[2007, 2025])
+    mhw, clim = mhw_module.detect(
+        ordinals, temperatures, climatologyPeriod=[2007, 2025]
+    )
     header = [
         f"# tool: marineHeatWaves 0.29 (commit {COMMIT[:7]}), detect with "
         "climatologyPeriod [2007, 2025] and its defaults (pctile 90, windowHalfWidth "
@@ -114,7 +117,9 @@ def main() -> int:
             row = []
             for field in FIELDS:
                 value = mhw[field][index]
-                row.append(value.isoformat() if isinstance(value, date) else repr(value))
+                row.append(
+                    value.isoformat() if isinstance(value, date) else repr(value)
+                )
             writer.writerow(row)
     first_year = np.array([date.fromordinal(int(o)).year for o in ordinals]) == 2008
     # The day-of-year climatology of the leap year 2008: one value per day of the year.
