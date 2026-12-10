@@ -1,18 +1,20 @@
 """Tides of an hourly sea level: harmonic analysis by UTide and the non-tidal residual.
 
 The harmonic analysis of a tide gauge's hourly sea level is delegated to UTide (Codiga
-2011; the Python package ``utide``, the way Copernicus Marine de-tides its European
-tide gauges): :func:`analyse` fits the constituents that the record resolves
-(``constit="auto"``, the Rayleigh criterion 1), a mean and a linear trend by ordinary
-least squares with nodal corrections and Greenwich phase lags, and the linearised 95 %
-confidence intervals from the band-averaged spectrum of the residuals; their
-signal-to-noise ratio SNR = (A / (A_ci / 1.96))^2 tells the significant constituents
-(SNR at least 2, UTide's and Copernicus Marine's). :func:`separate` predicts the tide of
-the significant constituents (``utide.reconstruct``) and splits each hour's level into
-the mean with its trend, the tide and the non-tidal residual (IOC 1985: observed level
-= mean sea level + tide + meteorological residuals), a Tier B convention
-(:data:`TIER_B`); the delegated computations are listed with their smoke tests in
+2011; the Python package ``utide``): :func:`analyse` fits the constituents that the
+record resolves (``constit="auto"``, the Rayleigh criterion 1), a mean and a linear
+trend by ordinary least squares with nodal corrections and Greenwich phase lags, and
+the linearised 95 % confidence intervals from the band-averaged spectrum of the
+residuals; their signal-to-noise ratio SNR = (A / (A_ci / 1.96))^2 tells the
+significant constituents (SNR at least 2, UTide's default). :func:`separate` predicts
+the level from the mean, the trend and the tide of the significant constituents
+(``utide.reconstruct``) and gives each hour's non-tidal residual, the observed level
+minus the predicted one (Pugh 1987, eq. 6:1), a Tier B convention (:data:`TIER_B`);
+the delegated computations are listed with their smoke tests in
 :data:`oceanolog._formulas.DELEGATED` (CMP-1.2).
+
+UTide's least squares hold the whole record at once, so its memory grows with the
+hours and the constituents: :data:`MAX_RECORD_HOURS` bounds one analysis.
 
 Examples
 --------
@@ -25,7 +27,7 @@ Sixty days of an M2 tide of 5 cm and a K1 tide of 3 cm about a mean of 10 cm:
 >>> fit = analyse(times, levels, latitude_deg=54.6)
 >>> [c.name for c in fit.constituents[:2]], round(fit.mean_m, 4)
 (['M2', 'K1'], 0.1)
->>> parts = separate(fit, times, levels, min_snr=2.0)
+>>> parts = separate(fit, times, levels)
 >>> bool(np.nanmax(np.abs(parts.residual)) < 1e-3)
 True
 
@@ -33,9 +35,8 @@ References
 ----------
 Codiga, D. L. (2011): Unified tidal analysis and prediction using the UTide Matlab
     functions. GSO Technical Report 2011-01, University of Rhode Island.
-Pawlowicz, R., Beardsley, B. and Lentz, S. (2002): Classical tidal harmonic analysis
-    including error estimates in MATLAB using T_TIDE. Computers & Geosciences 28,
-    929-937.
+Pugh, D. T. (1987): Tides, Surges and Mean Sea-Level. John Wiley & Sons, Chichester
+    (reprinted with corrections, 1996).
 """
 
 from __future__ import annotations
@@ -51,6 +52,7 @@ from szkarpawa.nogat_formulas import FormulaSpec, Source, TierBSpec
 
 __all__ = [
     "CONFIDENCE_LEVEL",
+    "MAX_RECORD_HOURS",
     "MIN_SNR",
     "SPECS",
     "TIER_B",
@@ -64,31 +66,53 @@ __all__ = [
 
 SPECS: Final[tuple[FormulaSpec, ...]] = ()
 """No Tier A formula: the analysis is UTide's (delegated); the module holds the
-separation's convention (:data:`TIER_B`)."""
+residual's convention (:data:`TIER_B`)."""
 
 MIN_SNR: Final = 2.0
-"""The least signal-to-noise ratio of a significant constituent (UTide's, Codiga
-2011)."""
+"""The least signal-to-noise ratio of a significant constituent (UTide's default,
+Codiga 2011): only significant constituents predict the tide."""
 CONFIDENCE_LEVEL: Final = 0.95
 """The level of UTide's confidence intervals."""
+MAX_RECORD_HOURS: Final = 35_064
+"""The longest record one analysis takes: four years of 365.25 days (1461 days). Four
+years of Gedser's hourly record take about 0.4 GB in UTide's least squares, eight
+years 0.7 GB (UTide 0.4.0)."""
 _UNIX_DAYS_OF_UTIDE: Final = 719163.0
 """UTide's time is days since 0000-12-31 (Python's ordinal); 1970-01-01 is day
 719163."""
-_MS_PER_DAY: Final = 86_400_000.0
+_LEAST_VALUES: Final = 3
+"""The fewest values UTide is called with: its mean and trend alone need three."""
 
-_IOC: Final = Source(
-    citation="IOC (1985). Manual on Sea Level Measurement and Interpretation, Volume "
-    "I - Basic procedures. Intergovernmental Oceanographic Commission, Manuals and "
-    "Guides 14, UNESCO",
-    locator="sect. 2.1: 'observed level = mean sea level + tide + meteorological "
-    "residuals. Meteorological residuals are the non-tidal components which remain "
-    "after removing the tides by analysis'",
-    url="https://psmsl.org/train_and_info/training/manuals/ioc_14i.pdf",
+_PUGH: Final = Source(
+    citation="Pugh, D. T. (1987). Tides, Surges and Mean Sea-Level. John Wiley & "
+    "Sons, Chichester (reprinted with corrections, June 1996)",
+    locator="sect. 6:1, p. 186, eq. (6:1): 'The non-tidal residual may be defined by "
+    "rearrangement of equation (1:2): S(t) = X(t) - Z0(t) - T(t) (6:1) as the "
+    "difference between the observed and predicted levels'",
+    url="https://nora.nerc.ac.uk/id/eprint/119157/1/sea-level.pdf",
 )
 
 
 class TideFitError(ValueError):
-    """A record that UTide cannot analyse: too few values for its model."""
+    """A record that UTide cannot analyse.
+
+    Parameters
+    ----------
+    message : str
+        What is wrong.
+    reason : str
+        ``"too_short"``: too few values for the model, or no constituent resolved;
+        ``"utide_failed"``: UTide cannot solve the record.
+
+    Attributes
+    ----------
+    reason : str
+        As given.
+    """
+
+    def __init__(self, message: str, reason: str) -> None:
+        super().__init__(message)
+        self.reason = reason
 
 
 @dataclass
@@ -106,7 +130,7 @@ class Constituent(JsonResultMixin):
     amplitude_ci_m : float
         The half-width of its 95 % confidence interval [m].
     phase_deg : float
-        Its Greenwich phase lag [degrees, 0 to 360].
+        Its Greenwich phase lag [degrees, 0 to 360, UTC].
     phase_ci_deg : float
         The half-width of its 95 % confidence interval [degrees].
     snr : float
@@ -114,8 +138,8 @@ class Constituent(JsonResultMixin):
     energy_share : float
         Its share of the energy of all constituents, A^2 / sum A^2, 0 to 1.
     significant : bool
-        Whether its SNR reaches the minimum: only significant constituents predict
-        the tide.
+        Whether its SNR reaches :data:`MIN_SNR`: only significant constituents
+        predict the tide.
     """
 
     name: str
@@ -139,31 +163,25 @@ class TideFit:
         By decreasing energy.
     mean_m : float
         The mean of the model at the reference time [m].
-    trend_m_per_day : float or None
-        The linear trend [m per day]; ``None`` without one.
+    trend_m_per_day : float
+        The linear trend [m per day].
     reference_time : numpy.datetime64
         UTide's reference time, the middle of the record.
     hours_analysed : int
         The hours with a value the fit used.
     parameters : int
-        The parameters of its model.
+        The parameters of its model: two per constituent, the mean and the trend.
     coefficients : object
         UTide's coefficients (``utide.solve``), for its prediction.
     """
 
     constituents: list[Constituent]
     mean_m: float
-    trend_m_per_day: float | None
+    trend_m_per_day: float
     reference_time: np.datetime64
     hours_analysed: int
     parameters: int
     coefficients: Any
-
-
-def _utide_days(times: NDArray[np.datetime64]) -> NDArray[np.float64]:
-    """Return times as UTide counts them: days since 0000-12-31."""
-    milliseconds = times.astype("datetime64[ms]").astype(np.int64).astype(np.float64)
-    return np.asarray(milliseconds / _MS_PER_DAY + _UNIX_DAYS_OF_UTIDE)
 
 
 def _datetime(days: float) -> np.datetime64:
@@ -177,26 +195,23 @@ def analyse(
     levels: NDArray[np.float64],
     *,
     latitude_deg: float,
-    constituents: list[str] | None = None,
-    trend: bool = True,
-    min_snr: float = MIN_SNR,
 ) -> TideFit:
     """Analyse the tide of a record by UTide (delegated).
+
+    UTide's ``solve`` with the constituents the record resolves (``constit="auto"``,
+    the Rayleigh criterion 1), ordinary least squares with a mean and a linear trend,
+    nodal corrections at the exact times, Greenwich phase lags and the linearised
+    confidence intervals of the residuals' coloured spectrum: the options of Codiga's
+    MATLAB ``ut_solv`` with ``'OLS'`` and ``'LinCI'``.
 
     Parameters
     ----------
     times : numpy.ndarray of datetime64
-        Every hour of the record, equally spaced (UTC).
+        The hours of the record, strictly increasing (UTC).
     levels : numpy.ndarray of float64
         The sea level of each hour [m]; NaN without one.
     latitude_deg : float
         The latitude of the gauge [degrees north], for the nodal corrections.
-    constituents : list of str, optional
-        The constituents to fit; by default those the record resolves (``auto``).
-    trend : bool, optional
-        Fit a linear trend beside the mean.
-    min_snr : float, optional
-        The least SNR of a significant constituent.
 
     Returns
     -------
@@ -206,12 +221,18 @@ def analyse(
     Raises
     ------
     TideFitError
-        If the record has no more values than the model's parameters, or UTide
-        returns no finite amplitude.
+        If the record resolves no constituent, has no more values than the model's
+        parameters, or UTide cannot solve it.
     """
     import utide
 
     valued = int(np.isfinite(levels).sum())
+    if valued < _LEAST_VALUES:
+        raise TideFitError(
+            f"the record has {valued} value(s); a mean and a trend need "
+            f"{_LEAST_VALUES} at least",
+            "too_short",
+        )
     with warnings.catch_warnings(), np.errstate(all="ignore"):
         warnings.simplefilter("ignore")
         try:
@@ -219,10 +240,10 @@ def analyse(
                 times,
                 levels,
                 lat=latitude_deg,
-                constit="auto" if constituents is None else list(constituents),
+                constit="auto",
                 conf_int="linear",
                 method="ols",
-                trend=trend,
+                trend=True,
                 nodal=True,
                 phase="Greenwich",
                 verbose=False,
@@ -233,12 +254,25 @@ def analyse(
             ZeroDivisionError,
             np.linalg.LinAlgError,
         ) as exc:
-            raise TideFitError(f"UTide cannot analyse the record: {exc}") from exc
-    parameters = 2 * (int(coef["nNR"]) + int(coef["nR"])) + 1 + int(trend)
+            raise TideFitError(
+                f"UTide cannot analyse the record: {exc}", "utide_failed"
+            ) from exc
+    parameters = 2 * (int(coef["nNR"]) + int(coef["nR"])) + 2
     amplitude = np.asarray(coef["A"], dtype=np.float64)
-    if valued <= parameters or not np.isfinite(amplitude).all():
+    if valued <= parameters:
         raise TideFitError(
-            f"the record has {valued} values for a model of {parameters} parameters"
+            f"the record has {valued} values for a model of {parameters} parameters",
+            "too_short",
+        )
+    if not np.isfinite(amplitude).all():
+        raise TideFitError(
+            "UTide returns an amplitude that is not finite", "utide_failed"
+        )
+    if amplitude.size == 0:
+        raise TideFitError(
+            "the record resolves no constituent (the Rayleigh criterion): it needs a "
+            "day of hourly levels at least",
+            "too_short",
         )
     names = [str(name) for name in coef["name"]]
     frequency = np.asarray(coef["aux"]["frq"], dtype=np.float64)
@@ -257,14 +291,14 @@ def analyse(
             phase_ci_deg=float(phase_ci[i]),
             snr=float(snr[i]),
             energy_share=float(energy[i]),
-            significant=bool(snr[i] >= min_snr),
+            significant=bool(snr[i] >= MIN_SNR),
         )
         for i in range(len(names))
     ]
     return TideFit(
         constituents=found,
         mean_m=float(coef["mean"]),
-        trend_m_per_day=float(coef["slope"]) if trend else None,
+        trend_m_per_day=float(coef["slope"]),
         reference_time=_datetime(float(coef["aux"]["reftime"])),
         hours_analysed=valued,
         parameters=parameters,
@@ -274,20 +308,19 @@ def analyse(
 
 @dataclass(frozen=True)
 class Separation:
-    """A record split into its mean level, tide and non-tidal residual.
+    """A record's predicted level and its non-tidal residual.
 
     Attributes
     ----------
-    mean_level : numpy.ndarray of float64
-        The mean with its trend at each hour [m].
-    tide : numpy.ndarray of float64
-        The tide of the significant constituents at each hour [m].
+    predicted : numpy.ndarray of float64
+        The mean with its trend and the tide of the significant constituents at
+        each hour [m].
     residual : numpy.ndarray of float64
-        The level minus the two [m]; NaN where the level is missing.
+        The observed level minus the predicted one [m]; NaN where the level is
+        missing.
     """
 
-    mean_level: NDArray[np.float64]
-    tide: NDArray[np.float64]
+    predicted: NDArray[np.float64]
     residual: NDArray[np.float64]
 
 
@@ -295,56 +328,46 @@ def separate(
     fit: TideFit,
     times: NDArray[np.datetime64],
     levels: NDArray[np.float64],
-    *,
-    min_snr: float = MIN_SNR,
 ) -> Separation:
-    """Split levels into the mean with its trend, the tide and the residual.
+    """Predict the levels of a fit and give the non-tidal residual (Tier B).
 
     Parameters
     ----------
     fit : TideFit
         The analysis of the record (:func:`analyse`).
     times : numpy.ndarray of datetime64
-        The hours to split (UTC).
+        The hours to predict (UTC).
     levels : numpy.ndarray of float64
-        Their sea level [m]; NaN without one.
-    min_snr : float, optional
-        The least SNR of a constituent of the prediction (UTide's ``min_SNR``).
+        Their observed sea level [m]; NaN without one.
 
     Returns
     -------
     Separation
-        The three parts of each hour.
+        The predicted level of each hour and its residual.
     """
     import utide
 
-    days = _utide_days(times)
-    coef = fit.coefficients
-    mean_level = np.full(times.size, fit.mean_m)
-    if fit.trend_m_per_day is not None:
-        mean_level = mean_level + fit.trend_m_per_day * (
-            days - float(coef["aux"]["reftime"])
-        )
     with warnings.catch_warnings(), np.errstate(all="ignore"):
         warnings.simplefilter("ignore")
         predicted = utide.reconstruct(
-            times, coef, min_SNR=min_snr, min_PE=0, verbose=False
+            times, fit.coefficients, min_SNR=MIN_SNR, min_PE=0, verbose=False
         )
-    tide = np.asarray(predicted["h"], dtype=np.float64) - mean_level
-    return Separation(mean_level, tide, levels - mean_level - tide)
+    level = np.asarray(predicted["h"], dtype=np.float64)
+    return Separation(level, levels - level)
 
 
 TIER_B: Final[tuple[TierBSpec, ...]] = (
     TierBSpec(
-        name="tidal_separation",
+        name="non_tidal_residual",
         function="oceanolog.tides.separate",
-        definition="Each hour's level split into the mean with its trend, mean + slope "
-        "(t - t_ref), the tide of the significant constituents (UTide's reconstruct) "
-        "and the non-tidal residual, the level minus both",
+        definition="Each hour's non-tidal residual S = X - Z0 - T: the observed level "
+        "X minus the predicted one, the mean with its trend Z0 = mean + slope "
+        "(t - t_ref) and the tide T of the significant constituents (UTide's "
+        "reconstruct)",
         convention="a constituent predicts the tide when its SNR is at least 2 "
         "(UTide's min_SNR, Codiga 2011); the mean and the trend are those of the same "
         "least-squares fit; an hour without a level has no residual",
-        source=_IOC,
+        source=_PUGH,
     ),
 )
 """The Tier B convention of the module (CMP-2.2)."""

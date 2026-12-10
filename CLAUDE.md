@@ -58,7 +58,8 @@ OCEANOLOG_API_KEY=k uv run oceanolog server --port 18073   # the REST server /ap
 # regenerate after changing the formulas, the catalog or the results:
 uv run scripts/generate_formulas.py          # docs/FORMULAS.md, formulas/*.toml (--check: stale?)
 uv run scripts/generate_result_schemas.py    # src/oceanolog/schemas/*.json
-# the reference corpus (tests/reference/<group>/<verb>.json, C2):
+# the reference corpus (tests/reference/<group>/<verb>.json, C2), on the BLAS kernels of the tests:
+export OPENBLAS_CORETYPE=Haswell OPENBLAS_NUM_THREADS=1   # as tests/__init__.py (x86-64)
 uv run python -m szkarpawa.testing.corpus check --tool oceanolog.tool:TOOL --directory tests/reference
 uv run python -m szkarpawa.testing.corpus record --tool oceanolog.tool:TOOL --directory tests/reference --command "<group> <verb>"
 # regenerate the guides after changing the catalog, src/oceanolog/guide.py or the templates:
@@ -83,19 +84,19 @@ src/oceanolog/
 ├── cli.py           # main(): szkarpawa.cli.main(TOOL)
 ├── __init__.py      # run_command, check_command, validate_command, list_commands, command_schema,
 │                    # format_command, parse_command; Szkarpawa's error classes
-├── catalog/         # seawater.py, profile.py, current.py, wave.py, inflow.py, sealevel.py,
+├── catalog/         # seawater.py, profile.py, current.py, wave.py, inflow.py, sealevel.py, tide.py,
 │                    # heatwave.py (Command, Option); _options.py (shared options); inputs.py
 │                    # (profiles, hourly series); notices.py
 ├── operations/      # one function per command: seawater.py, profile.py, current.py, wave.py, inflow.py,
-│                    # sealevel.py, heatwave.py; _common.py
+│                    # sealevel.py, tide.py, heatwave.py; _common.py
 ├── seawater.py      # TEOS-10 through gsw (delegated), physical ranges
 ├── profiles.py      # per-record TEOS-10, level statistics, mean profile, clines (Tier B)
 ├── currents.py      # components, along-axis, layer, inflow/outflow runs (Tier B)
 ├── waves.py         # wave power and energy period (Tier A), storms, annual maxima (Tier B)
 ├── inflows.py       # stratification coefficient, MBI intensity and class (Tier A), inflows of a sill (Tier B)
 ├── sealevels.py     # storm surge class (Tier A), PSMSL's mean levels, datum, surges (Tier B)
+├── tides.py         # harmonic analysis and prediction by UTide (delegated), non-tidal residual (Tier B)
 ├── heatwaves.py     # marine heatwave category (Tier A), climatology of the day of the year, events (Tier B)
-├── tides.py         # drafted for 0.2.0, no command yet (PROGRESS)
 ├── _periods.py      # record, year, season, month, year_season, year_month (UTC)
 ├── _statistics.py, _physical.py, _svg.py        # hourly statistics; range refusals; SVG
 ├── _formulas.py     # FORMULA_MODULES, DELEGATED
@@ -128,7 +129,7 @@ this repository (DEV-17.5); a need in another project is a `request` issue there
 ## Cross-project context
 
 Registry entry: [ecosystem.yaml](https://github.com/Daldek/Nogat/blob/main/ecosystem.yaml)
-(Oceanolog). Depends on Szkarpawa and Statystyk (tags) and gsw. Inputs come from
+(Oceanolog). Depends on Szkarpawa and Statystyk (tags), gsw and UTide. Inputs come from
 Obserwator (`obserwator profiles read`, `obserwator series export` of Copernicus
 Marine's Baltic platforms). Consumers: Obserwator (its registry and the sea's cards,
 O3), Retman and Latarnik (R1).

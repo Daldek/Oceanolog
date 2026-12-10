@@ -8,7 +8,7 @@ Interfaces: Python (`oceanolog.run_command("seawater properties", practical_sali
 
 Work in four steps: discover (`oceanolog commands list`, `oceanolog commands schema --command NAME`), check (`--check` for calls that write a file), run, read (`result`, `notices`). A result is an `oceanolog-result/1` envelope with the command's `computation_version`; an error is an `oceanolog-error/1` document whose `code` is one of: `internal_error` (1), `validation_error` (2), `not_found` (3), `conflict` (4), `missing_dependency` (6), `data_error` (7), `io_error` (9), `forbidden` (12), `calculation_error` (13), `cancelled` (130), `terminated` (143).
 
-Command groups: `seawater`, `profile`, `current`, `wave`, `inflow`, `sealevel`, `heatwave`, `config`, `commands`.
+Command groups: `seawater`, `profile`, `current`, `wave`, `inflow`, `sealevel`, `tide`, `heatwave`, `config`, `commands`.
 
 ## Documentation
 

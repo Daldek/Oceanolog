@@ -229,7 +229,35 @@ period 4.60 m (50 years 4.42 m). FINO2's wave record (2023-04 to 2026-11) is too
 only 2025 reaches 0.8 (0.83), and a fit needs 3 years. `--min-coverage` lowers the share, `--distribution gev`,
 `--fit-method mle` and `--confidence-level 0.95,0.68` are Statystyk's options.
 
-## 7. Sea level: `sealevel datum`, `sealevel surge` (`feature/0.2.0`)
+## 7. Major Baltic Inflows: `inflow major` (`feature/0.2.0`)
+
+Give a sill mooring's profile records (`obserwator profiles read`) with salinity at two
+named levels; at the Darss Sill the IOW reads 7 m and 19 m:
+
+```bash
+oceanolog inflow major --profile-file darss-2003-01.json --surface-depth 7 --bottom-depth 19 --json
+```
+
+An hour meets Franck et al.'s (1987) criteria when the bottom salinity is at least 17
+and the stratification G = 1 − S_surface/S_bottom at most 0.2. Runs of such hours parted
+by at most `--max-gap` hours (47 by default: an interruption shorter than two days) make
+one inflow once 120 hours meet the criteria. Each inflow has its `start`, `end`,
+`duration_days` k, `mean_salinity` S (the mean of surface and bottom over the hours
+meeting the criteria), the intensity index Q = 50 ((k − 5)/25 + (S − 17)/7) and its
+class (`intensity`, Matthäus 1993), `open_start` and `open_end` when it runs past the
+records.
+
+The Darss Sill (`CMEMS-6600024`), January 2003: one inflow from 16 January 10:00 to
+22 January 21:00 UTC, k 6.46 days, S 18.29, Q 12.1, weak (Feistel et al. 2003: 16
+January 12:00 to 22 January 21:00, k 6.4, S 18.3, Q 12.1). December 2014: from 13
+December 07:00, k 9.25 days, S 17.63, Q 13.0, weak and `open_end`, against Mohrholz et
+al.'s (2015) k 12.46, S 18.56, Q 26.1: Copernicus Marine's near-real-time 7 m record
+has no value in 131 of its 384 hours and a 49-hour gap from 22 December. With the 2 m
+sensor as the surface, December 2014 has 85 hours meeting the criteria and no inflow.
+The intensity scale is the Darss Sill's; at Drogden the command runs on any two levels,
+but Fischer and Matthäus's (1996) own Drogden criterion is not applied.
+
+## 8. Sea level and tides: `sealevel datum`, `sealevel surge`, `tide harmonics` (`feature/0.2.0`)
 
 A tide gauge's hourly export (`xx.cmems.tide_gauge_hourly`, column `sea_level`) gives
 metres above the gauge's own datum, its country's realization of BSCD2000 (Germany
@@ -263,7 +291,32 @@ gauge zero + 5.00 m: 0.021 m above NHN at Warnemünde, 0.000 at Flensburg, −0.
 Travemünde. From it, 20 October 2023 is the BSH's medium storm surge at Warnemünde
 (1.48 m), very heavy at Flensburg (2.26 m); from NHN Warnemünde's 1.501 m would be heavy.
 
-## 8. Marine heatwaves: `heatwave events` (`feature/0.2.0`)
+### The tide: `tide harmonics`
+
+```bash
+oceanolog tide harmonics --series-file warnemuende.csv --latitude 54.17 --periods year --json
+obserwator series export --dataset xx.cmems.tide_gauge_hourly --station CMEMS-WarnemuendeTG \
+  --start 2023-01-01 --end 2023-12-31 --format csv --output warnemuende-2023.csv
+oceanolog tide harmonics --series-file warnemuende-2023.csv --latitude 54.17 \
+  --output warnemuende-tide.csv --json
+oceanolog sealevel surge --series-file warnemuende-tide.csv --level-column residual --json
+```
+
+UTide's harmonic analysis (Codiga 2011) gives the constituents the record resolves
+(the Rayleigh criterion), each with its amplitude, Greenwich phase lag (UTC), 95 %
+intervals and signal-to-noise ratio, `significant` from an SNR of 2; `--latitude` is
+the gauge's (`obserwator stations`), for the nodal corrections. One analysis spans at
+most four years (`record_too_long`): `--periods year` analyses each calendar year
+alone. A year of Warnemünde gives M2 51.2 mm at 176.9° (2023), TICON-4's 27 years
+49.5 mm at 179.4°; a stormy month gives more weather than tide (October–November
+2023: MM 124 mm). `--output` writes every hour's `sea_level`, `predicted` (the mean,
+its trend and the significant constituents) and `residual` (observed minus predicted,
+Pugh 1987), which `sealevel surge --level-column residual` reads: the non-tidal
+residual of 20 October 2023 peaks at 1.33 m at 02:00 on the 21st, four hours after
+the level. On a residual read `peak_height_m`: the BSH's classes are for levels above
+the Normalmittelwasser.
+
+## 9. Marine heatwaves: `heatwave events` (`feature/0.2.0`)
 
 Give years of a station's hourly water temperature: Obserwator's export of a tide gauge
 or mooring, column `T` (`--temperature-column` names another). Hobday et al. (2016)
@@ -293,7 +346,7 @@ events against the climatology of those years, three strong (May 2008, December 
 and 22 July to 11 August 2018, peaking on 4 August at 5.73 °C above the mean, 2.62
 times its threshold's excess); against 2007–2016, 58 events, 12 strong.
 
-## 9. Results, notices and versions
+## 10. Results, notices and versions
 
 Every command returns `oceanolog-result/1`: `result` (its own schema
 `oceanolog-<group>-<verb>/1`), `computation_version` (1 for every command), the
@@ -310,6 +363,7 @@ Every command returns `oceanolog-result/1`: `result` (its own schema
 | `quantity_absent` | the series has no Hmax, Tp, Tm02 or direction |
 | `years_left_out` | years below `min_coverage` were not fitted |
 | `years_without_annual_mean` | reference years without an annual mean were left out of the mean sea level |
+| `period_without_tide` | a year with too few levels for a tidal analysis was left out |
 | `days_without_mean` | days with fewer than `min_hours` hours with a temperature count as their climatological mean |
 | `short_climatology` | the baseline spans fewer than the 30 years Hobday et al. recommend |
 | `days_of_year_without_climatology` | days of the year without a climatology, on which no heatwave is found |
@@ -317,7 +371,7 @@ Every command returns `oceanolog-result/1`: `result` (its own schema
 Statystyk's notices of the frequency analysis (`small_sample`, `ks_test_approximate`,
 ...) pass through `wave return-values`.
 
-## 10. Batches, MCP and REST
+## 11. Batches, MCP and REST
 
 `oceanolog commands batch --input-file calls.jsonl --output results.jsonl` runs several calls
 in one process. In MCP, `--allow-dir` names the directories the tools may read (a path

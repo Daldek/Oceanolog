@@ -1,7 +1,6 @@
 # 002. Oceanolog 0.2.0: Major Baltic Inflows, sea level, tides and marine heatwaves
 
-- Status: accepted (decisions 1, 2 and 4); decision 3 is to be added as its command
-  lands
+- Status: accepted (decisions 1 to 4)
 - Date: 2026-12-10
 - Deciders: Oceanolog's developers under Nogat's plan approved by Fable on 2026-12-06
   (delegated by the author: „Plany zatwierdza Fable”), and the author's request of
@@ -119,6 +118,62 @@ record decides the commands as they land.
      gauges, while IMGW-PIB reads them on Amsterdam NN55, its zero 500 cm below NN
      (Hydrographic Office of the Polish Navy, 2026); whether the product converts them
      is not verified: an open question (PROGRESS).
+3. **`tide harmonics`** (group `tide`, result `oceanolog-tide-harmonics/1`,
+   `computation_version` 1). Input: a tide gauge's hourly sea level as in decision 2,
+   its datum named by `series_datum`; `latitude` is required, never defaulted (UTide's
+   nodal corrections need the gauge's).
+   - **Delegated to UTide** (`utide` 0.4.0, MIT, pinned `>=0.4.0,<0.5`; the Python
+     port of Codiga's 2011 MATLAB functions): `solve` with the constituents the
+     record resolves (`constit="auto"`, the Rayleigh criterion 1), ordinary least
+     squares with a mean, a linear trend and nodal corrections, Greenwich phase lags
+     and linearised 95 % intervals, MATLAB's `ut_solv(..., 'OLS', 'LinCI')`; a
+     constituent is significant from an SNR of 2 (UTide's default). Not a formula of
+     the standard (CMP-1.2): `_formulas.DELEGATED` lists `utide_harmonic_analysis`
+     and `utide_prediction` with their smoke tests.
+   - **Checked against MATLAB UTide**, the reference of the Python port's own tests
+     (Honolulu 2010, the UTide repository's `tests/data` at v0.4.0): the same 59
+     constituents of the year and 29 of its January, amplitudes within 4.6e-6 mm and
+     phases within 3.9e-4° (MATLAB took times rounded to 1e-7 day), the mean and the
+     trend within 2e-8 mm (per day); the intervals within 1.4 % for the year and
+     12.5 % for January (the port's spectrum of the residuals differs), with the same
+     significant constituents. UTide 0.4.0 also runs on Python 3.12.
+   - **Checked against a published analysis**, TICON-4 (Hart-Davis, Dettmering and
+     Seitz 2025, SEANOE, CC BY 4.0): its least squares of Warnemünde's hourly record
+     of the German Federal Institute of Hydrology, November 1998 to June 2024, give
+     M2 49.5 mm at 179.4°, S2 9.0 mm at 170.0°, N2 10.6 mm at 118.1°, K1 13.5 mm at
+     202.2° and O1 17.1 mm at 127.5°. Copernicus Marine's series of the same gauge,
+     each calendar year of 1999–2025 analysed alone (26 years; 2020 has no level):
+     the mean of the 26 analyses lies within 0.7 mm and 1.4° of TICON-4 for all five;
+     a single year within 4.4 mm and 14.2° (M2), 2.6 mm and 21.3° (S2), 6.3 mm and
+     19.1° (N2), 6.8 mm and 32.6° (K1), 7.1 mm and 18.8° (O1), the weather of a year
+     in a micro-tidal sea (a year's 95 % interval is 1.8 mm for the semidiurnal and
+     3.2 mm for the diurnal constituents); 2023, the tests' year: M2 51.2 mm at
+     176.9°. Yearly analyses against TICON-4's records of Copernicus Marine's data:
+     Gedser (27 years, M2 43.8 mm) within 4.1 mm and 6.4° for M2, Kiel lighthouse (11,
+     M2 46.1 mm) 4.2 mm and 5.8°, Hornbæk (33, M2 76.4 mm) 6.5 mm and 4.1°. TICON-4's
+     own record of Copernicus Marine at Warnemünde (2014–2025, 15 % missing, „possible
+     quality control issues”) gives M2 45.1 mm, below every year's analysis of
+     2014–2025 (46.5 to 53.8 mm), so the BfG's is the reference there. Medvedev et al.
+     (2016) map the Baltic's tides but tabulate no station.
+   - **Short records** take the weather into their constituents: October and
+     November 2023 at Warnemünde, stormy, give MM 124 mm and Q1 33 mm (TICON-4: Q1
+     2.6 mm), M2 47.5 mm at 165.3°; a year resolves the main constituents.
+   - **Long records.** UTide's least squares hold the whole record: four years of
+     hourly levels take about 0.4 GB, eight 0.7 GB, and one analysis of Gedser's 34
+     years grew past 8 GB and was killed during the validation. `periods` `record`
+     takes at most 35,064 hours (four years; `record_too_long`); `periods` `year`
+     analyses each calendar year alone (Warnemünde's 28 years in 12 s and 0.24 GB).
+   - **The residual.** `output` writes every hour's observed level, the predicted one
+     (the mean with its trend and the tide of the significant constituents, UTide's
+     `reconstruct`) and the non-tidal residual between them (Pugh 1987, eq. 6:1),
+     which `sealevel surge` reads with `level_column` residual: at Warnemünde the
+     1.501 m of 20 October 2023, 22:00, stood on a predicted 0.22 m, and the residual
+     peaks at 1.33 m four hours later.
+   - Alternatives rejected: a default latitude; splitting a long `record` silently
+     (its constituents would no longer be one analysis's); a fixed list of
+     constituents (a short record cannot resolve them; the Rayleigh criterion picks
+     what it resolves); UTide's robust IRLS, MATLAB's default (MATLAB's reference
+     output and the linear intervals are those of OLS).
 4. **`heatwave events`** (group `heatwave`, result `oceanolog-heatwave-events/1`,
    `computation_version` 1). Input: a station's water temperature through the hourly
    input of the other groups (`series_file`, Obserwator's export of a tide gauge or
@@ -189,6 +244,11 @@ record decides the commands as they land.
   `reference_level_m` with the class, and compares gauges only on one datum.
 - Sea levels of gauges of different countries are compared on the mean sea level of
   the same years (`sealevel datum`), never on their national datums' zeros.
+- A tidal analysis of less than a year mixes the weather into its constituents; a
+  consumer reads `significant` and compares phases only as Greenwich lags in UTC.
+- UTide's least squares repeat to the last bit only on the same BLAS kernels: the
+  corpus is recorded and checked with OpenBLAS's Haswell kernels on one thread
+  (`tests/__init__.py`).
 - A marine heatwave's category depends on its baseline: against 2007–2016 Gedser's
   record has 58 events, 12 of them strong; against 2007–2025, 31 events, 3 strong. A
   consumer reads `first_year` and `last_year` with the categories; Hobday et al.

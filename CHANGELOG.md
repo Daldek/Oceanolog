@@ -32,6 +32,17 @@ All notable changes to Oceanolog. The format follows
   the storm surge of 20 October 2023 at all six German gauges Copernicus Marine
   carries ([ADR-002](docs/decisions/002-inflows-sea-level-tides-heatwaves.md),
   decision 2).
+- `tide harmonics`: the harmonic analysis of a tide gauge's hourly sea level by UTide
+  (a new dependency, `utide>=0.4.0,<0.5`, MIT): the constituents the record resolves
+  with their frequency, amplitude, Greenwich phase lag, 95 % intervals and
+  signal-to-noise ratio, by least squares with a mean, a trend and nodal corrections,
+  for the whole series (at most four years) or each calendar year (`periods`);
+  `output` writes every hour's observed and predicted level and the non-tidal
+  residual, which `sealevel surge` reads (`level_column` residual). UTide matches
+  MATLAB UTide's output for Honolulu 2010 (amplitudes within 1e-5 mm); a year of
+  Copernicus Marine's Warnemünde lies within a year's spread of TICON-4's 27-year
+  analysis, and the mean of 26 years within 0.7 mm and 1.4°
+  ([ADR-002](docs/decisions/002-inflows-sea-level-tides-heatwaves.md), decision 3).
 - `heatwave events`: the marine heatwaves of a station's water temperature after
   Hobday et al. (2016), hourly (Obserwator's export of a tide gauge or mooring, `T`)
   or one value a day (`min_hours` 1): daily means of UTC days with `min_hours` (24)

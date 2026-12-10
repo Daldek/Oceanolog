@@ -10,7 +10,8 @@ decisions: [DECISIONS.md](DECISIONS.md); usage: [USAGE.md](USAGE.md); formulas:
 the catalog and dispatch, the envelope `oceanolog-result/1`, the error registry, the
 CLI, the MCP and REST servers, the guides, the formula machinery and
 `szkarpawa.testing`; Statystyk `v0.2.1`: the rose, the mean vector, the joint table,
-the threshold runs and the frequency analysis; gsw (TEOS-10); NumPy and SciPy.
+the threshold runs and the frequency analysis; gsw (TEOS-10); UTide (`utide`, the
+harmonic analysis of the tides, MIT); NumPy and SciPy.
 **Standard:** Nogat 1.8 (DEVELOPMENT_STANDARDS, AGENT_INTERFACE, COMPUTATIONS).
 
 Document conventions: names of the code, options and fields in `code`; „ADR-001” is
@@ -41,11 +42,13 @@ Oceanolog is not:
 - a source of data: it fetches nothing (Obserwator reads and exports the platforms);
 - a general statistics tool: the rose, the mean vector, the joint table, threshold
   runs and frequency analysis are Statystyk's, called as a library;
-- a store or a GUI: it writes no file but an `output` drawing or the `--output` of
-  `commands guide` and `commands batch`; Obserwator's GUI draws its stored results;
-- in this version, a tool of tides: planned for 0.2.0 (ADR-001, decision 12;
-  PROGRESS); Major Baltic Inflows (§ 4.11), sea level on one datum and storm surges
-  (§ 4.12, § 4.13) and marine heatwaves (§ 4.14) are on `feature/0.2.0` (ADR-002).
+- a store or a GUI: it writes no file but an `output` drawing or series or the
+  `--output` of `commands guide` and `commands batch`; Obserwator's GUI draws its
+  stored results.
+
+Major Baltic Inflows (§ 4.11), sea level on one datum and storm surges (§ 4.12,
+§ 4.13), the tidal constituents (§ 4.14) and marine heatwaves (§ 4.15) are on
+`feature/0.2.0` (ADR-002), not in the released 0.1.x.
 
 ### 1.4 Users and modes
 
@@ -73,6 +76,9 @@ Oceanolog is not:
 | Providers' lines | `attribution` and `terms_notice`, the lines a data provider's terms require (DEV §20) |
 | Datum | the zero a sea level is measured from: a gauge's national realization of BSCD2000 (Copernicus Marine's `sea_level_datum`, its zero the Normaal Amsterdams Peil), the mean sea level of reference years, or a gauge zero |
 | NMW | Normalmittelwasser, the level the BSH counts a German Baltic gauge's storm surges from: the gauge zero + 5.00 m |
+| Constituent | a harmonic of the tide at an astronomical frequency (M2, S2, K1, O1, ...): its amplitude and its Greenwich phase lag (degrees, UTC), from UTide's harmonic analysis |
+| SNR | a constituent's signal-to-noise ratio (A / (A_ci / 1.96))², A_ci the half-width of its 95 % interval; significant from 2 (UTide) |
+| Non-tidal residual | the observed level minus the predicted one, the mean with its trend and the tide (Pugh 1987, eq. 6:1) |
 | Marine heatwave | after Hobday et al. (2016): five or more days above the 90th percentile of the climatology of the day of the year, gaps of up to two days joined; its category the multiple of the threshold's excess over the climatological mean its anomaly reaches (Hobday et al. 2018) |
 
 ## 3. Use cases
@@ -94,7 +100,10 @@ Oceanolog is not:
 - **UC-07. Sea level of a tide gauge.** A gauge's hourly series → `sealevel datum`
   (monthly and annual means, the series on the mean sea level of reference years) →
   `sealevel surge` (storm surges and low waters with the BSH's classes).
-- **UC-08. Marine heatwaves of a station.** Years of a tide gauge's hourly water
+- **UC-08. The tide of a tide gauge.** A gauge's hourly series → `tide harmonics`
+  (the constituents of the record or of each year; the predicted level and the
+  non-tidal residual) → `sealevel surge` on the residual.
+- **UC-09. Marine heatwaves of a station.** Years of a tide gauge's hourly water
   temperature → `heatwave events` (the events against the climatology of baseline
   years, with their intensities and categories).
 
@@ -317,7 +326,8 @@ a value of a variable).
 
 ### 4.13 `sealevel surge` (unreleased, `feature/0.2.0`)
 
-- **Input:** as `sealevel datum`; also the series `sealevel datum` writes.
+- **Input:** as `sealevel datum`; also the series `sealevel datum` and `tide
+  harmonics` write (`level_column` residual for the non-tidal residual).
 - **Options:** `reference_level` [m, 0], `threshold` [m, 1.0], `kind` (`high`,
   `low`), `min_duration` (1 h), `max_gap` (0 h), `periods` (`year`).
 - **Result `oceanolog-sealevel-surge/1`:** `reference_level_m`, `threshold_m`, `kind`,
@@ -336,7 +346,38 @@ a value of a variable).
   Normalmittelwasser, the gauge zero + 5.00 m (0.021 m above NHN at Warnemünde).
   **Notices:** `missing_values`.
 
-### 4.14 `heatwave events` (unreleased, `feature/0.2.0`)
+### 4.14 `tide harmonics` (unreleased, `feature/0.2.0`)
+
+- **Input:** as `sealevel datum`; `latitude` [degrees north] is required (UTide's
+  nodal corrections).
+- **Options:** `series_datum` (stated in the result), `periods` (`record`, the whole
+  series in one analysis of at most four years; `year`, each calendar year alone),
+  `output` (CSV of every hour's `sea_level [m]`, `predicted [m]` and `residual [m]`),
+  `force`, `check`.
+- **Result `oceanolog-tide-harmonics/1`:** `series_datum`, `latitude_deg`,
+  `periods`, `hours`, `hours_with_value`, `min_snr` (2), `analyses[]` per period:
+  `period`, `first_time`, `last_time`, `hours`, `hours_with_value`, `parameters`,
+  `mean_m` (at `reference_time`, on the input's datum), `trend_m_per_day`,
+  `reference_time`, `constituents[]` by decreasing energy: `name`, `frequency_cph`,
+  `amplitude_m`, `amplitude_ci_m`, `phase_deg` (Greenwich, UTC), `phase_ci_deg`,
+  `snr`, `energy_share`, `significant`.
+- **Computation:** delegated to UTide (`utide.solve`, Codiga 2011): the constituents
+  the period resolves (`constit="auto"`, the Rayleigh criterion 1), ordinary least
+  squares with a mean, a linear trend and nodal corrections at the exact times,
+  Greenwich phase lags and the linearised 95 % intervals from the residuals' coloured
+  spectrum (MATLAB's `'OLS'`, `'LinCI'`); a constituent is significant when its SNR
+  is at least 2. The prediction is the mean with its trend and the tide of the
+  significant constituents (`utide.reconstruct`); the residual the observed level
+  minus it (Tier B `non_tidal_residual`, Pugh 1987, eq. 6:1). One analysis holds the
+  whole period in memory (four years of hours about 0.4 GB): `record` takes at most
+  35,064 hours (1461 days); `year` takes any length. **Checked:** against MATLAB
+  UTide's output for Honolulu 2010 (amplitudes within 1e-5 mm, phases within
+  1e-3°), and against TICON-4 at Warnemünde (ADR-002, decision 3). **Errors:**
+  `record_too_long`, `not_hourly` (`validation_error`); `too_short`,
+  `utide_failed` (`calculation_error`: no year analysed, or the record). **Notices:**
+  `missing_values`, `period_without_tide` (a year that cannot be analysed).
+
+### 4.15 `heatwave events` (unreleased, `feature/0.2.0`)
 
 - **Input:** a station's water temperature (`series_file` with `temperature_column`,
   `T` by default, or `times` with `temperatures`) [°C], hourly (Obserwator's export of a
@@ -366,7 +407,7 @@ a value of a variable).
   `outside_series`, `not_hourly`, `no_daily_mean` (`calculation_error`). **Notices:**
   `days_without_mean`, `short_climatology`, `days_of_year_without_climatology`.
 
-### 4.15 The framework's commands
+### 4.16 The framework's commands
 
 `config show`, `commands list`, `commands schema`, `commands guide` and `commands
 batch` are Szkarpawa's, the same in every tool on it (AGI-2.4, AGI-3.8, DEV-18.6).
@@ -377,7 +418,7 @@ batch` are Szkarpawa's, the same in every tool on it (AGI-2.4, AGI-3.8, DEV-18.6
 |---|---|---|
 | `obserwator-profile/1` | `profile_file` | alone or as the `result` of its `obserwator-result/1` envelope; rows `time`, `depth`, `variable`, `value` (null when the QC flag is neither 1 nor 2) |
 | `records` | profile commands | the same rows inline |
-| Hourly CSV | `series_file` | comma or semicolon, a header row; a column found by its name without the unit (`wave_height` → `wave_height [m]`); Obserwator's export unchanged, its `attribution` and `terms_notice` columns read as providers' lines; also the series `sealevel datum` writes, and a table of daily means (one time a day) for `heatwave events` with `min_hours` 1 |
+| Hourly CSV | `series_file` | comma or semicolon, a header row; a column found by its name without the unit (`wave_height` → `wave_height [m]`); Obserwator's export unchanged, its `attribution` and `terms_notice` columns read as providers' lines; also the series `sealevel datum` and `tide harmonics` write, and a table of daily means (one time a day) for `heatwave events` with `min_hours` 1 |
 | Hourly JSON | `series_file` | `obserwator-series-export/1`, a list of records or an object of columns |
 | `times` and lists | hourly commands | ISO 8601 UTC, strictly increasing |
 
@@ -390,9 +431,9 @@ server refuses every path option.
 ```
 oceanolog/
 ├── tool.py         # TOOL: the Tool of Szkarpawa (groups, notices, ranges, formula modules, guide)
-├── catalog/        # seawater.py, profile.py, current.py, wave.py, inflow.py, sealevel.py, heatwave.py (Command, Option); _options.py; inputs.py; notices.py
-├── operations/     # one function per command (seawater.py, profile.py, current.py, wave.py, inflow.py, sealevel.py, heatwave.py, _common.py)
-├── seawater.py, profiles.py, currents.py, waves.py, inflows.py, sealevels.py, heatwaves.py   # the computations and their specs
+├── catalog/        # seawater.py, profile.py, current.py, wave.py, inflow.py, sealevel.py, tide.py, heatwave.py (Command, Option); _options.py; inputs.py; notices.py
+├── operations/     # one function per command (seawater.py, profile.py, current.py, wave.py, inflow.py, sealevel.py, tide.py, heatwave.py, _common.py)
+├── seawater.py, profiles.py, currents.py, waves.py, inflows.py, sealevels.py, tides.py, heatwaves.py   # the computations and their specs
 ├── _periods.py, _statistics.py, _physical.py, _svg.py
 ├── _formulas.py, _ranges.py, _attribution.py
 ├── guide.py, _data/agents/                         # the guide's texts and templates
@@ -418,9 +459,11 @@ Every published name carries the prefix `oceanolog` (`oceanolog-result/1`,
   Tier B: the periods, the hourly statistics, the profiles and clines, the
   components, axis and runs of currents, the wave classes, calendar, storms and annual
   maxima, the daily means of hours, the inflows of a sill, the monthly and annual mean
-  sea levels, the mean sea level of reference years, the storm surges, the climatology
-  of the day of the year and the marine heatwaves (`TIER_B` of each module).
-  Delegated: TEOS-10 to gsw with smoke tests at the toolbox's check values
+  sea levels, the mean sea level of reference years, the storm surges, the non-tidal
+  residual, the climatology of the day of the year and the marine heatwaves (`TIER_B`
+  of each module). Delegated: TEOS-10 to gsw with smoke tests at the toolbox's check
+  values, the tidal analysis and prediction to UTide with smoke tests at MATLAB
+  UTide's output for Honolulu 2010 and a record of known constituents
   (`_formulas.DELEGATED`). The rose, the mean vector (`resultant_vector`), the joint
   table, the runs and the frequency analysis are Statystyk's formulas.
   `docs/FORMULAS.md` and `formulas/<name>.toml` are generated from them
@@ -430,7 +473,7 @@ Every published name carries the prefix `oceanolog` (`oceanolog-result/1`,
   property tests on each spec (CMP-6.5, CMP-6.9).
 - **Computation versions.** `computation_version` per command (C1), 1 for each. It is
   raised whenever the result or error for the same input and options can change.
-- **Reference corpus.** `tests/reference/<group>/<verb>.json`: 110 cases (C2,
+- **Reference corpus.** `tests/reference/<group>/<verb>.json`: 117 cases (C2,
   `szkarpawa.testing.corpus`), three of them `iterative` (`wave return-values` fits
   by Statystyk's optimizers); recorded and checked on Linux, the priority platform
   (ECO-097), since the path separators in the results differ elsewhere.
@@ -465,5 +508,5 @@ re-pins Szkarpawa `v0.4.0` and Statystyk `v0.2.1`. Semantic versioning
 (REL-1.1): in 0.y a minor release may break the interface. A new command, option or
 optional result field is additive within a result schema's `/1` (AGI-4.1); a removed
 or renamed one is a new schema version and a minor release of 0.y. `0.2.0` is planned
-to add Major Baltic Inflows, sea level on one datum, storm surges and marine heatwaves
-(on `feature/0.2.0`) and tides.
+to add Major Baltic Inflows, sea level on one datum, storm surges, the tidal
+constituents and marine heatwaves (on `feature/0.2.0`).

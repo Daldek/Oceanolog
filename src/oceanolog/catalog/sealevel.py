@@ -25,6 +25,7 @@ from oceanolog.catalog._options import (
     LEVELS,
     OUTPUT,
     PERIODS,
+    SERIES_DATUM,
     SERIES_FILE,
     TIME_COLUMN,
     TIMES,
@@ -32,20 +33,6 @@ from oceanolog.catalog._options import (
 from oceanolog.sealevels import SURGE_THRESHOLD_M
 
 _ONE_OF = (("series_file",), ("times",))
-_SERIES_DATUM = Option(
-    name="series_datum",
-    type="string",
-    description=(
-        "The name of the input's datum, stated in the result: Copernicus Marine's "
-        "`sea_level_datum` of the gauge, e.g. BSCD2000(DHHN2016) in Germany, "
-        "BSCD2000(PL-EVRF2007-NH) in Poland, BSCD2000(DVR90) in Denmark."
-    ),
-    description_pl=(
-        "Nazwa poziomu odniesienia danych wejściowych, podawana w wyniku: "
-        "`sea_level_datum` mareografu w Copernicus Marine, np. BSCD2000(DHHN2016) w "
-        "Niemczech, BSCD2000(PL-EVRF2007-NH) w Polsce, BSCD2000(DVR90) w Danii."
-    ),
-)
 _FIRST_YEAR = Option(
     name="first_year",
     type="integer",
@@ -246,7 +233,7 @@ COMMANDS: tuple[Command, ...] = (
             TIME_COLUMN,
             LEVEL_COLUMN,
             LEVELS,
-            _SERIES_DATUM,
+            SERIES_DATUM,
             _FIRST_YEAR,
             _LAST_YEAR,
             _SHIFT,

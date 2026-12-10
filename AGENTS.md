@@ -88,6 +88,8 @@ One line per command: name, `operation_id`, summary.
 ### sealevel: Sea level on one datum and storm surges
 - `sealevel datum` (`oceanolog_sealevel_datum`): Monthly and annual mean sea levels and the series on one datum
 - `sealevel surge` (`oceanolog_sealevel_surge`): Storm surges or storm low waters over a threshold, with the BSH's class
+### tide: Tidal constituents of a tide gauge
+- `tide harmonics` (`oceanolog_tide_harmonics`): Tidal constituents of a tide gauge by UTide: amplitude, phase, confidence and SNR
 ### heatwave: Marine heatwaves
 - `heatwave events` (`oceanolog_heatwave_events`): Marine heatwaves of a water temperature series, with their category
 ### config: Effective settings
@@ -126,6 +128,9 @@ Obserwator exports a tide gauge's hourly sea level, metres above its national re
 1. `obserwator series export --dataset xx.cmems.tide_gauge_hourly --station CMEMS-WarnemuendeTG --start 2023-01-01 --end 2023-12-31 --format json --output /data/oceanolog/warnemuende-sea-level.json` - Obserwator: the hourly sea level of Warnemünde.
 2. `oceanolog sealevel datum --series-file /data/oceanolog/warnemuende-sea-level.json --series-datum 'BSCD2000(DHHN2016)'` - the monthly and annual means (`months`, `years`) on the mean sea level of the years (`mean_sea_level_m`, `shift_m`); the option output writes the series on it.
 3. `oceanolog sealevel surge --series-file /data/oceanolog/warnemuende-sea-level.json --reference-level 0.021` - the storm surges above the BSH's Normalmittelwasser, 0.021 m above NHN at Warnemünde, with their class (`surges`, `surge_class`).
+### 6. The tide of a tide gauge and its non-tidal residual
+Obserwator's hourly export of a tide gauge, as above; phases are Greenwich lags (UTC).
+1. `oceanolog tide harmonics --series-file /data/oceanolog/warnemuende-sea-level.json --latitude 54.17` - the constituents by energy with their amplitude, phase and SNR (`constituents`, `amplitude_m`, `phase_deg`, `significant`); the option output writes the predicted level and the residual, which sealevel surge reads with level_column residual.
 
 ## Things not to do
 
