@@ -1,0 +1,402 @@
+[
+  {
+    "formula": "storm_surge_class",
+    "case_id": "bsh-light-surge-from",
+    "source": {
+      "citation": "BSH, Bundesamt für Seeschifffahrt und Hydrographie (2026). Wasserstandsvorhersage an der Ostsee: Warndienst",
+      "url": "https://www.bsh.de/DE/THEMEN/Wasserstand_und_Gezeiten/Ostsee/ostsee_node.html",
+      "access": "open",
+      "locator": "Hochwasser: 'ab 1,00 m über NMW = leichte Sturmflut, ab 1,25 m über NMW = mittlere Sturmflut, ab 1,50 m über NMW = schwere Sturmflut, ab 2,00 m über NMW = sehr schwere Sturmflut'"
+    },
+    "inputs": {
+      "height_m": 1.0
+    },
+    "expected": {
+      "surge_class": "light_surge"
+    },
+    "conventions": [
+      "each limit belongs to the class it opens ('ab', from)"
+    ],
+    "status": "single_source"
+  },
+  {
+    "formula": "storm_surge_class",
+    "case_id": "bsh-light-surge-just-below",
+    "source": {
+      "citation": "BSH, Bundesamt für Seeschifffahrt und Hydrographie (2026). Wasserstandsvorhersage an der Ostsee: Warndienst",
+      "url": "https://www.bsh.de/DE/THEMEN/Wasserstand_und_Gezeiten/Ostsee/ostsee_node.html",
+      "access": "open",
+      "locator": "Hochwasser: 'ab 1,00 m über NMW = leichte Sturmflut, ab 1,25 m über NMW = mittlere Sturmflut, ab 1,50 m über NMW = schwere Sturmflut, ab 2,00 m über NMW = sehr schwere Sturmflut'"
+    },
+    "inputs": {
+      "height_m": 0.99
+    },
+    "expected": {
+      "surge_class": "none"
+    },
+    "conventions": [
+      "a centimetre below a limit lies in the class below it"
+    ],
+    "status": "single_source"
+  },
+  {
+    "formula": "storm_surge_class",
+    "case_id": "bsh-medium-surge-from",
+    "source": {
+      "citation": "BSH, Bundesamt für Seeschifffahrt und Hydrographie (2026). Wasserstandsvorhersage an der Ostsee: Warndienst",
+      "url": "https://www.bsh.de/DE/THEMEN/Wasserstand_und_Gezeiten/Ostsee/ostsee_node.html",
+      "access": "open",
+      "locator": "Hochwasser: 'ab 1,00 m über NMW = leichte Sturmflut, ab 1,25 m über NMW = mittlere Sturmflut, ab 1,50 m über NMW = schwere Sturmflut, ab 2,00 m über NMW = sehr schwere Sturmflut'"
+    },
+    "inputs": {
+      "height_m": 1.25
+    },
+    "expected": {
+      "surge_class": "medium_surge"
+    },
+    "conventions": [
+      "each limit belongs to the class it opens ('ab', from)"
+    ],
+    "status": "single_source"
+  },
+  {
+    "formula": "storm_surge_class",
+    "case_id": "bsh-medium-surge-just-below",
+    "source": {
+      "citation": "BSH, Bundesamt für Seeschifffahrt und Hydrographie (2026). Wasserstandsvorhersage an der Ostsee: Warndienst",
+      "url": "https://www.bsh.de/DE/THEMEN/Wasserstand_und_Gezeiten/Ostsee/ostsee_node.html",
+      "access": "open",
+      "locator": "Hochwasser: 'ab 1,00 m über NMW = leichte Sturmflut, ab 1,25 m über NMW = mittlere Sturmflut, ab 1,50 m über NMW = schwere Sturmflut, ab 2,00 m über NMW = sehr schwere Sturmflut'"
+    },
+    "inputs": {
+      "height_m": 1.24
+    },
+    "expected": {
+      "surge_class": "light_surge"
+    },
+    "conventions": [
+      "a centimetre below a limit lies in the class below it"
+    ],
+    "status": "single_source"
+  },
+  {
+    "formula": "storm_surge_class",
+    "case_id": "bsh-heavy-surge-from",
+    "source": {
+      "citation": "BSH, Bundesamt für Seeschifffahrt und Hydrographie (2026). Wasserstandsvorhersage an der Ostsee: Warndienst",
+      "url": "https://www.bsh.de/DE/THEMEN/Wasserstand_und_Gezeiten/Ostsee/ostsee_node.html",
+      "access": "open",
+      "locator": "Hochwasser: 'ab 1,00 m über NMW = leichte Sturmflut, ab 1,25 m über NMW = mittlere Sturmflut, ab 1,50 m über NMW = schwere Sturmflut, ab 2,00 m über NMW = sehr schwere Sturmflut'"
+    },
+    "inputs": {
+      "height_m": 1.5
+    },
+    "expected": {
+      "surge_class": "heavy_surge"
+    },
+    "conventions": [
+      "each limit belongs to the class it opens ('ab', from)"
+    ],
+    "status": "single_source"
+  },
+  {
+    "formula": "storm_surge_class",
+    "case_id": "bsh-heavy-surge-just-below",
+    "source": {
+      "citation": "BSH, Bundesamt für Seeschifffahrt und Hydrographie (2026). Wasserstandsvorhersage an der Ostsee: Warndienst",
+      "url": "https://www.bsh.de/DE/THEMEN/Wasserstand_und_Gezeiten/Ostsee/ostsee_node.html",
+      "access": "open",
+      "locator": "Hochwasser: 'ab 1,00 m über NMW = leichte Sturmflut, ab 1,25 m über NMW = mittlere Sturmflut, ab 1,50 m über NMW = schwere Sturmflut, ab 2,00 m über NMW = sehr schwere Sturmflut'"
+    },
+    "inputs": {
+      "height_m": 1.49
+    },
+    "expected": {
+      "surge_class": "medium_surge"
+    },
+    "conventions": [
+      "a centimetre below a limit lies in the class below it"
+    ],
+    "status": "single_source"
+  },
+  {
+    "formula": "storm_surge_class",
+    "case_id": "bsh-very-heavy-surge-from",
+    "source": {
+      "citation": "BSH, Bundesamt für Seeschifffahrt und Hydrographie (2026). Wasserstandsvorhersage an der Ostsee: Warndienst",
+      "url": "https://www.bsh.de/DE/THEMEN/Wasserstand_und_Gezeiten/Ostsee/ostsee_node.html",
+      "access": "open",
+      "locator": "Hochwasser: 'ab 1,00 m über NMW = leichte Sturmflut, ab 1,25 m über NMW = mittlere Sturmflut, ab 1,50 m über NMW = schwere Sturmflut, ab 2,00 m über NMW = sehr schwere Sturmflut'"
+    },
+    "inputs": {
+      "height_m": 2.0
+    },
+    "expected": {
+      "surge_class": "very_heavy_surge"
+    },
+    "conventions": [
+      "each limit belongs to the class it opens ('ab', from)"
+    ],
+    "status": "single_source"
+  },
+  {
+    "formula": "storm_surge_class",
+    "case_id": "bsh-very-heavy-surge-just-below",
+    "source": {
+      "citation": "BSH, Bundesamt für Seeschifffahrt und Hydrographie (2026). Wasserstandsvorhersage an der Ostsee: Warndienst",
+      "url": "https://www.bsh.de/DE/THEMEN/Wasserstand_und_Gezeiten/Ostsee/ostsee_node.html",
+      "access": "open",
+      "locator": "Hochwasser: 'ab 1,00 m über NMW = leichte Sturmflut, ab 1,25 m über NMW = mittlere Sturmflut, ab 1,50 m über NMW = schwere Sturmflut, ab 2,00 m über NMW = sehr schwere Sturmflut'"
+    },
+    "inputs": {
+      "height_m": 1.99
+    },
+    "expected": {
+      "surge_class": "heavy_surge"
+    },
+    "conventions": [
+      "a centimetre below a limit lies in the class below it"
+    ],
+    "status": "single_source"
+  },
+  {
+    "formula": "storm_surge_class",
+    "case_id": "bsh-light-low-water-from",
+    "source": {
+      "citation": "BSH, Bundesamt für Seeschifffahrt und Hydrographie (2026). Wasserstandsvorhersage an der Ostsee: Warndienst",
+      "url": "https://www.bsh.de/DE/THEMEN/Wasserstand_und_Gezeiten/Ostsee/ostsee_node.html",
+      "access": "open",
+      "locator": "Niedrigwasser: 'ab 1,00 m unter NMW = leichtes Sturmniedrigwasser, ab 1,25 m unter NMW = mittleres Sturmniedrigwasser, ab 1,50 m unter NMW = schweres/ausgeprägtes Sturmniedrigwasser'"
+    },
+    "inputs": {
+      "height_m": -1.0
+    },
+    "expected": {
+      "surge_class": "light_low_water"
+    },
+    "conventions": [
+      "each limit belongs to the class it opens ('ab', from)"
+    ],
+    "status": "single_source"
+  },
+  {
+    "formula": "storm_surge_class",
+    "case_id": "bsh-light-low-water-just-above",
+    "source": {
+      "citation": "BSH, Bundesamt für Seeschifffahrt und Hydrographie (2026). Wasserstandsvorhersage an der Ostsee: Warndienst",
+      "url": "https://www.bsh.de/DE/THEMEN/Wasserstand_und_Gezeiten/Ostsee/ostsee_node.html",
+      "access": "open",
+      "locator": "Niedrigwasser: 'ab 1,00 m unter NMW = leichtes Sturmniedrigwasser, ab 1,25 m unter NMW = mittleres Sturmniedrigwasser, ab 1,50 m unter NMW = schweres/ausgeprägtes Sturmniedrigwasser'"
+    },
+    "inputs": {
+      "height_m": -0.99
+    },
+    "expected": {
+      "surge_class": "none"
+    },
+    "conventions": [
+      "a centimetre above a low limit lies in the class above it"
+    ],
+    "status": "single_source"
+  },
+  {
+    "formula": "storm_surge_class",
+    "case_id": "bsh-medium-low-water-from",
+    "source": {
+      "citation": "BSH, Bundesamt für Seeschifffahrt und Hydrographie (2026). Wasserstandsvorhersage an der Ostsee: Warndienst",
+      "url": "https://www.bsh.de/DE/THEMEN/Wasserstand_und_Gezeiten/Ostsee/ostsee_node.html",
+      "access": "open",
+      "locator": "Niedrigwasser: 'ab 1,00 m unter NMW = leichtes Sturmniedrigwasser, ab 1,25 m unter NMW = mittleres Sturmniedrigwasser, ab 1,50 m unter NMW = schweres/ausgeprägtes Sturmniedrigwasser'"
+    },
+    "inputs": {
+      "height_m": -1.25
+    },
+    "expected": {
+      "surge_class": "medium_low_water"
+    },
+    "conventions": [
+      "each limit belongs to the class it opens ('ab', from)"
+    ],
+    "status": "single_source"
+  },
+  {
+    "formula": "storm_surge_class",
+    "case_id": "bsh-medium-low-water-just-above",
+    "source": {
+      "citation": "BSH, Bundesamt für Seeschifffahrt und Hydrographie (2026). Wasserstandsvorhersage an der Ostsee: Warndienst",
+      "url": "https://www.bsh.de/DE/THEMEN/Wasserstand_und_Gezeiten/Ostsee/ostsee_node.html",
+      "access": "open",
+      "locator": "Niedrigwasser: 'ab 1,00 m unter NMW = leichtes Sturmniedrigwasser, ab 1,25 m unter NMW = mittleres Sturmniedrigwasser, ab 1,50 m unter NMW = schweres/ausgeprägtes Sturmniedrigwasser'"
+    },
+    "inputs": {
+      "height_m": -1.24
+    },
+    "expected": {
+      "surge_class": "light_low_water"
+    },
+    "conventions": [
+      "a centimetre above a low limit lies in the class above it"
+    ],
+    "status": "single_source"
+  },
+  {
+    "formula": "storm_surge_class",
+    "case_id": "bsh-heavy-low-water-from",
+    "source": {
+      "citation": "BSH, Bundesamt für Seeschifffahrt und Hydrographie (2026). Wasserstandsvorhersage an der Ostsee: Warndienst",
+      "url": "https://www.bsh.de/DE/THEMEN/Wasserstand_und_Gezeiten/Ostsee/ostsee_node.html",
+      "access": "open",
+      "locator": "Niedrigwasser: 'ab 1,00 m unter NMW = leichtes Sturmniedrigwasser, ab 1,25 m unter NMW = mittleres Sturmniedrigwasser, ab 1,50 m unter NMW = schweres/ausgeprägtes Sturmniedrigwasser'"
+    },
+    "inputs": {
+      "height_m": -1.5
+    },
+    "expected": {
+      "surge_class": "heavy_low_water"
+    },
+    "conventions": [
+      "each limit belongs to the class it opens ('ab', from)"
+    ],
+    "status": "single_source"
+  },
+  {
+    "formula": "storm_surge_class",
+    "case_id": "bsh-heavy-low-water-just-above",
+    "source": {
+      "citation": "BSH, Bundesamt für Seeschifffahrt und Hydrographie (2026). Wasserstandsvorhersage an der Ostsee: Warndienst",
+      "url": "https://www.bsh.de/DE/THEMEN/Wasserstand_und_Gezeiten/Ostsee/ostsee_node.html",
+      "access": "open",
+      "locator": "Niedrigwasser: 'ab 1,00 m unter NMW = leichtes Sturmniedrigwasser, ab 1,25 m unter NMW = mittleres Sturmniedrigwasser, ab 1,50 m unter NMW = schweres/ausgeprägtes Sturmniedrigwasser'"
+    },
+    "inputs": {
+      "height_m": -1.49
+    },
+    "expected": {
+      "surge_class": "medium_low_water"
+    },
+    "conventions": [
+      "a centimetre above a low limit lies in the class above it"
+    ],
+    "status": "single_source"
+  },
+  {
+    "formula": "storm_surge_class",
+    "case_id": "holfort-2024-flensburg-october-2023",
+    "source": {
+      "citation": "Holfort, J. (2024). Die Ostseesturmflut vom 19. bis 21. Oktober 2023 aus der Sicht des Wasserstandsvorhersagedienstes Ostsee. Die Küste 94, 111-120",
+      "url": "https://doi.org/10.18171/1.094107",
+      "access": "open",
+      "locator": "sect. 4, p. 117: 'bei Flensburg mit einem Scheitelwert von +227 cm um eine sehr schwere Sturmflut'"
+    },
+    "second_source": {
+      "citation": "BSH, Bundesamt für Seeschifffahrt und Hydrographie (2023). Schwere Sturmflut vom 20. Oktober 2023",
+      "url": "https://www.bsh.de/DE/THEMEN/Wasserstand_und_Gezeiten/Sturmfluten/_Anlagen/Downloads/Ostsee_Sturmflut_20231020.pdf?__blob=publicationFile&v=2",
+      "access": "open",
+      "locator": "Tabelle 2, 'Maximale Wasserstände am 20.10.2023', 'Abweichung vom NMW (cm)': Flensburg 227 cm above NMW at 22:40 MEZ (gauge 727 cm)"
+    },
+    "inputs": {
+      "height_m": 2.27
+    },
+    "expected": {
+      "surge_class": "very_heavy_surge"
+    },
+    "printed_precision": {
+      "height_m": 0.01
+    },
+    "conventions": [
+      "the peak in centimetres above the forecast service's mean water level, the gauge zero + 500 cm (Holfort sect. 1, the BSH's Normalmittelwasser)",
+      "the class as the paper names it"
+    ],
+    "status": "second_source"
+  },
+  {
+    "formula": "storm_surge_class",
+    "case_id": "holfort-2024-travemuende-october-2023",
+    "source": {
+      "citation": "Holfort, J. (2024). Die Ostseesturmflut vom 19. bis 21. Oktober 2023 aus der Sicht des Wasserstandsvorhersagedienstes Ostsee. Die Küste 94, 111-120",
+      "url": "https://doi.org/10.18171/1.094107",
+      "access": "open",
+      "locator": "sect. 4, p. 117: 'bei Travemünde mit +178 cm nur eine schwere Sturmflut'"
+    },
+    "second_source": {
+      "citation": "BSH, Bundesamt für Seeschifffahrt und Hydrographie (2023). Schwere Sturmflut vom 20. Oktober 2023",
+      "url": "https://www.bsh.de/DE/THEMEN/Wasserstand_und_Gezeiten/Sturmfluten/_Anlagen/Downloads/Ostsee_Sturmflut_20231020.pdf?__blob=publicationFile&v=2",
+      "access": "open",
+      "locator": "Tabelle 2, 'Maximale Wasserstände am 20.10.2023', 'Abweichung vom NMW (cm)': Travemünde 178 cm above NMW at 18:49 MEZ (gauge 678 cm)"
+    },
+    "inputs": {
+      "height_m": 1.78
+    },
+    "expected": {
+      "surge_class": "heavy_surge"
+    },
+    "printed_precision": {
+      "height_m": 0.01
+    },
+    "conventions": [
+      "the peak in centimetres above the forecast service's mean water level, the gauge zero + 500 cm (Holfort sect. 1, the BSH's Normalmittelwasser)",
+      "the class as the paper names it"
+    ],
+    "status": "second_source"
+  },
+  {
+    "formula": "storm_surge_class",
+    "case_id": "holfort-2024-warnemuende-october-2023",
+    "source": {
+      "citation": "Holfort, J. (2024). Die Ostseesturmflut vom 19. bis 21. Oktober 2023 aus der Sicht des Wasserstandsvorhersagedienstes Ostsee. Die Küste 94, 111-120",
+      "url": "https://doi.org/10.18171/1.094107",
+      "access": "open",
+      "locator": "sect. 4, p. 117: 'in Warnemünde (148 cm, Wiederkehr ~5-10 Jahre) dann nur noch eine mittlere Sturmflut'"
+    },
+    "second_source": {
+      "citation": "BSH, Bundesamt für Seeschifffahrt und Hydrographie (2023). Schwere Sturmflut vom 20. Oktober 2023",
+      "url": "https://www.bsh.de/DE/THEMEN/Wasserstand_und_Gezeiten/Sturmfluten/_Anlagen/Downloads/Ostsee_Sturmflut_20231020.pdf?__blob=publicationFile&v=2",
+      "access": "open",
+      "locator": "Tabelle 2, 'Maximale Wasserstände am 20.10.2023', 'Abweichung vom NMW (cm)': Warnemünde 148 cm above NMW at 22:37 MEZ (gauge 648 cm)"
+    },
+    "inputs": {
+      "height_m": 1.48
+    },
+    "expected": {
+      "surge_class": "medium_surge"
+    },
+    "printed_precision": {
+      "height_m": 0.01
+    },
+    "conventions": [
+      "the peak in centimetres above the forecast service's mean water level, the gauge zero + 500 cm (Holfort sect. 1, the BSH's Normalmittelwasser)",
+      "the class as the paper names it"
+    ],
+    "status": "second_source"
+  },
+  {
+    "formula": "storm_surge_class",
+    "case_id": "holfort-2024-koserow-october-2023",
+    "source": {
+      "citation": "Holfort, J. (2024). Die Ostseesturmflut vom 19. bis 21. Oktober 2023 aus der Sicht des Wasserstandsvorhersagedienstes Ostsee. Die Küste 94, 111-120",
+      "url": "https://doi.org/10.18171/1.094107",
+      "access": "open",
+      "locator": "sect. 4, p. 117: 'in Koserow schließlich nur eine normale Sturmflut (108 cm über SKN)'"
+    },
+    "second_source": {
+      "citation": "BSH, Bundesamt für Seeschifffahrt und Hydrographie (2023). Schwere Sturmflut vom 20. Oktober 2023",
+      "url": "https://www.bsh.de/DE/THEMEN/Wasserstand_und_Gezeiten/Sturmfluten/_Anlagen/Downloads/Ostsee_Sturmflut_20231020.pdf?__blob=publicationFile&v=2",
+      "access": "open",
+      "locator": "Tabelle 2, 'Maximale Wasserstände am 20.10.2023', 'Abweichung vom NMW (cm)': Koserow 108 cm above NMW at 19:05 MEZ (gauge 608 cm)"
+    },
+    "inputs": {
+      "height_m": 1.08
+    },
+    "expected": {
+      "surge_class": "light_surge"
+    },
+    "printed_precision": {
+      "height_m": 0.01
+    },
+    "conventions": [
+      "the peak in centimetres above the forecast service's mean water level, the gauge zero + 500 cm (Holfort sect. 1, the BSH's Normalmittelwasser)",
+      "Holfort's 'normale Sturmflut' is the BSH's lowest class, 'leichte Sturmflut'"
+    ],
+    "status": "second_source"
+  }
+]

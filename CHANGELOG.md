@@ -18,6 +18,20 @@ All notable changes to Oceanolog. The format follows
   the index and the class as Tier A specs with reference cases. On Copernicus Marine's
   records of the Darss Sill it gives the inflow of January 2003 as Feistel et al.
   (2003) do (k 6.46 against 6.4 d, S 18.29 against 18.3, Q 12.1) ([ADR-002](docs/decisions/002-inflows-sea-level-tides-heatwaves.md)).
+- `sealevel datum`: a tide gauge's monthly and annual mean sea levels by the rules of
+  the Permanent Service for Mean Sea Level (daily means of all 24 hours; no monthly
+  mean with more than 15 days missing; annual means of 11 or more monthly means
+  weighted by their days) and the series on one datum: the mean sea level of
+  reference years (`first_year`, `last_year`), or a given `shift` to a named datum;
+  `output` writes the hourly series on it. On Copernicus Marine's Warnemünde the
+  monthly means equal PSMSL's within 0.6 mm (298 months, 2000–2025).
+- `sealevel surge`: storm surges (or storm low waters, `kind` `low`) at least
+  `threshold` (1.00 m) above `reference_level`, merged across `max_gap` hours, each
+  classed by the BSH's classes of the German Baltic coast (Tier A `storm_surge_class`,
+  18 reference cases); from each gauge's Normalmittelwasser it gives the BSH's class of
+  the storm surge of 20 October 2023 at all six German gauges Copernicus Marine
+  carries ([ADR-002](docs/decisions/002-inflows-sea-level-tides-heatwaves.md),
+  decision 2).
 
 ## [0.1.1] - 2026-12-08
 

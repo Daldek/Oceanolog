@@ -26,6 +26,7 @@ FORMULA_MODULES: Final[tuple[str, ...]] = (
     "oceanolog.currents",
     "oceanolog.waves",
     "oceanolog.inflows",
+    "oceanolog.sealevels",
 )
 """The modules whose ``SPECS`` (and ``TIER_B``) declare Oceanolog's formulas, in the
 order of ``docs/FORMULAS.md``."""

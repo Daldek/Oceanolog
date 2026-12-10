@@ -1,6 +1,7 @@
 # 002. Oceanolog 0.2.0: Major Baltic Inflows, sea level, tides and marine heatwaves
 
-- Status: accepted (decision 1); decisions 2 to 4 are to be added as their commands land
+- Status: accepted (decisions 1 and 2); decisions 3 and 4 are to be added as their
+  commands land
 - Date: 2026-12-10
 - Deciders: Oceanolog's developers under Nogat's plan approved by Fable on 2026-12-06
   (delegated by the author: „Plany zatwierdza Fable”), and the author's request of
@@ -58,6 +59,66 @@ record decides the commands as they land.
      Drogden Sill (surface salinity at least 17 while the current flows into the
      Baltic, on the days of an event found at the Darss Sill) is not implemented, and
      the scale of Q is the Darss Sill's: an open question for the author (PROGRESS).
+2. **`sealevel datum`, `sealevel surge`** (group `sealevel`, results
+   `oceanolog-sealevel-datum/1` and `oceanolog-sealevel-surge/1`, `computation_version`
+   1 each). Input: a tide gauge's hourly sea level, Obserwator's `series export` of
+   `xx.cmems.tide_gauge_hourly` (`sea_level`, or `level_column`) or `times` with
+   `levels`.
+   - **The input's datum.** Copernicus Marine gives each Baltic gauge on its
+     country's realization of the Baltic Sea Chart Datum 2000 (the files'
+     `SLEV:sea_level_datum`: BSCD2000(DHHN2016) in Germany, BSCD2000(DVR90) in
+     Denmark, BSCD2000(RH2000) in Sweden, BSCD2000(PL-EVRF2007-NH) in Poland,
+     BSCD2000(N2000), BSCD2000(EH2000), BSCD2000(LAS2000,5)), whose zero is the Normaal
+     Amsterdams Peil, not the local mean sea level; the realizations coincide at the
+     centimetre (Schwabe et al. 2020, IHR 23). Obserwator 3.9.3's export does not
+     carry the name and its catalog's `sea_level_datum` is empty for all 433
+     platforms, so the call names it (`series_datum`) and the result states it.
+   - **Mean sea levels** by PSMSL's rules (Data supply, treatment of incomplete
+     records): a month's mean of its daily means unless more than 15 days lack one, a
+     year's mean of 11 or more monthly means weighted by their days. A daily mean is
+     the mean of all 24 hours, the IOC's average of hourly heights (IOC 1985, sect.
+     4.4), not the Doodson or Demerliac filter PSMSL and SONEL use against the tide.
+     **Checked against PSMSL:** on Copernicus Marine's Warnemünde, 298 monthly means of
+     2000–2025 equal PSMSL's WARNEMUNDE 2 (station 11) within 0.58 mm (standard
+     deviation; at most 5.1 mm) after one offset (7.030 m, BSCD2000(DHHN2016) above
+     PSMSL's RLR datum), every month of 2023 within 0.7 mm; Landsort Norra 242 months
+     within 0.67 mm.
+   - **The datum** is the mean of the annual means of the reference years
+     (`first_year`, `last_year`; the series' first and last year by default; a year
+     without an annual mean is named in `years_without_annual_mean`), or the one a
+     given `shift` leads to, which then needs `datum_name`. `output` writes the hourly
+     series on it (CSV, `sea_level [m]`, the providers' lines in the first row), which
+     `sealevel surge` reads. Warnemünde's series shifted by 4.979 m (its gauge zero
+     below NHN, PEGELONLINE) gives the BSH's reading of 20 October 2023, 648 cm.
+   - **Surges.** Hours at least `threshold` (1.00 m) above `reference_level` (or below
+     it, `kind` `low`), merged across `max_gap` hours (0), shorter than `min_duration`
+     (1 h) dropped (Statystyk's threshold runs); each classed by its extreme in the
+     classes of the BSH's warning service for the German Baltic coast (Tier A
+     `storm_surge_class`: light from 1.00 m, medium 1.25, heavy 1.50, very heavy 2.00
+     above the Normalmittelwasser, low waters to heavy at 1.50 below; 18 reference
+     cases, the limits and Holfort's four peaks of October 2023 with the BSH's report
+     as second source). A deviation is rounded to the nanometre, so a level whole
+     centimetres above the reference level lands on its limit.
+   - **Reference level.** `reference_level` is 0, the datum's zero, by default. The
+     BSH counts from its Normalmittelwasser, the gauge zero + 500 cm (Holfort 2024;
+     the BSH's report of 20 October 2023); since 1 November 2019 the German gauges'
+     zeros lie 4.966 to 5.025 m below NHN, so NMW lies −2.5 to +3.4 cm from NHN, the
+     zero of BSCD2000(DHHN2016). **Checked against the storm surge of 20 October
+     2023:** with each gauge's NMW as `reference_level`, Copernicus Marine's hourly
+     maxima give the BSH's class at all six gauges of its Tabelle 2 that the product
+     carries: Flensburg 2.26 m very heavy (BSH 227 cm), Kiel lighthouse 1.92 heavy
+     (195), Travemünde 1.75 heavy (178), Warnemünde 1.48 medium (148), Sassnitz 1.13
+     light (114), Koserow 1.05 light (108). From NHN itself Warnemünde's 1.501 m is
+     heavy, as the BSH's page Sturmfluten, which counts from NHN, would class it.
+   - Alternatives rejected: the mean sea level of the series as the default reference
+     level (the BSH's classes count from NMW, and an MSL depends on its years); a
+     Doodson-filtered daily mean (needless on a micro-tidal gauge, and the 24-hour
+     mean already equals PSMSL's to the millimetre); the datum's name from
+     Obserwator's catalog (empty today).
+   - **Poland.** Copernicus Marine states BSCD2000(PL-EVRF2007-NH) for IMGW-PIB's
+     gauges, while IMGW-PIB reads them on Amsterdam NN55, its zero 500 cm below NN
+     (Hydrographic Office of the Polish Navy, 2026); whether the product converts them
+     is not verified: an open question (PROGRESS).
 
 ## Consequences
 
@@ -66,3 +127,8 @@ record decides the commands as they land.
 - The December 2014 inflow of Copernicus Marine's near real time records is weaker
   than the published one; the published k, S and Q are the formula's reference cases,
   the found ones the corpus's.
+- A storm surge's class depends on its reference level to the centimetre (Warnemünde,
+  October 2023: medium from the BSH's NMW, heavy from NHN); a consumer reads
+  `reference_level_m` with the class, and compares gauges only on one datum.
+- Sea levels of gauges of different countries are compared on the mean sea level of
+  the same years (`sealevel datum`), never on their national datums' zeros.

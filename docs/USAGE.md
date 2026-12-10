@@ -229,7 +229,41 @@ period 4.60 m (50 years 4.42 m). FINO2's wave record (2023-04 to 2026-11) is too
 only 2025 reaches 0.8 (0.83), and a fit needs 3 years. `--min-coverage` lowers the share, `--distribution gev`,
 `--fit-method mle` and `--confidence-level 0.95,0.68` are Statystyk's options.
 
-## 7. Results, notices and versions
+## 7. Sea level: `sealevel datum`, `sealevel surge` (`feature/0.2.0`)
+
+A tide gauge's hourly export (`xx.cmems.tide_gauge_hourly`, column `sea_level`) gives
+metres above the gauge's own datum, its country's realization of BSCD2000 (Germany
+BSCD2000(DHHN2016), Poland BSCD2000(PL-EVRF2007-NH), Denmark BSCD2000(DVR90)), whose
+zero is not the mean sea level. Never compare two datums: put each gauge on the mean
+sea level of the same years.
+
+```bash
+obserwator series export --dataset xx.cmems.tide_gauge_hourly --station CMEMS-WarnemuendeTG \
+  --start 2010-01-01 --end 2025-12-31 --format csv --output warnemuende.csv
+oceanolog sealevel datum --series-file warnemuende.csv --series-datum "BSCD2000(DHHN2016)" \
+  --first-year 2010 --last-year 2025 --output warnemuende-msl.csv --json
+```
+
+Monthly means of daily means (all 24 hours), none with more than 15 days missing,
+annual means of 11 or more months weighted by their days (PSMSL's rules; Warnemünde's
+equal PSMSL's within 0.6 mm). Warnemünde's mean sea level of 2010–2025 is 0.106 m
+above NHN (2020 has no annual mean and is named in `years_without_annual_mean`);
+`--output` writes the hourly series on it. `--shift 4.979 --datum-name "PNP"` puts the
+series on the gauge zero instead (the BSH's readings: 648 cm on 20 October 2023).
+
+```bash
+oceanolog sealevel surge --series-file warnemuende.csv --reference-level 0.021 --json
+oceanolog sealevel surge --series-file warnemuende-msl.csv --kind low --json
+```
+
+A surge is a run of hours at least `--threshold` (1.00 m) above `--reference-level`
+(`--kind low`: below it), with its peak and the BSH's class (light from 1.00 m, medium
+1.25, heavy 1.50, very heavy 2.00). The BSH counts from its Normalmittelwasser, the
+gauge zero + 5.00 m: 0.021 m above NHN at Warnemünde, 0.000 at Flensburg, −0.025 at
+Travemünde. From it, 20 October 2023 is the BSH's medium storm surge at Warnemünde
+(1.48 m), very heavy at Flensburg (2.26 m); from NHN Warnemünde's 1.501 m would be heavy.
+
+## 8. Results, notices and versions
 
 Every command returns `oceanolog-result/1`: `result` (its own schema
 `oceanolog-<group>-<verb>/1`), `computation_version` (1 for every command), the
@@ -245,11 +279,12 @@ Every command returns `oceanolog-result/1`: `result` (its own schema
 | `period_without_current`, `period_without_waves` | a period with no usable hour was left out |
 | `quantity_absent` | the series has no Hmax, Tp, Tm02 or direction |
 | `years_left_out` | years below `min_coverage` were not fitted |
+| `years_without_annual_mean` | reference years without an annual mean were left out of the mean sea level |
 
 Statystyk's notices of the frequency analysis (`small_sample`, `ks_test_approximate`,
 ...) pass through `wave return-values`.
 
-## 8. Batches, MCP and REST
+## 9. Batches, MCP and REST
 
 `oceanolog commands batch --input-file calls.jsonl --output results.jsonl` runs several calls
 in one process. In MCP, `--allow-dir` names the directories the tools may read (a path

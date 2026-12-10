@@ -1,10 +1,13 @@
 """Sea level of a tide gauge: monthly and annual means, a datum, storm surges.
 
 A tide gauge of Copernicus Marine's Baltic product gives the hourly sea level above its
-own datum (``SLEV``, "water surface height above a specific datum"; the Baltic gauges
-on the national realizations of the Baltic Sea Chart Datum 2000, whose zero lies
-within about 25 cm of the mean sea level). Sea level is never compared across datums;
-this module puts one gauge's series on a datum it states and finds its storm surges:
+own datum (``SLEV``, "water surface height above a specific datum", named in the files'
+``sea_level_datum``): the Baltic gauges on the national realizations of the Baltic Sea
+Chart Datum 2000 (BSCD2000(DHHN2016) in Germany, BSCD2000(DVR90) in Denmark,
+BSCD2000(PL-EVRF2007-NH) in Poland, BSCD2000(RH2000) in Sweden), whose zero is the
+Normaal Amsterdams Peil, not the local mean sea level (Schwabe et al. 2020). Sea level
+is never compared across datums; this module puts one gauge's series on a datum it
+states and finds its storm surges:
 
 * the monthly and annual mean sea levels by the rules of the Permanent Service for Mean
   Sea Level (PSMSL), from daily means of all 24 hours (:func:`mean_levels`, Tier B);
@@ -15,8 +18,8 @@ this module puts one gauge's series on a datum it states and finds its storm sur
   below) a reference level (:func:`find_surges`, Tier B), each classed by its extreme
   after the classes of the Federal Maritime and Hydrographic Agency (BSH) for the
   German Baltic coast (spec :data:`STORM_SURGE_CLASS`, Tier A): light from 1.00 m,
-  medium from 1.25 m, heavy from 1.50 m and very heavy from 2.00 m above the mean
-  water level, and the same lows below it up to heavy.
+  medium from 1.25 m, heavy from 1.50 m and very heavy from 2.00 m above the BSH's
+  Normalmittelwasser, and the same lows below it up to heavy.
 
 Examples
 --------
@@ -25,12 +28,15 @@ Examples
 
 References
 ----------
-BSH: Wasserstandsvorhersage an der Ostsee, Warndienst (bsh.de).
+BSH: Wasserstandsvorhersage an der Ostsee, Warndienst (bsh.de); Schwere Sturmflut vom
+    20. Oktober 2023 (report).
 Holfort, J. (2024): Die Ostseesturmflut vom 19. bis 21. Oktober 2023 aus der Sicht des
-    Wasserstandsvorhersagedienstes Ostsee. Die Küste 94.
-PSMSL: the rules of its monthly and annual means (psmsl.org; SONEL).
+    Wasserstandsvorhersagedienstes Ostsee. Die Küste 94, 111-120.
+PSMSL: Data supply, treatment of incomplete records (psmsl.org); SONEL.
 IOC (1985): Manual on Sea Level Measurement and Interpretation, Volume I. IOC Manuals
     and Guides 14, UNESCO.
+Schwabe, J. et al. (2020): The Baltic Sea Chart Datum 2000 (BSCD2000). International
+    Hydrographic Review 23, 63-83.
 """
 
 from __future__ import annotations
@@ -103,57 +109,103 @@ SURGE_CLASSES: Final[tuple[str, ...]] = (
 """The classes of a deviation from the mean water level, lowest first (BSH)."""
 
 _HOUR: Final = np.timedelta64(1, "h")
+_DECIMALS: Final = 9
+"""The decimals [m] a deviation from the reference level is rounded to: a nanometre."""
 
 # --- sources -------------------------------------------------------------------------
 
 _BSH: Final = Source(
     citation="BSH, Bundesamt für Seeschifffahrt und Hydrographie (2026). "
-    "Wasserstandsvorhersage an der Ostsee: Warndienst",
-    locator="'Hochwasser - Positive Wasserstandsabweichungen von NMW: ab 1,00 m über "
-    "NMW = leichte Sturmflut, ab 1,25 m über NMW = mittlere Sturmflut, ab 1,50 m über "
-    "NMW = schwere Sturmflut, ab 2,00 m über NMW = sehr schwere Sturmflut'; "
-    "'Niedrigwasser - Negative Wasserstandsabweichungen von Normalmittelwasser (NMW): "
-    "ab 1,00 m unter NMW = leichtes Sturmniedrigwasser, ab 1,25 m unter NMW = "
-    "mittleres Sturmniedrigwasser, ab 1,50 m unter NMW = schweres/ausgeprägtes "
-    "Sturmniedrigwasser'",
+    "Wasserstandsvorhersage an der Ostsee: Warndienst (seen on 2026-12-10)",
+    locator="'Die Angaben erfolgen als Abweichungen vom Normalmittelwasser (cm)'; "
+    "'Hochwasser / Positive Wasserstandsabweichungen von NMW / ... / ab 1,00 m über "
+    "NMW = leichte Sturmflut / ab 1,25 m über NMW = mittlere Sturmflut / ab 1,50 m "
+    "über NWM [sic] = schwere Sturmflut / ab 2,00 m über NMW = sehr schwere "
+    "Sturmflut'; "
+    "'Niedrigwasser / Negative Wasserstandsabweichungen von Normalmittelwasser (NMW) / "
+    "... / ab 1,00 m unter NMW = leichtes Sturmniedrigwasser / ab 1,25 m unter NMW = "
+    "mittleres Sturmniedrigwasser / ab 1,50 m unter NWM [sic] = "
+    "schweres/ausgeprägtes Sturmniedrigwasser'",
     url="https://www.bsh.de/DE/THEMEN/Wasserstand_und_Gezeiten/Ostsee/ostsee_node.html",
+)
+_BSH_OCTOBER_2023: Final = Source(
+    citation="BSH, Bundesamt für Seeschifffahrt und Hydrographie (2023). Schwere "
+    "Sturmflut vom 20. Oktober 2023",
+    locator="Tabelle 2, 'Maximale Wasserstände am 20.10.2023', 'Abweichung vom NMW "
+    "(cm)' and the gauge reading: Flensburg 227 (727), Kiel 195 (695), Travemünde 178 "
+    "(678), Warnemünde 148 (648), Sassnitz 114 (614), Koserow 108 (608); NMW, "
+    "Normalmittelwasser, the gauge reading 500 cm",
+    url="https://www.bsh.de/DE/THEMEN/Wasserstand_und_Gezeiten/Sturmfluten/_Anlagen/"
+    "Downloads/Ostsee_Sturmflut_20231020.pdf?__blob=publicationFile&v=2",
 )
 _HOLFORT: Final = Source(
     citation="Holfort, J. (2024). Die Ostseesturmflut vom 19. bis 21. Oktober 2023 aus "
-    "der Sicht des Wasserstandsvorhersagedienstes Ostsee. Die Küste 94",
-    locator="sect. 1: the mean water level of the forecast service is the gauge zero "
-    "+500 cm, in practice the chart datum at the Baltic coast; sect. 4: the peaks of "
-    "20-21 October 2023, Flensburg +227 cm a very heavy storm surge, Travemünde "
-    "+178 cm a heavy one, Warnemünde +148 cm a medium one, Koserow +108 cm",
+    "der Sicht des Wasserstandsvorhersagedienstes Ostsee. Die Küste 94, 111-120",
+    locator="sect. 1, p. 112: 'Für den Vorhersagedienst ist der mittlere Wasserstand "
+    "definiert als Pegelnullpunkt +500 cm. In der praktischen Anwendung entspricht "
+    "dies an der Ostseeküste dem Seekartennull (SKN), obwohl nicht alle individuellen "
+    "Pegelnullpunkte genau bei 500.0 cm unter SKN liegen'; sect. 4, p. 117: Flensburg "
+    "'+227 cm ... eine sehr schwere Sturmflut', Travemünde '+178 cm nur eine schwere "
+    "Sturmflut', Warnemünde '148 cm ... nur noch eine mittlere Sturmflut', Koserow "
+    "'nur eine normale Sturmflut (108 cm über SKN)'",
     url="https://doi.org/10.18171/1.094107",
+)
+_GAUGE_ZEROS: Final = Source(
+    citation="WSV, Wasserstraßen- und Schifffahrtsverwaltung des Bundes (2026). "
+    "PEGELONLINE, the gauges' zero (gaugeZero of the W time series, 'm. ü. NHN', valid "
+    "from 2019-11-01; queried on 2026-12-10); GDWS (2025), Aktuelles Seekartennull an "
+    "den Pegeln der Ostsee ab 2023",
+    locator="the gauge zero PNP in m above NHN (DHHN2016): Flensburg -5.000, LT Kiel "
+    "-4.987, Travemünde -5.025, Warnemünde -4.979, Sassnitz -4.966, Koserow -4.967; "
+    "GDWS: Seekartennull '0,00' m unter Normalhöhen-Null at every gauge",
+    url="https://www.pegelonline.wsv.de/webservices/rest-api/v2/stations.json"
+    "?includeTimeseries=true",
+)
+_BSCD2000: Final = Source(
+    citation="Schwabe, J., Ågren, J., Liebsch, G., Westfeld, P., Hammarklint, T., "
+    "Mononen, J. and Andersen, O. B. (2020). The Baltic Sea Chart Datum 2000 "
+    "(BSCD2000) - Implementation of a common reference level in the Baltic Sea. "
+    "International Hydrographic Review 23, 63-83",
+    locator="abstract, p. 63: 'the zero level of BSCD2000 is in accordance with the "
+    "Normaal Amsterdams Peil (NAP)'; sect. 3, p. 72: it 'is not anymore defined with "
+    "respect to the (changing) local mean sea level (MSL)'; the national realizations "
+    "'coincide at the centimeter level'; Table 2, p. 79: DVR90, EH2000, N2000, "
+    "DHHN2016, LAS2000,5, LAS07, NN2000, PL-EVRF2007-NH, RH2000",
+    url="https://ihr.iho.int/wp-content/uploads/2020/05/IHR_May2020_BSCD2000.pdf",
 )
 _CMEMS_SLEV: Final = Source(
     citation="Copernicus Marine Service (2026). Baltic Sea in situ near real time "
     "observations, INSITU_BAL_PHYBGCWAV_DISCRETE_MYNRT_013_032 (doi "
-    "10.48670/moi-00032): the hourly sea level of the tide gauges Kiel, Travemünde, "
-    "Warnemünde, Sassnitz, Gedser, Drogden, København, Hornbæk, Landsort Norra, "
-    "Gdańsk and Władysławowo, 2010-2025, through Obserwator 3.8",
+    "10.48670/moi-00032): the hourly sea level of the tide gauges Kiel lighthouse "
+    "(KielTG), Travemünde, Warnemünde, Sassnitz, Gedser, Drogden, København, "
+    "Hornbæk, Landsort Norra, Gdańsk and Władysławowo, 2010-2025, through Obserwator "
+    "3.9.3",
     locator="the hourly sea level minus each gauge's mean of 2010-2025: from -1.835 m "
-    "(Gedser, 6 December 2013) to +1.874 m (Kiel, 20 October 2023); SLEV's valid "
-    "range -10 to 10 m",
+    "(Gedser, 6 December 2013 03:00) to +1.874 m (Kiel lighthouse, 20 October 2023 "
+    "20:00); SLEV's valid range -10 to 10 m",
     url="https://doi.org/10.48670/moi-00032",
 )
 _PSMSL: Final = Source(
-    citation="SONEL / PSMSL. Calculating the mean sea levels (the rules of the "
-    "Permanent Service for Mean Sea Level)",
-    locator="monthly values: 'arithmetic means of daily means. However, the value is "
-    "not calculated if more than 15 days are missing'; annual values: 'arithmetic "
-    "means of monthly means weighted for the number of days actually observed during "
-    "the month. The value is calculated if at least 11 monthly values are actually "
-    "available'",
-    url="https://www.sonel.org/Calculating-the-mean-sea-levels.html?lang=en",
+    citation="PSMSL, Permanent Service for Mean Sea Level (2026). Data supply: "
+    "treatment of incomplete records; SONEL, Calculating the mean sea levels",
+    locator="psmsl.org/data/supplying: 'Where more than 15 days are missing from a "
+    "month a mean value should not be computed'; 'if there are 11 or 12 monthly mean "
+    "values available then an annual mean should be calculated. If the annual mean is "
+    "computed by averaging the monthly means, the monthly means must first be "
+    "weighted. "
+    "The weight for each month should be the number of days for which readings were "
+    "available'; SONEL: monthly values 'arithmetic means of daily means'",
+    url="https://psmsl.org/data/supplying/",
 )
 _IOC_MSL: Final = Source(
     citation="IOC (1985). Manual on Sea Level Measurement and Interpretation, Volume "
     "I - Basic procedures. Intergovernmental Oceanographic Commission, Manuals and "
     "Guides 14, UNESCO",
-    locator="sect. 2.1: 'observed level = mean sea level + tide + meteorological "
-    "residuals'; the mean sea level of a period is the average of the levels over it",
+    locator="sect. 2.1, p. 3: 'observed level = mean sea level + tide + meteorological "
+    "residuals'; 'Mean sea level is the average level of the sea, usually based on "
+    "hourly values taken over a period of at least a year. For geodetic purposes the "
+    "mean level may be taken over several years'; sect. 4.4: the 'Average of hourly "
+    "heights to produce monthly and annual values'",
     url="https://psmsl.org/train_and_info/training/manuals/ioc_14i.pdf",
 )
 
@@ -188,15 +240,15 @@ STORM_SURGE_CLASS: Final = FormulaSpec(
     family="classification",
     equation="h >= 2.00 very heavy surge, [1.50, 2.00) heavy, [1.25, 1.50) medium, "
     "[1.00, 1.25) light; h <= -1.50 heavy low water, (-1.50, -1.25] medium, (-1.25, "
-    "-1.00] light; none between; h the deviation from the mean water level [m]",
+    "-1.00] light; none between; h the deviation from the BSH's Normalmittelwasser [m]",
     latex=r"h \ge 1.00,\ 1.25,\ 1.50,\ 2.00;\quad h \le -1.00,\ -1.25,\ -1.50",
     variables=(
         Variable(
             name="height_m",
             symbol="h",
             unit="m",
-            description="Deviation of the water level from the mean water level, "
-            "positive up.",
+            description="Deviation of the water level from the BSH's "
+            "Normalmittelwasser (the gauge zero + 5.00 m), positive up.",
             physical=Range(low=PHYSICAL_RANGE[0], high=PHYSICAL_RANGE[1]),
             applicability="unstated",
             typical=Range(low=-1.835, high=1.874, source=_CMEMS_SLEV),
@@ -211,7 +263,7 @@ STORM_SURGE_CLASS: Final = FormulaSpec(
             choices=SURGE_CLASSES,
         ),
     ),
-    sources=(_BSH, _HOLFORT),
+    sources=(_BSH, _HOLFORT, _BSH_OCTOBER_2023, _GAUGE_ZEROS, _BSCD2000),
     constants=tuple(
         Constant(name=name, value=value, unit="m", symbol=f"{value:g}", source=_BSH)
         for name, value in zip(_LIMIT_NAMES, _LIMITS, strict=True)
@@ -231,11 +283,16 @@ STORM_SURGE_CLASS: Final = FormulaSpec(
     status="referenced",
     conventions=(
         "each limit belongs to the class it opens, as the source's 'ab' (from) says: "
-        "1.00 m above the mean water level is a light storm surge, 1.00 m below it a "
+        "1.00 m above the Normalmittelwasser is a light storm surge, 1.00 m below it a "
         "light storm low water",
-        "the BSH measures from its mean water level NMW, the gauge zero +500 cm, in "
-        "practice the chart datum at the Baltic coast (Holfort 2024); a "
-        "command states the reference level it measures from",
+        "the BSH measures from its Normalmittelwasser NMW, the gauge zero + 500 cm "
+        "(Holfort 2024; BSH 2023, Tabelle 2); since 2019 the German Baltic gauges' "
+        "zeros lie 4.966 to 5.025 m below NHN, so NMW lies -2.5 to +3.4 cm from NHN, "
+        "the zero of BSCD2000(DHHN2016), Copernicus Marine's datum of these gauges "
+        "(PEGELONLINE); a command states the reference level it measures from",
+        "a second page of the BSH (Sturmfluten) gives the same limits above NHN and "
+        "names the lowest class 'Sturmflut'; Holfort (2024) calls it 'normale "
+        "Sturmflut'",
     ),
     traps={
         "class_limit": "reference cases bsh-*: each limit and just inside the class "
@@ -385,8 +442,9 @@ def mean_levels(
         inside = month_of_day == month
         valued = days.means[inside]
         valued = valued[np.isfinite(valued)]
+        following = month + np.timedelta64(1, "M")
         length = int(
-            ((month + 1).astype("datetime64[D]") - month.astype("datetime64[D]"))
+            (following.astype("datetime64[D]") - month.astype("datetime64[D]"))
             / np.timedelta64(1, "D")
         )
         year = int(month.astype("datetime64[Y]").astype(np.int64)) + 1970
@@ -600,7 +658,9 @@ def find_surges(
     calendar = (first + np.arange(size) * _HOUR).astype("datetime64[s]")
     level = np.full(size, np.nan)
     level[((times.astype("datetime64[h]") - first) // _HOUR).astype(np.intp)] = levels
-    height = level - reference_level_m
+    # To the nanometre: a level a whole number of centimetres above the reference
+    # level lands on its limit, not a binary fraction below it.
+    height = np.round(level - reference_level_m, _DECIMALS)
     present = np.isfinite(height)
     sign = 1.0 if kind == "high" else -1.0
     with np.errstate(invalid="ignore"):
@@ -661,9 +721,12 @@ TIER_B: Final[tuple[TierBSpec, ...]] = (
         "mean, the mean of the year's monthly means weighted by their days with a "
         "daily mean, when at least 11 months have one; each year's highest and lowest "
         "hourly level with its hour",
-        convention="calendar months and years of UTC; a daily mean needs every hour "
-        "of the day (Copernicus Marine's rule for its daily means); the days of a "
-        "month outside the series count as missing",
+        convention="calendar months and years of UTC; a daily mean is the arithmetic "
+        "mean of all 24 hours, the IOC's average of hourly heights (IOC 1985, sect. "
+        "4.4), not the Doodson or Demerliac filter PSMSL and SONEL use against the "
+        "tide, which a micro-tidal Baltic gauge does not need (Warnemünde's monthly "
+        "means of 2000-2025 equal PSMSL's within 0.6 mm, standard deviation, after "
+        "one datum offset); the days of a month outside the series count as missing",
         source=_PSMSL,
     ),
     TierBSpec(
@@ -674,7 +737,10 @@ TIER_B: Final[tuple[TierBSpec, ...]] = (
         "minus this mean",
         convention="each year weighs the same; a reference year without an annual "
         "mean is left out and named; a datum given by a shift instead adds the shift "
-        "to every level",
+        "to every level; the zero of BSCD2000, the datum of Copernicus Marine's Baltic "
+        "gauges, is the Normaal Amsterdams Peil, not the local mean sea level "
+        "(Schwabe et al. 2020), so the mean sea level of the same years puts gauges "
+        "of different countries on comparable zeros",
         source=_IOC_MSL,
     ),
     TierBSpec(
@@ -687,11 +753,13 @@ TIER_B: Final[tuple[TierBSpec, ...]] = (
         "dropped; per surge its hours, extreme deviation with its level and hour, "
         "mean deviation and class; per period the surges that start in it",
         convention="the threshold 1.00 m by default, BSH's lightest class; the "
-        "reference level the datum's zero unless given (the BSH's mean water level is "
-        "the gauge zero +500 cm, the chart datum, within centimetres of the zero of "
-        "the national height systems of the Baltic Sea Chart Datum 2000 on which "
-        "Copernicus Marine gives the German gauges); Statystyk's max_gap_days is "
-        "max_gap_h + 1; a surge counts whole in the period of its first hour",
+        "reference level the datum's zero unless given: the BSH measures from its "
+        "Normalmittelwasser, the gauge zero + 5.00 m, which at the German Baltic "
+        "gauges lies -2.5 to +3.4 cm from NHN, the zero of BSCD2000(DHHN2016) on "
+        "which Copernicus Marine gives them (Warnemünde +2.1 cm); Statystyk's "
+        "max_gap_days is max_gap_h + 1; a surge counts whole in the period of its "
+        "first hour; a deviation is rounded to the nanometre (nine decimals), so a "
+        "level whole centimetres above the reference level lands on its limit",
         source=_HOLFORT,
     ),
 )

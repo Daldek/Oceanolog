@@ -1,0 +1,186 @@
+schema = "nogat-formula-card/1"
+name = "storm_surge_class"
+title = "Class of a storm surge or storm low water at the German Baltic coast (BSH)"
+function = "oceanolog.sealevels.surge_class"
+family = "classification"
+formula_version = 1
+status = "referenced"
+equation = "h >= 2.00 very heavy surge, [1.50, 2.00) heavy, [1.25, 1.50) medium, [1.00, 1.25) light; h <= -1.50 heavy low water, (-1.50, -1.25] medium, (-1.25, -1.00] light; none between; h the deviation from the BSH's Normalmittelwasser [m]"
+latex = "h \\ge 1.00,\\ 1.25,\\ 1.50,\\ 2.00;\\quad h \\le -1.00,\\ -1.25,\\ -1.50"
+validation = "none: a classification"
+conventions = ["each limit belongs to the class it opens, as the source's 'ab' (from) says: 1.00 m above the Normalmittelwasser is a light storm surge, 1.00 m below it a light storm low water", "the BSH measures from its Normalmittelwasser NMW, the gauge zero + 500 cm (Holfort 2024; BSH 2023, Tabelle 2); since 2019 the German Baltic gauges' zeros lie 4.966 to 5.025 m below NHN, so NMW lies -2.5 to +3.4 cm from NHN, the zero of BSCD2000(DHHN2016), Copernicus Marine's datum of these gauges (PEGELONLINE); a command states the reference level it measures from", "a second page of the BSH (Sturmfluten) gives the same limits above NHN and names the lowest class 'Sturmflut'; Holfort (2024) calls it 'normale Sturmflut'"]
+assumptions = []
+notices = []
+reference_cases = ["tests/fixtures/formulas/sealevel-cases.json"]
+constraints = []
+oracles = []
+tables = []
+
+[properties]
+units = "unit_specific"
+scalings = []
+conservation = []
+symmetries = []
+
+[properties.monotonic]
+
+[[properties.limits]]
+name = "ordered_classes"
+text = "a higher water level never gives a lower class"
+
+[[sources]]
+citation = "BSH, Bundesamt für Seeschifffahrt und Hydrographie (2026). Wasserstandsvorhersage an der Ostsee: Warndienst (seen on 2026-12-10)"
+access = "open"
+locator = "'Die Angaben erfolgen als Abweichungen vom Normalmittelwasser (cm)'; 'Hochwasser / Positive Wasserstandsabweichungen von NMW / ... / ab 1,00 m über NMW = leichte Sturmflut / ab 1,25 m über NMW = mittlere Sturmflut / ab 1,50 m über NWM [sic] = schwere Sturmflut / ab 2,00 m über NMW = sehr schwere Sturmflut'; 'Niedrigwasser / Negative Wasserstandsabweichungen von Normalmittelwasser (NMW) / ... / ab 1,00 m unter NMW = leichtes Sturmniedrigwasser / ab 1,25 m unter NMW = mittleres Sturmniedrigwasser / ab 1,50 m unter NWM [sic] = schweres/ausgeprägtes Sturmniedrigwasser'"
+url = "https://www.bsh.de/DE/THEMEN/Wasserstand_und_Gezeiten/Ostsee/ostsee_node.html"
+
+[[sources]]
+citation = "Holfort, J. (2024). Die Ostseesturmflut vom 19. bis 21. Oktober 2023 aus der Sicht des Wasserstandsvorhersagedienstes Ostsee. Die Küste 94, 111-120"
+access = "open"
+locator = "sect. 1, p. 112: 'Für den Vorhersagedienst ist der mittlere Wasserstand definiert als Pegelnullpunkt +500 cm. In der praktischen Anwendung entspricht dies an der Ostseeküste dem Seekartennull (SKN), obwohl nicht alle individuellen Pegelnullpunkte genau bei 500.0 cm unter SKN liegen'; sect. 4, p. 117: Flensburg '+227 cm ... eine sehr schwere Sturmflut', Travemünde '+178 cm nur eine schwere Sturmflut', Warnemünde '148 cm ... nur noch eine mittlere Sturmflut', Koserow 'nur eine normale Sturmflut (108 cm über SKN)'"
+url = "https://doi.org/10.18171/1.094107"
+
+[[sources]]
+citation = "BSH, Bundesamt für Seeschifffahrt und Hydrographie (2023). Schwere Sturmflut vom 20. Oktober 2023"
+access = "open"
+locator = "Tabelle 2, 'Maximale Wasserstände am 20.10.2023', 'Abweichung vom NMW (cm)' and the gauge reading: Flensburg 227 (727), Kiel 195 (695), Travemünde 178 (678), Warnemünde 148 (648), Sassnitz 114 (614), Koserow 108 (608); NMW, Normalmittelwasser, the gauge reading 500 cm"
+url = "https://www.bsh.de/DE/THEMEN/Wasserstand_und_Gezeiten/Sturmfluten/_Anlagen/Downloads/Ostsee_Sturmflut_20231020.pdf?__blob=publicationFile&v=2"
+
+[[sources]]
+citation = "WSV, Wasserstraßen- und Schifffahrtsverwaltung des Bundes (2026). PEGELONLINE, the gauges' zero (gaugeZero of the W time series, 'm. ü. NHN', valid from 2019-11-01; queried on 2026-12-10); GDWS (2025), Aktuelles Seekartennull an den Pegeln der Ostsee ab 2023"
+access = "open"
+locator = "the gauge zero PNP in m above NHN (DHHN2016): Flensburg -5.000, LT Kiel -4.987, Travemünde -5.025, Warnemünde -4.979, Sassnitz -4.966, Koserow -4.967; GDWS: Seekartennull '0,00' m unter Normalhöhen-Null at every gauge"
+url = "https://www.pegelonline.wsv.de/webservices/rest-api/v2/stations.json?includeTimeseries=true"
+
+[[sources]]
+citation = "Schwabe, J., Ågren, J., Liebsch, G., Westfeld, P., Hammarklint, T., Mononen, J. and Andersen, O. B. (2020). The Baltic Sea Chart Datum 2000 (BSCD2000) - Implementation of a common reference level in the Baltic Sea. International Hydrographic Review 23, 63-83"
+access = "open"
+locator = "abstract, p. 63: 'the zero level of BSCD2000 is in accordance with the Normaal Amsterdams Peil (NAP)'; sect. 3, p. 72: it 'is not anymore defined with respect to the (changing) local mean sea level (MSL)'; the national realizations 'coincide at the centimeter level'; Table 2, p. 79: DVR90, EH2000, N2000, DHHN2016, LAS2000,5, LAS07, NN2000, PL-EVRF2007-NH, RH2000"
+url = "https://ihr.iho.int/wp-content/uploads/2020/05/IHR_May2020_BSCD2000.pdf"
+
+[[variables]]
+name = "height_m"
+symbol = "h"
+unit = "m"
+kind = "real"
+description = "Deviation of the water level from the BSH's Normalmittelwasser (the gauge zero + 5.00 m), positive up."
+applicability = "unstated"
+
+[variables.physical]
+low = -10.0
+low_inclusive = true
+high = 10.0
+high_inclusive = true
+
+[variables.typical]
+low = -1.835
+low_inclusive = true
+high = 1.874
+high_inclusive = true
+
+[variables.typical.source]
+citation = "Copernicus Marine Service (2026). Baltic Sea in situ near real time observations, INSITU_BAL_PHYBGCWAV_DISCRETE_MYNRT_013_032 (doi 10.48670/moi-00032): the hourly sea level of the tide gauges Kiel lighthouse (KielTG), Travemünde, Warnemünde, Sassnitz, Gedser, Drogden, København, Hornbæk, Landsort Norra, Gdańsk and Władysławowo, 2010-2025, through Obserwator 3.9.3"
+access = "open"
+locator = "the hourly sea level minus each gauge's mean of 2010-2025: from -1.835 m (Gedser, 6 December 2013 03:00) to +1.874 m (Kiel lighthouse, 20 October 2023 20:00); SLEV's valid range -10 to 10 m"
+url = "https://doi.org/10.48670/moi-00032"
+
+[[constants]]
+name = "heavy_low_water_from"
+value = -1.5
+unit = "m"
+symbol = "-1.5"
+
+[constants.source]
+citation = "BSH, Bundesamt für Seeschifffahrt und Hydrographie (2026). Wasserstandsvorhersage an der Ostsee: Warndienst (seen on 2026-12-10)"
+access = "open"
+locator = "'Die Angaben erfolgen als Abweichungen vom Normalmittelwasser (cm)'; 'Hochwasser / Positive Wasserstandsabweichungen von NMW / ... / ab 1,00 m über NMW = leichte Sturmflut / ab 1,25 m über NMW = mittlere Sturmflut / ab 1,50 m über NWM [sic] = schwere Sturmflut / ab 2,00 m über NMW = sehr schwere Sturmflut'; 'Niedrigwasser / Negative Wasserstandsabweichungen von Normalmittelwasser (NMW) / ... / ab 1,00 m unter NMW = leichtes Sturmniedrigwasser / ab 1,25 m unter NMW = mittleres Sturmniedrigwasser / ab 1,50 m unter NWM [sic] = schweres/ausgeprägtes Sturmniedrigwasser'"
+url = "https://www.bsh.de/DE/THEMEN/Wasserstand_und_Gezeiten/Ostsee/ostsee_node.html"
+
+[[constants]]
+name = "medium_low_water_from"
+value = -1.25
+unit = "m"
+symbol = "-1.25"
+
+[constants.source]
+citation = "BSH, Bundesamt für Seeschifffahrt und Hydrographie (2026). Wasserstandsvorhersage an der Ostsee: Warndienst (seen on 2026-12-10)"
+access = "open"
+locator = "'Die Angaben erfolgen als Abweichungen vom Normalmittelwasser (cm)'; 'Hochwasser / Positive Wasserstandsabweichungen von NMW / ... / ab 1,00 m über NMW = leichte Sturmflut / ab 1,25 m über NMW = mittlere Sturmflut / ab 1,50 m über NWM [sic] = schwere Sturmflut / ab 2,00 m über NMW = sehr schwere Sturmflut'; 'Niedrigwasser / Negative Wasserstandsabweichungen von Normalmittelwasser (NMW) / ... / ab 1,00 m unter NMW = leichtes Sturmniedrigwasser / ab 1,25 m unter NMW = mittleres Sturmniedrigwasser / ab 1,50 m unter NWM [sic] = schweres/ausgeprägtes Sturmniedrigwasser'"
+url = "https://www.bsh.de/DE/THEMEN/Wasserstand_und_Gezeiten/Ostsee/ostsee_node.html"
+
+[[constants]]
+name = "light_low_water_from"
+value = -1.0
+unit = "m"
+symbol = "-1"
+
+[constants.source]
+citation = "BSH, Bundesamt für Seeschifffahrt und Hydrographie (2026). Wasserstandsvorhersage an der Ostsee: Warndienst (seen on 2026-12-10)"
+access = "open"
+locator = "'Die Angaben erfolgen als Abweichungen vom Normalmittelwasser (cm)'; 'Hochwasser / Positive Wasserstandsabweichungen von NMW / ... / ab 1,00 m über NMW = leichte Sturmflut / ab 1,25 m über NMW = mittlere Sturmflut / ab 1,50 m über NWM [sic] = schwere Sturmflut / ab 2,00 m über NMW = sehr schwere Sturmflut'; 'Niedrigwasser / Negative Wasserstandsabweichungen von Normalmittelwasser (NMW) / ... / ab 1,00 m unter NMW = leichtes Sturmniedrigwasser / ab 1,25 m unter NMW = mittleres Sturmniedrigwasser / ab 1,50 m unter NWM [sic] = schweres/ausgeprägtes Sturmniedrigwasser'"
+url = "https://www.bsh.de/DE/THEMEN/Wasserstand_und_Gezeiten/Ostsee/ostsee_node.html"
+
+[[constants]]
+name = "light_surge_from"
+value = 1.0
+unit = "m"
+symbol = "1"
+
+[constants.source]
+citation = "BSH, Bundesamt für Seeschifffahrt und Hydrographie (2026). Wasserstandsvorhersage an der Ostsee: Warndienst (seen on 2026-12-10)"
+access = "open"
+locator = "'Die Angaben erfolgen als Abweichungen vom Normalmittelwasser (cm)'; 'Hochwasser / Positive Wasserstandsabweichungen von NMW / ... / ab 1,00 m über NMW = leichte Sturmflut / ab 1,25 m über NMW = mittlere Sturmflut / ab 1,50 m über NWM [sic] = schwere Sturmflut / ab 2,00 m über NMW = sehr schwere Sturmflut'; 'Niedrigwasser / Negative Wasserstandsabweichungen von Normalmittelwasser (NMW) / ... / ab 1,00 m unter NMW = leichtes Sturmniedrigwasser / ab 1,25 m unter NMW = mittleres Sturmniedrigwasser / ab 1,50 m unter NWM [sic] = schweres/ausgeprägtes Sturmniedrigwasser'"
+url = "https://www.bsh.de/DE/THEMEN/Wasserstand_und_Gezeiten/Ostsee/ostsee_node.html"
+
+[[constants]]
+name = "medium_surge_from"
+value = 1.25
+unit = "m"
+symbol = "1.25"
+
+[constants.source]
+citation = "BSH, Bundesamt für Seeschifffahrt und Hydrographie (2026). Wasserstandsvorhersage an der Ostsee: Warndienst (seen on 2026-12-10)"
+access = "open"
+locator = "'Die Angaben erfolgen als Abweichungen vom Normalmittelwasser (cm)'; 'Hochwasser / Positive Wasserstandsabweichungen von NMW / ... / ab 1,00 m über NMW = leichte Sturmflut / ab 1,25 m über NMW = mittlere Sturmflut / ab 1,50 m über NWM [sic] = schwere Sturmflut / ab 2,00 m über NMW = sehr schwere Sturmflut'; 'Niedrigwasser / Negative Wasserstandsabweichungen von Normalmittelwasser (NMW) / ... / ab 1,00 m unter NMW = leichtes Sturmniedrigwasser / ab 1,25 m unter NMW = mittleres Sturmniedrigwasser / ab 1,50 m unter NWM [sic] = schweres/ausgeprägtes Sturmniedrigwasser'"
+url = "https://www.bsh.de/DE/THEMEN/Wasserstand_und_Gezeiten/Ostsee/ostsee_node.html"
+
+[[constants]]
+name = "heavy_surge_from"
+value = 1.5
+unit = "m"
+symbol = "1.5"
+
+[constants.source]
+citation = "BSH, Bundesamt für Seeschifffahrt und Hydrographie (2026). Wasserstandsvorhersage an der Ostsee: Warndienst (seen on 2026-12-10)"
+access = "open"
+locator = "'Die Angaben erfolgen als Abweichungen vom Normalmittelwasser (cm)'; 'Hochwasser / Positive Wasserstandsabweichungen von NMW / ... / ab 1,00 m über NMW = leichte Sturmflut / ab 1,25 m über NMW = mittlere Sturmflut / ab 1,50 m über NWM [sic] = schwere Sturmflut / ab 2,00 m über NMW = sehr schwere Sturmflut'; 'Niedrigwasser / Negative Wasserstandsabweichungen von Normalmittelwasser (NMW) / ... / ab 1,00 m unter NMW = leichtes Sturmniedrigwasser / ab 1,25 m unter NMW = mittleres Sturmniedrigwasser / ab 1,50 m unter NWM [sic] = schweres/ausgeprägtes Sturmniedrigwasser'"
+url = "https://www.bsh.de/DE/THEMEN/Wasserstand_und_Gezeiten/Ostsee/ostsee_node.html"
+
+[[constants]]
+name = "very_heavy_surge_from"
+value = 2.0
+unit = "m"
+symbol = "2"
+
+[constants.source]
+citation = "BSH, Bundesamt für Seeschifffahrt und Hydrographie (2026). Wasserstandsvorhersage an der Ostsee: Warndienst (seen on 2026-12-10)"
+access = "open"
+locator = "'Die Angaben erfolgen als Abweichungen vom Normalmittelwasser (cm)'; 'Hochwasser / Positive Wasserstandsabweichungen von NMW / ... / ab 1,00 m über NMW = leichte Sturmflut / ab 1,25 m über NMW = mittlere Sturmflut / ab 1,50 m über NWM [sic] = schwere Sturmflut / ab 2,00 m über NMW = sehr schwere Sturmflut'; 'Niedrigwasser / Negative Wasserstandsabweichungen von Normalmittelwasser (NMW) / ... / ab 1,00 m unter NMW = leichtes Sturmniedrigwasser / ab 1,25 m unter NMW = mittleres Sturmniedrigwasser / ab 1,50 m unter NWM [sic] = schweres/ausgeprägtes Sturmniedrigwasser'"
+url = "https://www.bsh.de/DE/THEMEN/Wasserstand_und_Gezeiten/Ostsee/ostsee_node.html"
+
+[[outputs]]
+name = "surge_class"
+unit = "-"
+kind = "choice"
+description = "The class, lowest water first."
+choices = ["heavy_low_water", "medium_low_water", "light_low_water", "none", "light_surge", "medium_surge", "heavy_surge", "very_heavy_surge"]
+
+[[traps]]
+name = "class_limit"
+description = "A value exactly at a limit of a published class or table."
+test = "reference cases bsh-*: each limit and just inside the class below it"
+
+[[traps]]
+name = "gap_propagation"
+description = "A gap (NaN) that propagates through a sum, a convolution or a moving window."
+test = "type case height_m-nan: NaN is refused; an hour without a level has no class"

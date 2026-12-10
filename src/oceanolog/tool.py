@@ -33,12 +33,14 @@ TOOL: Final = Tool(
     summary=(
         "The sea from in situ observations: TEOS-10 seawater properties, monthly depth "
         "profiles, stratification, current and wave roses, current vectors, wave "
-        "parameters, storms and return values, Major Baltic Inflows."
+        "parameters, storms and return values, Major Baltic Inflows, sea level on one "
+        "datum and storm surges."
     ),
     summary_pl=(
         "Morze z obserwacji in situ: właściwości wody morskiej wg TEOS-10, miesięczne "
         "profile głębokości, stratyfikacja, róże prądów i fal, wektory prądów, "
-        "parametry falowania, sztormy i wartości powrotne, duże wlewy wód słonych."
+        "parametry falowania, sztormy i wartości powrotne, duże wlewy wód słonych, "
+        "poziom morza na jednym poziomie odniesienia i spiętrzenia sztormowe."
     ),
     groups=(
         "oceanolog.catalog.seawater",
@@ -46,6 +48,7 @@ TOOL: Final = Tool(
         "oceanolog.catalog.current",
         "oceanolog.catalog.wave",
         "oceanolog.catalog.inflow",
+        "oceanolog.catalog.sealevel",
         CONFIG_GROUP,
         META_GROUP,
     ),

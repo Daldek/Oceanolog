@@ -33,7 +33,12 @@ depth and the hourly series of a buoy.
   scatter table of Hm0 and Tp, Tm02 or direction (`wave joint-frequency`); the
   statistics of Hm0, Hmax, Tp, Tm02, the energy period and the wave power (`wave
   parameters`); storms over a threshold (`wave storms`); Hm0's return values from the
-  annual maxima (`wave return-values`).
+  annual maxima (`wave return-values`);
+- sea level of a tide gauge (unreleased, on `feature/0.2.0`): the monthly and annual
+  mean sea levels by PSMSL's rules and the series on one datum, the mean sea level of
+  reference years or a named shift (`sealevel datum`); storm surges and storm low
+  waters over a threshold, with the BSH's classes of the German Baltic coast
+  (`sealevel surge`).
 
 Times are UTC; depths metres, positive down; a current's direction is where the water
 flows to, a wave's where the waves come from, and every result says which.
@@ -44,8 +49,8 @@ flows to, a wave's where the waves come from, and every result says which.
   export`).
 - General statistics of any series (trends, homogeneity, frequency of other maxima):
   use Statystyk.
-- Major Baltic Inflows, sea level on one datum and surges, tides, marine heatwaves: not
-  in this version (planned for 0.2.0, [PROGRESS](docs/PROGRESS.md)).
+- Major Baltic Inflows, tides, marine heatwaves: not in this version (planned for
+  0.2.0, [PROGRESS](docs/PROGRESS.md)).
 - Rivers and catchments: use [Hydrolog](https://github.com/Daldek/Hydrolog); the
   weather and the wind rose of a land station: Meteorolog.
 
@@ -119,6 +124,7 @@ The modules `oceanolog.seawater`, `oceanolog.profiles`, `oceanolog.currents` and
 | `profile` | `monthly`, `stratification` | `monthly`: mean profiles, depth downwards |
 | `current` | `rose`, `vector` | `rose`: one rose per depth and period |
 | `wave` | `rose`, `joint-frequency`, `parameters`, `storms`, `return-values` | `rose`: one rose per period |
+| `sealevel` (`feature/0.2.0`) | `datum`, `surge` | – (`datum` writes the series on the datum as CSV) |
 
 Every drawing is deterministic SVG in the kit's style with Copernicus Marine's line
 under it; `--check` plans it, `--force` replaces an existing file.
@@ -129,10 +135,12 @@ Each command publishes an integer `computation_version` (Nogat CMP-2.9), 1 for e
 command, in `commands list`, `commands schema` and every envelope. It is raised
 whenever the command's result or error for the same input and options can change, so
 a consumer that stores results knows which ones to compute again. The reference corpus
-`tests/reference/<group>/<verb>.json` (`szkarpawa.testing.corpus`, 83 cases) holds
+`tests/reference/<group>/<verb>.json` (`szkarpawa.testing.corpus`, 108 cases) holds
 recorded cases of every command; the tests fail when a result changes under an
-unchanged version. The formulas (wave power, energy period) are declared as specs of
-Nogat's computation standard ([FORMULAS](docs/FORMULAS.md)).
+unchanged version. The formulas (wave power, energy period; on `feature/0.2.0` the
+stratification coefficient and intensity of a Major Baltic Inflow and the class of a
+storm surge) are declared as specs of Nogat's computation standard
+([FORMULAS](docs/FORMULAS.md)).
 
 ## For AI agents
 

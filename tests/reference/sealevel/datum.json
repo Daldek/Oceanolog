@@ -1,0 +1,635 @@
+{
+  "command": "sealevel datum",
+  "computation_version": 1,
+  "cases": [
+    {
+      "name": "example-1",
+      "options": {
+        "series_file": "tests/fixtures/sealevel_warnemuende_2023.json",
+        "series_datum": "BSCD2000(DHHN2016)"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "oceanolog-sealevel-datum/1",
+          "station": "CMEMS-WarnemuendeTG",
+          "dataset": "xx.cmems.tide_gauge_hourly",
+          "first_time": "2023-01-01T00:00:00Z",
+          "last_time": "2023-12-31T23:00:00Z",
+          "series_datum": "BSCD2000(DHHN2016)",
+          "datum": "mean sea level 2023",
+          "datum_rule": "reference_years",
+          "first_year": 2023,
+          "last_year": 2023,
+          "years_used": [
+            2023
+          ],
+          "years_left_out": [],
+          "mean_sea_level_m": 0.14678767123287673,
+          "shift_m": -0.14678767123287673,
+          "hours": 8760,
+          "hours_with_value": 8760,
+          "months": [
+            {
+              "year": 2023,
+              "month": 1,
+              "days": 31,
+              "days_with_mean": 31,
+              "mean_m": -0.05967207983502727
+            },
+            {
+              "year": 2023,
+              "month": 2,
+              "days": 28,
+              "days_with_mean": 28,
+              "mean_m": 0.01263494781474231
+            },
+            {
+              "year": 2023,
+              "month": 3,
+              "days": 31,
+              "days_with_mean": 31,
+              "mean_m": 0.0013359846811017747
+            },
+            {
+              "year": 2023,
+              "month": 4,
+              "days": 30,
+              "days_with_mean": 30,
+              "mean_m": -0.09598211567732116
+            },
+            {
+              "year": 2023,
+              "month": 5,
+              "days": 31,
+              "days_with_mean": 31,
+              "mean_m": -0.11308605832965092
+            },
+            {
+              "year": 2023,
+              "month": 6,
+              "days": 30,
+              "days_with_mean": 30,
+              "mean_m": -0.05364878234398783
+            },
+            {
+              "year": 2023,
+              "month": 7,
+              "days": 31,
+              "days_with_mean": 31,
+              "mean_m": -0.004174768007070277
+            },
+            {
+              "year": 2023,
+              "month": 8,
+              "days": 31,
+              "days_with_mean": 31,
+              "mean_m": 0.09177953306819855
+            },
+            {
+              "year": 2023,
+              "month": 9,
+              "days": 30,
+              "days_with_mean": 30,
+              "mean_m": 0.0034484398782343864
+            },
+            {
+              "year": 2023,
+              "month": 10,
+              "days": 31,
+              "days_with_mean": 31,
+              "mean_m": 0.14695426425099423
+            },
+            {
+              "year": 2023,
+              "month": 11,
+              "days": 30,
+              "days_with_mean": 30,
+              "mean_m": 0.07374010654490107
+            },
+            {
+              "year": 2023,
+              "month": 12,
+              "days": 31,
+              "days_with_mean": 31,
+              "mean_m": -0.004443585211371347
+            }
+          ],
+          "years": [
+            {
+              "year": 2023,
+              "months_with_mean": 12,
+              "mean_m": -1.1254315592090628e-17,
+              "hours_with_value": 8760,
+              "max_m": 1.3542123287671233,
+              "max_time": "2023-10-20T22:00:00Z",
+              "min_m": -1.5357876712328768,
+              "min_time": "2023-11-23T06:00:00Z"
+            }
+          ]
+        },
+        "notices": []
+      },
+      "sha256": "91b3ea9840f9c1bd3033e99570000d57e3788ef4ddcabc66ba47bfd2bec5929d"
+    },
+    {
+      "name": "example-2",
+      "options": {
+        "series_file": "tests/fixtures/sealevel_warnemuende_2023-10.json",
+        "shift": 4.979,
+        "datum_name": "PNP Warnemünde (NHN - 4.979 m)"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "oceanolog-sealevel-datum/1",
+          "station": "CMEMS-WarnemuendeTG",
+          "dataset": "xx.cmems.tide_gauge_hourly",
+          "first_time": "2023-10-01T00:00:00Z",
+          "last_time": "2023-11-30T23:00:00Z",
+          "series_datum": null,
+          "datum": "PNP Warnemünde (NHN - 4.979 m)",
+          "datum_rule": "shift",
+          "first_year": null,
+          "last_year": null,
+          "years_used": [],
+          "years_left_out": [],
+          "mean_sea_level_m": null,
+          "shift_m": 4.979,
+          "hours": 1464,
+          "hours_with_value": 1464,
+          "months": [
+            {
+              "year": 2023,
+              "month": 10,
+              "days": 31,
+              "days_with_mean": 31,
+              "mean_m": 5.272741935483872
+            },
+            {
+              "year": 2023,
+              "month": 11,
+              "days": 30,
+              "days_with_mean": 30,
+              "mean_m": 5.199527777777777
+            }
+          ],
+          "years": [
+            {
+              "year": 2023,
+              "months_with_mean": 2,
+              "mean_m": null,
+              "hours_with_value": 1464,
+              "max_m": 6.48,
+              "max_time": "2023-10-20T22:00:00Z",
+              "min_m": 3.59,
+              "min_time": "2023-11-23T06:00:00Z"
+            }
+          ]
+        },
+        "notices": []
+      },
+      "sha256": "1ced79045c10a4da0572a3358d517d244f0708989a5a0d4456e422960d121233"
+    },
+    {
+      "name": "reference-years-named",
+      "options": {
+        "series_file": "tests/fixtures/sealevel_warnemuende_2023.json",
+        "first_year": 2022,
+        "last_year": 2023,
+        "datum_name": "MSL 2022-2023"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "oceanolog-sealevel-datum/1",
+          "station": "CMEMS-WarnemuendeTG",
+          "dataset": "xx.cmems.tide_gauge_hourly",
+          "first_time": "2023-01-01T00:00:00Z",
+          "last_time": "2023-12-31T23:00:00Z",
+          "series_datum": null,
+          "datum": "MSL 2022-2023",
+          "datum_rule": "reference_years",
+          "first_year": 2022,
+          "last_year": 2023,
+          "years_used": [
+            2023
+          ],
+          "years_left_out": [
+            2022
+          ],
+          "mean_sea_level_m": 0.14678767123287673,
+          "shift_m": -0.14678767123287673,
+          "hours": 8760,
+          "hours_with_value": 8760,
+          "months": [
+            {
+              "year": 2023,
+              "month": 1,
+              "days": 31,
+              "days_with_mean": 31,
+              "mean_m": -0.05967207983502727
+            },
+            {
+              "year": 2023,
+              "month": 2,
+              "days": 28,
+              "days_with_mean": 28,
+              "mean_m": 0.01263494781474231
+            },
+            {
+              "year": 2023,
+              "month": 3,
+              "days": 31,
+              "days_with_mean": 31,
+              "mean_m": 0.0013359846811017747
+            },
+            {
+              "year": 2023,
+              "month": 4,
+              "days": 30,
+              "days_with_mean": 30,
+              "mean_m": -0.09598211567732116
+            },
+            {
+              "year": 2023,
+              "month": 5,
+              "days": 31,
+              "days_with_mean": 31,
+              "mean_m": -0.11308605832965092
+            },
+            {
+              "year": 2023,
+              "month": 6,
+              "days": 30,
+              "days_with_mean": 30,
+              "mean_m": -0.05364878234398783
+            },
+            {
+              "year": 2023,
+              "month": 7,
+              "days": 31,
+              "days_with_mean": 31,
+              "mean_m": -0.004174768007070277
+            },
+            {
+              "year": 2023,
+              "month": 8,
+              "days": 31,
+              "days_with_mean": 31,
+              "mean_m": 0.09177953306819855
+            },
+            {
+              "year": 2023,
+              "month": 9,
+              "days": 30,
+              "days_with_mean": 30,
+              "mean_m": 0.0034484398782343864
+            },
+            {
+              "year": 2023,
+              "month": 10,
+              "days": 31,
+              "days_with_mean": 31,
+              "mean_m": 0.14695426425099423
+            },
+            {
+              "year": 2023,
+              "month": 11,
+              "days": 30,
+              "days_with_mean": 30,
+              "mean_m": 0.07374010654490107
+            },
+            {
+              "year": 2023,
+              "month": 12,
+              "days": 31,
+              "days_with_mean": 31,
+              "mean_m": -0.004443585211371347
+            }
+          ],
+          "years": [
+            {
+              "year": 2023,
+              "months_with_mean": 12,
+              "mean_m": -1.1254315592090628e-17,
+              "hours_with_value": 8760,
+              "max_m": 1.3542123287671233,
+              "max_time": "2023-10-20T22:00:00Z",
+              "min_m": -1.5357876712328768,
+              "min_time": "2023-11-23T06:00:00Z"
+            }
+          ]
+        },
+        "notices": [
+          {
+            "level": "info",
+            "code": "years_without_annual_mean",
+            "details": {
+              "count": 1,
+              "years": "2022"
+            }
+          }
+        ]
+      },
+      "sha256": "8c76df77af8634ff5c6a8f91cb39aeb71efbf8128db4ad1c09153baae883d4f9"
+    },
+    {
+      "name": "inline-shift",
+      "options": {
+        "times": [
+          "2023-10-20T20:00:00Z",
+          "2023-10-20T21:00:00Z",
+          "2023-10-20T22:00:00Z",
+          "2023-10-20T23:00:00Z"
+        ],
+        "levels": [
+          1.441,
+          1.481,
+          1.501,
+          1.451
+        ],
+        "shift": -0.147,
+        "datum_name": "mean sea level 2023"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "oceanolog-sealevel-datum/1",
+          "station": null,
+          "dataset": null,
+          "first_time": "2023-10-20T20:00:00Z",
+          "last_time": "2023-10-20T23:00:00Z",
+          "series_datum": null,
+          "datum": "mean sea level 2023",
+          "datum_rule": "shift",
+          "first_year": null,
+          "last_year": null,
+          "years_used": [],
+          "years_left_out": [],
+          "mean_sea_level_m": null,
+          "shift_m": -0.147,
+          "hours": 4,
+          "hours_with_value": 4,
+          "months": [
+            {
+              "year": 2023,
+              "month": 10,
+              "days": 31,
+              "days_with_mean": 0,
+              "mean_m": null
+            }
+          ],
+          "years": [
+            {
+              "year": 2023,
+              "months_with_mean": 0,
+              "mean_m": null,
+              "hours_with_value": 4,
+              "max_m": 1.3539999999999999,
+              "max_time": "2023-10-20T22:00:00Z",
+              "min_m": 1.294,
+              "min_time": "2023-10-20T20:00:00Z"
+            }
+          ]
+        },
+        "notices": []
+      },
+      "sha256": "3e7ee81604a62d456376b8c616a007cc04b449a79f49897bbc73e2ccdb60dd1b"
+    },
+    {
+      "name": "plan-output",
+      "options": {
+        "series_file": "tests/fixtures/sealevel_warnemuende_2023.json",
+        "output": "msl.csv",
+        "check": true
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "oceanolog-plan/1",
+          "targets": [
+            {
+              "option": "output",
+              "path": "$CASE/msl.csv",
+              "action": "write"
+            }
+          ]
+        },
+        "notices": []
+      },
+      "sha256": "6bea8dd95af3526f868feef6a725fbb2ae918a322658b4d5fee84b8114ac1efb"
+    },
+    {
+      "name": "output-written",
+      "options": {
+        "series_file": "tests/fixtures/sealevel_warnemuende_2023.json",
+        "output": "msl.csv"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "oceanolog-sealevel-datum/1",
+          "station": "CMEMS-WarnemuendeTG",
+          "dataset": "xx.cmems.tide_gauge_hourly",
+          "first_time": "2023-01-01T00:00:00Z",
+          "last_time": "2023-12-31T23:00:00Z",
+          "series_datum": null,
+          "datum": "mean sea level 2023",
+          "datum_rule": "reference_years",
+          "first_year": 2023,
+          "last_year": 2023,
+          "years_used": [
+            2023
+          ],
+          "years_left_out": [],
+          "mean_sea_level_m": 0.14678767123287673,
+          "shift_m": -0.14678767123287673,
+          "hours": 8760,
+          "hours_with_value": 8760,
+          "months": [
+            {
+              "year": 2023,
+              "month": 1,
+              "days": 31,
+              "days_with_mean": 31,
+              "mean_m": -0.05967207983502727
+            },
+            {
+              "year": 2023,
+              "month": 2,
+              "days": 28,
+              "days_with_mean": 28,
+              "mean_m": 0.01263494781474231
+            },
+            {
+              "year": 2023,
+              "month": 3,
+              "days": 31,
+              "days_with_mean": 31,
+              "mean_m": 0.0013359846811017747
+            },
+            {
+              "year": 2023,
+              "month": 4,
+              "days": 30,
+              "days_with_mean": 30,
+              "mean_m": -0.09598211567732116
+            },
+            {
+              "year": 2023,
+              "month": 5,
+              "days": 31,
+              "days_with_mean": 31,
+              "mean_m": -0.11308605832965092
+            },
+            {
+              "year": 2023,
+              "month": 6,
+              "days": 30,
+              "days_with_mean": 30,
+              "mean_m": -0.05364878234398783
+            },
+            {
+              "year": 2023,
+              "month": 7,
+              "days": 31,
+              "days_with_mean": 31,
+              "mean_m": -0.004174768007070277
+            },
+            {
+              "year": 2023,
+              "month": 8,
+              "days": 31,
+              "days_with_mean": 31,
+              "mean_m": 0.09177953306819855
+            },
+            {
+              "year": 2023,
+              "month": 9,
+              "days": 30,
+              "days_with_mean": 30,
+              "mean_m": 0.0034484398782343864
+            },
+            {
+              "year": 2023,
+              "month": 10,
+              "days": 31,
+              "days_with_mean": 31,
+              "mean_m": 0.14695426425099423
+            },
+            {
+              "year": 2023,
+              "month": 11,
+              "days": 30,
+              "days_with_mean": 30,
+              "mean_m": 0.07374010654490107
+            },
+            {
+              "year": 2023,
+              "month": 12,
+              "days": 31,
+              "days_with_mean": 31,
+              "mean_m": -0.004443585211371347
+            }
+          ],
+          "years": [
+            {
+              "year": 2023,
+              "months_with_mean": 12,
+              "mean_m": -1.1254315592090628e-17,
+              "hours_with_value": 8760,
+              "max_m": 1.3542123287671233,
+              "max_time": "2023-10-20T22:00:00Z",
+              "min_m": -1.5357876712328768,
+              "min_time": "2023-11-23T06:00:00Z"
+            }
+          ],
+          "files": [
+            {
+              "path": "$CASE/msl.csv",
+              "size_bytes": 380979,
+              "sha256": "3b76cb232d4741a90a3b90d1a671ef0153e24048e4da78464509d521d3ffdd6d",
+              "status": "written"
+            }
+          ]
+        },
+        "notices": []
+      },
+      "sha256": "24c8fe44ed74d7bf180fa1c9a1021a5e5699774c35e6742389e5c407bee74547"
+    },
+    {
+      "name": "error-no-annual-mean",
+      "options": {
+        "series_file": "tests/fixtures/sealevel_warnemuende_2023-10.json"
+      },
+      "canonical": {
+        "error": {
+          "code": "calculation_error",
+          "details": {
+            "reason": "no_annual_mean",
+            "years": [
+              2023
+            ]
+          }
+        }
+      },
+      "sha256": "65e6e58cfa93e94ba29e29e1d122bd32e9aa317cdf0e83a99211ca89a0a3594b"
+    },
+    {
+      "name": "error-shift-unnamed",
+      "options": {
+        "series_file": "tests/fixtures/sealevel_warnemuende_2023-10.json",
+        "shift": 1.0
+      },
+      "canonical": {
+        "error": {
+          "code": "validation_error",
+          "details": {
+            "option": "datum_name",
+            "reason": "required"
+          }
+        }
+      },
+      "sha256": "7923951157e1632402d4aefa68d41b919731353252afd7de2e5a7341b1ea5531"
+    },
+    {
+      "name": "error-shift-and-years",
+      "options": {
+        "series_file": "tests/fixtures/sealevel_warnemuende_2023-10.json",
+        "shift": 1.0,
+        "datum_name": "x",
+        "first_year": 2023
+      },
+      "canonical": {
+        "error": {
+          "code": "validation_error",
+          "details": {
+            "option": "first_year",
+            "reason": "conflict"
+          }
+        }
+      },
+      "sha256": "607422bdd5fa0d0db0d356f2fa03eff636cd7a8a3631d8df1e52e06c86234a5c"
+    },
+    {
+      "name": "error-years-reversed",
+      "options": {
+        "series_file": "tests/fixtures/sealevel_warnemuende_2023.json",
+        "first_year": 2024,
+        "last_year": 2023
+      },
+      "canonical": {
+        "error": {
+          "code": "validation_error",
+          "details": {
+            "option": "last_year",
+            "reason": "before_first_year",
+            "value": 2023
+          }
+        }
+      },
+      "sha256": "9abab934b42fa26d896d2938d2dc27a2ee1daa0705f0ad6d3aa1ed1cd6e56a72"
+    }
+  ]
+}
