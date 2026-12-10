@@ -4,7 +4,14 @@ All notable changes to Oceanolog. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow
 [Semantic Versioning](https://semver.org/) (Nogat REL-1.1).
 
-## [Unreleased]
+## [0.2.0] - 2026-12-10
+
+The rest of the Oceanolog row of Nogat's plan `2026-12-06-computation-tools`: Major
+Baltic Inflows, sea level on one datum and storm surges, the tides and marine
+heatwaves ([ADR-002](docs/decisions/002-inflows-sea-level-tides-heatwaves.md)), on
+Szkarpawa `v0.4.0`, Statystyk `v0.2.1`, gsw and UTide. A tool depends on it by this
+tag, `oceanolog @ git+https://github.com/Daldek/Oceanolog@v0.2.0` (Nogat REL-5.1). An
+individual release by Nogat REL-2.1, approved by the author on 2026-12-10.
 
 ### Added
 

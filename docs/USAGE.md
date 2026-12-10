@@ -229,7 +229,7 @@ period 4.60 m (50 years 4.42 m). FINO2's wave record (2023-04 to 2026-11) is too
 only 2025 reaches 0.8 (0.83), and a fit needs 3 years. `--min-coverage` lowers the share, `--distribution gev`,
 `--fit-method mle` and `--confidence-level 0.95,0.68` are Statystyk's options.
 
-## 7. Major Baltic Inflows: `inflow major` (`feature/0.2.0`)
+## 7. Major Baltic Inflows: `inflow major`
 
 Give a sill mooring's profile records (`obserwator profiles read`) with salinity at two
 named levels; at the Darss Sill the IOW reads 7 m and 19 m:
@@ -257,7 +257,7 @@ sensor as the surface, December 2014 has 85 hours meeting the criteria and no in
 The intensity scale is the Darss Sill's; at Drogden the command runs on any two levels,
 but Fischer and Matthäus's (1996) own Drogden criterion is not applied.
 
-## 8. Sea level and tides: `sealevel datum`, `sealevel surge`, `tide harmonics` (`feature/0.2.0`)
+## 8. Sea level and tides: `sealevel datum`, `sealevel surge`, `tide harmonics`
 
 A tide gauge's hourly export (`xx.cmems.tide_gauge_hourly`, column `sea_level`) gives
 metres above the gauge's own datum, its country's realization of BSCD2000 (Germany
@@ -316,7 +316,7 @@ residual of 20 October 2023 peaks at 1.33 m at 02:00 on the 21st, four hours aft
 the level. On a residual read `peak_height_m`: the BSH's classes are for levels above
 the Normalmittelwasser.
 
-## 9. Marine heatwaves: `heatwave events` (`feature/0.2.0`)
+## 9. Marine heatwaves: `heatwave events`
 
 Give years of a station's hourly water temperature: Obserwator's export of a tide gauge
 or mooring, column `T` (`--temperature-column` names another). Hobday et al. (2016)
