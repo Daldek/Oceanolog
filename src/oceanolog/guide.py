@@ -42,6 +42,7 @@ GUIDE: Final = Guide(
         "wave": "Wave roses, scatter diagrams, parameters, storms and extremes",
         "inflow": "Major Baltic Inflows at a sill",
         "sealevel": "Sea level on one datum and storm surges",
+        "tide": "Tidal constituents of a tide gauge",
         "config": "Effective settings",
         "commands": "The command catalog and this guide",
     },
@@ -210,6 +211,21 @@ GUIDE: Final = Guide(
                     "`surge_class`).",
                     "sealevel surge",
                     {"series_file": _SEA_LEVEL, "reference_level": 0.021},
+                ),
+            ),
+        ),
+        Flow(
+            "The tide of a tide gauge and its non-tidal residual",
+            "Obserwator's hourly export of a tide gauge, as above; phases are "
+            "Greenwich lags (UTC).",
+            (
+                Step(
+                    "the constituents by energy with their amplitude, phase and SNR "
+                    "(`constituents`, `amplitude_m`, `phase_deg`, `significant`); the "
+                    "option output writes the predicted level and the residual, which "
+                    "sealevel surge reads with level_column residual.",
+                    "tide harmonics",
+                    {"series_file": _SEA_LEVEL, "latitude": 54.17},
                 ),
             ),
         ),

@@ -47,7 +47,14 @@ from oceanolog.sealevels import (
 )
 from oceanolog.waves import hourly_calendar
 
-__all__ = ["SeaLevelDatum", "SeaLevelSurges", "sealevel_datum", "sealevel_surge"]
+__all__ = [
+    "SeaLevelDatum",
+    "SeaLevelSurges",
+    "SeaLevels",
+    "load_sea_level",
+    "sealevel_datum",
+    "sealevel_surge",
+]
 
 LEVEL_COLUMN: str = "sea_level"
 """The sea level column of Obserwator's export of a tide gauge."""
@@ -59,8 +66,18 @@ OUTPUT_COLUMN: str = "sea_level [m]"
 
 
 @dataclass(frozen=True)
-class _Levels:
-    """A tide gauge's hourly sea level as a command reads it."""
+class SeaLevels:
+    """A tide gauge's hourly sea level as a command reads it.
+
+    Attributes
+    ----------
+    station, dataset : str or None
+        The tide gauge and its dataset, when the input names them.
+    times : ndarray of datetime64[s]
+        The hours, strictly increasing, at most one per hour (UTC).
+    levels : ndarray of float64
+        The sea level of each hour [m]; NaN without one.
+    """
 
     station: str | None
     dataset: str | None
@@ -68,15 +85,43 @@ class _Levels:
     levels: NDArray[np.float64]
 
 
-def _load(
+def load_sea_level(
     *,
     series_file: str | os.PathLike[str] | None,
     times: Sequence[str] | None,
     time_column: str | None,
     level_column: str | None,
     levels: Sequence[float | None] | None,
-) -> tuple[_Levels, list[Notice]]:
-    """Read the hourly sea level of a tide gauge from a file or inline, checked."""
+) -> tuple[SeaLevels, list[Notice]]:
+    """Read the hourly sea level of a tide gauge from a file or inline, checked.
+
+    Parameters
+    ----------
+    series_file : str or os.PathLike or None
+        The gauge's hourly series (Obserwator's export, or a series a command wrote).
+    times : sequence of str or None
+        The hours inline (ISO 8601, UTC), with ``levels``.
+    time_column, level_column : str or None
+        The columns of ``series_file``; ``time`` and ``sea_level`` by default.
+    levels : sequence of float or None
+        The inline levels [m], ``None`` without one.
+
+    Returns
+    -------
+    (SeaLevels, list of Notice)
+        The series, the file's providers' lines cited, and the notice of hours
+        without a level.
+
+    Raises
+    ------
+    InvalidParameterError
+        Options that do not apply to the input, two levels in one hour
+        (``not_hourly``), a level outside its physical range.
+    NotFoundError, InputDataError
+        The file is missing or malformed, or lacks a column.
+    CalculationError
+        No hour has a level.
+    """
     inline = series_file is None
     if inline:
         forbid_options(
@@ -137,7 +182,7 @@ def _load(
                 total=int(values.size),
             )
         )
-    found = _Levels(
+    found = SeaLevels(
         station=hourly.station,
         dataset=hourly.dataset,
         times=hourly.times,
@@ -316,7 +361,7 @@ def sealevel_datum(
     if planned is not None:
         return planned
     cite(attribution)
-    series, notices = _load(
+    series, notices = load_sea_level(
         series_file=series_file,
         times=times,
         time_column=time_column,
@@ -524,7 +569,7 @@ def sealevel_surge(
         No hour of the input has a level.
     """
     cite(attribution)
-    series, notices = _load(
+    series, notices = load_sea_level(
         series_file=series_file,
         times=times,
         time_column=time_column,

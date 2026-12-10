@@ -4,12 +4,12 @@ The inputs (:mod:`oceanolog.catalog.inputs`): a profile platform's records from
 Obserwator's ``profiles read`` (``profile_file``) or inline (``records``), an hourly
 series from Obserwator's ``series export`` (``series_file``, ``time_column``) or inline
 (``times`` beside the command's value lists), a tide gauge's sea level of such a series
-(``level_column``, ``levels``); the platform's position (``longitude``, ``latitude``),
-which TEOS-10 needs; the kind of period of a statistic (``periods``); the selection
-and rounding of depths; the file a command writes (``output``, ``force``, ``check``)
-and the providers' lines of inline data (``attribution``). A command takes these
-declarations as they are or with :func:`dataclasses.replace` for its own default or
-wording.
+(``level_column``, ``levels``) and the name of its datum (``series_datum``); the
+platform's position (``longitude``, ``latitude``), which TEOS-10 needs; the kind of
+period of a statistic (``periods``); the selection and rounding of depths; the file a
+command writes (``output``, ``force``, ``check``) and the providers' lines of inline
+data (``attribution``). A command takes these declarations as they are or with
+:func:`dataclasses.replace` for its own default or wording.
 
 This module is not a command group: the tool does not list it.
 """
@@ -40,6 +40,7 @@ __all__ = [
     "PROFILE_ONE_OF",
     "RECORDS",
     "SECTORS",
+    "SERIES_DATUM",
     "SERIES_FILE",
     "TIMES",
     "TIME_COLUMN",
@@ -86,6 +87,20 @@ LEVELS: Final = Option(
     description_pl=(
         "Poziom morza w każdej z chwil `times` [m nad poziomem odniesienia "
         "mareografu] podany wprost; null bez wartości."
+    ),
+)
+SERIES_DATUM: Final = Option(
+    name="series_datum",
+    type="string",
+    description=(
+        "The name of the input's datum, stated in the result: Copernicus Marine's "
+        "`sea_level_datum` of the gauge, e.g. BSCD2000(DHHN2016) in Germany, "
+        "BSCD2000(PL-EVRF2007-NH) in Poland, BSCD2000(DVR90) in Denmark."
+    ),
+    description_pl=(
+        "Nazwa poziomu odniesienia danych wejściowych, podawana w wyniku: "
+        "`sea_level_datum` mareografu w Copernicus Marine, np. BSCD2000(DHHN2016) w "
+        "Niemczech, BSCD2000(PL-EVRF2007-NH) w Polsce, BSCD2000(DVR90) w Danii."
     ),
 )
 RECORDS: Final = Option(

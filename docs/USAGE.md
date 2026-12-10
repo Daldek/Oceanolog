@@ -229,7 +229,7 @@ period 4.60 m (50 years 4.42 m). FINO2's wave record (2023-04 to 2026-11) is too
 only 2025 reaches 0.8 (0.83), and a fit needs 3 years. `--min-coverage` lowers the share, `--distribution gev`,
 `--fit-method mle` and `--confidence-level 0.95,0.68` are Statystyk's options.
 
-## 7. Sea level: `sealevel datum`, `sealevel surge` (`feature/0.2.0`)
+## 7. Sea level and tides: `sealevel datum`, `sealevel surge`, `tide harmonics` (`feature/0.2.0`)
 
 A tide gauge's hourly export (`xx.cmems.tide_gauge_hourly`, column `sea_level`) gives
 metres above the gauge's own datum, its country's realization of BSCD2000 (Germany
@@ -263,6 +263,31 @@ gauge zero + 5.00 m: 0.021 m above NHN at Warnemünde, 0.000 at Flensburg, −0.
 Travemünde. From it, 20 October 2023 is the BSH's medium storm surge at Warnemünde
 (1.48 m), very heavy at Flensburg (2.26 m); from NHN Warnemünde's 1.501 m would be heavy.
 
+### The tide: `tide harmonics`
+
+```bash
+oceanolog tide harmonics --series-file warnemuende.csv --latitude 54.17 --periods year --json
+obserwator series export --dataset xx.cmems.tide_gauge_hourly --station CMEMS-WarnemuendeTG \
+  --start 2023-01-01 --end 2023-12-31 --format csv --output warnemuende-2023.csv
+oceanolog tide harmonics --series-file warnemuende-2023.csv --latitude 54.17 \
+  --output warnemuende-tide.csv --json
+oceanolog sealevel surge --series-file warnemuende-tide.csv --level-column residual --json
+```
+
+UTide's harmonic analysis (Codiga 2011) gives the constituents the record resolves
+(the Rayleigh criterion), each with its amplitude, Greenwich phase lag (UTC), 95 %
+intervals and signal-to-noise ratio, `significant` from an SNR of 2; `--latitude` is
+the gauge's (`obserwator stations`), for the nodal corrections. One analysis spans at
+most four years (`record_too_long`): `--periods year` analyses each calendar year
+alone. A year of Warnemünde gives M2 51.2 mm at 176.9° (2023), TICON-4's 27 years
+49.5 mm at 179.4°; a stormy month gives more weather than tide (October–November
+2023: MM 124 mm). `--output` writes every hour's `sea_level`, `predicted` (the mean,
+its trend and the significant constituents) and `residual` (observed minus predicted,
+Pugh 1987), which `sealevel surge --level-column residual` reads: the non-tidal
+residual of 20 October 2023 peaks at 1.33 m at 02:00 on the 21st, four hours after
+the level. On a residual read `peak_height_m`: the BSH's classes are for levels above
+the Normalmittelwasser.
+
 ## 8. Results, notices and versions
 
 Every command returns `oceanolog-result/1`: `result` (its own schema
@@ -280,6 +305,7 @@ Every command returns `oceanolog-result/1`: `result` (its own schema
 | `quantity_absent` | the series has no Hmax, Tp, Tm02 or direction |
 | `years_left_out` | years below `min_coverage` were not fitted |
 | `years_without_annual_mean` | reference years without an annual mean were left out of the mean sea level |
+| `period_without_tide` | a year with too few levels for a tidal analysis was left out |
 
 Statystyk's notices of the frequency analysis (`small_sample`, `ks_test_approximate`,
 ...) pass through `wave return-values`.

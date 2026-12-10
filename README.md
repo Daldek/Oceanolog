@@ -39,6 +39,10 @@ depth and the hourly series of a buoy.
   reference years or a named shift (`sealevel datum`); storm surges and storm low
   waters over a threshold, with the BSH's classes of the German Baltic coast
   (`sealevel surge`).
+- tides of a tide gauge (unreleased, on `feature/0.2.0`): the tidal constituents of
+  the record or of each year by UTide, with their amplitudes, Greenwich phase lags,
+  confidence intervals and signal-to-noise ratios, and the predicted level with the
+  non-tidal residual that `sealevel surge` reads (`tide harmonics`).
 
 Times are UTC; depths metres, positive down; a current's direction is where the water
 flows to, a wave's where the waves come from, and every result says which.
@@ -49,8 +53,8 @@ flows to, a wave's where the waves come from, and every result says which.
   export`).
 - General statistics of any series (trends, homogeneity, frequency of other maxima):
   use Statystyk.
-- Major Baltic Inflows, tides, marine heatwaves: not in this version (planned for
-  0.2.0, [PROGRESS](docs/PROGRESS.md)).
+- Major Baltic Inflows, marine heatwaves: not in this version (planned for 0.2.0,
+  [PROGRESS](docs/PROGRESS.md)).
 - Rivers and catchments: use [Hydrolog](https://github.com/Daldek/Hydrolog); the
   weather and the wind rose of a land station: Meteorolog.
 
@@ -59,7 +63,8 @@ flows to, a wave's where the waves come from, and every result says which.
 Python 3.12 or newer. The current release is `v0.1.1` (2026-12-08). Oceanolog is not
 on PyPI; it depends on Szkarpawa and Statystyk by their tags
 (`szkarpawa @ git+https://github.com/Daldek/Szkarpawa@v0.4.0`,
-`statystyk @ git+https://github.com/Daldek/Statystyk@v0.2.1`, Nogat REL-5.1) and on gsw.
+`statystyk @ git+https://github.com/Daldek/Statystyk@v0.2.1`, Nogat REL-5.1), on gsw
+and, on `feature/0.2.0`, on UTide (MIT).
 
 ```sh
 uv tool install "git+https://github.com/Daldek/Oceanolog.git@v0.1.1"                     # CLI: oceanolog
@@ -125,6 +130,7 @@ The modules `oceanolog.seawater`, `oceanolog.profiles`, `oceanolog.currents` and
 | `current` | `rose`, `vector` | `rose`: one rose per depth and period |
 | `wave` | `rose`, `joint-frequency`, `parameters`, `storms`, `return-values` | `rose`: one rose per period |
 | `sealevel` (`feature/0.2.0`) | `datum`, `surge` | – (`datum` writes the series on the datum as CSV) |
+| `tide` (`feature/0.2.0`) | `harmonics` | – (writes the predicted level and the residual as CSV) |
 
 Every drawing is deterministic SVG in the kit's style with Copernicus Marine's line
 under it; `--check` plans it, `--force` replaces an existing file.
@@ -135,7 +141,7 @@ Each command publishes an integer `computation_version` (Nogat CMP-2.9), 1 for e
 command, in `commands list`, `commands schema` and every envelope. It is raised
 whenever the command's result or error for the same input and options can change, so
 a consumer that stores results knows which ones to compute again. The reference corpus
-`tests/reference/<group>/<verb>.json` (`szkarpawa.testing.corpus`, 108 cases) holds
+`tests/reference/<group>/<verb>.json` (`szkarpawa.testing.corpus`, 115 cases) holds
 recorded cases of every command; the tests fail when a result changes under an
 unchanged version. The formulas (wave power, energy period; on `feature/0.2.0` the
 stratification coefficient and intensity of a Major Baltic Inflow and the class of a

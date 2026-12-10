@@ -5,10 +5,11 @@ its module, and every Tier B formula in its ``TIER_B``; :data:`FORMULA_MODULES` 
 those modules in the order of ``docs/FORMULAS.md``, and the tool declares them
 (:attr:`szkarpawa.Tool.formula_modules`), so Szkarpawa reads the specs
 (:meth:`szkarpawa.Tool.formula_specs`). :data:`DELEGATED` names the computations left
-to a library (TEOS-10's toolbox ``gsw``), each with the smoke test that pins it
-(CMP-1.2), for ``scripts/generate_formulas.py``. The general statistics (the rose, the
-mean vector, threshold runs, frequency analysis) are Statystyk's formulas, declared
-there. The module is a leaf: the catalog reads it without the numerical libraries.
+to a library (TEOS-10's toolbox ``gsw``, the tidal analysis ``utide``), each with the
+smoke test that pins it (CMP-1.2), for ``scripts/generate_formulas.py``. The general
+statistics (the rose, the mean vector, threshold runs, frequency analysis) are
+Statystyk's formulas, declared there. The module is a leaf: the catalog reads it
+without the numerical libraries.
 """
 
 from __future__ import annotations
@@ -27,6 +28,7 @@ FORMULA_MODULES: Final[tuple[str, ...]] = (
     "oceanolog.waves",
     "oceanolog.inflows",
     "oceanolog.sealevels",
+    "oceanolog.tides",
 )
 """The modules whose ``SPECS`` (and ``TIER_B``) declare Oceanolog's formulas, in the
 order of ``docs/FORMULAS.md``."""
@@ -96,6 +98,38 @@ _STRATIFICATION: Final[tuple[Delegated, ...]] = (
     ),
 )
 
-DELEGATED: Final[tuple[Delegated, ...]] = (*_TEOS10, *_STRATIFICATION)
+_UTIDE_VERSIONS: Final = "utide>=0.4.0,<0.5 (0.4.0 locked); MIT licence"
+_TIDES_TEST: Final = "tests/unit/test_tides.py::"
+
+_TIDES: Final[tuple[Delegated, ...]] = (
+    Delegated(
+        name="utide_harmonic_analysis",
+        library="utide.solve (UTide, the Python port of Codiga's 2011 MATLAB "
+        "functions): the constituents the record resolves (the Rayleigh criterion 1) "
+        "by ordinary least squares with a mean, a linear trend and nodal corrections, "
+        "Greenwich phase lags and linearised 95 % confidence intervals",
+        versions=_UTIDE_VERSIONS,
+        smoke_case="MATLAB UTide's ut_solv of the Honolulu tide gauge's hourly sea "
+        "level of 2010 and of its January (the UTide repository's tests/data at "
+        "v0.4.0, HNL2010.mat and HNL2010_Jan.mat; cnstit auto, OLS, LinCI, latitude "
+        "21): the same 59 and 29 constituents, amplitudes within 1e-5 mm, phases "
+        "within 1e-3 degrees, the mean and the trend within 1e-6 mm (per day), the "
+        "same significant constituents; the year's confidence intervals within 1.5 % "
+        "(the Python port's spectrum of the residuals differs a little)",
+        test=_TIDES_TEST + "test_the_analysis_is_matlab_utides",
+    ),
+    Delegated(
+        name="utide_prediction",
+        library="utide.reconstruct (the mean, the trend and the tide of the "
+        "constituents with a signal-to-noise ratio of 2 at least)",
+        versions=_UTIDE_VERSIONS,
+        smoke_case="sixty days of an M2 tide of 5 cm and a K1 tide of 3 cm about a "
+        "mean of 10 cm are predicted within 0.2 mm (the nodal corrections of a "
+        "record without them), every hour, also those without a level",
+        test=_TIDES_TEST + "test_the_prediction_is_the_record_of_known_constituents",
+    ),
+)
+
+DELEGATED: Final[tuple[Delegated, ...]] = (*_TEOS10, *_STRATIFICATION, *_TIDES)
 """The computations Oceanolog leaves to libraries, each pinned by a smoke test
 (CMP-1.2)."""
