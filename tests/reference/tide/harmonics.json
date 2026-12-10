@@ -1,0 +1,1359 @@
+{
+  "command": "tide harmonics",
+  "computation_version": 1,
+  "cases": [
+    {
+      "name": "example-1",
+      "options": {
+        "series_file": "tests/fixtures/sealevel_warnemuende_2023-10.json",
+        "latitude": 54.17,
+        "series_datum": "BSCD2000(DHHN2016)"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "oceanolog-tide-harmonics/1",
+          "station": "CMEMS-WarnemuendeTG",
+          "dataset": "xx.cmems.tide_gauge_hourly",
+          "series_datum": "BSCD2000(DHHN2016)",
+          "latitude_deg": 54.17,
+          "periods": "record",
+          "first_time": "2023-10-01T00:00:00Z",
+          "last_time": "2023-11-30T23:00:00Z",
+          "hours": 1464,
+          "hours_with_value": 1464,
+          "min_snr": 2.0,
+          "analyses": [
+            {
+              "period": {
+                "kind": "record",
+                "label": "record",
+                "year": null,
+                "season": null,
+                "month": null
+              },
+              "first_time": "2023-10-01T00:00:00Z",
+              "last_time": "2023-11-30T23:00:00Z",
+              "hours": 1464,
+              "hours_with_value": 1464,
+              "parameters": 72,
+              "mean_m": 0.2644641090169036,
+              "trend_m_per_day": -0.0008353177144376128,
+              "reference_time": "2023-10-31T11:30:00Z",
+              "constituents": [
+                {
+                  "name": "MM",
+                  "frequency_cph": 0.0015121519758680363,
+                  "amplitude_m": 0.1244508894518362,
+                  "amplitude_ci_m": 0.05722299507328054,
+                  "phase_deg": 313.6964601978499,
+                  "phase_ci_deg": 26.471178238571884,
+                  "snr": 18.17050435230373,
+                  "energy_share": 0.6337859556663014,
+                  "significant": true
+                },
+                {
+                  "name": "MSF",
+                  "frequency_cph": 0.002821932660704458,
+                  "amplitude_m": 0.053302606074126686,
+                  "amplitude_ci_m": 0.05701236172709827,
+                  "phase_deg": 89.82039250538939,
+                  "phase_ci_deg": 62.02939917830196,
+                  "snr": 3.35792479248048,
+                  "energy_share": 0.11626352539998687,
+                  "significant": true
+                },
+                {
+                  "name": "M2",
+                  "frequency_cph": 0.08051140067262888,
+                  "amplitude_m": 0.047516967262937415,
+                  "amplitude_ci_m": 0.004412747433312267,
+                  "phase_deg": 165.28357354522797,
+                  "phase_ci_deg": 5.322989174353718,
+                  "snr": 445.44227260273055,
+                  "energy_share": 0.09239405548151022,
+                  "significant": true
+                },
+                {
+                  "name": "ALP1",
+                  "frequency_cph": 0.03439656981430791,
+                  "amplitude_m": 0.03876096873930179,
+                  "amplitude_ci_m": 0.014909392703205753,
+                  "phase_deg": 112.88015869496246,
+                  "phase_ci_deg": 22.019205437028997,
+                  "snr": 25.964590663413457,
+                  "energy_share": 0.06148028143602497,
+                  "significant": true
+                },
+                {
+                  "name": "Q1",
+                  "frequency_cph": 0.03721850247501237,
+                  "amplitude_m": 0.03326408499239573,
+                  "amplitude_ci_m": 0.014903421178708437,
+                  "phase_deg": 40.55146669991681,
+                  "phase_ci_deg": 25.668165657174914,
+                  "snr": 19.137771105461805,
+                  "energy_share": 0.045279097799478904,
+                  "significant": true
+                },
+                {
+                  "name": "O1",
+                  "frequency_cph": 0.0387306544508804,
+                  "amplitude_m": 0.017318769952092333,
+                  "amplitude_ci_m": 0.014909990559669779,
+                  "phase_deg": 149.94895900033978,
+                  "phase_ci_deg": 49.27898744872051,
+                  "snr": 5.183122731746814,
+                  "energy_share": 0.012273846524024381,
+                  "significant": true
+                },
+                {
+                  "name": "S2",
+                  "frequency_cph": 0.08333333333333333,
+                  "amplitude_m": 0.014610902594133803,
+                  "amplitude_ci_m": 0.004413506748050011,
+                  "phase_deg": 170.43709596245725,
+                  "phase_ci_deg": 17.308226167710597,
+                  "snr": 42.101604168588395,
+                  "energy_share": 0.00873575996846001,
+                  "significant": true
+                },
+                {
+                  "name": "N2",
+                  "frequency_cph": 0.07899924869676085,
+                  "amplitude_m": 0.013643770915350411,
+                  "amplitude_ci_m": 0.004412392486992169,
+                  "phase_deg": 74.27631034934379,
+                  "phase_ci_deg": 18.539788678605248,
+                  "snr": 36.730996218909354,
+                  "energy_share": 0.00761755220330051,
+                  "significant": true
+                },
+                {
+                  "name": "K1",
+                  "frequency_cph": 0.04178074622174848,
+                  "amplitude_m": 0.011605269899103194,
+                  "amplitude_ci_m": 0.014905972225022409,
+                  "phase_deg": 213.59177648471183,
+                  "phase_ci_deg": 73.55984387883281,
+                  "snr": 2.3286382005854955,
+                  "energy_share": 0.005511338576840322,
+                  "significant": true
+                },
+                {
+                  "name": "J1",
+                  "frequency_cph": 0.04329289819761651,
+                  "amplitude_m": 0.010361634625140543,
+                  "amplitude_ci_m": 0.014908563193043945,
+                  "phase_deg": 269.4504257659557,
+                  "phase_ci_deg": 82.37438701193363,
+                  "snr": 1.8556544597581472,
+                  "energy_share": 0.004393424317740972,
+                  "significant": false
+                },
+                {
+                  "name": "NO1",
+                  "frequency_cph": 0.04026859424588044,
+                  "amplitude_m": 0.010221133956626435,
+                  "amplitude_ci_m": 0.014903062122001797,
+                  "phase_deg": 159.48980537422682,
+                  "phase_ci_deg": 83.53756260214448,
+                  "snr": 1.807004688583781,
+                  "energy_share": 0.004275085075689969,
+                  "significant": false
+                },
+                {
+                  "name": "MU2",
+                  "frequency_cph": 0.07768946801192442,
+                  "amplitude_m": 0.008644404218789337,
+                  "amplitude_ci_m": 0.004412667394766405,
+                  "phase_deg": 334.1034203018065,
+                  "phase_ci_deg": 29.26018727289541,
+                  "snr": 14.742797101202239,
+                  "energy_share": 0.0030578539223289907,
+                  "significant": true
+                },
+                {
+                  "name": "L2",
+                  "frequency_cph": 0.08202355264849691,
+                  "amplitude_m": 0.006564436728882625,
+                  "amplitude_ci_m": 0.0044139800743219874,
+                  "phase_deg": 350.6060438939462,
+                  "phase_ci_deg": 38.51993643907948,
+                  "snr": 8.496622819354203,
+                  "energy_share": 0.0017633622330397553,
+                  "significant": true
+                },
+                {
+                  "name": "ETA2",
+                  "frequency_cph": 0.08507364441936499,
+                  "amplitude_m": 0.004818570793903795,
+                  "amplitude_ci_m": 0.004413499623355889,
+                  "phase_deg": 93.82430820755074,
+                  "phase_ci_deg": 52.482203877975,
+                  "snr": 4.579124409194136,
+                  "energy_share": 0.0009501301279166874,
+                  "significant": true
+                },
+                {
+                  "name": "OO1",
+                  "frequency_cph": 0.04483083799261655,
+                  "amplitude_m": 0.0041557479602156505,
+                  "amplitude_ci_m": 0.01489669093284065,
+                  "phase_deg": 160.73843738106802,
+                  "phase_ci_deg": 205.5498857729045,
+                  "snr": 0.29897228362266526,
+                  "energy_share": 0.0007067161276851189,
+                  "significant": false
+                },
+                {
+                  "name": "2Q1",
+                  "frequency_cph": 0.03570635049914433,
+                  "amplitude_m": 0.003672671099224772,
+                  "amplitude_ci_m": 0.014893139779704826,
+                  "phase_deg": 327.7896052563897,
+                  "phase_ci_deg": 232.6417877704982,
+                  "snr": 0.23361659323721287,
+                  "energy_share": 0.0005519639023968375,
+                  "significant": false
+                },
+                {
+                  "name": "MO3",
+                  "frequency_cph": 0.11924205512350927,
+                  "amplitude_m": 0.0029057748108064934,
+                  "amplitude_ci_m": 0.0012757663465112572,
+                  "phase_deg": 85.98043469264799,
+                  "phase_ci_deg": 25.15210067997109,
+                  "snr": 19.9293791112569,
+                  "energy_share": 0.00034551786771872927,
+                  "significant": true
+                },
+                {
+                  "name": "M6",
+                  "frequency_cph": 0.24153420201788664,
+                  "amplitude_m": 0.0015066964858131513,
+                  "amplitude_ci_m": 0.0008026250468588095,
+                  "phase_deg": 55.654394933369225,
+                  "phase_ci_deg": 30.524734366381736,
+                  "snr": 13.537493989728725,
+                  "energy_share": 9.28962434262661e-05,
+                  "significant": true
+                },
+                {
+                  "name": "MK3",
+                  "frequency_cph": 0.12229214689437737,
+                  "amplitude_m": 0.0014156368737621458,
+                  "amplitude_ci_m": 0.0012757358734445466,
+                  "phase_deg": 172.6345768052235,
+                  "phase_ci_deg": 51.629120516123194,
+                  "snr": 4.730361589477374,
+                  "energy_share": 8.200688851028958e-05,
+                  "significant": true
+                },
+                {
+                  "name": "EPS2",
+                  "frequency_cph": 0.07617731603605639,
+                  "amplitude_m": 0.0012044055887889705,
+                  "amplitude_ci_m": 0.004413735953331247,
+                  "phase_deg": 58.80648267798468,
+                  "phase_ci_deg": 209.95890129636615,
+                  "snr": 0.2860519877824575,
+                  "energy_share": 5.9359758544625325e-05,
+                  "significant": false
+                },
+                {
+                  "name": "UPS1",
+                  "frequency_cph": 0.04634298996848459,
+                  "amplitude_m": 0.0011651189765129607,
+                  "amplitude_ci_m": 0.014899208532665463,
+                  "phase_deg": 291.98202915387844,
+                  "phase_ci_deg": 733.031888659905,
+                  "snr": 0.02349234103777636,
+                  "energy_share": 5.5550395206482816e-05,
+                  "significant": false
+                },
+                {
+                  "name": "M3",
+                  "frequency_cph": 0.12076710100894332,
+                  "amplitude_m": 0.0011239333094492587,
+                  "amplitude_ci_m": 0.0012753312002512249,
+                  "phase_deg": 164.5667403811838,
+                  "phase_ci_deg": 65.04947119668056,
+                  "snr": 2.983645753222832,
+                  "energy_share": 5.1692517835308595e-05,
+                  "significant": true
+                },
+                {
+                  "name": "2SM6",
+                  "frequency_cph": 0.24717806733929554,
+                  "amplitude_m": 0.0009907188940642677,
+                  "amplitude_ci_m": 0.000802738013035007,
+                  "phase_deg": 59.82957268668267,
+                  "phase_ci_deg": 46.41582744658507,
+                  "snr": 5.851475291155167,
+                  "energy_share": 4.016497422287495e-05,
+                  "significant": true
+                },
+                {
+                  "name": "SK3",
+                  "frequency_cph": 0.1251140795550818,
+                  "amplitude_m": 0.0009652188753728895,
+                  "amplitude_ci_m": 0.0012761163532922343,
+                  "phase_deg": 165.51915216366714,
+                  "phase_ci_deg": 75.69918117534128,
+                  "snr": 2.197774888047092,
+                  "energy_share": 3.8123978317938285e-05,
+                  "significant": true
+                },
+                {
+                  "name": "MS4",
+                  "frequency_cph": 0.16384473400596222,
+                  "amplitude_m": 0.0009255723390728006,
+                  "amplitude_ci_m": 0.0006331371700130692,
+                  "phase_deg": 81.77883775409677,
+                  "phase_ci_deg": 39.18157753951995,
+                  "snr": 8.209888437878082,
+                  "energy_share": 3.505640163064922e-05,
+                  "significant": true
+                },
+                {
+                  "name": "2MS6",
+                  "frequency_cph": 0.24435613467859107,
+                  "amplitude_m": 0.0009007694996048179,
+                  "amplitude_ci_m": 0.0008027610125207846,
+                  "phase_deg": 199.49306024037983,
+                  "phase_ci_deg": 51.049374119989544,
+                  "snr": 4.83689815836723,
+                  "energy_share": 3.3202741657432115e-05,
+                  "significant": true
+                },
+                {
+                  "name": "2MN6",
+                  "frequency_cph": 0.2400220500420186,
+                  "amplitude_m": 0.000884929576846553,
+                  "amplitude_ci_m": 0.0008027459902231076,
+                  "phase_deg": 159.4475087969258,
+                  "phase_ci_deg": 51.964112501420104,
+                  "snr": 4.6684560464851526,
+                  "energy_share": 3.2045276477484335e-05,
+                  "significant": true
+                },
+                {
+                  "name": "M4",
+                  "frequency_cph": 0.16102280134525776,
+                  "amplitude_m": 0.0008196755439177924,
+                  "amplitude_ci_m": 0.0006330460380377187,
+                  "phase_deg": 31.774543295295082,
+                  "phase_ci_deg": 44.24995586080376,
+                  "snr": 6.440587838798469,
+                  "energy_share": 2.7493533319711082e-05,
+                  "significant": true
+                },
+                {
+                  "name": "2MK5",
+                  "frequency_cph": 0.20280354756700625,
+                  "amplitude_m": 0.000675037205230935,
+                  "amplitude_ci_m": 0.0006360347002947072,
+                  "phase_deg": 184.35530893540553,
+                  "phase_ci_deg": 53.968449348058286,
+                  "snr": 4.327189775751517,
+                  "energy_share": 1.8646701623905565e-05,
+                  "significant": true
+                },
+                {
+                  "name": "MN4",
+                  "frequency_cph": 0.15951064936938975,
+                  "amplitude_m": 0.0006014033795801588,
+                  "amplitude_ci_m": 0.0006330461298521909,
+                  "phase_deg": 1.9004366831747963,
+                  "phase_ci_deg": 60.309939400811224,
+                  "snr": 3.4671541843722467,
+                  "energy_share": 1.4800566210632944e-05,
+                  "significant": true
+                },
+                {
+                  "name": "S4",
+                  "frequency_cph": 0.16666666666666666,
+                  "amplitude_m": 0.0005427451041159002,
+                  "amplitude_ci_m": 0.0006330435359186789,
+                  "phase_deg": 224.75789437766383,
+                  "phase_ci_deg": 66.82833198273747,
+                  "snr": 2.823818731724811,
+                  "energy_share": 1.2054201047203056e-05,
+                  "significant": true
+                },
+                {
+                  "name": "SN4",
+                  "frequency_cph": 0.16233258203009418,
+                  "amplitude_m": 0.0005413605831179472,
+                  "amplitude_ci_m": 0.0006331989389118002,
+                  "phase_deg": 12.275141548313837,
+                  "phase_ci_deg": 66.98279301335057,
+                  "snr": 2.8080513698481013,
+                  "energy_share": 1.1992779921608339e-05,
+                  "significant": true
+                },
+                {
+                  "name": "2SK5",
+                  "frequency_cph": 0.20844741288841515,
+                  "amplitude_m": 0.00034625568270999093,
+                  "amplitude_ci_m": 0.0006357699501738066,
+                  "phase_deg": 253.87103958499202,
+                  "phase_ci_deg": 105.25712798741179,
+                  "snr": 1.139478061585239,
+                  "energy_share": 4.9061454680419405e-06,
+                  "significant": false
+                },
+                {
+                  "name": "3MK7",
+                  "frequency_cph": 0.2833149482396351,
+                  "amplitude_m": 0.000252993366177959,
+                  "amplitude_ci_m": 0.0005374431354517638,
+                  "phase_deg": 107.70590061444624,
+                  "phase_ci_deg": 121.6486104614882,
+                  "snr": 0.8512661600247282,
+                  "energy_share": 2.619177122030263e-06,
+                  "significant": false
+                },
+                {
+                  "name": "M8",
+                  "frequency_cph": 0.3220456026905155,
+                  "amplitude_m": 0.00021667082818522043,
+                  "amplitude_ci_m": 0.0006073226153465297,
+                  "phase_deg": 138.0703070474588,
+                  "phase_ci_deg": 160.59720011859108,
+                  "snr": 0.48896088905959356,
+                  "energy_share": 1.9210890129393677e-06,
+                  "significant": false
+                }
+              ]
+            }
+          ]
+        },
+        "notices": []
+      },
+      "sha256": "4e1e9afac357d242a5dc2d0cb1579c6cff11d7163d8b6ffbc9b0e33988952393",
+      "iterative": "numpy.linalg.lstsq (LAPACK gelsd, an iterative SVD) in utide.solve"
+    },
+    {
+      "name": "example-2",
+      "options": {
+        "times": [
+          "2023-10-01T00:00:00Z",
+          "2023-10-01T01:00:00Z",
+          "2023-10-01T02:00:00Z",
+          "2023-10-01T03:00:00Z",
+          "2023-10-01T04:00:00Z",
+          "2023-10-01T05:00:00Z",
+          "2023-10-01T06:00:00Z",
+          "2023-10-01T07:00:00Z",
+          "2023-10-01T08:00:00Z",
+          "2023-10-01T09:00:00Z",
+          "2023-10-01T10:00:00Z",
+          "2023-10-01T11:00:00Z",
+          "2023-10-01T12:00:00Z",
+          "2023-10-01T13:00:00Z",
+          "2023-10-01T14:00:00Z",
+          "2023-10-01T15:00:00Z",
+          "2023-10-01T16:00:00Z",
+          "2023-10-01T17:00:00Z",
+          "2023-10-01T18:00:00Z",
+          "2023-10-01T19:00:00Z",
+          "2023-10-01T20:00:00Z",
+          "2023-10-01T21:00:00Z",
+          "2023-10-01T22:00:00Z",
+          "2023-10-01T23:00:00Z",
+          "2023-10-02T00:00:00Z"
+        ],
+        "levels": [
+          0.061,
+          0.091,
+          0.121,
+          0.131,
+          0.161,
+          0.171,
+          0.191,
+          0.201,
+          0.201,
+          0.201,
+          0.171,
+          0.161,
+          0.131,
+          0.111,
+          0.131,
+          0.161,
+          0.211,
+          0.201,
+          0.231,
+          0.231,
+          0.211,
+          0.191,
+          0.151,
+          0.121,
+          0.091
+        ],
+        "latitude": 54.17
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "oceanolog-tide-harmonics/1",
+          "station": null,
+          "dataset": null,
+          "series_datum": null,
+          "latitude_deg": 54.17,
+          "periods": "record",
+          "first_time": "2023-10-01T00:00:00Z",
+          "last_time": "2023-10-02T00:00:00Z",
+          "hours": 25,
+          "hours_with_value": 25,
+          "min_snr": 2.0,
+          "analyses": [
+            {
+              "period": {
+                "kind": "record",
+                "label": "record",
+                "year": null,
+                "season": null,
+                "month": null
+              },
+              "first_time": "2023-10-01T00:00:00Z",
+              "last_time": "2023-10-02T00:00:00Z",
+              "hours": 25,
+              "hours_with_value": 25,
+              "parameters": 10,
+              "mean_m": 0.16275215295304382,
+              "trend_m_per_day": 0.00579923175850241,
+              "reference_time": "2023-10-01T12:00:00Z",
+              "constituents": [
+                {
+                  "name": "M2",
+                  "frequency_cph": 0.08051140067261399,
+                  "amplitude_m": 0.058206909873492786,
+                  "amplitude_ci_m": 0.008876381735066075,
+                  "phase_deg": 159.64644908751248,
+                  "phase_ci_deg": 8.937954751046634,
+                  "snr": 165.1921052926053,
+                  "energy_share": 0.8644528578765547,
+                  "significant": true
+                },
+                {
+                  "name": "K1",
+                  "frequency_cph": 0.0417807462217469,
+                  "amplitude_m": 0.022247678692052606,
+                  "amplitude_ci_m": null,
+                  "phase_deg": 125.82170970907129,
+                  "phase_ci_deg": null,
+                  "snr": null,
+                  "energy_share": 0.12628786878087,
+                  "significant": false
+                },
+                {
+                  "name": "3MK7",
+                  "frequency_cph": 0.28331494823958886,
+                  "amplitude_m": 0.004884917100509765,
+                  "amplitude_ci_m": null,
+                  "phase_deg": 333.53193354803557,
+                  "phase_ci_deg": null,
+                  "snr": null,
+                  "energy_share": 0.0060884483014528356,
+                  "significant": false
+                },
+                {
+                  "name": "2MK5",
+                  "frequency_cph": 0.20280354756697488,
+                  "amplitude_m": 0.003525250852088804,
+                  "amplitude_ci_m": 0.0031118599192522926,
+                  "phase_deg": 327.94774001681145,
+                  "phase_ci_deg": 52.052451444701006,
+                  "snr": 4.930059007041841,
+                  "energy_share": 0.0031708250411223975,
+                  "significant": true
+                }
+              ]
+            }
+          ]
+        },
+        "notices": []
+      },
+      "sha256": "c5dac163c158b2293e8a3d842607044fe5728c208063729a82dc1d633d4e8753",
+      "iterative": "numpy.linalg.lstsq (LAPACK gelsd, an iterative SVD) in utide.solve"
+    },
+    {
+      "name": "year-periods",
+      "options": {
+        "series_file": "tests/fixtures/sealevel_warnemuende_2023-10.json",
+        "latitude": 54.17,
+        "periods": "year"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "oceanolog-tide-harmonics/1",
+          "station": "CMEMS-WarnemuendeTG",
+          "dataset": "xx.cmems.tide_gauge_hourly",
+          "series_datum": null,
+          "latitude_deg": 54.17,
+          "periods": "year",
+          "first_time": "2023-10-01T00:00:00Z",
+          "last_time": "2023-11-30T23:00:00Z",
+          "hours": 1464,
+          "hours_with_value": 1464,
+          "min_snr": 2.0,
+          "analyses": [
+            {
+              "period": {
+                "kind": "year",
+                "label": "2023",
+                "year": 2023,
+                "season": null,
+                "month": null
+              },
+              "first_time": "2023-10-01T00:00:00Z",
+              "last_time": "2023-11-30T23:00:00Z",
+              "hours": 1464,
+              "hours_with_value": 1464,
+              "parameters": 72,
+              "mean_m": 0.2644641090169036,
+              "trend_m_per_day": -0.0008353177144376128,
+              "reference_time": "2023-10-31T11:30:00Z",
+              "constituents": [
+                {
+                  "name": "MM",
+                  "frequency_cph": 0.0015121519758680363,
+                  "amplitude_m": 0.1244508894518362,
+                  "amplitude_ci_m": 0.05722299507328054,
+                  "phase_deg": 313.6964601978499,
+                  "phase_ci_deg": 26.471178238571884,
+                  "snr": 18.17050435230373,
+                  "energy_share": 0.6337859556663014,
+                  "significant": true
+                },
+                {
+                  "name": "MSF",
+                  "frequency_cph": 0.002821932660704458,
+                  "amplitude_m": 0.053302606074126686,
+                  "amplitude_ci_m": 0.05701236172709827,
+                  "phase_deg": 89.82039250538939,
+                  "phase_ci_deg": 62.02939917830196,
+                  "snr": 3.35792479248048,
+                  "energy_share": 0.11626352539998687,
+                  "significant": true
+                },
+                {
+                  "name": "M2",
+                  "frequency_cph": 0.08051140067262888,
+                  "amplitude_m": 0.047516967262937415,
+                  "amplitude_ci_m": 0.004412747433312267,
+                  "phase_deg": 165.28357354522797,
+                  "phase_ci_deg": 5.322989174353718,
+                  "snr": 445.44227260273055,
+                  "energy_share": 0.09239405548151022,
+                  "significant": true
+                },
+                {
+                  "name": "ALP1",
+                  "frequency_cph": 0.03439656981430791,
+                  "amplitude_m": 0.03876096873930179,
+                  "amplitude_ci_m": 0.014909392703205753,
+                  "phase_deg": 112.88015869496246,
+                  "phase_ci_deg": 22.019205437028997,
+                  "snr": 25.964590663413457,
+                  "energy_share": 0.06148028143602497,
+                  "significant": true
+                },
+                {
+                  "name": "Q1",
+                  "frequency_cph": 0.03721850247501237,
+                  "amplitude_m": 0.03326408499239573,
+                  "amplitude_ci_m": 0.014903421178708437,
+                  "phase_deg": 40.55146669991681,
+                  "phase_ci_deg": 25.668165657174914,
+                  "snr": 19.137771105461805,
+                  "energy_share": 0.045279097799478904,
+                  "significant": true
+                },
+                {
+                  "name": "O1",
+                  "frequency_cph": 0.0387306544508804,
+                  "amplitude_m": 0.017318769952092333,
+                  "amplitude_ci_m": 0.014909990559669779,
+                  "phase_deg": 149.94895900033978,
+                  "phase_ci_deg": 49.27898744872051,
+                  "snr": 5.183122731746814,
+                  "energy_share": 0.012273846524024381,
+                  "significant": true
+                },
+                {
+                  "name": "S2",
+                  "frequency_cph": 0.08333333333333333,
+                  "amplitude_m": 0.014610902594133803,
+                  "amplitude_ci_m": 0.004413506748050011,
+                  "phase_deg": 170.43709596245725,
+                  "phase_ci_deg": 17.308226167710597,
+                  "snr": 42.101604168588395,
+                  "energy_share": 0.00873575996846001,
+                  "significant": true
+                },
+                {
+                  "name": "N2",
+                  "frequency_cph": 0.07899924869676085,
+                  "amplitude_m": 0.013643770915350411,
+                  "amplitude_ci_m": 0.004412392486992169,
+                  "phase_deg": 74.27631034934379,
+                  "phase_ci_deg": 18.539788678605248,
+                  "snr": 36.730996218909354,
+                  "energy_share": 0.00761755220330051,
+                  "significant": true
+                },
+                {
+                  "name": "K1",
+                  "frequency_cph": 0.04178074622174848,
+                  "amplitude_m": 0.011605269899103194,
+                  "amplitude_ci_m": 0.014905972225022409,
+                  "phase_deg": 213.59177648471183,
+                  "phase_ci_deg": 73.55984387883281,
+                  "snr": 2.3286382005854955,
+                  "energy_share": 0.005511338576840322,
+                  "significant": true
+                },
+                {
+                  "name": "J1",
+                  "frequency_cph": 0.04329289819761651,
+                  "amplitude_m": 0.010361634625140543,
+                  "amplitude_ci_m": 0.014908563193043945,
+                  "phase_deg": 269.4504257659557,
+                  "phase_ci_deg": 82.37438701193363,
+                  "snr": 1.8556544597581472,
+                  "energy_share": 0.004393424317740972,
+                  "significant": false
+                },
+                {
+                  "name": "NO1",
+                  "frequency_cph": 0.04026859424588044,
+                  "amplitude_m": 0.010221133956626435,
+                  "amplitude_ci_m": 0.014903062122001797,
+                  "phase_deg": 159.48980537422682,
+                  "phase_ci_deg": 83.53756260214448,
+                  "snr": 1.807004688583781,
+                  "energy_share": 0.004275085075689969,
+                  "significant": false
+                },
+                {
+                  "name": "MU2",
+                  "frequency_cph": 0.07768946801192442,
+                  "amplitude_m": 0.008644404218789337,
+                  "amplitude_ci_m": 0.004412667394766405,
+                  "phase_deg": 334.1034203018065,
+                  "phase_ci_deg": 29.26018727289541,
+                  "snr": 14.742797101202239,
+                  "energy_share": 0.0030578539223289907,
+                  "significant": true
+                },
+                {
+                  "name": "L2",
+                  "frequency_cph": 0.08202355264849691,
+                  "amplitude_m": 0.006564436728882625,
+                  "amplitude_ci_m": 0.0044139800743219874,
+                  "phase_deg": 350.6060438939462,
+                  "phase_ci_deg": 38.51993643907948,
+                  "snr": 8.496622819354203,
+                  "energy_share": 0.0017633622330397553,
+                  "significant": true
+                },
+                {
+                  "name": "ETA2",
+                  "frequency_cph": 0.08507364441936499,
+                  "amplitude_m": 0.004818570793903795,
+                  "amplitude_ci_m": 0.004413499623355889,
+                  "phase_deg": 93.82430820755074,
+                  "phase_ci_deg": 52.482203877975,
+                  "snr": 4.579124409194136,
+                  "energy_share": 0.0009501301279166874,
+                  "significant": true
+                },
+                {
+                  "name": "OO1",
+                  "frequency_cph": 0.04483083799261655,
+                  "amplitude_m": 0.0041557479602156505,
+                  "amplitude_ci_m": 0.01489669093284065,
+                  "phase_deg": 160.73843738106802,
+                  "phase_ci_deg": 205.5498857729045,
+                  "snr": 0.29897228362266526,
+                  "energy_share": 0.0007067161276851189,
+                  "significant": false
+                },
+                {
+                  "name": "2Q1",
+                  "frequency_cph": 0.03570635049914433,
+                  "amplitude_m": 0.003672671099224772,
+                  "amplitude_ci_m": 0.014893139779704826,
+                  "phase_deg": 327.7896052563897,
+                  "phase_ci_deg": 232.6417877704982,
+                  "snr": 0.23361659323721287,
+                  "energy_share": 0.0005519639023968375,
+                  "significant": false
+                },
+                {
+                  "name": "MO3",
+                  "frequency_cph": 0.11924205512350927,
+                  "amplitude_m": 0.0029057748108064934,
+                  "amplitude_ci_m": 0.0012757663465112572,
+                  "phase_deg": 85.98043469264799,
+                  "phase_ci_deg": 25.15210067997109,
+                  "snr": 19.9293791112569,
+                  "energy_share": 0.00034551786771872927,
+                  "significant": true
+                },
+                {
+                  "name": "M6",
+                  "frequency_cph": 0.24153420201788664,
+                  "amplitude_m": 0.0015066964858131513,
+                  "amplitude_ci_m": 0.0008026250468588095,
+                  "phase_deg": 55.654394933369225,
+                  "phase_ci_deg": 30.524734366381736,
+                  "snr": 13.537493989728725,
+                  "energy_share": 9.28962434262661e-05,
+                  "significant": true
+                },
+                {
+                  "name": "MK3",
+                  "frequency_cph": 0.12229214689437737,
+                  "amplitude_m": 0.0014156368737621458,
+                  "amplitude_ci_m": 0.0012757358734445466,
+                  "phase_deg": 172.6345768052235,
+                  "phase_ci_deg": 51.629120516123194,
+                  "snr": 4.730361589477374,
+                  "energy_share": 8.200688851028958e-05,
+                  "significant": true
+                },
+                {
+                  "name": "EPS2",
+                  "frequency_cph": 0.07617731603605639,
+                  "amplitude_m": 0.0012044055887889705,
+                  "amplitude_ci_m": 0.004413735953331247,
+                  "phase_deg": 58.80648267798468,
+                  "phase_ci_deg": 209.95890129636615,
+                  "snr": 0.2860519877824575,
+                  "energy_share": 5.9359758544625325e-05,
+                  "significant": false
+                },
+                {
+                  "name": "UPS1",
+                  "frequency_cph": 0.04634298996848459,
+                  "amplitude_m": 0.0011651189765129607,
+                  "amplitude_ci_m": 0.014899208532665463,
+                  "phase_deg": 291.98202915387844,
+                  "phase_ci_deg": 733.031888659905,
+                  "snr": 0.02349234103777636,
+                  "energy_share": 5.5550395206482816e-05,
+                  "significant": false
+                },
+                {
+                  "name": "M3",
+                  "frequency_cph": 0.12076710100894332,
+                  "amplitude_m": 0.0011239333094492587,
+                  "amplitude_ci_m": 0.0012753312002512249,
+                  "phase_deg": 164.5667403811838,
+                  "phase_ci_deg": 65.04947119668056,
+                  "snr": 2.983645753222832,
+                  "energy_share": 5.1692517835308595e-05,
+                  "significant": true
+                },
+                {
+                  "name": "2SM6",
+                  "frequency_cph": 0.24717806733929554,
+                  "amplitude_m": 0.0009907188940642677,
+                  "amplitude_ci_m": 0.000802738013035007,
+                  "phase_deg": 59.82957268668267,
+                  "phase_ci_deg": 46.41582744658507,
+                  "snr": 5.851475291155167,
+                  "energy_share": 4.016497422287495e-05,
+                  "significant": true
+                },
+                {
+                  "name": "SK3",
+                  "frequency_cph": 0.1251140795550818,
+                  "amplitude_m": 0.0009652188753728895,
+                  "amplitude_ci_m": 0.0012761163532922343,
+                  "phase_deg": 165.51915216366714,
+                  "phase_ci_deg": 75.69918117534128,
+                  "snr": 2.197774888047092,
+                  "energy_share": 3.8123978317938285e-05,
+                  "significant": true
+                },
+                {
+                  "name": "MS4",
+                  "frequency_cph": 0.16384473400596222,
+                  "amplitude_m": 0.0009255723390728006,
+                  "amplitude_ci_m": 0.0006331371700130692,
+                  "phase_deg": 81.77883775409677,
+                  "phase_ci_deg": 39.18157753951995,
+                  "snr": 8.209888437878082,
+                  "energy_share": 3.505640163064922e-05,
+                  "significant": true
+                },
+                {
+                  "name": "2MS6",
+                  "frequency_cph": 0.24435613467859107,
+                  "amplitude_m": 0.0009007694996048179,
+                  "amplitude_ci_m": 0.0008027610125207846,
+                  "phase_deg": 199.49306024037983,
+                  "phase_ci_deg": 51.049374119989544,
+                  "snr": 4.83689815836723,
+                  "energy_share": 3.3202741657432115e-05,
+                  "significant": true
+                },
+                {
+                  "name": "2MN6",
+                  "frequency_cph": 0.2400220500420186,
+                  "amplitude_m": 0.000884929576846553,
+                  "amplitude_ci_m": 0.0008027459902231076,
+                  "phase_deg": 159.4475087969258,
+                  "phase_ci_deg": 51.964112501420104,
+                  "snr": 4.6684560464851526,
+                  "energy_share": 3.2045276477484335e-05,
+                  "significant": true
+                },
+                {
+                  "name": "M4",
+                  "frequency_cph": 0.16102280134525776,
+                  "amplitude_m": 0.0008196755439177924,
+                  "amplitude_ci_m": 0.0006330460380377187,
+                  "phase_deg": 31.774543295295082,
+                  "phase_ci_deg": 44.24995586080376,
+                  "snr": 6.440587838798469,
+                  "energy_share": 2.7493533319711082e-05,
+                  "significant": true
+                },
+                {
+                  "name": "2MK5",
+                  "frequency_cph": 0.20280354756700625,
+                  "amplitude_m": 0.000675037205230935,
+                  "amplitude_ci_m": 0.0006360347002947072,
+                  "phase_deg": 184.35530893540553,
+                  "phase_ci_deg": 53.968449348058286,
+                  "snr": 4.327189775751517,
+                  "energy_share": 1.8646701623905565e-05,
+                  "significant": true
+                },
+                {
+                  "name": "MN4",
+                  "frequency_cph": 0.15951064936938975,
+                  "amplitude_m": 0.0006014033795801588,
+                  "amplitude_ci_m": 0.0006330461298521909,
+                  "phase_deg": 1.9004366831747963,
+                  "phase_ci_deg": 60.309939400811224,
+                  "snr": 3.4671541843722467,
+                  "energy_share": 1.4800566210632944e-05,
+                  "significant": true
+                },
+                {
+                  "name": "S4",
+                  "frequency_cph": 0.16666666666666666,
+                  "amplitude_m": 0.0005427451041159002,
+                  "amplitude_ci_m": 0.0006330435359186789,
+                  "phase_deg": 224.75789437766383,
+                  "phase_ci_deg": 66.82833198273747,
+                  "snr": 2.823818731724811,
+                  "energy_share": 1.2054201047203056e-05,
+                  "significant": true
+                },
+                {
+                  "name": "SN4",
+                  "frequency_cph": 0.16233258203009418,
+                  "amplitude_m": 0.0005413605831179472,
+                  "amplitude_ci_m": 0.0006331989389118002,
+                  "phase_deg": 12.275141548313837,
+                  "phase_ci_deg": 66.98279301335057,
+                  "snr": 2.8080513698481013,
+                  "energy_share": 1.1992779921608339e-05,
+                  "significant": true
+                },
+                {
+                  "name": "2SK5",
+                  "frequency_cph": 0.20844741288841515,
+                  "amplitude_m": 0.00034625568270999093,
+                  "amplitude_ci_m": 0.0006357699501738066,
+                  "phase_deg": 253.87103958499202,
+                  "phase_ci_deg": 105.25712798741179,
+                  "snr": 1.139478061585239,
+                  "energy_share": 4.9061454680419405e-06,
+                  "significant": false
+                },
+                {
+                  "name": "3MK7",
+                  "frequency_cph": 0.2833149482396351,
+                  "amplitude_m": 0.000252993366177959,
+                  "amplitude_ci_m": 0.0005374431354517638,
+                  "phase_deg": 107.70590061444624,
+                  "phase_ci_deg": 121.6486104614882,
+                  "snr": 0.8512661600247282,
+                  "energy_share": 2.619177122030263e-06,
+                  "significant": false
+                },
+                {
+                  "name": "M8",
+                  "frequency_cph": 0.3220456026905155,
+                  "amplitude_m": 0.00021667082818522043,
+                  "amplitude_ci_m": 0.0006073226153465297,
+                  "phase_deg": 138.0703070474588,
+                  "phase_ci_deg": 160.59720011859108,
+                  "snr": 0.48896088905959356,
+                  "energy_share": 1.9210890129393677e-06,
+                  "significant": false
+                }
+              ]
+            }
+          ]
+        },
+        "notices": []
+      },
+      "sha256": "c68cf4260d7c4a7094638f11dab17ff3532714ae5f5afed7092800b7d4dff568",
+      "iterative": "numpy.linalg.lstsq (LAPACK gelsd, an iterative SVD) in utide.solve"
+    },
+    {
+      "name": "year-without-tide",
+      "options": {
+        "times": [
+          "2022-12-31T22:00:00Z",
+          "2022-12-31T23:00:00Z",
+          "2023-01-01T00:00:00Z",
+          "2023-01-01T01:00:00Z",
+          "2023-01-01T02:00:00Z",
+          "2023-01-01T03:00:00Z",
+          "2023-01-01T04:00:00Z",
+          "2023-01-01T05:00:00Z",
+          "2023-01-01T06:00:00Z",
+          "2023-01-01T07:00:00Z",
+          "2023-01-01T08:00:00Z",
+          "2023-01-01T09:00:00Z",
+          "2023-01-01T10:00:00Z",
+          "2023-01-01T11:00:00Z",
+          "2023-01-01T12:00:00Z",
+          "2023-01-01T13:00:00Z",
+          "2023-01-01T14:00:00Z",
+          "2023-01-01T15:00:00Z",
+          "2023-01-01T16:00:00Z",
+          "2023-01-01T17:00:00Z",
+          "2023-01-01T18:00:00Z",
+          "2023-01-01T19:00:00Z",
+          "2023-01-01T20:00:00Z",
+          "2023-01-01T21:00:00Z",
+          "2023-01-01T22:00:00Z",
+          "2023-01-01T23:00:00Z",
+          "2023-01-02T00:00:00Z",
+          "2023-01-02T01:00:00Z",
+          "2023-01-02T02:00:00Z",
+          "2023-01-02T03:00:00Z",
+          "2023-01-02T04:00:00Z",
+          "2023-01-02T05:00:00Z",
+          "2023-01-02T06:00:00Z",
+          "2023-01-02T07:00:00Z",
+          "2023-01-02T08:00:00Z",
+          "2023-01-02T09:00:00Z",
+          "2023-01-02T10:00:00Z",
+          "2023-01-02T11:00:00Z",
+          "2023-01-02T12:00:00Z",
+          "2023-01-02T13:00:00Z",
+          "2023-01-02T14:00:00Z",
+          "2023-01-02T15:00:00Z",
+          "2023-01-02T16:00:00Z",
+          "2023-01-02T17:00:00Z",
+          "2023-01-02T18:00:00Z",
+          "2023-01-02T19:00:00Z",
+          "2023-01-02T20:00:00Z",
+          "2023-01-02T21:00:00Z",
+          "2023-01-02T22:00:00Z",
+          "2023-01-02T23:00:00Z"
+        ],
+        "levels": [
+          0.1,
+          0.2,
+          0.1,
+          0.087,
+          0.053,
+          0.005,
+          -0.044,
+          -0.082,
+          -0.099,
+          -0.092,
+          -0.062,
+          -0.016,
+          0.034,
+          0.075,
+          0.098,
+          0.096,
+          0.07,
+          0.026,
+          -0.024,
+          -0.068,
+          -0.095,
+          -0.098,
+          -0.077,
+          -0.036,
+          0.013,
+          0.06,
+          0.091,
+          0.1,
+          0.083,
+          0.046,
+          -0.003,
+          -0.051,
+          -0.086,
+          -0.1,
+          -0.089,
+          -0.055,
+          -0.008,
+          0.041,
+          0.08,
+          0.099,
+          0.093,
+          0.064,
+          0.018,
+          -0.031,
+          -0.074,
+          -0.097,
+          -0.096,
+          -0.072,
+          -0.029,
+          0.021
+        ],
+        "latitude": 54.17,
+        "periods": "year"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "oceanolog-tide-harmonics/1",
+          "station": null,
+          "dataset": null,
+          "series_datum": null,
+          "latitude_deg": 54.17,
+          "periods": "year",
+          "first_time": "2022-12-31T22:00:00Z",
+          "last_time": "2023-01-02T23:00:00Z",
+          "hours": 50,
+          "hours_with_value": 50,
+          "min_snr": 2.0,
+          "analyses": [
+            {
+              "period": {
+                "kind": "year",
+                "label": "2023",
+                "year": 2023,
+                "season": null,
+                "month": null
+              },
+              "first_time": "2023-01-01T00:00:00Z",
+              "last_time": "2023-01-02T23:00:00Z",
+              "hours": 48,
+              "hours_with_value": 48,
+              "parameters": 18,
+              "mean_m": -4.791481121529319e-05,
+              "trend_m_per_day": -4.7651962540270594e-05,
+              "reference_time": "2023-01-01T23:30:00Z",
+              "constituents": [
+                {
+                  "name": "M2",
+                  "frequency_cph": 0.08051140067247883,
+                  "amplitude_m": 0.1030252250215124,
+                  "amplitude_ci_m": 3.786122993105394e-05,
+                  "phase_deg": 146.01398324240236,
+                  "phase_ci_deg": 0.021232176547587987,
+                  "snr": 28445256.231542435,
+                  "energy_share": 0.9999957452172044,
+                  "significant": true
+                },
+                {
+                  "name": "M4",
+                  "frequency_cph": 0.16102280134495767,
+                  "amplitude_m": 0.00013097733656276917,
+                  "amplitude_ci_m": 1.559813765184176e-05,
+                  "phase_deg": 300.78615764263475,
+                  "phase_ci_deg": 6.866939472654495,
+                  "snr": 270.86878206753033,
+                  "energy_share": 1.6162305746716857e-06,
+                  "significant": true
+                },
+                {
+                  "name": "3MK7",
+                  "frequency_cph": 0.2833149482391691,
+                  "amplitude_m": 0.0001018470761509599,
+                  "amplitude_ci_m": 6.767158841066016e-05,
+                  "phase_deg": 310.1646588840421,
+                  "phase_ci_deg": 38.09761160577903,
+                  "snr": 8.701548257646524,
+                  "energy_share": 9.772555376002413e-07,
+                  "significant": true
+                },
+                {
+                  "name": "M3",
+                  "frequency_cph": 0.12076710100871825,
+                  "amplitude_m": 7.84582433290651e-05,
+                  "amplitude_ci_m": 5.537491579718368e-05,
+                  "phase_deg": 121.1685737229411,
+                  "phase_ci_deg": 41.01099207495985,
+                  "snr": 7.711931177883022,
+                  "energy_share": 5.799468165616101e-07,
+                  "significant": true
+                },
+                {
+                  "name": "2MK5",
+                  "frequency_cph": 0.20280354756669028,
+                  "amplitude_m": 7.008131017815749e-05,
+                  "amplitude_ci_m": 4.764767420482257e-05,
+                  "phase_deg": 235.87998922288693,
+                  "phase_ci_deg": 39.15590373464191,
+                  "snr": 8.310614826292708,
+                  "energy_share": 4.6271697648697925e-07,
+                  "significant": true
+                },
+                {
+                  "name": "M8",
+                  "frequency_cph": 0.32204560268991533,
+                  "amplitude_m": 5.293299871694182e-05,
+                  "amplitude_ci_m": 8.294806402195487e-05,
+                  "phase_deg": 204.64904864887356,
+                  "phase_ci_deg": 90.04851219678433,
+                  "snr": 1.5644173733269673,
+                  "energy_share": 2.6397573307976387e-07,
+                  "significant": false
+                },
+                {
+                  "name": "K1",
+                  "frequency_cph": 0.041780746221732605,
+                  "amplitude_m": 5.2591981629250946e-05,
+                  "amplitude_ci_m": 5.301519969360679e-05,
+                  "phase_deg": 272.9959682690895,
+                  "phase_ci_deg": 53.515671569659474,
+                  "snr": 3.7805101600371804,
+                  "energy_share": 2.605853995108788e-07,
+                  "significant": true
+                },
+                {
+                  "name": "M6",
+                  "frequency_cph": 0.2415342020174365,
+                  "amplitude_m": 3.15990572065083e-05,
+                  "amplitude_ci_m": 6.759177697246378e-05,
+                  "phase_deg": 240.2347097890082,
+                  "phase_ci_deg": 122.93703779434841,
+                  "snr": 0.8396004541234054,
+                  "energy_share": 9.407175774196853e-08,
+                  "significant": false
+                }
+              ]
+            }
+          ]
+        },
+        "notices": [
+          {
+            "level": "warning",
+            "code": "period_without_tide",
+            "details": {
+              "period": "2022",
+              "hours_with_value": 2,
+              "reason": "the record has 2 value(s); a mean and a trend need 3 at least"
+            }
+          }
+        ]
+      },
+      "sha256": "3242b5da00479ba2750526b6a6dcc51cbe4f11d064bdcf46aae7bdd42f1ab499",
+      "iterative": "numpy.linalg.lstsq (LAPACK gelsd, an iterative SVD) in utide.solve"
+    },
+    {
+      "name": "error-record-too-long",
+      "options": {
+        "times": [
+          "2015-01-01T00:00:00Z",
+          "2019-01-02T00:00:00Z"
+        ],
+        "levels": [
+          0.1,
+          0.2
+        ],
+        "latitude": 54.17
+      },
+      "canonical": {
+        "error": {
+          "code": "validation_error",
+          "details": {
+            "option": "times",
+            "reason": "record_too_long",
+            "hours": 35089,
+            "maximum": 35064
+          }
+        }
+      },
+      "sha256": "3661f6e5f3e094fc68c16dd9e4ebef12ad4ba4533d8f5c322441fc22634160d6"
+    },
+    {
+      "name": "error-too-short",
+      "options": {
+        "times": [
+          "2023-01-01T00:00:00Z",
+          "2023-01-01T01:00:00Z",
+          "2023-01-01T02:00:00Z",
+          "2023-01-01T03:00:00Z",
+          "2023-01-01T04:00:00Z",
+          "2023-01-01T05:00:00Z",
+          "2023-01-01T06:00:00Z",
+          "2023-01-01T07:00:00Z",
+          "2023-01-01T08:00:00Z",
+          "2023-01-01T09:00:00Z",
+          "2023-01-01T10:00:00Z",
+          "2023-01-01T11:00:00Z"
+        ],
+        "levels": [
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1
+        ],
+        "latitude": 54.17
+      },
+      "canonical": {
+        "error": {
+          "code": "calculation_error",
+          "details": {
+            "reason": "too_short",
+            "hours_with_value": 12
+          }
+        }
+      },
+      "sha256": "398e63896c9dc9e2556c84296062ef063d41266cefc57fbdbb4afd4dc1e40f9e"
+    },
+    {
+      "name": "error-not-hourly",
+      "options": {
+        "times": [
+          "2023-01-01T00:00:00Z",
+          "2023-01-01T00:30:00Z"
+        ],
+        "levels": [
+          0.1,
+          0.2
+        ],
+        "latitude": 54.17
+      },
+      "canonical": {
+        "error": {
+          "code": "validation_error",
+          "details": {
+            "option": "times",
+            "reason": "not_hourly"
+          }
+        }
+      },
+      "sha256": "78186816e020aaa04c85790740febf297c1f8e9a38fca4a7144b55389dcd2637"
+    }
+  ]
+}

@@ -1,0 +1,425 @@
+[
+  {
+    "formula": "mbi_intensity_index",
+    "case_id": "matthaeus-1993-table-1-nov-dec-1913",
+    "source": {
+      "citation": "Matthäus, W. (1993). Major inflows of highly saline water into the Baltic Sea - a review. ICES C.M. 1993/C:52, ICES Statutory Meeting, Dublin",
+      "url": "https://www.vliz.be/imisdocs/publications/274879.pdf",
+      "access": "open",
+      "locator": "Table 1, p. 7: the inflow nov dec 1913, Q = 76.6, k = 29 days, S = 21.0 PSU"
+    },
+    "inputs": {
+      "duration_days": 29.0,
+      "salinity": 21.0
+    },
+    "expected": {
+      "intensity_index": 76.6
+    },
+    "printed_precision": {
+      "salinity": 0.1,
+      "intensity_index": 0.1
+    },
+    "conventions": [
+      "k counts whole days of the daily observations of l/v Gedser Rev, exact as printed",
+      "S and Q printed to one decimal"
+    ],
+    "status": "single_source"
+  },
+  {
+    "formula": "mbi_intensity_index",
+    "case_id": "matthaeus-1993-table-1-jan-1921",
+    "source": {
+      "citation": "Matthäus, W. (1993). Major inflows of highly saline water into the Baltic Sea - a review. ICES C.M. 1993/C:52, ICES Statutory Meeting, Dublin",
+      "url": "https://www.vliz.be/imisdocs/publications/274879.pdf",
+      "access": "open",
+      "locator": "Table 1, p. 7: the inflow jan 1921, Q = 46.6, k = 15 days, S = 20.7 PSU"
+    },
+    "inputs": {
+      "duration_days": 15.0,
+      "salinity": 20.7
+    },
+    "expected": {
+      "intensity_index": 46.6
+    },
+    "printed_precision": {
+      "salinity": 0.1,
+      "intensity_index": 0.1
+    },
+    "conventions": [
+      "k counts whole days of the daily observations of l/v Gedser Rev, exact as printed",
+      "S and Q printed to one decimal"
+    ],
+    "status": "single_source"
+  },
+  {
+    "formula": "mbi_intensity_index",
+    "case_id": "matthaeus-1993-table-1-dec-1921-jan-1922",
+    "source": {
+      "citation": "Matthäus, W. (1993). Major inflows of highly saline water into the Baltic Sea - a review. ICES C.M. 1993/C:52, ICES Statutory Meeting, Dublin",
+      "url": "https://www.vliz.be/imisdocs/publications/274879.pdf",
+      "access": "open",
+      "locator": "Table 1, p. 7: the inflow dec 1921 jan 1922, Q = 49.4, k = 22 days, S = 19.2 PSU"
+    },
+    "inputs": {
+      "duration_days": 22.0,
+      "salinity": 19.2
+    },
+    "expected": {
+      "intensity_index": 49.4
+    },
+    "printed_precision": {
+      "salinity": 0.1,
+      "intensity_index": 0.1
+    },
+    "conventions": [
+      "k counts whole days of the daily observations of l/v Gedser Rev, exact as printed",
+      "S and Q printed to one decimal"
+    ],
+    "status": "single_source"
+  },
+  {
+    "formula": "mbi_intensity_index",
+    "case_id": "matthaeus-1993-table-1-jan-feb-1938",
+    "source": {
+      "citation": "Matthäus, W. (1993). Major inflows of highly saline water into the Baltic Sea - a review. ICES C.M. 1993/C:52, ICES Statutory Meeting, Dublin",
+      "url": "https://www.vliz.be/imisdocs/publications/274879.pdf",
+      "access": "open",
+      "locator": "Table 1, p. 7: the inflow jan feb 1938, Q = 27.3, k = 14 days, S = 18.3 PSU"
+    },
+    "inputs": {
+      "duration_days": 14.0,
+      "salinity": 18.3
+    },
+    "expected": {
+      "intensity_index": 27.3
+    },
+    "printed_precision": {
+      "salinity": 0.1,
+      "intensity_index": 0.1
+    },
+    "conventions": [
+      "k counts whole days of the daily observations of l/v Gedser Rev, exact as printed",
+      "S and Q printed to one decimal"
+    ],
+    "status": "single_source"
+  },
+  {
+    "formula": "mbi_intensity_index",
+    "case_id": "matthaeus-1993-table-1-sep-1948",
+    "source": {
+      "citation": "Matthäus, W. (1993). Major inflows of highly saline water into the Baltic Sea - a review. ICES C.M. 1993/C:52, ICES Statutory Meeting, Dublin",
+      "url": "https://www.vliz.be/imisdocs/publications/274879.pdf",
+      "access": "open",
+      "locator": "Table 1, p. 7: the inflow sep 1948, Q = 30.9, k = 9 days, S = 20.2 PSU"
+    },
+    "inputs": {
+      "duration_days": 9.0,
+      "salinity": 20.2
+    },
+    "expected": {
+      "intensity_index": 30.9
+    },
+    "printed_precision": {
+      "salinity": 0.1,
+      "intensity_index": 0.1
+    },
+    "conventions": [
+      "k counts whole days of the daily observations of l/v Gedser Rev, exact as printed",
+      "S and Q printed to one decimal"
+    ],
+    "status": "single_source"
+  },
+  {
+    "formula": "mbi_intensity_index",
+    "case_id": "matthaeus-1993-table-1-nov-dec-1951",
+    "source": {
+      "citation": "Matthäus, W. (1993). Major inflows of highly saline water into the Baltic Sea - a review. ICES C.M. 1993/C:52, ICES Statutory Meeting, Dublin",
+      "url": "https://www.vliz.be/imisdocs/publications/274879.pdf",
+      "access": "open",
+      "locator": "Table 1, p. 7: the inflow nov dec 1951, Q = 79.1, k = 25 days, S = 22.5 PSU"
+    },
+    "inputs": {
+      "duration_days": 25.0,
+      "salinity": 22.5
+    },
+    "expected": {
+      "intensity_index": 79.1
+    },
+    "printed_precision": {
+      "salinity": 0.1,
+      "intensity_index": 0.1
+    },
+    "conventions": [
+      "k counts whole days of the daily observations of l/v Gedser Rev, exact as printed",
+      "S and Q printed to one decimal"
+    ],
+    "status": "single_source"
+  },
+  {
+    "formula": "mbi_intensity_index",
+    "case_id": "matthaeus-1993-table-1-mar-apr-1961",
+    "source": {
+      "citation": "Matthäus, W. (1993). Major inflows of highly saline water into the Baltic Sea - a review. ICES C.M. 1993/C:52, ICES Statutory Meeting, Dublin",
+      "url": "https://www.vliz.be/imisdocs/publications/274879.pdf",
+      "access": "open",
+      "locator": "Table 1, p. 7: the inflow mar apr 1961, Q = 21.8, k = 8 days, S = 19.2 PSU"
+    },
+    "inputs": {
+      "duration_days": 8.0,
+      "salinity": 19.2
+    },
+    "expected": {
+      "intensity_index": 21.8
+    },
+    "printed_precision": {
+      "salinity": 0.1,
+      "intensity_index": 0.1
+    },
+    "conventions": [
+      "k counts whole days of the daily observations of l/v Gedser Rev, exact as printed",
+      "S and Q printed to one decimal"
+    ],
+    "status": "single_source"
+  },
+  {
+    "formula": "mbi_intensity_index",
+    "case_id": "matthaeus-1993-table-1-dec-1971",
+    "source": {
+      "citation": "Matthäus, W. (1993). Major inflows of highly saline water into the Baltic Sea - a review. ICES C.M. 1993/C:52, ICES Statutory Meeting, Dublin",
+      "url": "https://www.vliz.be/imisdocs/publications/274879.pdf",
+      "access": "open",
+      "locator": "Table 1, p. 7: the inflow dec 1971, Q = 25.1, k = 17 days, S = 17.2 PSU"
+    },
+    "inputs": {
+      "duration_days": 17.0,
+      "salinity": 17.2
+    },
+    "expected": {
+      "intensity_index": 25.1
+    },
+    "printed_precision": {
+      "salinity": 0.1,
+      "intensity_index": 0.1
+    },
+    "conventions": [
+      "k counts whole days of the daily observations of l/v Gedser Rev, exact as printed",
+      "S and Q printed to one decimal"
+    ],
+    "status": "single_source"
+  },
+  {
+    "formula": "mbi_intensity_index",
+    "case_id": "matthaeus-1993-table-1-dec-1975-jan-1976",
+    "source": {
+      "citation": "Matthäus, W. (1993). Major inflows of highly saline water into the Baltic Sea - a review. ICES C.M. 1993/C:52, ICES Statutory Meeting, Dublin",
+      "url": "https://www.vliz.be/imisdocs/publications/274879.pdf",
+      "access": "open",
+      "locator": "Table 1, p. 7: the inflow dec 1975 jan 1976, Q = 60.0, k = 24 days, S = 20.1 PSU"
+    },
+    "inputs": {
+      "duration_days": 24.0,
+      "salinity": 20.1
+    },
+    "expected": {
+      "intensity_index": 60.0
+    },
+    "printed_precision": {
+      "salinity": 0.1,
+      "intensity_index": 0.1
+    },
+    "conventions": [
+      "k counts whole days of the daily observations of l/v Gedser Rev, exact as printed",
+      "S and Q printed to one decimal"
+    ],
+    "status": "single_source"
+  },
+  {
+    "formula": "mbi_intensity_index",
+    "case_id": "feistel-2003-january-2003",
+    "source": {
+      "citation": "Feistel, R., Nausch, G., Matthäus, W. and Hagen, E. (2003). Temporal and spatial evolution of the Baltic deep water renewal in spring 2003. Oceanologia 45(4), 623-642",
+      "locator": "p. 638: Q = 2 x k[d] + 7.143 x S[PSU] - 131.429 = 12.1 with k = 6.4 days and S = 18.3 PSU, the average salinity between 16th January, 12:00 hrs and 22nd January, 21:00 hrs, at the Darss Sill mast",
+      "url": "http://www.iopan.gda.pl/oceanologia/454feis2.pdf",
+      "access": "open"
+    },
+    "inputs": {
+      "duration_days": 6.4,
+      "salinity": 18.3
+    },
+    "expected": {
+      "intensity_index": 12.1
+    },
+    "printed_precision": {
+      "duration_days": 0.1,
+      "salinity": 0.1,
+      "intensity_index": 0.1
+    },
+    "conventions": [
+      "the printed form 2 k + 7.143 S - 131.429 of 50 ((k - 5)/25 + (S - 17)/7)"
+    ],
+    "status": "single_source"
+  },
+  {
+    "formula": "mbi_intensity_index",
+    "case_id": "mohrholz-2015-december-2014",
+    "source": {
+      "citation": "Mohrholz, V., Naumann, M., Nausch, G., Krüger, S. and Gräwe, U. (2015). Fresh oxygen for the Baltic Sea - An exceptional saline inflow after a decade of stagnation. Journal of Marine Systems 148, 152-166",
+      "locator": "sect. 3: 'the MBI 2014 has an intensity index of QFMS87 = 26.1 (k = 12.46 d, S = 18.56), based on the observations at the MARNET station Darss Sill'",
+      "url": "https://doi.org/10.1016/j.jmarsys.2015.03.005",
+      "access": "open"
+    },
+    "inputs": {
+      "duration_days": 12.46,
+      "salinity": 18.56
+    },
+    "expected": {
+      "intensity_index": 26.1
+    },
+    "printed_precision": {
+      "duration_days": 0.01,
+      "salinity": 0.01,
+      "intensity_index": 0.1
+    },
+    "conventions": [
+      "k and S printed to two decimals, Q to one"
+    ],
+    "status": "single_source"
+  },
+  {
+    "formula": "mbi_intensity_class",
+    "case_id": "matthaeus-1993-limit-15",
+    "source": {
+      "citation": "Matthäus, W. (1993). Major inflows of highly saline water into the Baltic Sea - a review. ICES C.M. 1993/C:52, ICES Statutory Meeting, Dublin",
+      "url": "https://www.vliz.be/imisdocs/publications/274879.pdf",
+      "access": "open",
+      "locator": "p. 5: 'weak (Q <= 15), moderate (15 < Q <= 30), strong (30 < Q <= 45) and very strong (Q > 45)'"
+    },
+    "inputs": {
+      "intensity_index": 15.0
+    },
+    "expected": {
+      "intensity": "weak"
+    },
+    "conventions": [
+      "each limit belongs to the class below it"
+    ],
+    "status": "single_source"
+  },
+  {
+    "formula": "mbi_intensity_class",
+    "case_id": "matthaeus-1993-limit-15-above",
+    "source": {
+      "citation": "Matthäus, W. (1993). Major inflows of highly saline water into the Baltic Sea - a review. ICES C.M. 1993/C:52, ICES Statutory Meeting, Dublin",
+      "url": "https://www.vliz.be/imisdocs/publications/274879.pdf",
+      "access": "open",
+      "locator": "p. 5: 'weak (Q <= 15), moderate (15 < Q <= 30), strong (30 < Q <= 45) and very strong (Q > 45)'"
+    },
+    "inputs": {
+      "intensity_index": 15.01
+    },
+    "expected": {
+      "intensity": "moderate"
+    },
+    "conventions": [
+      "each limit belongs to the class below it"
+    ],
+    "status": "single_source"
+  },
+  {
+    "formula": "mbi_intensity_class",
+    "case_id": "matthaeus-1993-limit-30",
+    "source": {
+      "citation": "Matthäus, W. (1993). Major inflows of highly saline water into the Baltic Sea - a review. ICES C.M. 1993/C:52, ICES Statutory Meeting, Dublin",
+      "url": "https://www.vliz.be/imisdocs/publications/274879.pdf",
+      "access": "open",
+      "locator": "p. 5: 'weak (Q <= 15), moderate (15 < Q <= 30), strong (30 < Q <= 45) and very strong (Q > 45)'"
+    },
+    "inputs": {
+      "intensity_index": 30.0
+    },
+    "expected": {
+      "intensity": "moderate"
+    },
+    "conventions": [
+      "each limit belongs to the class below it"
+    ],
+    "status": "single_source"
+  },
+  {
+    "formula": "mbi_intensity_class",
+    "case_id": "matthaeus-1993-limit-30-above",
+    "source": {
+      "citation": "Matthäus, W. (1993). Major inflows of highly saline water into the Baltic Sea - a review. ICES C.M. 1993/C:52, ICES Statutory Meeting, Dublin",
+      "url": "https://www.vliz.be/imisdocs/publications/274879.pdf",
+      "access": "open",
+      "locator": "p. 5: 'weak (Q <= 15), moderate (15 < Q <= 30), strong (30 < Q <= 45) and very strong (Q > 45)'"
+    },
+    "inputs": {
+      "intensity_index": 30.01
+    },
+    "expected": {
+      "intensity": "strong"
+    },
+    "conventions": [
+      "each limit belongs to the class below it"
+    ],
+    "status": "single_source"
+  },
+  {
+    "formula": "mbi_intensity_class",
+    "case_id": "matthaeus-1993-limit-45",
+    "source": {
+      "citation": "Matthäus, W. (1993). Major inflows of highly saline water into the Baltic Sea - a review. ICES C.M. 1993/C:52, ICES Statutory Meeting, Dublin",
+      "url": "https://www.vliz.be/imisdocs/publications/274879.pdf",
+      "access": "open",
+      "locator": "p. 5: 'weak (Q <= 15), moderate (15 < Q <= 30), strong (30 < Q <= 45) and very strong (Q > 45)'"
+    },
+    "inputs": {
+      "intensity_index": 45.0
+    },
+    "expected": {
+      "intensity": "strong"
+    },
+    "conventions": [
+      "each limit belongs to the class below it"
+    ],
+    "status": "single_source"
+  },
+  {
+    "formula": "mbi_intensity_class",
+    "case_id": "matthaeus-1993-limit-45-above",
+    "source": {
+      "citation": "Matthäus, W. (1993). Major inflows of highly saline water into the Baltic Sea - a review. ICES C.M. 1993/C:52, ICES Statutory Meeting, Dublin",
+      "url": "https://www.vliz.be/imisdocs/publications/274879.pdf",
+      "access": "open",
+      "locator": "p. 5: 'weak (Q <= 15), moderate (15 < Q <= 30), strong (30 < Q <= 45) and very strong (Q > 45)'"
+    },
+    "inputs": {
+      "intensity_index": 45.01
+    },
+    "expected": {
+      "intensity": "very_strong"
+    },
+    "conventions": [
+      "each limit belongs to the class below it"
+    ],
+    "status": "single_source"
+  },
+  {
+    "formula": "mbi_intensity_class",
+    "case_id": "feistel-2003-weak",
+    "source": {
+      "citation": "Feistel, R., Nausch, G., Matthäus, W. and Hagen, E. (2003). Temporal and spatial evolution of the Baltic deep water renewal in spring 2003. Oceanologia 45(4), 623-642",
+      "locator": "p. 638: Q = 12.1, 'which ranks among the weak inflows (Q < 15)'",
+      "url": "http://www.iopan.gda.pl/oceanologia/454feis2.pdf",
+      "access": "open"
+    },
+    "inputs": {
+      "intensity_index": 12.1
+    },
+    "expected": {
+      "intensity": "weak"
+    },
+    "status": "single_source"
+  }
+]

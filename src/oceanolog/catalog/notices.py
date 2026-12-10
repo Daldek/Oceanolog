@@ -82,6 +82,52 @@ _WAVE: Final[tuple[NoticeSpec, ...]] = (
     ),
 )
 
+_SEA_LEVEL: Final[tuple[NoticeSpec, ...]] = (
+    NoticeSpec(
+        "years_without_annual_mean",
+        "info",
+        "{count} reference year(s) have no annual mean (fewer than 11 months with a "
+        "mean, or a month with more than 15 days without a daily mean of all 24 "
+        "hours) and were left out of the mean sea level: {years}",
+        ("count", "years"),
+    ),
+)
+
+_TIDE: Final[tuple[NoticeSpec, ...]] = (
+    NoticeSpec(
+        "period_without_tide",
+        "warning",
+        "The period {period} cannot be analysed ({hours_with_value} hour(s) with a "
+        "level): {reason}",
+        ("period", "hours_with_value", "reason"),
+    ),
+)
+
+_HEATWAVE: Final[tuple[NoticeSpec, ...]] = (
+    NoticeSpec(
+        "short_climatology",
+        "info",
+        "The climatology spans {years} year(s), {first} to {last}; Hobday et al. "
+        "(2016) recommend 30 years",
+        ("years", "first", "last"),
+    ),
+    NoticeSpec(
+        "days_without_mean",
+        "info",
+        "{missing} of {total} day(s) have fewer than {min_hours} hour(s) with a "
+        "temperature and no daily mean: each counts as its climatological mean",
+        ("missing", "total", "min_hours"),
+    ),
+    NoticeSpec(
+        "days_of_year_without_climatology",
+        "warning",
+        "{count} of the 366 days of the year have no climatology (their 31-day "
+        "smoothing reaches a day of the year without a daily mean within five days of "
+        "it in the baseline years): no heatwave is found on them",
+        ("count",),
+    ),
+)
+
 _STATYSTYK: Final[tuple[NoticeSpec, ...]] = tuple(
     STATYSTYK_NOTICES[code]
     for code in (
@@ -99,7 +145,16 @@ _STATYSTYK: Final[tuple[NoticeSpec, ...]] = tuple(
 once here for every group that calls it."""
 
 NOTICES: Final[NoticeRegistry] = FRAMEWORK_NOTICES.extended(
-    (*_INPUTS, *_PROFILE, *_CURRENT, *_WAVE, *_STATYSTYK)
+    (
+        *_INPUTS,
+        *_PROFILE,
+        *_CURRENT,
+        *_WAVE,
+        *_SEA_LEVEL,
+        *_TIDE,
+        *_HEATWAVE,
+        *_STATYSTYK,
+    )
 )
 """Every notice code of Oceanolog and its spec (read-only), the framework's first."""
 

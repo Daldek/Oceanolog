@@ -30,6 +30,9 @@ EXAMPLE_FILES: dict[str, Path] = {
     "/data/oceanolog/darss-profiles.json": FIXTURES / "profile_darss.json",
     "/data/oceanolog/drogden-currents.json": FIXTURES / "current_drogden.json",
     "/data/oceanolog/fino2-waves.csv": FIXTURES / "wave_fino2.csv",
+    "/data/oceanolog/warnemuende-sea-level.json": (
+        FIXTURES / "sealevel_warnemuende_2023.json"
+    ),
 }
 
 

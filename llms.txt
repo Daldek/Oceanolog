@@ -4,11 +4,11 @@
 
 Oceanolog does not fetch observations, which Obserwator syncs from Copernicus Marine's Baltic platforms (`obserwator profiles read`, `obserwator series export`), and it leaves the general statistics of a series to Statystyk. Times are UTC, depths metres positive down; a current's direction is where it flows to, a wave's where it comes from.
 
-Interfaces: Python (`oceanolog.run_command("seawater properties", practical_salinity=[8.2, 17.5], temperature=[4.1, 7.0], depth=[2.0, 19.0], longitude=12.7, latitude=54.7)`), the CLI (`oceanolog <group> <verb> --option value --json`), the MCP server (`oceanolog mcp --allow-dir DIR`; a tool is an `operation_id`) and the REST server (`oceanolog server`, `POST /api/v1/<group>/<verb>`). Install with `pip install "oceanolog @ git+https://github.com/Daldek/Oceanolog.git@v0.1.1"`; the extras are `mcp`, `server` and `all`.
+Interfaces: Python (`oceanolog.run_command("seawater properties", practical_salinity=[8.2, 17.5], temperature=[4.1, 7.0], depth=[2.0, 19.0], longitude=12.7, latitude=54.7)`), the CLI (`oceanolog <group> <verb> --option value --json`), the MCP server (`oceanolog mcp --allow-dir DIR`; a tool is an `operation_id`) and the REST server (`oceanolog server`, `POST /api/v1/<group>/<verb>`). Install with `pip install "oceanolog @ git+https://github.com/Daldek/Oceanolog.git@v0.2.0"`; the extras are `mcp`, `server` and `all`.
 
 Work in four steps: discover (`oceanolog commands list`, `oceanolog commands schema --command NAME`), check (`--check` for calls that write a file), run, read (`result`, `notices`). A result is an `oceanolog-result/1` envelope with the command's `computation_version`; an error is an `oceanolog-error/1` document whose `code` is one of: `internal_error` (1), `validation_error` (2), `not_found` (3), `conflict` (4), `missing_dependency` (6), `data_error` (7), `io_error` (9), `forbidden` (12), `calculation_error` (13), `cancelled` (130), `terminated` (143).
 
-Command groups: `seawater`, `profile`, `current`, `wave`, `config`, `commands`.
+Command groups: `seawater`, `profile`, `current`, `wave`, `inflow`, `sealevel`, `tide`, `heatwave`, `config`, `commands`.
 
 ## Documentation
 

@@ -14,7 +14,7 @@ Use it on numbers or local files that Obserwator exports (Copernicus Marine's Ba
 
 ## Install
 
-Python >= 3.12: `pip install "oceanolog @ git+https://github.com/Daldek/Oceanolog.git@v0.1.1"`. Extras: `mcp` (the MCP server), `server` (the REST server), `all`.
+Python >= 3.12: `pip install "oceanolog @ git+https://github.com/Daldek/Oceanolog.git@v0.2.0"`. Extras: `mcp` (the MCP server), `server` (the REST server), `all`.
 
 ## Interfaces
 
@@ -83,6 +83,15 @@ One line per command: name, `operation_id`, summary.
 - `wave return-values` (`oceanolog_wave_return_values`): Return values of Hm0 from the annual maxima of the years a buoy covers
 - `wave rose` (`oceanolog_wave_rose`): Wave rose by period: hours by direction the waves come from and Hm0
 - `wave storms` (`oceanolog_wave_storms`): Storms over an Hm0 threshold: duration, peak and direction, counted by period
+### inflow: Major Baltic Inflows at a sill
+- `inflow major` (`oceanolog_inflow_major`): Major Baltic Inflows at a sill: their duration, salinity and intensity
+### sealevel: Sea level on one datum and storm surges
+- `sealevel datum` (`oceanolog_sealevel_datum`): Monthly and annual mean sea levels and the series on one datum
+- `sealevel surge` (`oceanolog_sealevel_surge`): Storm surges or storm low waters over a threshold, with the BSH's class
+### tide: Tidal constituents of a tide gauge
+- `tide harmonics` (`oceanolog_tide_harmonics`): Tidal constituents of a tide gauge by UTide: amplitude, phase, confidence and SNR
+### heatwave: Marine heatwaves
+- `heatwave events` (`oceanolog_heatwave_events`): Marine heatwaves of a water temperature series, with their category
 ### config: Effective settings
 - `config show` (`oceanolog_config_show`): Show the effective settings of the tool and the source of each.
 ### commands: The command catalog and this guide
@@ -114,6 +123,14 @@ Obserwator exports a buoy's hourly series; a wave direction is where the waves c
 2. `oceanolog wave rose --series-file /data/oceanolog/fino2-waves.csv` - the hours by direction and Hm0 class (`roses`, `class_bounds_m`); the option output draws them as SVG.
 3. `oceanolog wave parameters --series-file /data/oceanolog/fino2-waves.csv --periods year_month` - per month the statistics of Hm0, Hmax, Tp and Tm02 and the wave power (`hm0_m`, `power_kw_per_m`, `te_source`).
 4. `oceanolog wave storms --series-file /data/oceanolog/fino2-waves.csv` - the storms over 1.5 times the mean Hm0 (`storms`, `threshold_m`).
+### 5. Sea level on one datum and the storm surges of a tide gauge
+Obserwator exports a tide gauge's hourly sea level, metres above its national realization of BSCD2000; never compare two datums.
+1. `obserwator series export --dataset xx.cmems.tide_gauge_hourly --station CMEMS-WarnemuendeTG --start 2023-01-01 --end 2023-12-31 --format json --output /data/oceanolog/warnemuende-sea-level.json` - Obserwator: the hourly sea level of Warnemünde.
+2. `oceanolog sealevel datum --series-file /data/oceanolog/warnemuende-sea-level.json --series-datum 'BSCD2000(DHHN2016)'` - the monthly and annual means (`months`, `years`) on the mean sea level of the years (`mean_sea_level_m`, `shift_m`); the option output writes the series on it.
+3. `oceanolog sealevel surge --series-file /data/oceanolog/warnemuende-sea-level.json --reference-level 0.021` - the storm surges above the BSH's Normalmittelwasser, 0.021 m above NHN at Warnemünde, with their class (`surges`, `surge_class`).
+### 6. The tide of a tide gauge and its non-tidal residual
+Obserwator's hourly export of a tide gauge, as above; phases are Greenwich lags (UTC).
+1. `oceanolog tide harmonics --series-file /data/oceanolog/warnemuende-sea-level.json --latitude 54.17` - the constituents by energy with their amplitude, phase and SNR (`constituents`, `amplitude_m`, `phase_deg`, `significant`); the option output writes the predicted level and the residual, which sealevel surge reads with level_column residual.
 
 ## Things not to do
 

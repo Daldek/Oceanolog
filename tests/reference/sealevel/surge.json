@@ -1,0 +1,433 @@
+{
+  "command": "sealevel surge",
+  "computation_version": 1,
+  "cases": [
+    {
+      "name": "example-1",
+      "options": {
+        "series_file": "tests/fixtures/sealevel_warnemuende_2023-10.json",
+        "reference_level": 0.021
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "oceanolog-sealevel-surge/1",
+          "station": "CMEMS-WarnemuendeTG",
+          "dataset": "xx.cmems.tide_gauge_hourly",
+          "first_time": "2023-10-01T00:00:00Z",
+          "last_time": "2023-11-30T23:00:00Z",
+          "reference_level_m": 0.021,
+          "threshold_m": 1.0,
+          "kind": "high",
+          "min_duration_h": 1,
+          "max_gap_h": 0,
+          "periods": "year",
+          "hours": 1464,
+          "hours_with_value": 1464,
+          "hours_beyond": 28,
+          "surges": [
+            {
+              "start": "2023-10-19T22:00:00Z",
+              "end": "2023-10-20T00:00:00Z",
+              "duration_h": 2,
+              "hours_beyond": 2,
+              "missing_hours": 0,
+              "peak_height_m": 1.0,
+              "peak_level_m": 1.021,
+              "peak_time": "2023-10-19T22:00:00Z",
+              "mean_height_m": 1.0,
+              "surge_class": "light_surge",
+              "open_start": false,
+              "open_end": false
+            },
+            {
+              "start": "2023-10-20T06:00:00Z",
+              "end": "2023-10-21T08:00:00Z",
+              "duration_h": 26,
+              "hours_beyond": 26,
+              "missing_hours": 0,
+              "peak_height_m": 1.48,
+              "peak_level_m": 1.501,
+              "peak_time": "2023-10-20T22:00:00Z",
+              "mean_height_m": 1.2492307692307694,
+              "surge_class": "medium_surge",
+              "open_start": false,
+              "open_end": false
+            }
+          ],
+          "summary": [
+            {
+              "period": {
+                "kind": "year",
+                "label": "2023",
+                "year": 2023,
+                "season": null,
+                "month": null
+              },
+              "surges": 2,
+              "surge_hours": 28,
+              "hours_beyond": 28,
+              "hours_with_value": 1464,
+              "hours": 1464
+            }
+          ]
+        },
+        "notices": []
+      },
+      "sha256": "c304dcc770f8162d036715532015d85e0a502259481421e9e9f9037e13c138ab"
+    },
+    {
+      "name": "example-2",
+      "options": {
+        "series_file": "tests/fixtures/sealevel_warnemuende_2023-10.json",
+        "kind": "low"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "oceanolog-sealevel-surge/1",
+          "station": "CMEMS-WarnemuendeTG",
+          "dataset": "xx.cmems.tide_gauge_hourly",
+          "first_time": "2023-10-01T00:00:00Z",
+          "last_time": "2023-11-30T23:00:00Z",
+          "reference_level_m": 0.0,
+          "threshold_m": 1.0,
+          "kind": "low",
+          "min_duration_h": 1,
+          "max_gap_h": 0,
+          "periods": "year",
+          "hours": 1464,
+          "hours_with_value": 1464,
+          "hours_beyond": 9,
+          "surges": [
+            {
+              "start": "2023-11-23T02:00:00Z",
+              "end": "2023-11-23T11:00:00Z",
+              "duration_h": 9,
+              "hours_beyond": 9,
+              "missing_hours": 0,
+              "peak_height_m": -1.389,
+              "peak_level_m": -1.389,
+              "peak_time": "2023-11-23T06:00:00Z",
+              "mean_height_m": -1.250111111111111,
+              "surge_class": "medium_low_water",
+              "open_start": false,
+              "open_end": false
+            }
+          ],
+          "summary": [
+            {
+              "period": {
+                "kind": "year",
+                "label": "2023",
+                "year": 2023,
+                "season": null,
+                "month": null
+              },
+              "surges": 1,
+              "surge_hours": 9,
+              "hours_beyond": 9,
+              "hours_with_value": 1464,
+              "hours": 1464
+            }
+          ]
+        },
+        "notices": []
+      },
+      "sha256": "fd0e57cf745912de9de4f806ab98026ae92f6234ffb03049365004528dd1e342"
+    },
+    {
+      "name": "example-3",
+      "options": {
+        "times": [
+          "2023-10-20T20:00:00Z",
+          "2023-10-20T21:00:00Z",
+          "2023-10-20T22:00:00Z",
+          "2023-10-20T23:00:00Z"
+        ],
+        "levels": [
+          1.441,
+          1.481,
+          1.501,
+          1.451
+        ],
+        "reference_level": 0.147
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "oceanolog-sealevel-surge/1",
+          "station": null,
+          "dataset": null,
+          "first_time": "2023-10-20T20:00:00Z",
+          "last_time": "2023-10-20T23:00:00Z",
+          "reference_level_m": 0.147,
+          "threshold_m": 1.0,
+          "kind": "high",
+          "min_duration_h": 1,
+          "max_gap_h": 0,
+          "periods": "year",
+          "hours": 4,
+          "hours_with_value": 4,
+          "hours_beyond": 4,
+          "surges": [
+            {
+              "start": "2023-10-20T20:00:00Z",
+              "end": "2023-10-21T00:00:00Z",
+              "duration_h": 4,
+              "hours_beyond": 4,
+              "missing_hours": 0,
+              "peak_height_m": 1.354,
+              "peak_level_m": 1.501,
+              "peak_time": "2023-10-20T22:00:00Z",
+              "mean_height_m": 1.3215000000000001,
+              "surge_class": "medium_surge",
+              "open_start": true,
+              "open_end": true
+            }
+          ],
+          "summary": [
+            {
+              "period": {
+                "kind": "year",
+                "label": "2023",
+                "year": 2023,
+                "season": null,
+                "month": null
+              },
+              "surges": 1,
+              "surge_hours": 4,
+              "hours_beyond": 4,
+              "hours_with_value": 4,
+              "hours": 4
+            }
+          ]
+        },
+        "notices": []
+      },
+      "sha256": "b861ba11c4222e49afff50ade64ba1d447496e09ae54b4d1f8d3864ec22e5bad"
+    },
+    {
+      "name": "bridged-monthly",
+      "options": {
+        "series_file": "tests/fixtures/sealevel_warnemuende_2023-10.json",
+        "threshold": 0.8,
+        "max_gap": 6,
+        "min_duration": 3,
+        "periods": "year_month"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "oceanolog-sealevel-surge/1",
+          "station": "CMEMS-WarnemuendeTG",
+          "dataset": "xx.cmems.tide_gauge_hourly",
+          "first_time": "2023-10-01T00:00:00Z",
+          "last_time": "2023-11-30T23:00:00Z",
+          "reference_level_m": 0.0,
+          "threshold_m": 0.8,
+          "kind": "high",
+          "min_duration_h": 3,
+          "max_gap_h": 6,
+          "periods": "year_month",
+          "hours": 1464,
+          "hours_with_value": 1464,
+          "hours_beyond": 54,
+          "surges": [
+            {
+              "start": "2023-10-07T20:00:00Z",
+              "end": "2023-10-08T02:00:00Z",
+              "duration_h": 6,
+              "hours_beyond": 6,
+              "missing_hours": 0,
+              "peak_height_m": 0.921,
+              "peak_level_m": 0.921,
+              "peak_time": "2023-10-07T23:00:00Z",
+              "mean_height_m": 0.8793333333333333,
+              "surge_class": "none",
+              "open_start": false,
+              "open_end": false
+            },
+            {
+              "start": "2023-10-19T12:00:00Z",
+              "end": "2023-10-21T10:00:00Z",
+              "duration_h": 46,
+              "hours_beyond": 46,
+              "missing_hours": 0,
+              "peak_height_m": 1.501,
+              "peak_level_m": 1.501,
+              "peak_time": "2023-10-20T22:00:00Z",
+              "mean_height_m": 1.1262173913043478,
+              "surge_class": "heavy_surge",
+              "open_start": false,
+              "open_end": false
+            }
+          ],
+          "summary": [
+            {
+              "period": {
+                "kind": "year_month",
+                "label": "2023-10",
+                "year": 2023,
+                "season": null,
+                "month": 10
+              },
+              "surges": 2,
+              "surge_hours": 52,
+              "hours_beyond": 52,
+              "hours_with_value": 744,
+              "hours": 744
+            },
+            {
+              "period": {
+                "kind": "year_month",
+                "label": "2023-11",
+                "year": 2023,
+                "season": null,
+                "month": 11
+              },
+              "surges": 0,
+              "surge_hours": 0,
+              "hours_beyond": 2,
+              "hours_with_value": 720,
+              "hours": 720
+            }
+          ]
+        },
+        "notices": []
+      },
+      "sha256": "265cf940594e7065a3ca82bf289fa59696a91532a0996bd07463ceeb6da78b41"
+    },
+    {
+      "name": "low-water-below-msl",
+      "options": {
+        "series_file": "tests/fixtures/sealevel_warnemuende_2023-10.json",
+        "kind": "low",
+        "reference_level": 0.147,
+        "threshold": 0.7
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "oceanolog-sealevel-surge/1",
+          "station": "CMEMS-WarnemuendeTG",
+          "dataset": "xx.cmems.tide_gauge_hourly",
+          "first_time": "2023-10-01T00:00:00Z",
+          "last_time": "2023-11-30T23:00:00Z",
+          "reference_level_m": 0.147,
+          "threshold_m": 0.7,
+          "kind": "low",
+          "min_duration_h": 1,
+          "max_gap_h": 0,
+          "periods": "year",
+          "hours": 1464,
+          "hours_with_value": 1464,
+          "hours_beyond": 18,
+          "surges": [
+            {
+              "start": "2023-11-22T19:00:00Z",
+              "end": "2023-11-23T13:00:00Z",
+              "duration_h": 18,
+              "hours_beyond": 18,
+              "missing_hours": 0,
+              "peak_height_m": -1.536,
+              "peak_level_m": -1.389,
+              "peak_time": "2023-11-23T06:00:00Z",
+              "mean_height_m": -1.1837777777777778,
+              "surge_class": "heavy_low_water",
+              "open_start": false,
+              "open_end": false
+            }
+          ],
+          "summary": [
+            {
+              "period": {
+                "kind": "year",
+                "label": "2023",
+                "year": 2023,
+                "season": null,
+                "month": null
+              },
+              "surges": 1,
+              "surge_hours": 18,
+              "hours_beyond": 18,
+              "hours_with_value": 1464,
+              "hours": 1464
+            }
+          ]
+        },
+        "notices": []
+      },
+      "sha256": "f2dd8754d01df10bafb1cafe98d73531c2049ed0a4dda17663952c29a4dc8dbb"
+    },
+    {
+      "name": "error-missing-column",
+      "options": {
+        "series_file": "tests/fixtures/sealevel_warnemuende_2023-10.json",
+        "level_column": "residual"
+      },
+      "canonical": {
+        "error": {
+          "code": "data_error",
+          "details": {
+            "path": "$CASE/tests/fixtures/sealevel_warnemuende_2023-10.json",
+            "reason": "missing_column",
+            "column": "residual",
+            "option": "level_column",
+            "available": [
+              "time",
+              "sea_level"
+            ]
+          }
+        }
+      },
+      "sha256": "892f88f7183c44207e800e09335ec8146ba72e9717ce74a8e65dd06d11a6f03a"
+    },
+    {
+      "name": "error-outside-physical-range",
+      "options": {
+        "times": [
+          "2023-01-01T00:00:00Z"
+        ],
+        "levels": [
+          12.0
+        ]
+      },
+      "canonical": {
+        "error": {
+          "code": "validation_error",
+          "details": {
+            "option": "levels",
+            "reason": "outside_physical_range",
+            "variable": "sea_level_m",
+            "value": 12.0,
+            "index": 0,
+            "minimum": -10.0,
+            "maximum": 10.0,
+            "time": "2023-01-01T00:00:00Z"
+          }
+        }
+      },
+      "sha256": "2c5aa4c05b204f5a2625073453593f06ce03a24d446758ddead21960fdb107c3"
+    },
+    {
+      "name": "error-levels-with-file",
+      "options": {
+        "series_file": "tests/fixtures/sealevel_warnemuende_2023-10.json",
+        "levels": [
+          1.0
+        ]
+      },
+      "canonical": {
+        "error": {
+          "code": "validation_error",
+          "details": {
+            "option": "levels",
+            "reason": "not_applicable"
+          }
+        }
+      },
+      "sha256": "d61b786b2892d9cd5d097a8ef1f26295263092f20b4f3a099d72a1ed94fcf5a3"
+    }
+  ]
+}

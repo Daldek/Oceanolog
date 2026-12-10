@@ -31,6 +31,7 @@ _DARSS: Final = {"longitude": 12.7, "latitude": 54.7}
 _PROFILES: Final = "/data/oceanolog/darss-profiles.json"
 _CURRENTS: Final = "/data/oceanolog/drogden-currents.json"
 _WAVES: Final = "/data/oceanolog/fino2-waves.csv"
+_SEA_LEVEL: Final = "/data/oceanolog/warnemuende-sea-level.json"
 
 GUIDE: Final = Guide(
     templates=("oceanolog", "_data", "agents"),
@@ -39,6 +40,10 @@ GUIDE: Final = Guide(
         "profile": "Monthly depth profiles and stratification",
         "current": "Current roses and vector statistics",
         "wave": "Wave roses, scatter diagrams, parameters, storms and extremes",
+        "inflow": "Major Baltic Inflows at a sill",
+        "sealevel": "Sea level on one datum and storm surges",
+        "tide": "Tidal constituents of a tide gauge",
+        "heatwave": "Marine heatwaves",
         "config": "Effective settings",
         "commands": "The command catalog and this guide",
     },
@@ -178,6 +183,50 @@ GUIDE: Final = Guide(
                     "the storms over 1.5 times the mean Hm0 (`storms`, `threshold_m`).",
                     "wave storms",
                     {"series_file": _WAVES},
+                ),
+            ),
+        ),
+        Flow(
+            "Sea level on one datum and the storm surges of a tide gauge",
+            "Obserwator exports a tide gauge's hourly sea level, metres above its "
+            "national realization of BSCD2000; never compare two datums.",
+            (
+                Step(
+                    "Obserwator: the hourly sea level of Warnemünde.",
+                    external=(
+                        "obserwator series export --dataset xx.cmems.tide_gauge_hourly "
+                        "--station CMEMS-WarnemuendeTG --start 2023-01-01 --end "
+                        f"2023-12-31 --format json --output {_SEA_LEVEL}"
+                    ),
+                ),
+                Step(
+                    "the monthly and annual means (`months`, `years`) on the mean sea "
+                    "level of the years (`mean_sea_level_m`, `shift_m`); the option "
+                    "output writes the series on it.",
+                    "sealevel datum",
+                    {"series_file": _SEA_LEVEL, "series_datum": "BSCD2000(DHHN2016)"},
+                ),
+                Step(
+                    "the storm surges above the BSH's Normalmittelwasser, 0.021 m "
+                    "above NHN at Warnemünde, with their class (`surges`, "
+                    "`surge_class`).",
+                    "sealevel surge",
+                    {"series_file": _SEA_LEVEL, "reference_level": 0.021},
+                ),
+            ),
+        ),
+        Flow(
+            "The tide of a tide gauge and its non-tidal residual",
+            "Obserwator's hourly export of a tide gauge, as above; phases are "
+            "Greenwich lags (UTC).",
+            (
+                Step(
+                    "the constituents by energy with their amplitude, phase and SNR "
+                    "(`constituents`, `amplitude_m`, `phase_deg`, `significant`); the "
+                    "option output writes the predicted level and the residual, which "
+                    "sealevel surge reads with level_column residual.",
+                    "tide harmonics",
+                    {"series_file": _SEA_LEVEL, "latitude": 54.17},
                 ),
             ),
         ),

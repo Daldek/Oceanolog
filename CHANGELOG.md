@@ -4,6 +4,65 @@ All notable changes to Oceanolog. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow
 [Semantic Versioning](https://semver.org/) (Nogat REL-1.1).
 
+## [0.2.0] - 2026-12-10
+
+The rest of the Oceanolog row of Nogat's plan `2026-12-06-computation-tools`: Major
+Baltic Inflows, sea level on one datum and storm surges, the tides and marine
+heatwaves ([ADR-002](docs/decisions/002-inflows-sea-level-tides-heatwaves.md)), on
+Szkarpawa `v0.4.0`, Statystyk `v0.2.1`, gsw and UTide. A tool depends on it by this
+tag, `oceanolog @ git+https://github.com/Daldek/Oceanolog@v0.2.0` (Nogat REL-5.1). An
+individual release by Nogat REL-2.1, approved by the author on 2026-12-10.
+
+### Added
+
+- `inflow major`: the Major Baltic Inflows in a sill mooring's hourly salinity at the
+  two levels the call names (`surface_depth`, `bottom_depth`; 7 m and 19 m at the
+  Darss Sill): the hours with a bottom salinity of at least 17 and a stratification
+  coefficient of at most 0.2 (Franck et al. 1987), merged across interruptions of up
+  to `max_gap` hours (47), an inflow once they add up to five days, with its duration
+  k, mean salinity S of the surface and the bottom, largest bottom salinity and the
+  intensity index Q with its class (Matthäus 1993); the stratification coefficient,
+  the index and the class as Tier A specs with reference cases. On Copernicus Marine's
+  records of the Darss Sill it gives the inflow of January 2003 as Feistel et al.
+  (2003) do (k 6.46 against 6.4 d, S 18.29 against 18.3, Q 12.1) ([ADR-002](docs/decisions/002-inflows-sea-level-tides-heatwaves.md)).
+- `sealevel datum`: a tide gauge's monthly and annual mean sea levels by the rules of
+  the Permanent Service for Mean Sea Level (daily means of all 24 hours; no monthly
+  mean with more than 15 days missing; annual means of 11 or more monthly means
+  weighted by their days) and the series on one datum: the mean sea level of
+  reference years (`first_year`, `last_year`), or a given `shift` to a named datum;
+  `output` writes the hourly series on it. On Copernicus Marine's Warnemünde the
+  monthly means equal PSMSL's within 0.6 mm (298 months, 2000–2025).
+- `sealevel surge`: storm surges (or storm low waters, `kind` `low`) at least
+  `threshold` (1.00 m) above `reference_level`, merged across `max_gap` hours, each
+  classed by the BSH's classes of the German Baltic coast (Tier A `storm_surge_class`,
+  18 reference cases); from each gauge's Normalmittelwasser it gives the BSH's class of
+  the storm surge of 20 October 2023 at all six German gauges Copernicus Marine
+  carries ([ADR-002](docs/decisions/002-inflows-sea-level-tides-heatwaves.md),
+  decision 2).
+- `tide harmonics`: the harmonic analysis of a tide gauge's hourly sea level by UTide
+  (a new dependency, `utide>=0.4.0,<0.5`, MIT): the constituents the record resolves
+  with their frequency, amplitude, Greenwich phase lag, 95 % intervals and
+  signal-to-noise ratio, by least squares with a mean, a trend and nodal corrections,
+  for the whole series (at most four years) or each calendar year (`periods`);
+  `output` writes every hour's observed and predicted level and the non-tidal
+  residual, which `sealevel surge` reads (`level_column` residual). UTide matches
+  MATLAB UTide's output for Honolulu 2010 (amplitudes within 1e-5 mm); a year of
+  Copernicus Marine's Warnemünde lies within a year's spread of TICON-4's 27-year
+  analysis, and the mean of 26 years within 0.7 mm and 1.4°
+  ([ADR-002](docs/decisions/002-inflows-sea-level-tides-heatwaves.md), decision 3).
+- `heatwave events`: the marine heatwaves of a station's water temperature after
+  Hobday et al. (2016), hourly (Obserwator's export of a tide gauge or mooring, `T`)
+  or one value a day (`min_hours` 1): daily means of UTC days with `min_hours` (24)
+  hours, the climatology of the day of the year over the baseline years (`first_year`,
+  `last_year`), five or more days above its 90th percentile joined across gaps of up
+  to two days, with their duration, intensities, rates of onset and decline and the
+  category of Hobday et al. (2018) (Tier A `marine_heatwave_category`, 21 reference
+  cases), as Oliver's marineHeatWaves computes them: on the Gedser tide gauge,
+  2007–2025, equal to its frozen output (31 events, metrics within 3e-14). A whole
+  multiple reaches its category in floating point (the ratio is rounded to nine
+  decimals; 0.6/0.2 is severe)
+  ([ADR-002](docs/decisions/002-inflows-sea-level-tides-heatwaves.md), decision 4).
+
 ## [0.1.1] - 2026-12-08
 
 A patch that only re-pins Szkarpawa to `v0.4.0` (a command replaced by another
