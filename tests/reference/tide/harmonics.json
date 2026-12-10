@@ -432,7 +432,8 @@
         },
         "notices": []
       },
-      "sha256": "4e1e9afac357d242a5dc2d0cb1579c6cff11d7163d8b6ffbc9b0e33988952393"
+      "sha256": "4e1e9afac357d242a5dc2d0cb1579c6cff11d7163d8b6ffbc9b0e33988952393",
+      "iterative": "numpy.linalg.lstsq (LAPACK gelsd, an iterative SVD) in utide.solve"
     },
     {
       "name": "example-2",
@@ -575,7 +576,8 @@
         },
         "notices": []
       },
-      "sha256": "c5dac163c158b2293e8a3d842607044fe5728c208063729a82dc1d633d4e8753"
+      "sha256": "c5dac163c158b2293e8a3d842607044fe5728c208063729a82dc1d633d4e8753",
+      "iterative": "numpy.linalg.lstsq (LAPACK gelsd, an iterative SVD) in utide.solve"
     },
     {
       "name": "year-periods",
@@ -1007,7 +1009,8 @@
         },
         "notices": []
       },
-      "sha256": "c68cf4260d7c4a7094638f11dab17ff3532714ae5f5afed7092800b7d4dff568"
+      "sha256": "c68cf4260d7c4a7094638f11dab17ff3532714ae5f5afed7092800b7d4dff568",
+      "iterative": "numpy.linalg.lstsq (LAPACK gelsd, an iterative SVD) in utide.solve"
     },
     {
       "name": "year-without-tide",
@@ -1255,7 +1258,8 @@
           }
         ]
       },
-      "sha256": "3242b5da00479ba2750526b6a6dcc51cbe4f11d064bdcf46aae7bdd42f1ab499"
+      "sha256": "3242b5da00479ba2750526b6a6dcc51cbe4f11d064bdcf46aae7bdd42f1ab499",
+      "iterative": "numpy.linalg.lstsq (LAPACK gelsd, an iterative SVD) in utide.solve"
     },
     {
       "name": "error-record-too-long",
