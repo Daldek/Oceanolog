@@ -32,6 +32,18 @@ All notable changes to Oceanolog. The format follows
   the storm surge of 20 October 2023 at all six German gauges Copernicus Marine
   carries ([ADR-002](docs/decisions/002-inflows-sea-level-tides-heatwaves.md),
   decision 2).
+- `heatwave events`: the marine heatwaves of a station's water temperature after
+  Hobday et al. (2016), hourly (Obserwator's export of a tide gauge or mooring, `T`)
+  or one value a day (`min_hours` 1): daily means of UTC days with `min_hours` (24)
+  hours, the climatology of the day of the year over the baseline years (`first_year`,
+  `last_year`), five or more days above its 90th percentile joined across gaps of up
+  to two days, with their duration, intensities, rates of onset and decline and the
+  category of Hobday et al. (2018) (Tier A `marine_heatwave_category`, 21 reference
+  cases), as Oliver's marineHeatWaves computes them: on the Gedser tide gauge,
+  2007–2025, equal to its frozen output (31 events, metrics within 3e-14). A whole
+  multiple reaches its category in floating point (the ratio is rounded to nine
+  decimals; 0.6/0.2 is severe)
+  ([ADR-002](docs/decisions/002-inflows-sea-level-tides-heatwaves.md), decision 4).
 
 ## [0.1.1] - 2026-12-08
 

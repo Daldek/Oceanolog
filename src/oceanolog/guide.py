@@ -42,6 +42,7 @@ GUIDE: Final = Guide(
         "wave": "Wave roses, scatter diagrams, parameters, storms and extremes",
         "inflow": "Major Baltic Inflows at a sill",
         "sealevel": "Sea level on one datum and storm surges",
+        "heatwave": "Marine heatwaves",
         "config": "Effective settings",
         "commands": "The command catalog and this guide",
     },

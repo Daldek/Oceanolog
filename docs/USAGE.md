@@ -263,7 +263,37 @@ gauge zero + 5.00 m: 0.021 m above NHN at Warnemünde, 0.000 at Flensburg, −0.
 Travemünde. From it, 20 October 2023 is the BSH's medium storm surge at Warnemünde
 (1.48 m), very heavy at Flensburg (2.26 m); from NHN Warnemünde's 1.501 m would be heavy.
 
-## 8. Results, notices and versions
+## 8. Marine heatwaves: `heatwave events` (`feature/0.2.0`)
+
+Give years of a station's hourly water temperature: Obserwator's export of a tide gauge
+or mooring, column `T` (`--temperature-column` names another). Hobday et al. (2016)
+recommend a 30-year climatology; a shorter one is named in `short_climatology`.
+
+```bash
+obserwator series export --dataset xx.cmems.tide_gauge_hourly --station CMEMS-Gedser \
+  --variables T --start 2007-01-01 --end 2025-12-31 --format csv --output gedser-t.csv
+oceanolog heatwave events --series-file gedser-t.csv --json
+oceanolog heatwave events --series-file gedser-t.csv --first-year 2007 --last-year 2016 --json
+```
+
+A UTC day has the mean of its hours when all 24 have a temperature (`--min-hours`
+lowers it; a file of daily means, one time a day, takes `--min-hours 1`); a day without
+one counts as its climatological mean (`days_without_mean`). The climatology of each day
+of the year is the 90th percentile and mean of the baseline years within five days of
+it, smoothed over 31 days; a marine heatwave is five or more days above that
+percentile, gaps of up to two days joined. Each has its `peak`, its intensities above
+the climatological mean (`intensity_max_c`, `intensity_mean_c`, `intensity_var_c`,
+`intensity_cumulative_c_days`), its rates of onset and decline and its `category`: the
+largest whole multiple of the threshold's excess over the mean that a day reaches,
+`moderate` (1×), `strong` (2×), `severe` (3×), `extreme` (4×) (Hobday et al. 2018).
+The numbers are those of Oliver's marineHeatWaves.
+
+Gedser, 2007–2025 (Obserwator 3.9.3, 166,560 hours, 6,353 days with a mean): 31
+events against the climatology of those years, three strong (May 2008, December 2015,
+and 22 July to 11 August 2018, peaking on 4 August at 5.73 °C above the mean, 2.62
+times its threshold's excess); against 2007–2016, 58 events, 12 strong.
+
+## 9. Results, notices and versions
 
 Every command returns `oceanolog-result/1`: `result` (its own schema
 `oceanolog-<group>-<verb>/1`), `computation_version` (1 for every command), the
@@ -280,11 +310,14 @@ Every command returns `oceanolog-result/1`: `result` (its own schema
 | `quantity_absent` | the series has no Hmax, Tp, Tm02 or direction |
 | `years_left_out` | years below `min_coverage` were not fitted |
 | `years_without_annual_mean` | reference years without an annual mean were left out of the mean sea level |
+| `days_without_mean` | days with fewer than `min_hours` hours with a temperature count as their climatological mean |
+| `short_climatology` | the baseline spans fewer than the 30 years Hobday et al. recommend |
+| `days_of_year_without_climatology` | days of the year without a climatology, on which no heatwave is found |
 
 Statystyk's notices of the frequency analysis (`small_sample`, `ks_test_approximate`,
 ...) pass through `wave return-values`.
 
-## 9. Batches, MCP and REST
+## 10. Batches, MCP and REST
 
 `oceanolog commands batch --input-file calls.jsonl --output results.jsonl` runs several calls
 in one process. In MCP, `--allow-dir` names the directories the tools may read (a path

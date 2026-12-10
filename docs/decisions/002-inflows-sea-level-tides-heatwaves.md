@@ -1,7 +1,7 @@
 # 002. Oceanolog 0.2.0: Major Baltic Inflows, sea level, tides and marine heatwaves
 
-- Status: accepted (decisions 1 and 2); decisions 3 and 4 are to be added as their
-  commands land
+- Status: accepted (decisions 1, 2 and 4); decision 3 is to be added as its command
+  lands
 - Date: 2026-12-10
 - Deciders: Oceanolog's developers under Nogat's plan approved by Fable on 2026-12-06
   (delegated by the author: „Plany zatwierdza Fable”), and the author's request of
@@ -119,6 +119,63 @@ record decides the commands as they land.
      gauges, while IMGW-PIB reads them on Amsterdam NN55, its zero 500 cm below NN
      (Hydrographic Office of the Polish Navy, 2026); whether the product converts them
      is not verified: an open question (PROGRESS).
+4. **`heatwave events`** (group `heatwave`, result `oceanolog-heatwave-events/1`,
+   `computation_version` 1). Input: a station's water temperature through the hourly
+   input of the other groups (`series_file`, Obserwator's export of a tide gauge or
+   mooring with `T` or `temperature_column`, or `times` with `temperatures`; the
+   providers' lines carried). A UTC day has the mean of its hours when at least
+   `min_hours` have a temperature: 24 by default, the completeness rule of the daily
+   mean sea level, and 1 for a series of daily means, which reads through the same
+   path. The baseline years `first_year` and `last_year` default to the first and last
+   year with a daily mean.
+   - **The definition** of Hobday et al. (2016) as its reference implementation
+     computes it, Oliver's marineHeatWaves (version 0.28 in its `setup.py`, commit
+     `d7292bf`, function `detect`, GPL-3.0-or-later, run only as a frozen oracle): the
+     climatology of the day of a 366-day year (Mar 1 is day 61 in every year), the
+     90th percentile and the mean of an 11-day window over the baseline years, Feb 29
+     the mean of its neighbours, both smoothed by a 31-day running mean; a day without
+     a mean counts as the climatological mean; runs of five days above the threshold
+     joined across gaps of two; intensities relative to the climatological mean;
+     rates over the half days before the start and after the end. Table 2 of Hobday
+     et al. (2016, p. 231) measures the rates from the day before the start to the
+     first day below the threshold, without half days, and its climatology is not
+     smoothed: the implementation is followed, so the results compare with its
+     users'.
+   - **Checked against the frozen oracle**: Oliver's `detect` on the daily means of
+     the Gedser tide gauge, 2007–2025, with that climatology
+     (`tests/oracles/marine_heatwaves_oliver.py`): 31 events with the same days,
+     peaks and categories, metrics within 3e-14, the threshold of the climatology
+     equal and its mean within 7e-15. The command on Obserwator 3.9.3's hourly export
+     of CMEMS-Gedser (`--variables T`, 166,560 hours) with its defaults gives the
+     oracle's input to the last bit and so its 31 events: three strong (May 2008,
+     December 2015, and July–August 2018, peaking at 5.73 °C, 2.62 times its
+     threshold's anomaly), the rest moderate.
+   - **Three edge cases** depart from the implementation's code; the Gedser record
+     meets none. (a) The category's ratio I/D is rounded to nine decimals before its
+     floor, so a whole multiple reaches its category: 0.6/0.2 is 2.9999999999999996
+     in floating point; of 106,080 whole multiples (T_clim 0 to 25 °C, D 0.10 to
+     3.99 °C, k 1 to 4) the implementation's floor(1 + (T − T_90)/D) misses k 25,704
+     times and a bare floor(I/D) 25,285 times, the rounded ratio never; on every day
+     of the Gedser record the forms agree. (b) A day whose threshold does not exceed
+     its climatological mean has no category; the implementation's ratio is then
+     infinite or negative, and a negative one indexes its categories from the end.
+     (c) An event that peaks on the series' last day declines at 0 over one day, as
+     the implementation's comment intends; its code compares the peak's index in the
+     event with the series' length and divides by zero (NaN).
+   - **Categories** (Tier A `marine_heatwave_category`, Hobday et al. 2018,
+     pp. 165–166): moderate from 1×, strong 2×, severe 3×, extreme 4× and more of
+     the threshold's excess over the climatological mean, each multiple inclusive as
+     the implementation's docstring says (the paper's '3–4×' and '>4×' leave 4×
+     open); an event's category is the largest of its days', which on every Gedser
+     event is its peak day's (Hobday et al.'s Imax). 21 reference cases: each
+     multiple and just below it on exactly representable D, and the multiples of D
+     0.1, 0.2 and 0.4 that a bare floor misses.
+   - Alternatives rejected: a reader of daily files or of gzip (Obserwator exports
+     hours; daily means read through the same input with `min_hours` 1); the series'
+     first and last years as the default baseline (the leading empty years of an
+     export would count: Gedser's export of 2005–2025 would claim 21 years for 19 of
+     data); options for the percentile, the shortest event or the gap (the definition
+     fixes them; an option added later with its default keeps the version).
 
 ## Consequences
 
@@ -132,3 +189,7 @@ record decides the commands as they land.
   `reference_level_m` with the class, and compares gauges only on one datum.
 - Sea levels of gauges of different countries are compared on the mean sea level of
   the same years (`sealevel datum`), never on their national datums' zeros.
+- A marine heatwave's category depends on its baseline: against 2007–2016 Gedser's
+  record has 58 events, 12 of them strong; against 2007–2025, 31 events, 3 strong. A
+  consumer reads `first_year` and `last_year` with the categories; Hobday et al.
+  recommend 30 years, and a shorter climatology is named in `short_climatology`.

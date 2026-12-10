@@ -43,9 +43,9 @@ Oceanolog is not:
   runs and frequency analysis are Statystyk's, called as a library;
 - a store or a GUI: it writes no file but an `output` drawing or the `--output` of
   `commands guide` and `commands batch`; Obserwator's GUI draws its stored results;
-- in this version, a tool of tides or marine heatwaves: those are planned for 0.2.0
-  (ADR-001, decision 12; PROGRESS); Major Baltic Inflows (§ 4.11), sea level on one
-  datum and storm surges (§ 4.12, § 4.13) are on `feature/0.2.0` (ADR-002).
+- in this version, a tool of tides: planned for 0.2.0 (ADR-001, decision 12;
+  PROGRESS); Major Baltic Inflows (§ 4.11), sea level on one datum and storm surges
+  (§ 4.12, § 4.13) and marine heatwaves (§ 4.14) are on `feature/0.2.0` (ADR-002).
 
 ### 1.4 Users and modes
 
@@ -73,6 +73,7 @@ Oceanolog is not:
 | Providers' lines | `attribution` and `terms_notice`, the lines a data provider's terms require (DEV §20) |
 | Datum | the zero a sea level is measured from: a gauge's national realization of BSCD2000 (Copernicus Marine's `sea_level_datum`, its zero the Normaal Amsterdams Peil), the mean sea level of reference years, or a gauge zero |
 | NMW | Normalmittelwasser, the level the BSH counts a German Baltic gauge's storm surges from: the gauge zero + 5.00 m |
+| Marine heatwave | after Hobday et al. (2016): five or more days above the 90th percentile of the climatology of the day of the year, gaps of up to two days joined; its category the multiple of the threshold's excess over the climatological mean its anomaly reaches (Hobday et al. 2018) |
 
 ## 3. Use cases
 
@@ -93,6 +94,9 @@ Oceanolog is not:
 - **UC-07. Sea level of a tide gauge.** A gauge's hourly series → `sealevel datum`
   (monthly and annual means, the series on the mean sea level of reference years) →
   `sealevel surge` (storm surges and low waters with the BSH's classes).
+- **UC-08. Marine heatwaves of a station.** Years of a tide gauge's hourly water
+  temperature → `heatwave events` (the events against the climatology of baseline
+  years, with their intensities and categories).
 
 ## 4. Commands
 
@@ -332,7 +336,37 @@ a value of a variable).
   Normalmittelwasser, the gauge zero + 5.00 m (0.021 m above NHN at Warnemünde).
   **Notices:** `missing_values`.
 
-### 4.14 The framework's commands
+### 4.14 `heatwave events` (unreleased, `feature/0.2.0`)
+
+- **Input:** a station's water temperature (`series_file` with `temperature_column`,
+  `T` by default, or `times` with `temperatures`) [°C], hourly (Obserwator's export of a
+  tide gauge or mooring) or one value a day.
+- **Options:** `min_hours` (24; 1 for a series of daily means), `first_year` and
+  `last_year` (the baseline years; the first and last year with a daily mean by
+  default).
+- **Result `oceanolog-heatwave-events/1`:** `min_hours`, `first_year`, `last_year`,
+  `percentile` (90), `min_duration_days` (5), `max_gap_days` (2), `days`,
+  `days_with_mean`, `heatwaves[]`: `start`, `end`, `peak` (dates), `duration_days`,
+  `days_above`, `missing_days`, `intensity_max_c`, `intensity_mean_c`,
+  `intensity_var_c` (a standard deviation), `intensity_cumulative_c_days`,
+  `peak_temperature_c`, `rate_onset_c_per_day`, `rate_decline_c_per_day`, `category`
+  (`moderate`, `strong`, `severe`, `extreme`; `none`), `open_start`, `open_end`.
+- **Computation:** the mean of each UTC day with at least `min_hours` hours (Tier B
+  `daily_means_of_hours`); a day without one counts as its climatological mean. For
+  each day of a 366-day year the 90th percentile and the mean of the days of the
+  baseline years within five days of it, Feb 29 the mean of Feb 28 and Mar 1, both
+  smoothed by a 31-day running mean (Tier B `day_of_year_climatology`); runs of five
+  or more days above the threshold joined across gaps of up to two days (Statystyk's
+  `threshold_runs`), with intensities above the climatological mean and rates from the
+  half day before the start and to the half day after the end (Tier B
+  `marine_heatwave_events`), as Oliver's marineHeatWaves computes them (equal to its
+  frozen output on Gedser 2007–2025, 31 events); a day's category floor(I/D) of the
+  ratio rounded to nine decimals, an event's the largest of its days' (Tier A
+  `marine_heatwave_category`, Hobday et al. 2018). **Errors:** `before_first_year`,
+  `outside_series`, `not_hourly`, `no_daily_mean` (`calculation_error`). **Notices:**
+  `days_without_mean`, `short_climatology`, `days_of_year_without_climatology`.
+
+### 4.15 The framework's commands
 
 `config show`, `commands list`, `commands schema`, `commands guide` and `commands
 batch` are Szkarpawa's, the same in every tool on it (AGI-2.4, AGI-3.8, DEV-18.6).
@@ -343,7 +377,7 @@ batch` are Szkarpawa's, the same in every tool on it (AGI-2.4, AGI-3.8, DEV-18.6
 |---|---|---|
 | `obserwator-profile/1` | `profile_file` | alone or as the `result` of its `obserwator-result/1` envelope; rows `time`, `depth`, `variable`, `value` (null when the QC flag is neither 1 nor 2) |
 | `records` | profile commands | the same rows inline |
-| Hourly CSV | `series_file` | comma or semicolon, a header row; a column found by its name without the unit (`wave_height` → `wave_height [m]`); Obserwator's export unchanged, its `attribution` and `terms_notice` columns read as providers' lines; also the series `sealevel datum` writes |
+| Hourly CSV | `series_file` | comma or semicolon, a header row; a column found by its name without the unit (`wave_height` → `wave_height [m]`); Obserwator's export unchanged, its `attribution` and `terms_notice` columns read as providers' lines; also the series `sealevel datum` writes, and a table of daily means (one time a day) for `heatwave events` with `min_hours` 1 |
 | Hourly JSON | `series_file` | `obserwator-series-export/1`, a list of records or an object of columns |
 | `times` and lists | hourly commands | ISO 8601 UTC, strictly increasing |
 
@@ -356,9 +390,9 @@ server refuses every path option.
 ```
 oceanolog/
 ├── tool.py         # TOOL: the Tool of Szkarpawa (groups, notices, ranges, formula modules, guide)
-├── catalog/        # seawater.py, profile.py, current.py, wave.py, inflow.py, sealevel.py (Command, Option); _options.py; inputs.py; notices.py
-├── operations/     # one function per command (seawater.py, profile.py, current.py, wave.py, inflow.py, sealevel.py, _common.py)
-├── seawater.py, profiles.py, currents.py, waves.py, inflows.py, sealevels.py   # the computations and their specs
+├── catalog/        # seawater.py, profile.py, current.py, wave.py, inflow.py, sealevel.py, heatwave.py (Command, Option); _options.py; inputs.py; notices.py
+├── operations/     # one function per command (seawater.py, profile.py, current.py, wave.py, inflow.py, sealevel.py, heatwave.py, _common.py)
+├── seawater.py, profiles.py, currents.py, waves.py, inflows.py, sealevels.py, heatwaves.py   # the computations and their specs
 ├── _periods.py, _statistics.py, _physical.py, _svg.py
 ├── _formulas.py, _ranges.py, _attribution.py
 ├── guide.py, _data/agents/                         # the guide's texts and templates
@@ -378,14 +412,17 @@ Every published name carries the prefix `oceanolog` (`oceanolog-result/1`,
   `stratification_coefficient`, `mbi_intensity_index` and `mbi_intensity_class`
   (`inflows.SPECS`), with the reference cases of Matthäus (1993), Feistel et al.
   (2003) and Mohrholz et al. (2015); `storm_surge_class` (`sealevels.SPECS`), with
-  the BSH's limits and the peaks of October 2023 (Holfort 2024, the BSH's report).
+  the BSH's limits and the peaks of October 2023 (Holfort 2024, the BSH's report);
+  `marine_heatwave_category` (`heatwaves.SPECS`), with the multiples of Hobday et al.
+  (2018) and the frozen output of Oliver's marineHeatWaves on Gedser 2007–2025.
   Tier B: the periods, the hourly statistics, the profiles and clines, the
   components, axis and runs of currents, the wave classes, calendar, storms and annual
   maxima, the daily means of hours, the inflows of a sill, the monthly and annual mean
-  sea levels, the mean sea level of reference years and the storm surges (`TIER_B` of
-  each module). Delegated: TEOS-10 to gsw with smoke tests at the toolbox's check
-  values (`_formulas.DELEGATED`). The rose, the mean vector (`resultant_vector`), the
-  joint table, the runs and the frequency analysis are Statystyk's formulas.
+  sea levels, the mean sea level of reference years, the storm surges, the climatology
+  of the day of the year and the marine heatwaves (`TIER_B` of each module).
+  Delegated: TEOS-10 to gsw with smoke tests at the toolbox's check values
+  (`_formulas.DELEGATED`). The rose, the mean vector (`resultant_vector`), the joint
+  table, the runs and the frequency analysis are Statystyk's formulas.
   `docs/FORMULAS.md` and `formulas/<name>.toml` are generated from them
   (`scripts/generate_formulas.py`); the envelope's `formula_versions` names the
   version of each spec a run used.
@@ -393,7 +430,7 @@ Every published name carries the prefix `oceanolog` (`oceanolog-result/1`,
   property tests on each spec (CMP-6.5, CMP-6.9).
 - **Computation versions.** `computation_version` per command (C1), 1 for each. It is
   raised whenever the result or error for the same input and options can change.
-- **Reference corpus.** `tests/reference/<group>/<verb>.json`: 108 cases (C2,
+- **Reference corpus.** `tests/reference/<group>/<verb>.json`: 110 cases (C2,
   `szkarpawa.testing.corpus`), three of them `iterative` (`wave return-values` fits
   by Statystyk's optimizers); recorded and checked on Linux, the priority platform
   (ECO-097), since the path separators in the results differ elsewhere.
@@ -428,5 +465,5 @@ re-pins Szkarpawa `v0.4.0` and Statystyk `v0.2.1`. Semantic versioning
 (REL-1.1): in 0.y a minor release may break the interface. A new command, option or
 optional result field is additive within a result schema's `/1` (AGI-4.1); a removed
 or renamed one is a new schema version and a minor release of 0.y. `0.2.0` is planned
-to add Major Baltic Inflows, sea level on one datum and storm surges (on
-`feature/0.2.0`), tides and marine heatwaves.
+to add Major Baltic Inflows, sea level on one datum, storm surges and marine heatwaves
+(on `feature/0.2.0`) and tides.

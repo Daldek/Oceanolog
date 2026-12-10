@@ -12,6 +12,7 @@
 | [Intensity index of a Major Baltic Inflow (Franck, Matthäus and Sammler 1987)](#mbi_intensity_index) | `oceanolog.inflows.intensity_index` | referenced | 1 | not measured |
 | [Class of the intensity index of a Major Baltic Inflow (Matthäus 1993)](#mbi_intensity_class) | `oceanolog.inflows.intensity_class` | referenced | 1 | not measured |
 | [Class of a storm surge or storm low water at the German Baltic coast (BSH)](#storm_surge_class) | `oceanolog.sealevels.surge_class` | referenced | 1 | not measured |
+| [Category of a day of a marine heatwave (Hobday et al. 2018)](#marine_heatwave_category) | `oceanolog.heatwaves.heatwave_category` | referenced | 1 | not measured |
 
 <a id="wave_power"></a>
 ### Wave power per metre of crest of a sea state in deep water
@@ -452,6 +453,81 @@ None.
 
 **Tests by class (CMP §6):** reference cases (CMP-6.1); generated ranges and types (CMP-6.5); properties (CMP-6.5); numerical traps (CMP-6.6).
 
+<a id="marine_heatwave_category"></a>
+### Category of a day of a marine heatwave (Hobday et al. 2018)
+
+`oceanolog.heatwaves.heatwave_category` · family `classification` · formula_version 1 · status **referenced** · mutation score not measured
+
+$$
+n = \left\lfloor \operatorname{round}_{9}\!\left(\frac{T - T_{c}}{T_{90} - T_{c}}\right) \right\rfloor
+$$
+
+Plain text: `n = floor(I / D) with I / D rounded to nine decimals, I = T - T_clim the anomaly and D = T_90 - T_clim the threshold's anomaly: n = 1 moderate, 2 strong, 3 severe, 4 or more extreme, below 1 none`
+
+**Sources**
+
+- Hobday, A. J., Oliver, E. C. J., Sen Gupta, A., Benthuysen, J. A., Burrows, M. T., Donat, M. G., Holbrook, N. J., Moore, P. J., Thomsen, M. S., Wernberg, T. and Smale, D. A. (2018). Categorizing and naming marine heatwaves. Oceanography 31(2), 162-173, pp. 165-166: categories 'on multiples of the value represented by the local difference between the climatological mean and the climatological 90th percentile', 'moderate (1–2×, Category I), strong (2–3×, Category II), severe (3–4×, Category III), and extreme (>4×, Category IV), can be allocated at each point in space and time of an MHW event'; p. 165: 'After an event has concluded, the maximum intensity (Imax) can be used to categorize the overall event' (open) <https://doi.org/10.5670/oceanog.2018.205>
+- Oliver, E. C. J. (2015-2022). marineHeatWaves: a Python implementation of the marine heatwave definition of Hobday et al. (2016), version 0.28 (setup.py; CHANGES.txt's last entry v0.29), commit d7292bf (GPL-3.0-or-later), function detect: day of year of a 2012 calendar, Feb 29 left out and set to the mean of Feb 28 and Mar 1; np.nanpercentile and np.nanmean over the days within windowHalfWidth = 5 of each day of the climatology period; runavg of smoothPercentileWidth = 31 days, periodic; a missing day set to the climatological mean; events of minDuration = 5 days joined across maxGap = 2 days; intensities relative to the climatology; rates over the half-day before the start and after the end; category floor(1 + (T - thresh) / (thresh - seas)) at its largest, at most 4, its docstring: 'a value of 1 indicates the MHW intensity (relative to the climatology) was >=1 times the value of the threshold (but less than 2 times; relative to climatology, i.e., threshold - climatology)' (open) <https://github.com/ecjoliver/marineHeatWaves/blob/d7292bf08ade0af213fa760b0d7e4adfe5f52894/marineHeatWaves.py>
+
+**Variables**
+
+| Variable | Symbol | Unit | Kind | Physical range | Applicability | Typical range |
+|---|---|---|---|---|---|---|
+| `anomaly_c` | $I$ | degC | real | (-inf, inf), test bound low -40.0 and high 40.0 (the largest anomaly of a sea temperature from its climatology is bounded by the range of sea water temperatures, about 40 degC (TEOS-10's oceanographic range)) | unstated | [1.5, 5.7]: Copernicus Marine Service (2026). Baltic Sea in situ near real time observations, INSITU_BAL_PHYBGCWAV_DISCRETE_MYNRT_013_032 (doi 10.48670/moi-00032): the tide gauge Gedser (DMI), daily means of all 24 hours of its water temperature with QC flag 1 or 2, 2007-2025 (Obserwator's export), with the climatology of 2007-2025 (this module, equal to the reference implementation's): the anomalies of the 589 days above the threshold from 1.49 to 5.73 degC, the difference between the threshold and the climatological mean from 1.47 degC (Feb 3) to 2.28 degC (Jul 27) |
+| `threshold_anomaly_c` | $D$ | degC | real | (0.0, inf), test bound high 40.0 (the largest anomaly of a sea temperature from its climatology is bounded by the range of sea water temperatures, about 40 degC (TEOS-10's oceanographic range)) | unstated | [1.5, 2.3]: Copernicus Marine Service (2026). Baltic Sea in situ near real time observations, INSITU_BAL_PHYBGCWAV_DISCRETE_MYNRT_013_032 (doi 10.48670/moi-00032): the tide gauge Gedser (DMI), daily means of all 24 hours of its water temperature with QC flag 1 or 2, 2007-2025 (Obserwator's export), with the climatology of 2007-2025 (this module, equal to the reference implementation's): the anomalies of the 589 days above the threshold from 1.49 to 5.73 degC, the difference between the threshold and the climatological mean from 1.47 degC (Feb 3) to 2.28 degC (Jul 27) |
+
+**Constants**
+
+| Constant | Symbol | Value | Unit | Source |
+|---|---|---|---|---|
+| `moderate_from` | $1$ | 1.0 | - | Hobday, A. J., Oliver, E. C. J., Sen Gupta, A., Benthuysen, J. A., Burrows, M. T., Donat, M. G., Holbrook, N. J., Moore, P. J., Thomsen, M. S., Wernberg, T. and Smale, D. A. (2018). Categorizing and naming marine heatwaves. Oceanography 31(2), 162-173, pp. 165-166: categories 'on multiples of the value represented by the local difference between the climatological mean and the climatological 90th percentile', 'moderate (1–2×, Category I), strong (2–3×, Category II), severe (3–4×, Category III), and extreme (>4×, Category IV), can be allocated at each point in space and time of an MHW event'; p. 165: 'After an event has concluded, the maximum intensity (Imax) can be used to categorize the overall event' |
+| `strong_from` | $2$ | 2.0 | - | Hobday, A. J., Oliver, E. C. J., Sen Gupta, A., Benthuysen, J. A., Burrows, M. T., Donat, M. G., Holbrook, N. J., Moore, P. J., Thomsen, M. S., Wernberg, T. and Smale, D. A. (2018). Categorizing and naming marine heatwaves. Oceanography 31(2), 162-173, pp. 165-166: categories 'on multiples of the value represented by the local difference between the climatological mean and the climatological 90th percentile', 'moderate (1–2×, Category I), strong (2–3×, Category II), severe (3–4×, Category III), and extreme (>4×, Category IV), can be allocated at each point in space and time of an MHW event'; p. 165: 'After an event has concluded, the maximum intensity (Imax) can be used to categorize the overall event' |
+| `severe_from` | $3$ | 3.0 | - | Hobday, A. J., Oliver, E. C. J., Sen Gupta, A., Benthuysen, J. A., Burrows, M. T., Donat, M. G., Holbrook, N. J., Moore, P. J., Thomsen, M. S., Wernberg, T. and Smale, D. A. (2018). Categorizing and naming marine heatwaves. Oceanography 31(2), 162-173, pp. 165-166: categories 'on multiples of the value represented by the local difference between the climatological mean and the climatological 90th percentile', 'moderate (1–2×, Category I), strong (2–3×, Category II), severe (3–4×, Category III), and extreme (>4×, Category IV), can be allocated at each point in space and time of an MHW event'; p. 165: 'After an event has concluded, the maximum intensity (Imax) can be used to categorize the overall event' |
+| `extreme_from` | $4$ | 4.0 | - | Hobday, A. J., Oliver, E. C. J., Sen Gupta, A., Benthuysen, J. A., Burrows, M. T., Donat, M. G., Holbrook, N. J., Moore, P. J., Thomsen, M. S., Wernberg, T. and Smale, D. A. (2018). Categorizing and naming marine heatwaves. Oceanography 31(2), 162-173, pp. 165-166: categories 'on multiples of the value represented by the local difference between the climatological mean and the climatological 90th percentile', 'moderate (1–2×, Category I), strong (2–3×, Category II), severe (3–4×, Category III), and extreme (>4×, Category IV), can be allocated at each point in space and time of an MHW event'; p. 165: 'After an event has concluded, the maximum intensity (Imax) can be used to categorize the overall event' |
+
+**Outputs**
+
+| Output | Unit | Kind | Physical range | Boundary tolerance |
+|---|---|---|---|---|
+| `category` | - | choice | – | 4 ulp of the bound |
+
+**Conventions (CMP-2.3)**
+
+- a category from its multiple, inclusive (2 times is strong), as the reference implementation's docstring says ('>=1 times ... but less than 2 times'); IV for 4 times and more (Hobday et al. 2018's '3–4×' and '>4×' leave 4 times itself open)
+- the ratio I / D rounded to nine decimals before its floor, so an anomaly a whole multiple of D reaches its category in floating point: 0.6 / 0.2 is 2.9999999999999996, whose bare floor is strong; with T = T_clim + k D for T_clim 0 to 25 degC by 0.37, D 0.10 to 3.99 degC by 0.01 and k 1 to 4 (106,080 multiples), the reference implementation's floor(1 + (T - T_90) / D) misses k 25,704 times, a bare floor of I / D 25,285 times, the rounded ratio never; the rounding moves a ratio by at most 5e-10
+- an event's category is the largest of its days' (the reference implementation; Hobday et al. 2018 name the maximum intensity, whose day had that category on every event of the Gedser record)
+- D must be positive: a day whose threshold does not exceed its climatological mean has no category (the reference implementation's ratio is then infinite or negative)
+
+**Assumptions**
+
+None stated.
+
+**Validation:** none: a classification
+
+**Notices:** none
+
+**Numerical traps (CMP-6.6)**
+
+- `class_limit`: reference cases hobday-2018-*: each multiple and just below it on exactly representable D (0.25, 0.5, 1, 2), and the multiples of D 0.2 and 0.4 that a bare floor misses (0.6 / 0.2, 1.2 / 0.4); limit whole_multiples: every multiple of D from 0.10 to 4.00 degC
+- `gap_propagation`: type case anomaly_c-nan: NaN is refused; a day without a temperature is the climatological mean
+
+**Properties (CMP-6.5)**
+
+- units: homogeneous
+- scaling `temperatures_in_another_unit`: inputs times 2^e (`anomaly_c` e = 1.0, `threshold_anomaly_c` e = 1.0) give outputs times 2^e (none)
+- limit `ordered_categories`: a larger anomaly never gives a weaker category
+- limit `whole_multiples`: an anomaly a whole multiple of the threshold's, both given in hundredths of a degree, reaches the category of that multiple and one a thousandth of a degree below it the category below
+
+**Reference cases (CMP-6.1)**
+
+- `tests/fixtures/formulas/heatwave-cases.json`
+
+**Oracles (CMP-6.2 to CMP-6.4)**
+
+- frozen: Oliver's marineHeatWaves (version 0.28, commit d7292bf) detect on the daily mean water temperature of the Gedser tide gauge, 2007-2025, with the climatology of 2007-2025 (`tests/oracles/marine_heatwaves_oliver.csv, compared by tests/unit/test_heatwaves.py`)
+
+**Tests by class (CMP §6):** reference cases (CMP-6.1); frozen oracles (CMP-6.4); generated ranges and types (CMP-6.5); properties (CMP-6.5); numerical traps (CMP-6.6).
+
 ## Tier B
 
 | Formula | Function | Definition | Constants | Convention | Source |
@@ -481,6 +557,8 @@ None.
 | `monthly_and_annual_mean_sea_level` | `oceanolog.sealevels.mean_levels` | The monthly mean sea level, the mean of the month's daily means (each of all 24 hours), unless more than 15 of its days lack one; the annual mean, the mean of the year's monthly means weighted by their days with a daily mean, when at least 11 months have one; each year's highest and lowest hourly level with its hour | – | calendar months and years of UTC; a daily mean is the arithmetic mean of all 24 hours, the IOC's average of hourly heights (IOC 1985, sect. 4.4), not the Doodson or Demerliac filter PSMSL and SONEL use against the tide, which a micro-tidal Baltic gauge does not need (Warnemünde's monthly means of 2000-2025 equal PSMSL's within 0.6 mm, standard deviation, after one datum offset); the days of a month outside the series count as missing | PSMSL, Permanent Service for Mean Sea Level (2026). Data supply: treatment of incomplete records; SONEL, Calculating the mean sea levels, psmsl.org/data/supplying: 'Where more than 15 days are missing from a month a mean value should not be computed'; 'if there are 11 or 12 monthly mean values available then an annual mean should be calculated. If the annual mean is computed by averaging the monthly means, the monthly means must first be weighted. The weight for each month should be the number of days for which readings were available'; SONEL: monthly values 'arithmetic means of daily means' |
 | `mean_sea_level_of_reference_years` | `oceanolog.sealevels.mean_sea_level` | The mean sea level of reference years: the arithmetic mean of the annual means of those of them that have one; the series on it is the level minus this mean | – | each year weighs the same; a reference year without an annual mean is left out and named; a datum given by a shift instead adds the shift to every level; the zero of BSCD2000, the datum of Copernicus Marine's Baltic gauges, is the Normaal Amsterdams Peil, not the local mean sea level (Schwabe et al. 2020), so the mean sea level of the same years puts gauges of different countries on comparable zeros | IOC (1985). Manual on Sea Level Measurement and Interpretation, Volume I - Basic procedures. Intergovernmental Oceanographic Commission, Manuals and Guides 14, UNESCO, sect. 2.1, p. 3: 'observed level = mean sea level + tide + meteorological residuals'; 'Mean sea level is the average level of the sea, usually based on hourly values taken over a period of at least a year. For geodetic purposes the mean level may be taken over several years'; sect. 4.4: the 'Average of hourly heights to produce monthly and annual values' |
 | `storm_surges_over_a_threshold` | `oceanolog.sealevels.find_surges` | On the hourly calendar, an hour is beyond the threshold when its level is at least the threshold above the reference level (surges) or below it (low waters); runs of such hours parted by at most max_gap_h hours not beyond or without a level merge, runs shorter than min_duration_h hours are dropped; per surge its hours, extreme deviation with its level and hour, mean deviation and class; per period the surges that start in it | – | the threshold 1.00 m by default, BSH's lightest class; the reference level the datum's zero unless given: the BSH measures from its Normalmittelwasser, the gauge zero + 5.00 m, which at the German Baltic gauges lies -2.5 to +3.4 cm from NHN, the zero of BSCD2000(DHHN2016) on which Copernicus Marine gives them (Warnemünde +2.1 cm); Statystyk's max_gap_days is max_gap_h + 1; a surge counts whole in the period of its first hour; a deviation is rounded to the nanometre (nine decimals), so a level whole centimetres above the reference level lands on its limit | Holfort, J. (2024). Die Ostseesturmflut vom 19. bis 21. Oktober 2023 aus der Sicht des Wasserstandsvorhersagedienstes Ostsee. Die Küste 94, 111-120, sect. 1, p. 112: 'Für den Vorhersagedienst ist der mittlere Wasserstand definiert als Pegelnullpunkt +500 cm. In der praktischen Anwendung entspricht dies an der Ostseeküste dem Seekartennull (SKN), obwohl nicht alle individuellen Pegelnullpunkte genau bei 500.0 cm unter SKN liegen'; sect. 4, p. 117: Flensburg '+227 cm ... eine sehr schwere Sturmflut', Travemünde '+178 cm nur eine schwere Sturmflut', Warnemünde '148 cm ... nur noch eine mittlere Sturmflut', Koserow 'nur eine normale Sturmflut (108 cm über SKN)' |
+| `day_of_year_climatology` | `oceanolog.heatwaves.climatology` | For each day of a year of 366 days, the 90th percentile and the mean of the daily temperatures within five days of that day of the year in the baseline years (an 11-day window), Feb 29 the mean of Feb 28 and Mar 1, each smoothed by a 31-day running mean over the periodic year | – | days of the year of the leap year 2012, so Mar 1 is day 61 in every year; the percentile linear between order statistics (numpy.nanpercentile), missing days left out; a window may reach the days just outside the baseline years; the reference implementation's detect | Oliver, E. C. J. (2015-2022). marineHeatWaves: a Python implementation of the marine heatwave definition of Hobday et al. (2016), version 0.28 (setup.py; CHANGES.txt's last entry v0.29), commit d7292bf (GPL-3.0-or-later), function detect: day of year of a 2012 calendar, Feb 29 left out and set to the mean of Feb 28 and Mar 1; np.nanpercentile and np.nanmean over the days within windowHalfWidth = 5 of each day of the climatology period; runavg of smoothPercentileWidth = 31 days, periodic; a missing day set to the climatological mean; events of minDuration = 5 days joined across maxGap = 2 days; intensities relative to the climatology; rates over the half-day before the start and after the end; category floor(1 + (T - thresh) / (thresh - seas)) at its largest, at most 4, its docstring: 'a value of 1 indicates the MHW intensity (relative to the climatology) was >=1 times the value of the threshold (but less than 2 times; relative to climatology, i.e., threshold - climatology)' |
+| `marine_heatwave_events` | `oceanolog.heatwaves.find_heatwaves` | Days above their threshold form runs; runs of at least five days are events, and events parted by at most two days join (gap days included); per event its days, peak, the maximum, mean, standard deviation and sum of its anomalies T - T_clim, its rates of onset and decline and its category | – | a day without a temperature counts as its climatological mean (it is never above its threshold, its anomaly 0); the rates measure from the half day before the start, the anomaly there the mean of the first day's and the day before's, and to the half day after the end, so a peak k days after the start rises over k + 1/2 days; an event that starts (ends) on the series' first (last) day measures from (to) that day, over at least one day, so one that peaks on the last day declines at 0 (the reference implementation's comment; its code divides by zero there and gives NaN); the standard deviation with the divisor n; a day whose threshold does not exceed its climatological mean has no category; the reference implementation's detect, not Table 2 of Hobday et al. (2016), whose rates run from the day before the start to the first day below the threshold, without half days | Hobday, A. J., Alexander, L. V., Perkins, S. E., Smale, D. A., Straub, S. C., Oliver, E. C. J., Benthuysen, J. A., Burrows, M. T., Donat, M. G., Feng, M., Holbrook, N. J., Moore, P. J., Scannell, H. A., Sen Gupta, A. and Wernberg, T. (2016). A hierarchical approach to defining marine heatwaves. Progress in Oceanography 141, 227-238, Abstract, p. 227: 'We generally define a MHW as a prolonged discrete anomalously warm water event', one that 'lasts for five or more days, with temperatures warmer than the 90th percentile based on a 30-year historical baseline period'; sect. 2, p. 230: 'using all data within an 11-day window centred on the time of year'; pp. 230-231: 'gaps between events of two days or less with subsequent five day or more events will be considered as a continuous event'; Table 2, p. 231: duration, maximum, mean and cumulative intensity, the variation in intensity, rates of onset and decline, its rates measured from the day before the start and to the first day below the threshold, without the half days of the reference implementation (which this module follows) |
 
 ## Delegated computations (CMP-1.2)
 

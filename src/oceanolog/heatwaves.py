@@ -20,14 +20,21 @@ function ``detect``):
   difference between the threshold and the climatological mean (Hobday et al. 2018).
 
 A day without a mean counts as the climatological mean, as in the reference
-implementation: it is never above the threshold and its anomaly is 0.
+implementation: it is never above the threshold and its anomaly is 0. Three edge
+cases, none of them met by the Gedser record the module is checked on, depart from the
+reference implementation's code: the ratio of a category is rounded to nine decimals,
+so a whole multiple reaches its category (``0.6 / 0.2`` is ``2.9999999999999996`` in
+floating point); a day whose threshold does not exceed its climatological mean has no
+category (the reference implementation's ratio is then infinite or negative); and an
+event that peaks on the series' last day declines at 0 over one day, as the reference
+implementation's comment intends (its code divides by zero there and gives NaN).
 
 Examples
 --------
 >>> heatwave_category(1.6, 1.0), heatwave_category(4.2, 1.0)
 ('moderate', 'extreme')
->>> heatwave_category(0.7, 1.0)
-'none'
+>>> heatwave_category(0.7, 1.0), heatwave_category(0.6, 0.2)
+('none', 'severe')
 
 References
 ----------
@@ -36,13 +43,15 @@ Hobday, A. J. et al. (2016): A hierarchical approach to defining marine heatwave
 Hobday, A. J. et al. (2018): Categorizing and naming marine heatwaves. Oceanography
     31(2), 162-173.
 Oliver, E. C. J.: marineHeatWaves, a Python implementation of the definition of Hobday
-    et al. (2016), version 0.29 (github.com/ecjoliver/marineHeatWaves).
+    et al. (2016), version 0.28 at commit d7292bf (github.com/ecjoliver).
 """
 
 from __future__ import annotations
 
+import math
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
+from decimal import Decimal
 from typing import Final
 
 import numpy as np
@@ -71,6 +80,7 @@ __all__ = [
     "MAX_GAP_DAYS",
     "MIN_DURATION_DAYS",
     "PERCENTILE",
+    "RATIO_DECIMALS",
     "SMOOTH_WIDTH_DAYS",
     "SPECS",
     "TIER_B",
@@ -95,6 +105,9 @@ MAX_GAP_DAYS: Final = 2
 """The longest gap between two heatwaves that joins them [days]."""
 CATEGORIES: Final[tuple[str, ...]] = ("none", "moderate", "strong", "severe", "extreme")
 """The categories of a day's anomaly, weakest first (Hobday et al. 2018)."""
+RATIO_DECIMALS: Final = 9
+"""The decimals the ratio of a day's anomaly to its threshold's is rounded to before
+its floor, so a whole multiple reaches its category in floating point."""
 DAYS_OF_YEAR: Final = 366
 """The days of the climatological year, Feb 29 included."""
 
@@ -109,13 +122,16 @@ _HOBDAY_2016: Final = Source(
     "M., Holbrook, N. J., Moore, P. J., Scannell, H. A., Sen Gupta, A. and Wernberg, "
     "T. (2016). A hierarchical approach to defining marine heatwaves. Progress in "
     "Oceanography 141, 227-238",
-    locator="sect. 2: a MHW 'a prolonged discrete anomalously warm water event'; "
-    "temperatures above the 90th percentile of a 30-year baseline, 'using all data "
-    "within an 11-day window centred on the time of year', for at least five days; "
-    "'gaps between events of two days or less with subsequent five day or more events "
-    "will be considered as a continuous event'; Table 2: the metrics duration, "
-    "maximum, mean and cumulative intensity, intensity variability, rates of onset "
-    "and decline",
+    locator="Abstract, p. 227: 'We generally define a MHW as a prolonged discrete "
+    "anomalously warm water event', one that 'lasts for five or more days, with "
+    "temperatures warmer than the 90th percentile based on a 30-year historical "
+    "baseline period'; sect. 2, p. 230: 'using all data within an 11-day window "
+    "centred on the time of year'; pp. 230-231: 'gaps between events of two days or "
+    "less with subsequent five day or more events will be considered as a continuous "
+    "event'; Table 2, p. 231: duration, maximum, mean and cumulative intensity, the "
+    "variation in intensity, rates of onset and decline, its rates measured from the "
+    "day before the start and to the first day below the threshold, without the half "
+    "days of the reference implementation (which this module follows)",
     url="https://doi.org/10.1016/j.pocean.2015.12.014",
 )
 _HOBDAY_2018: Final = Source(
@@ -123,17 +139,19 @@ _HOBDAY_2018: Final = Source(
     "Burrows, M. T., Donat, M. G., Holbrook, N. J., Moore, P. J., Thomsen, M. S., "
     "Wernberg, T. and Smale, D. A. (2018). Categorizing and naming marine heatwaves. "
     "Oceanography 31(2), 162-173",
-    locator="p. 165: categories as multiples of the difference between the 90th "
-    "percentile and the climatological mean, 'moderate (1-2x, Category I), strong "
-    "(2-3x, Category II), severe (3-4x, Category III), and extreme (>4x, Category "
-    "IV)', allocated at each point in time; 'After an event has concluded, the "
-    "maximum intensity (Imax) can be used to categorize the overall event'",
+    locator="pp. 165-166: categories 'on multiples of the value represented by the "
+    "local difference between the climatological mean and the climatological 90th "
+    "percentile', 'moderate (1–2×, Category I), strong (2–3×, Category II), severe "
+    "(3–4×, Category III), and extreme (>4×, Category IV), can be allocated at each "
+    "point in space and time of an MHW event'; p. 165: 'After an event has "
+    "concluded, the maximum intensity (Imax) can be used to categorize the overall "
+    "event'",
     url="https://doi.org/10.5670/oceanog.2018.205",
 )
 _OLIVER: Final = Source(
     citation="Oliver, E. C. J. (2015-2022). marineHeatWaves: a Python implementation "
-    "of the marine heatwave definition of Hobday et al. (2016), version 0.29, commit "
-    "d7292bf (GPL-3.0)",
+    "of the marine heatwave definition of Hobday et al. (2016), version 0.28 "
+    "(setup.py; CHANGES.txt's last entry v0.29), commit d7292bf (GPL-3.0-or-later)",
     locator="function detect: day of year of a 2012 calendar, Feb 29 left out and set "
     "to the mean of Feb 28 and Mar 1; np.nanpercentile and np.nanmean over the days "
     "within windowHalfWidth = 5 of each day of the climatology period; runavg of "
@@ -141,18 +159,21 @@ _OLIVER: Final = Source(
     "climatological mean; events of minDuration = 5 days joined across maxGap = 2 "
     "days; intensities relative to the climatology; rates over the half-day before "
     "the start and after the end; category floor(1 + (T - thresh) / (thresh - seas)) "
-    "at its largest, at most 4",
+    "at its largest, at most 4, its docstring: 'a value of 1 indicates the MHW "
+    "intensity (relative to the climatology) was >=1 times the value of the threshold "
+    "(but less than 2 times; relative to climatology, i.e., threshold - climatology)'",
     url="https://github.com/ecjoliver/marineHeatWaves/blob/"
     "d7292bf08ade0af213fa760b0d7e4adfe5f52894/marineHeatWaves.py",
 )
-_DARSS_TEMPERATURE: Final = Source(
+_GEDSER_TEMPERATURE: Final = Source(
     citation="Copernicus Marine Service (2026). Baltic Sea in situ near real time "
     "observations, INSITU_BAL_PHYBGCWAV_DISCRETE_MYNRT_013_032 (doi "
-    "10.48670/moi-00032): platform 6600024, the MARNET station Darss Sill, daily mean "
-    "temperature at 2 m from hourly values with QC flag 1 or 2, 1998-2025",
-    locator="the anomalies of the days above the threshold of the climatology "
-    "1998-2025 up to 5.1 degC, and the difference between the threshold and the "
-    "climatological mean from 0.6 to 3.3 degC",
+    "10.48670/moi-00032): the tide gauge Gedser (DMI), daily means of all 24 hours of "
+    "its water temperature with QC flag 1 or 2, 2007-2025 (Obserwator's export)",
+    locator="with the climatology of 2007-2025 (this module, equal to the reference "
+    "implementation's): the anomalies of the 589 days above the threshold from 1.49 "
+    "to 5.73 degC, the difference between the threshold and the climatological mean "
+    "from 1.47 degC (Feb 3) to 2.28 degC (Jul 27)",
     url="https://doi.org/10.48670/moi-00032",
 )
 
@@ -174,15 +195,30 @@ def _ordered_categories(run: Callable[..., Values]) -> None:
     assert ranks == sorted(ranks), "a larger anomaly gave a weaker category"
 
 
+def _whole_multiples(run: Callable[..., Values]) -> None:
+    for hundredths in range(10, 401):
+        excess = Decimal(hundredths) / 100
+        for n in range(1, 5):
+            at = run(
+                anomaly_c=float(n * excess), threshold_anomaly_c=float(excess)
+            ).choice("category")
+            below = run(
+                anomaly_c=float(n * excess - Decimal("0.001")),
+                threshold_anomaly_c=float(excess),
+            ).choice("category")
+            assert (at, below) == (CATEGORIES[n], CATEGORIES[n - 1]), (n, excess)
+
+
 HEATWAVE_CATEGORY: Final = FormulaSpec(
     name="marine_heatwave_category",
     title="Category of a day of a marine heatwave (Hobday et al. 2018)",
     function="oceanolog.heatwaves.heatwave_category",
     family="classification",
-    equation="n = floor(I / D), I = T - T_clim the anomaly and D = T_90 - T_clim the "
-    "threshold's anomaly: n = 1 moderate, 2 strong, 3 severe, 4 or more extreme, below "
-    "1 none",
-    latex=r"n = \left\lfloor \frac{T - T_{c}}{T_{90} - T_{c}} \right\rfloor",
+    equation="n = floor(I / D) with I / D rounded to nine decimals, I = T - T_clim the "
+    "anomaly and D = T_90 - T_clim the threshold's anomaly: n = 1 moderate, 2 strong, "
+    "3 severe, 4 or more extreme, below 1 none",
+    latex=r"n = \left\lfloor \operatorname{round}_{9}\!\left(\frac{T - T_{c}}"
+    r"{T_{90} - T_{c}}\right) \right\rfloor",
     variables=(
         Variable(
             name="anomaly_c",
@@ -195,7 +231,7 @@ HEATWAVE_CATEGORY: Final = FormulaSpec(
                 test_reason=_ANOMALY_REASON,
             ),
             applicability="unstated",
-            typical=Range(low=0.0, high=5.1, source=_DARSS_TEMPERATURE),
+            typical=Range(low=1.5, high=5.7, source=_GEDSER_TEMPERATURE),
         ),
         Variable(
             name="threshold_anomaly_c",
@@ -209,7 +245,7 @@ HEATWAVE_CATEGORY: Final = FormulaSpec(
                 test_reason=_ANOMALY_REASON,
             ),
             applicability="unstated",
-            typical=Range(low=0.6, high=3.3, source=_DARSS_TEMPERATURE),
+            typical=Range(low=1.5, high=2.3, source=_GEDSER_TEMPERATURE),
         ),
     ),
     outputs=(
@@ -252,6 +288,13 @@ HEATWAVE_CATEGORY: Final = FormulaSpec(
                 text="a larger anomaly never gives a weaker category",
                 check=_ordered_categories,
             ),
+            Limit(
+                name="whole_multiples",
+                text="an anomaly a whole multiple of the threshold's, both given in "
+                "hundredths of a degree, reaches the category of that multiple and "
+                "one a thousandth of a degree below it the category below",
+                check=_whole_multiples,
+            ),
         ),
     ),
     validation="none: a classification",
@@ -259,12 +302,28 @@ HEATWAVE_CATEGORY: Final = FormulaSpec(
     status="referenced",
     conventions=(
         "a category from its multiple, inclusive (2 times is strong), as the "
-        "reference implementation's floor of the ratio; IV for 4 times and more",
+        "reference implementation's docstring says ('>=1 times ... but less than 2 "
+        "times'); IV for 4 times and more (Hobday et al. 2018's '3–4×' and '>4×' leave "
+        "4 times itself open)",
+        "the ratio I / D rounded to nine decimals before its floor, so an anomaly a "
+        "whole multiple of D reaches its category in floating point: 0.6 / 0.2 is "
+        "2.9999999999999996, whose bare floor is strong; with T = T_clim + k D for "
+        "T_clim 0 to 25 degC by 0.37, D 0.10 to 3.99 degC by 0.01 and k 1 to 4 "
+        "(106,080 multiples), the reference implementation's floor(1 + (T - T_90) / D) "
+        "misses k 25,704 times, a bare floor of I / D 25,285 times, the rounded ratio "
+        "never; the rounding moves a ratio by at most 5e-10",
         "an event's category is the largest of its days' (the reference "
-        "implementation; Hobday et al. 2018 name the maximum intensity)",
+        "implementation; Hobday et al. 2018 name the maximum intensity, whose day had "
+        "that category on every event of the Gedser record)",
+        "D must be positive: a day whose threshold does not exceed its climatological "
+        "mean has no category (the reference implementation's ratio is then infinite "
+        "or negative)",
     ),
     traps={
-        "class_limit": "reference cases hobday-2018-*: each multiple and just below it",
+        "class_limit": "reference cases hobday-2018-*: each multiple and just below it "
+        "on exactly representable D (0.25, 0.5, 1, 2), and the multiples of D 0.2 and "
+        "0.4 that a bare floor misses (0.6 / 0.2, 1.2 / 0.4); limit whole_multiples: "
+        "every multiple of D from 0.10 to 4.00 degC",
         "gap_propagation": "type case anomaly_c-nan: NaN is refused; a day without a "
         "temperature is the climatological mean",
     },
@@ -272,13 +331,15 @@ HEATWAVE_CATEGORY: Final = FormulaSpec(
     oracles=(
         Oracle(
             kind="frozen",
-            description="Oliver's marineHeatWaves (commit d7292bf) detect on the daily "
-            "mean temperature of the Darss Sill at 2 m, 2005-2025",
+            description="Oliver's marineHeatWaves (version 0.28, commit d7292bf) "
+            "detect on the daily mean water temperature of the Gedser tide gauge, "
+            "2007-2025, with the climatology of 2007-2025",
             test="tests/oracles/marine_heatwaves_oliver.csv, compared by "
             "tests/unit/test_heatwaves.py",
             conventions=(
-                "both: category floor of (T - clim) / (thresh - clim), at most 4, the "
-                "largest of the event's days",
+                "both: an event's category is the largest of its days', at most 4",
+                "Oliver: floor(1 + (T - T_90) / D); this module: floor(I / D) of the "
+                "ratio rounded to nine decimals; equal on every day of the record",
             ),
         ),
     ),
@@ -287,8 +348,8 @@ HEATWAVE_CATEGORY: Final = FormulaSpec(
 
 
 def _category(x: Values) -> str:
-    ratio = x.real("anomaly_c") / x.real("threshold_anomaly_c")
-    return CATEGORIES[int(min(max(np.floor(ratio), 0.0), 4.0))]
+    ratio = round(x.real("anomaly_c") / x.real("threshold_anomaly_c"), RATIO_DECIMALS)
+    return CATEGORIES[math.floor(min(max(ratio, 0.0), 4.0))]
 
 
 def heatwave_category(anomaly_c: float, threshold_anomaly_c: float) -> str:
@@ -469,13 +530,14 @@ class Heatwave(JsonResultMixin):
         The standard deviation of the anomalies [degC].
     intensity_cumulative_c_days : float
         The sum of the anomalies [degC days].
-    max_temperature_c : float
+    peak_temperature_c : float
         The temperature of the day of the maximum intensity [degC].
     rate_onset_c_per_day, rate_decline_c_per_day : float
         The rise of the anomaly from the half day before the start to the peak, and
         its fall from the peak to the half day after the end [degC per day].
     category : str
-        The largest category of its days (:func:`heatwave_category`).
+        The largest category of its days (:func:`heatwave_category`); a day whose
+        threshold does not exceed its climatological mean has none.
     open_start, open_end : bool
         It starts on the first day or ends on the last day of the series.
     """
@@ -490,7 +552,7 @@ class Heatwave(JsonResultMixin):
     intensity_mean_c: float
     intensity_var_c: float
     intensity_cumulative_c_days: float
-    max_temperature_c: float
+    peak_temperature_c: float
     rate_onset_c_per_day: float
     rate_decline_c_per_day: float
     category: str
@@ -589,7 +651,7 @@ def find_heatwaves(
                 intensity_mean_c=float(np.mean(relative)),
                 intensity_var_c=float(np.sqrt(np.var(relative))),
                 intensity_cumulative_c_days=float(np.sum(relative)),
-                max_temperature_c=float(filled[start + at]),
+                peak_temperature_c=float(filled[start + at]),
                 rate_onset_c_per_day=float(onset),
                 rate_decline_c_per_day=float(decline),
                 category=CATEGORIES[max(categories)],
@@ -625,9 +687,14 @@ TIER_B: Final[tuple[TierBSpec, ...]] = (
         "is never above its threshold, its anomaly 0); the rates measure from the "
         "half day before the start, the anomaly there the mean of the first day's "
         "and the day before's, and to the half day after the end, so a peak k days "
-        "after the start rises over k + 1/2 days; an event at the series' first (last) "
-        "day measures from that day, over at least one day; the standard deviation "
-        "with the divisor n; the reference implementation's detect",
+        "after the start rises over k + 1/2 days; an event that starts (ends) on the "
+        "series' first (last) day measures from (to) that day, over at least one day, "
+        "so one that peaks on the last day declines at 0 (the reference "
+        "implementation's comment; its code divides by zero there and gives NaN); the "
+        "standard deviation with the divisor n; a day whose threshold does not exceed "
+        "its climatological mean has no category; the reference implementation's "
+        "detect, not Table 2 of Hobday et al. (2016), whose rates run from the day "
+        "before the start to the first day below the threshold, without half days",
         source=_HOBDAY_2016,
     ),
 )

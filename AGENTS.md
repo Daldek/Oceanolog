@@ -88,6 +88,8 @@ One line per command: name, `operation_id`, summary.
 ### sealevel: Sea level on one datum and storm surges
 - `sealevel datum` (`oceanolog_sealevel_datum`): Monthly and annual mean sea levels and the series on one datum
 - `sealevel surge` (`oceanolog_sealevel_surge`): Storm surges or storm low waters over a threshold, with the BSH's class
+### heatwave: Marine heatwaves
+- `heatwave events` (`oceanolog_heatwave_events`): Marine heatwaves of a water temperature series, with their category
 ### config: Effective settings
 - `config show` (`oceanolog_config_show`): Show the effective settings of the tool and the source of each.
 ### commands: The command catalog and this guide

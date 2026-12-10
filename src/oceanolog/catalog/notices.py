@@ -118,6 +118,14 @@ _HEATWAVE: Final[tuple[NoticeSpec, ...]] = (
         "temperature and no daily mean: each counts as its climatological mean",
         ("missing", "total", "min_hours"),
     ),
+    NoticeSpec(
+        "days_of_year_without_climatology",
+        "warning",
+        "{count} of the 366 days of the year have no climatology (their 31-day "
+        "smoothing reaches a day of the year without a daily mean within five days of "
+        "it in the baseline years): no heatwave is found on them",
+        ("count",),
+    ),
 )
 
 _STATYSTYK: Final[tuple[NoticeSpec, ...]] = tuple(

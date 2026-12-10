@@ -1,17 +1,18 @@
 """Freeze the marine heatwaves of Oliver's marineHeatWaves on Gedser (Nogat CMP-6.4).
 
-marineHeatWaves (E. C. J. Oliver, GPL-3.0) implements the definition of Hobday et al.
-(2016): the climatological mean and 90th percentile of each day of the year from an
-11-day window of the climatology period, smoothed over 31 days, events of five days
-above the percentile joined across gaps of two days, their metrics and categories
-(Hobday et al. 2018). Its input here is the daily mean water temperature of the tide
-gauge Gedser, 2007-2025, ``tests/fixtures/heatwave_gedser_daily.csv.gz`` (each day of
-all 24 hours of Copernicus Marine's hourly records with QC flag 1 or 2, through
-Obserwator 3.8; a day without one empty), with the climatology period 2007-2025, the
-whole record: the conventions of Oceanolog's ``oceanolog.heatwaves``.
+marineHeatWaves (E. C. J. Oliver, GPL-3.0-or-later) implements the definition of
+Hobday et al. (2016): the climatological mean and 90th percentile of each day of the
+year from an 11-day window of the climatology period, smoothed over 31 days, events of
+five days above the percentile joined across gaps of two days, their metrics and
+categories (Hobday et al. 2018). Its input here is the daily mean water temperature
+of the tide gauge Gedser, 2007-2025, ``tests/fixtures/heatwave_gedser_daily.csv.gz``
+(each day of all 24 hours of Copernicus Marine's hourly records with QC flag 1 or 2,
+through Obserwator 3.8; a day without one empty), with the climatology period
+2007-2025, the whole record: the conventions of Oceanolog's ``oceanolog.heatwaves``.
 
 The script imports no Oceanolog. It reads marineHeatWaves.py of commit ``d7292bf``
-(version 0.29), which needs NumPy 1 (``np.NaN``). Run it once from the repository's
+(version 0.28 in its setup.py; its CHANGES.txt ends at v0.29, the version the frozen
+files name), which needs NumPy 1 (``np.NaN``). Run it once from the repository's
 root, for example::
 
     uv run --no-project --python 3.12 --with "numpy<2" --with scipy python \
