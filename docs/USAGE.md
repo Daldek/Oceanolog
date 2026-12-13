@@ -382,3 +382,111 @@ The REST server takes the values in the request:
 curl -s -X POST http://127.0.0.1:8070/api/v1/seawater/properties -H 'Content-Type: application/json' \
   -d '{"practical_salinity": [7.5], "temperature": [10.0], "depth": [5.0], "longitude": 18.0, "latitude": 55.0}'
 ```
+
+## Installation options
+
+The tagged release is `v0.2.0` (Python 3.12 or newer). For a Python project use
+`uv add "oceanolog @ git+https://github.com/Daldek/Oceanolog.git@v0.2.0"`;
+for the CLI with MCP and REST dependencies use
+`uv tool install "oceanolog[all] @ git+https://github.com/Daldek/Oceanolog.git@v0.2.0"`.
+The optional extras are `mcp` (MCP SDK), `server` (Starlette and uvicorn), and `all`
+(both); the ordinary install runs every analysis without them.
+
+## Capabilities
+
+| Group | Commands | Draws |
+|---|---|---|
+| `seawater` | `properties` | – |
+| `profile` | `monthly`, `stratification` | `monthly`: mean profiles, depth downwards |
+| `current` | `rose`, `vector` | `rose`: one rose per depth and period |
+| `wave` | `rose`, `joint-frequency`, `parameters`, `storms`, `return-values` | `rose`: one rose per period |
+| `inflow` | `major` | – |
+| `sealevel` | `datum`, `surge` | – (`datum` writes the series on the datum as CSV) |
+| `tide` | `harmonics` | – (writes the predicted level and the residual as CSV) |
+| `heatwave` | `events` | – |
+
+Every drawing is deterministic SVG in the kit's style with Copernicus Marine's line
+under it; `--check` plans it, `--force` replaces an existing file.
+
+## Computation versions and the reference corpus
+
+Each command publishes an integer `computation_version` (Nogat CMP-2.9), 1 for every
+command, in `commands list`, `commands schema` and every envelope. It is raised
+whenever the command's result or error for the same input and options can change, so
+a consumer that stores results knows which ones to compute again. The reference corpus
+`tests/reference/<group>/<verb>.json` (`szkarpawa.testing.corpus`, 117 cases) holds
+recorded cases of every command; the tests fail when a result changes under an
+unchanged version. The formulas (wave power, energy period; the
+stratification coefficient and intensity of a Major Baltic Inflow, the class of a
+storm surge and the category of a marine heatwave) are declared as specs of Nogat's
+computation standard ([FORMULAS](FORMULAS.md)).
+
+## For AI agents
+
+- [llms.txt](../llms.txt) and [AGENTS.md](../AGENTS.md) state the scope, the workflow, the
+  error codes and typical flows; both are generated from the command catalog.
+  `oceanolog commands guide --format agents` (or `llms`) prints them;
+  `--format agents-md-block --inject AGENTS.md` puts a compact block into another
+  repository's AGENTS.md.
+- The catalog is served by the tool: `oceanolog commands list` and
+  `oceanolog commands schema --command "wave rose"`; in MCP the tools
+  `oceanolog_commands_list` and `oceanolog_commands_schema`.
+- Work in four steps: discover, check, run, read. A result is an `oceanolog-result/1`
+  envelope, an error an `oceanolog-error/1` document.
+
+## MCP server
+
+`oceanolog mcp` (extra `mcp`) serves the catalog over stdio: one tool per command, named
+by its `operation_id`. Replace `/path/to/data` with the directory of your exports.
+
+```sh
+claude mcp add oceanolog -- uvx --from "oceanolog[mcp] @ git+https://github.com/Daldek/Oceanolog.git@v0.2.0" oceanolog mcp --allow-dir /path/to/data
+```
+
+- `--allow-dir DIR` (repeatable): the only directories in which tools read files;
+  without it every path option is refused (`forbidden`), inline values still work.
+- `--allow-writes`: lets the drawings (`output`), `commands guide` and `commands batch`
+  write inside the allowed directories; without it the server only reads.
+- `--tools FAMILIES`: comma-separated families, a command group (`seawater`,
+  `profile`, `current`, `wave`, `config`, `commands`) or `core`.
+
+## REST server
+
+`oceanolog server` (extra `server`) serves the catalog over HTTP on `127.0.0.1:8070`
+(`--host`, `--port`): each command at `POST /api/v1/<group>/<verb>` with the options as
+a JSON object, `GET /api/v1/server` (`nogat-server/1`) and `GET /api/v1/openapi.json`.
+The server takes no file path: give `records` or `times` with the values.
+`commands batch` and `config show` need the key `OCEANOLOG_API_KEY` in the header
+`X-API-Key`.
+
+## Errors and exit codes
+
+An error exits with a registry code and, with `--json`, ends stderr with an
+`oceanolog-error/1` JSON line (`code`, `title`, `message`, `hint`, `details`,
+`exit_code`); Python raises `oceanolog.SzkarpawaError` subclasses with the same fields.
+The shared registry:
+[ERROR_REGISTRY.md](https://github.com/Daldek/Nogat/blob/main/standards/ERROR_REGISTRY.md).
+
+| Code | Exit | Typical cause |
+|---|---|---|
+| `validation_error` | 2 | missing, unknown or out-of-range option; a value outside its physical range |
+| `not_found` | 3 | unknown command or missing input file |
+| `conflict` | 4 | the output file exists (give `--force`) |
+| `missing_dependency` | 6 | the extra `mcp` or `server` is not installed |
+| `data_error` | 7 | malformed CSV or JSON, a missing column |
+| `forbidden` | 12 | a path outside `--allow-dir` |
+| `calculation_error` | 13 | valid input without a result (no period with data, too few years) |
+
+## Data and settings
+
+Oceanolog downloads nothing, needs no account and keeps no store or cache. The data
+keep the licence of their source: Copernicus Marine's line (`attribution`) of an input
+is carried into every envelope and drawing, to pass on with the result. A command writes
+only the file named by `--output`.
+
+Settings (`lang`, `log_level`, `data_dir`, `state_dir`, `request_limit`,
+`request_window`) come from, in order: the command-line option, `OCEANOLOG_<KEY>`,
+`NOGAT_<KEY>`, `nogat.toml` (section `[oceanolog]`, then `[nogat]`) in the user config
+directory or at `NOGAT_CONFIG`, then the default; [.env.example](../.env.example)
+describes each. `oceanolog config show` prints every setting with its source.
+
