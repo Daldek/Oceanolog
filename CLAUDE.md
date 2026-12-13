@@ -68,7 +68,8 @@ uv run oceanolog commands guide --format llms --output llms.txt --force
 ```
 
 Record the corpus only for a new command or a raised version (or a dependency update
-within the relative 1e-12, named in the commit); a case whose code path runs an
+whose cases all hold, named in the commit): floats hold within a relative 1e-12, and a
+case whose code path runs an
 iterative optimizer (Statystyk's maximum-likelihood or bounded fits, UTide's least squares) is flagged
 `iterative` and holds within 1e-6. Files a case reads live under
 `tests/reference/<group>/<verb>/` at the paths of the catalog's examples. The corpus is
@@ -104,6 +105,7 @@ src/oceanolog/
 ├── guide.py, _data/agents/            # the guide's texts and flows; templates of AGENTS.md, llms.txt, block
 └── schemas/         # JSON Schemas of the results (generated)
 tests/{unit,contract}  tests/reference (the corpus)  tests/fixtures (real CMEMS excerpts)
+tests/oracles (frozen: marineHeatWaves' output on Gedser and the script that froze it)
 scripts/  gate.sh, check-commits.sh, generate_formulas.py, generate_result_schemas.py
 ```
 
@@ -131,8 +133,8 @@ this repository (DEV-17.5); a need in another project is a `request` issue there
 Registry entry: [ecosystem.yaml](https://github.com/Daldek/Nogat/blob/main/ecosystem.yaml)
 (Oceanolog). Depends on Szkarpawa and Statystyk (tags), gsw and UTide. Inputs come from
 Obserwator (`obserwator profiles read`, `obserwator series export` of Copernicus
-Marine's Baltic platforms). Consumers: Obserwator (its registry and the sea's cards,
-O3), Retman and Latarnik (R1).
+Marine's Baltic platforms). Consumers, planned: Obserwator (its registry and the sea's
+cards, O3), Retman and Latarnik (R1).
 
 ## Deviations
 
