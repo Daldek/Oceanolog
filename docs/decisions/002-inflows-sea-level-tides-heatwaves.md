@@ -12,7 +12,7 @@
 
 ## Context
 
-ADR-001 left the rest of the plan's Oceanolog row to 0.2.0: `inflow major`, `sealevel
+[ADR-001](001-oceanolog.md) left the rest of the plan's Oceanolog row to 0.2.0: `inflow major`, `sealevel
 datum`, `sealevel surge`, `tide harmonics` and `heatwave events`, each a new group. The
 formulas and functions of all four were drafted on `feature/0.2.0` (`147dc9e`); this
 record decides the commands as they land.

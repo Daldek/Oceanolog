@@ -48,7 +48,7 @@ Oceanolog is not:
 
 Major Baltic Inflows (§ 4.11), sea level on one datum and storm surges (§ 4.12,
 § 4.13), the tidal constituents (§ 4.14) and marine heatwaves (§ 4.15) came in 0.2.0
-(ADR-002).
+([ADR-002](decisions/002-inflows-sea-level-tides-heatwaves.md)).
 
 ### 1.4 Users and modes
 
@@ -372,7 +372,7 @@ a value of a variable).
   whole period in memory (four years of hours about 0.4 GB): `record` takes at most
   35,064 hours (1461 days); `year` takes any length. **Checked:** against MATLAB
   UTide's output for Honolulu 2010 (amplitudes within 1e-5 mm, phases within
-  1e-3°), and against TICON-4 at Warnemünde (ADR-002, decision 3). **Errors:**
+  1e-3°), and against TICON-4 at Warnemünde ([ADR-002](decisions/002-inflows-sea-level-tides-heatwaves.md), decision 3). **Errors:**
   `record_too_long`, `not_hourly` (`validation_error`); `too_short`,
   `utide_failed` (`calculation_error`: no year analysed, or the record). **Notices:**
   `missing_values`, `period_without_tide` (a year that cannot be analysed).
@@ -466,7 +466,7 @@ Every published name carries the prefix `oceanolog` (`oceanolog-result/1`,
   UTide's output for Honolulu 2010 and a record of known constituents
   (`_formulas.DELEGATED`). The rose, the mean vector (`resultant_vector`), the joint
   table, the runs and the frequency analysis are Statystyk's formulas.
-  `docs/FORMULAS.md` and `formulas/<name>.toml` are generated from them
+  [`docs/FORMULAS.md`](FORMULAS.md) and `formulas/<name>.toml` are generated from them
   (`scripts/generate_formulas.py`); the envelope's `formula_versions` names the
   version of each spec a run used.
 - **Generated tests.** `szkarpawa.testing.formulas` runs Nogat's range, type and
@@ -510,4 +510,4 @@ re-pins Szkarpawa `v0.4.0` and Statystyk `v0.2.1`. Semantic versioning
 optional result field is additive within a result schema's `/1` (AGI-4.1); a removed
 or renamed one is a new schema version and a minor release of 0.y. `0.2.0`
 (2026-12-10) adds Major Baltic Inflows, sea level on one datum, storm surges, the
-tidal constituents and marine heatwaves (ADR-002).
+tidal constituents and marine heatwaves ([ADR-002](decisions/002-inflows-sea-level-tides-heatwaves.md)).
