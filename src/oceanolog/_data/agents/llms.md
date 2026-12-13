@@ -13,7 +13,7 @@ Command groups: <!-- oceanolog:group_names -->.
 ## Documentation
 
 - [AGENTS.md](https://raw.githubusercontent.com/Daldek/Oceanolog/main/AGENTS.md): the full guide for agents: interfaces, envelope, error codes, command index, typical flows
-- [README.md](https://raw.githubusercontent.com/Daldek/Oceanolog/main/README.md): what Oceanolog is for, installation, quick start and MCP client configuration
+- [README.md](https://raw.githubusercontent.com/Daldek/Oceanolog/main/README.md): what Oceanolog is for, installation and first use
 - [Usage](https://raw.githubusercontent.com/Daldek/Oceanolog/main/docs/USAGE.md): task-oriented guide to the commands, the inputs and the Python modules
 - [Specification](https://raw.githubusercontent.com/Daldek/Oceanolog/main/docs/SPEC.md): what each command computes, its inputs, results, notices and versions
 - [Changelog](https://raw.githubusercontent.com/Daldek/Oceanolog/main/CHANGELOG.md): changes per release

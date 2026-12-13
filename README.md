@@ -1,42 +1,44 @@
 # Oceanolog: the sea from in situ observations
 
-Oceanolog analyses seawater, depth profiles, currents, waves, inflows, sea level, tides
-and marine heatwaves. Oceanographers and engineers can use its CLI or Python library
-with exported observations of moorings, buoys and tide gauges.
+## What it is
 
-## Install
+Oceanolog computes seawater properties (TEOS-10), monthly depth profiles and
+stratification, current roses and mean currents, wave roses, scatter diagrams,
+wave parameters, storms and return values, Major Baltic Inflows, sea-level datums
+and surges, tidal constituents and marine heatwaves. It reads local exports of
+moorings, buoys and tide gauges and downloads nothing. Oceanographers and engineers
+use it through its CLI, its Python library or its MCP and REST servers.
 
-1. Install Python 3.12 or newer, Git and [uv](https://docs.astral.sh/uv/getting-started/installation/).
-2. Install the tagged release (not on PyPI):
+## Installation
 
-   ```sh
-   uv tool install "git+https://github.com/Daldek/Oceanolog.git@v0.2.0"
-   ```
+Prerequisites: Git and [uv](https://docs.astral.sh/uv/getting-started/installation/).
 
-3. Check the installed tool:
-
-   ```sh
-   oceanolog --version
-   oceanolog commands list
-   ```
-
-For the Python library or optional MCP/REST servers, see the [usage guide](docs/USAGE.md).
+```sh
+uv tool install "git+https://github.com/Daldek/Oceanolog.git@v0.2.0"
+oceanolog --version
+```
 
 ## First use
 
-```sh
-oceanolog commands schema --command "seawater properties"
-oceanolog seawater properties --practical-salinity 8.2,17.5 --temperature 4.1,7.0 \
-  --depth 2,19 --longitude 12.7 --latitude 54.7 --json
-oceanolog wave parameters --series-file /data/waves.csv --periods year_month --json
-```
+1. List the commands: `oceanolog commands list`.
+2. See the options of one command: `oceanolog commands schema --command "seawater properties"`.
+3. Compute seawater properties at two depths:
 
-Replace `/data/waves.csv` with your hourly wave export. The [usage guide](docs/USAGE.md)
-explains input formats, Copernicus Marine attribution and worked examples.
+   ```sh
+   oceanolog seawater properties --practical-salinity 8.2,17.5 --temperature 4.1,7.0 \
+     --depth 2,19 --longitude 12.7 --latitude 54.7 --json
+   ```
+
+4. Compute the wave parameters of your own hourly wave export by year and month:
+
+   ```sh
+   oceanolog wave parameters --series-file waves.csv --periods year_month --json
+   ```
 
 ## More
 
-- [Usage guide](docs/USAGE.md) · [Changelog](CHANGELOG.md) · [MIT licence](LICENSE)
-- [Specification](docs/SPEC.md) · [Decisions](docs/DECISIONS.md) · [Formulas](docs/FORMULAS.md)
+- [Usage guide](docs/USAGE.md)
+- [Changelog](CHANGELOG.md)
+- [Licence](LICENSE)
 
-Author: Piotr de Bever ([Daldek](https://github.com/Daldek)).
+MIT licence · Author: Piotr de Bever ([Daldek](https://github.com/Daldek))

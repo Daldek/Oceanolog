@@ -385,6 +385,7 @@ curl -s -X POST http://127.0.0.1:8070/api/v1/seawater/properties -H 'Content-Typ
 
 ## Installation options
 
+Oceanolog is not on PyPI; install it from its tag.
 The tagged release is `v0.2.0` (Python 3.12 or newer). For a Python project use
 `uv add "oceanolog @ git+https://github.com/Daldek/Oceanolog.git@v0.2.0"`;
 for the CLI with MCP and REST dependencies use
