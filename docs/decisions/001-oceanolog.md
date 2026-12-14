@@ -2,14 +2,8 @@
 
 - Status: accepted
 - Date: 2026-12-07
-- Deciders: Oceanolog's developers under Nogat's plan approved by Fable on 2026-12-06
-  (delegated by the author: „Plany zatwierdza Fable”), its design W added by the author
-  on 2026-12-07, and the author's request of 2026-12-07 („kontynuuj prace”,
-  repositories created)
-- Builds on: Nogat's plan
-  [`2026-12-06-computation-tools`](https://github.com/Daldek/Nogat/blob/main/docs/plans/2026-12-06-computation-tools.md),
-  design A (the Oceanolog row), F (Szkarpawa), C (computation versions) and W (W2 the
-  current rose, W3 the monthly profiles, W4 the waves), step X1; Statystyk's
+- Deciders: the maintainer
+- Builds on: Nogat ECO-106 (Szkarpawa) and ECO-107 (computation versions); Statystyk's
   [ADR-002](https://github.com/Daldek/Statystyk/blob/main/docs/decisions/002-direction-rose-mean-vector-joint-frequency.md)
   (the rose, the mean vector, the joint table)
 
@@ -21,11 +15,11 @@ moored platforms (temperature, salinity and currents by depth, `obserwator profi
 read`) and the hourly series of buoys (waves, sea level; `obserwator series export`).
 Nothing computed the sea from them: TEOS-10 properties, monthly profiles and their
 stratification, the current rose by depth, the mean current through a strait, the wave
-climate. The plan makes Oceanolog the domain tool for it, on Szkarpawa like Statystyk,
+climate. Oceanolog is the domain tool for it, on Szkarpawa like Statystyk,
 with Statystyk's general statistics and no statistic of its own that Statystyk already
 has.
 
-The plan's row of Oceanolog also names Major Baltic Inflows, sea level on one datum
+Oceanolog's scope also covers Major Baltic Inflows, sea level on one datum
 with surges, tides (UTide) and marine heatwaves. They are not in 0.1.0 (decision 12).
 
 ## Decision
@@ -80,7 +74,7 @@ with surges, tides (UTide) and marine heatwaves. They are not in 0.1.0 (decision
    invent structure between them).
 8. **Currents.** A record's speed and direction are the provider's (`HCSP`, `HCDT`);
    where a record has only the east and north components, they give them, with the
-   notice `components_used`. Speed classes 0.1 m/s from 0 by default (plan W2), no
+   notice `components_used`. Speed classes 0.1 m/s from 0 by default, no
    calm unless asked. `current vector` gives the mean components, the resultant
    direction and speed, the mean speed and the persistence (resultant over mean
    speed, EPA 2000). With `axis` (the bearing of the inflow through a strait, e.g.
@@ -93,8 +87,8 @@ with surges, tides (UTide) and marine heatwaves. They are not in 0.1.0 (decision
 9. **Waves.** Columns of Obserwator's export by default: `wave_height` (Hm0, `VHM0`),
    `wave_height_max` (Hmax, `VZMX`), `wave_period_peak` (Tp, `VTPK`),
    `wave_period_mean` (Tm02, `VTM02`), `wave_direction` (`VMDR`). Hm0 classes 0.5 m and
-   period classes 1 s from 0 by default (plan W4).
-   - **Energy period.** The plan's „Te from Tm01” is read as the energy period
+   period classes 1 s from 0 by default.
+   - **Energy period.** Te is the energy period
      Te = Tm-1,0 = m₋₁/m₀ (WMO-No. 702 sect. 1.3.8, EPRI 2011 eq. A-5), the period of
      the wave power formula; Tm01 = m₀/m₁ is shorter and would understate the power by
      about 10 %. Te is taken from `energy_period_column` / `energy_periods`
@@ -116,7 +110,7 @@ with surges, tides (UTide) and marine heatwaves. They are not in 0.1.0 (decision
      frequency (L-moments, all distributions, AIC by default). The years left out are
      named (`years_left_out`).
    - The directional spread and the swell/wind-sea split are not computed: the in situ
-     product carries no spectra (plan W4).
+     product carries no spectra.
 10. **Drawings.** `profile monthly`, `current rose` and `wave rose` draw SVG with
     `output` (plan first: `check`, `force`), deterministic text in the kit's style,
     the providers' lines under the drawing (DEV-20.5).
