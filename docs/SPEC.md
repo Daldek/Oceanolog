@@ -2,8 +2,7 @@
 
 **Date:** 2026-12-13
 **Status:** living specification of version `0.2.0` (tag `v0.2.0`, 2026-12-10): the
-sea from in situ observations, step X1 of Nogat's plan
-[`2026-12-06-computation-tools`](https://github.com/Daldek/Nogat/blob/main/docs/plans/2026-12-06-computation-tools.md);
+sea from in situ observations;
 decisions: [DECISIONS.md](DECISIONS.md); usage: [USAGE.md](USAGE.md); formulas:
 [FORMULAS.md](FORMULAS.md) (generated from the specs).
 **Dependencies:** Szkarpawa `v0.4.0` (git tag, Nogat REL-5.1): the `Tool` declaration,
@@ -56,7 +55,7 @@ Major Baltic Inflows (§ 4.11), sea level on one datum and storm surges (§ 4.12
 |---|---|
 | An oceanographer or engineer | CLI, Python |
 | An AI agent | MCP (`oceanolog mcp`), CLI with `--json`, the guides `AGENTS.md`, `llms.txt` |
-| Obserwator (step O3, planned) | its registry runs `oceanolog ...` for CMEMS stations and draws the results on the sea's cards |
+| Obserwator (planned) | its registry runs `oceanolog ...` for CMEMS stations and draws the results on the sea's cards |
 | A web client, Latarnik | REST (`oceanolog server`) |
 
 ## 2. Glossary

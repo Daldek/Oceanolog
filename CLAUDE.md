@@ -7,8 +7,8 @@ and return values. Profile `tool` (DEV-1.1), on the framework Szkarpawa (pinned 
 tag `v0.4.0`) with Statystyk (`v0.2.1`) for the general statistics: Oceanolog declares
 `oceanolog.tool.TOOL` and Szkarpawa makes its Python API, CLI (`oceanolog`), MCP server
 (`oceanolog mcp`), REST server (`oceanolog server`) and agent guides. It computes
-offline from Obserwator's exports and keeps no store. Step X1 of Nogat's plan
-`2026-12-06-computation-tools` (ADR-001). User documentation: [README.md](README.md).
+offline from Obserwator's exports and keeps no store (ADR-001). User documentation:
+[README.md](README.md).
 Nogat standard 1.8:
 [DEVELOPMENT_STANDARDS](https://github.com/Daldek/Nogat/blob/main/standards/DEVELOPMENT_STANDARDS.md),
 [AGENT_INTERFACE](https://github.com/Daldek/Nogat/blob/main/standards/AGENT_INTERFACE.md),
@@ -113,20 +113,21 @@ scripts/  gate.sh, check-commits.sh, generate_formulas.py, generate_result_schem
 
 | For | Read |
 |---|---|
-| Current state, next steps | [docs/PROGRESS.md](docs/PROGRESS.md) |
 | What each command computes | [docs/SPEC.md](docs/SPEC.md) |
 | Using it | [docs/USAGE.md](docs/USAGE.md), [README.md](README.md) |
 | Why it is the way it is | [docs/DECISIONS.md](docs/DECISIONS.md) |
 | Formulas and sources | [docs/FORMULAS.md](docs/FORMULAS.md) (generated) |
 | Changes for users | [CHANGELOG.md](CHANGELOG.md) |
-| Why it exists | Nogat's plan `docs/plans/2026-12-06-computation-tools.md` (X1, design W) |
 
 ## Session workflow
 
-Start (DEV-17.1): read this file and `docs/PROGRESS.md`, run `git status` and
+Start (DEV-17.1): read this file and the progress note, run `git status` and
 `git log --oneline -10`, confirm the branch, list the open GitHub issues labelled
-`request`. End (DEV-17.3): update `docs/PROGRESS.md` before the last commit. Change only
-this repository (DEV-17.5); a need in another project is a `request` issue there.
+`request`. The progress note and the plans are kept outside the repository (ECO-116);
+the host's local agent configuration says where. Work on a topic branch from `develop`
+(DEV-3.1). End: update the progress note (DEV-17.3) and the CHANGELOG (DOC-7.2) before
+the last commit. Change only this repository (DEV-17.5); a need in another project is a
+`request` issue there.
 
 ## Cross-project context
 
@@ -134,7 +135,7 @@ Registry entry: [ecosystem.yaml](https://github.com/Daldek/Nogat/blob/main/ecosy
 (Oceanolog). Depends on Szkarpawa and Statystyk (tags), gsw and UTide. Inputs come from
 Obserwator (`obserwator profiles read`, `obserwator series export` of Copernicus
 Marine's Baltic platforms). Consumers, planned: Obserwator (its registry and the sea's
-cards, O3), Retman and Latarnik (R1).
+cards), Retman and Latarnik.
 
 ## Deviations
 

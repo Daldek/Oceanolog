@@ -154,10 +154,9 @@ _SI: Final = Source(
     locator="Table 7: the prefix kilo, 10^3; Table 8: the hour, 1 h = 3600 s",
     url="https://www.bipm.org/en/publications/si-brochure",
 )
-_PLAN: Final = Source(
-    citation="Nogat, plan of the computation tools of 2026-12-06, Design W2 (the "
-    "author, 2026-12-07)",
-    locator="W2, the current rose: 'speed classes in m/s (default 0.1 m/s steps)', "
+_DEFAULT_CLASSES: Final = Source(
+    citation="Oceanolog, ADR-001: names, conventions and defaults (2026-12-07)",
+    locator="decision 8: speed classes of the current rose 0.1 m/s from 0 by default, "
     "per depth of a profile platform",
     access="author-provided",
 )
@@ -687,13 +686,13 @@ TIER_B: Final[tuple[TierBSpec, ...]] = (
         convention="The same classes for every table of a result; the last class is "
         "open; a bound is the float nearest to k / 10, so a speed of 0.3 lies in the "
         "class from 0.3.",
-        source=_PLAN,
+        source=_DEFAULT_CLASSES,
         constants=(
             Constant(
                 name="speed_class_step",
                 value=SPEED_CLASS_STEP,
                 unit="m/s",
-                source=_PLAN,
+                source=_DEFAULT_CLASSES,
             ),
         ),
     ),

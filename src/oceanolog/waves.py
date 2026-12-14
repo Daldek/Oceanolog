@@ -118,11 +118,11 @@ __all__ = [
 ]
 
 HEIGHT_CLASS_STEP: Final = 0.5
-"""The width of the default Hm0 classes of a rose or a table [m] (Design W4)."""
+"""The width of the default Hm0 classes of a rose or a table [m] (ADR-001)."""
 PERIOD_CLASS_STEP: Final = 1.0
 """The width of the default period classes of a table [s]."""
 PERIOD_RATIO: Final = 1.2
-"""The default ratio Te / Tm02 of the wave power (Design W4: Te about 1.2 Tm02)."""
+"""The default ratio Te / Tm02 of the wave power (ADR-001: Te about 1.2 Tm02)."""
 SEAWATER_DENSITY: Final = 1025.0
 """The default density of the sea water of the wave power [kg/m3], EPRI's (2011)."""
 STORM_FACTOR: Final = 1.5
@@ -216,11 +216,10 @@ _FEDELE_ARENA: Final = Source(
     "and does not fall below that level during an interval of time longer than 12 h",
     url="https://doi.org/10.1175/2009JPO4335.1",
 )
-_PLAN_W4: Final = Source(
-    citation="Nogat plan 2026-12-06-computation-tools, Design W4 (the author, "
-    "2026-12-07)",
-    locator="the wave rose by Hm0 class, 0.5 m steps by default; the joint table of "
-    "Hm0 and Tp (the scatter diagram)",
+_DEFAULT_CLASSES: Final = Source(
+    citation="Oceanolog, ADR-001: names, conventions and defaults (2026-12-07)",
+    locator="decision 9: the wave rose by Hm0 class, 0.5 m steps by default; the joint "
+    "table of Hm0 and Tp (the scatter diagram)",
     access="author-provided",
 )
 _ISO_8601_HOURS: Final = Source(
@@ -1158,7 +1157,7 @@ TIER_B: Final[tuple[TierBSpec, ...]] = (
         convention="s = 0.5 m for Hm0 and 1 s for the periods unless the call gives "
         "its bounds; a class is closed below and open above (Statystyk's "
         "class_indices)",
-        source=_PLAN_W4,
+        source=_DEFAULT_CLASSES,
     ),
     TierBSpec(
         name="hourly_calendar",

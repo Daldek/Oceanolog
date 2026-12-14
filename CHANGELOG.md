@@ -4,14 +4,21 @@ All notable changes to Oceanolog. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow
 [Semantic Versioning](https://semver.org/) (Nogat REL-1.1).
 
+## [Unreleased]
+
+### Changed
+
+- The working documents (progress note, plans) are kept outside the repository and the
+  documentation is neutral (Nogat ECO-116, DOC-1.9).
+
 ## [0.2.0] - 2026-12-10
 
-The rest of the Oceanolog row of Nogat's plan `2026-12-06-computation-tools`: Major
-Baltic Inflows, sea level on one datum and storm surges, the tides and marine
+The rest of Oceanolog's scope: Major Baltic Inflows, sea level on one datum and storm
+surges, the tides and marine
 heatwaves ([ADR-002](docs/decisions/002-inflows-sea-level-tides-heatwaves.md)), on
 Szkarpawa `v0.4.0`, Statystyk `v0.2.1`, gsw and UTide. A tool depends on it by this
 tag, `oceanolog @ git+https://github.com/Daldek/Oceanolog@v0.2.0` (Nogat REL-5.1). An
-individual release by Nogat REL-2.1, approved by the author on 2026-12-10.
+individual release by Nogat REL-2.1.
 
 ### Added
 
@@ -69,9 +76,8 @@ A patch that only re-pins Szkarpawa to `v0.4.0` (a command replaced by another
 program's command, for Hydrolog `0.14.0`'s aliases) and Statystyk to `v0.2.1` (the
 same re-pin), so that Oceanolog installs beside the tools on Szkarpawa `0.4.0`: one
 environment holds one Szkarpawa. Oceanolog declares no `replaced_by`; its catalog,
-interfaces and results are unchanged. A hotfix from `v0.1.0` by Nogat REL-2.4,
-approved by the author on 2026-12-08. A tool pins
-`oceanolog @ git+https://github.com/Daldek/Oceanolog@v0.1.1` (Nogat REL-5.1).
+interfaces and results are unchanged. A hotfix from `v0.1.0` by Nogat REL-2.4. A tool
+pins `oceanolog @ git+https://github.com/Daldek/Oceanolog@v0.1.1` (Nogat REL-5.1).
 
 ### Changed
 
@@ -80,11 +86,11 @@ approved by the author on 2026-12-08. A tool pins
 
 ## [0.1.0] - 2026-12-08
 
-The first release of Oceanolog: the sea from in situ observations, step X1 of Nogat's
-plan `2026-12-06-computation-tools`, on Szkarpawa `v0.3.0` and Statystyk `v0.2.0`
-([ADR-001](docs/decisions/001-oceanolog.md)). A tool depends on it by this tag,
+The first release of Oceanolog: the sea from in situ observations, on Szkarpawa
+`v0.3.0` and Statystyk `v0.2.0` ([ADR-001](docs/decisions/001-oceanolog.md)). A tool
+depends on it by this tag,
 `oceanolog @ git+https://github.com/Daldek/Oceanolog@v0.1.0` (Nogat REL-5.1). An
-individual release by Nogat REL-2.1, approved by the author on 2026-12-08.
+individual release by Nogat REL-2.1.
 
 ### Added
 
