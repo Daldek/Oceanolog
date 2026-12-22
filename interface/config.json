@@ -1,0 +1,35 @@
+{
+  "keys": {
+    "OCEANOLOG_API_KEY": {
+      "secret": true
+    },
+    "OCEANOLOG_API_KEY_FILE": {
+      "secret": true
+    },
+    "data_dir": {
+      "default": "<data_dir>",
+      "secret": false
+    },
+    "lang": {
+      "default": "pl",
+      "secret": false
+    },
+    "log_level": {
+      "default": "warning",
+      "secret": false
+    },
+    "request_limit": {
+      "default": "300",
+      "secret": false
+    },
+    "request_window": {
+      "default": "60",
+      "secret": false
+    },
+    "state_dir": {
+      "default": "<state_dir>",
+      "secret": false
+    }
+  },
+  "schema": "oceanolog-config/1"
+}
