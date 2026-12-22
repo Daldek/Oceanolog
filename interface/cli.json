@@ -1,0 +1,1955 @@
+{
+  "programs": [
+    {
+      "commands": [
+        {
+          "name": "commands batch",
+          "options": [
+            {
+              "name": "--calls",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--check",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--force",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--input-file",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--json",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--lang",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--output",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--quiet",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--schema",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--verbose",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--version",
+              "required": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        {
+          "name": "commands guide",
+          "options": [
+            {
+              "name": "--check",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--force",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--format",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--inject",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--json",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--lang",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--output",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--quiet",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--schema",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--verbose",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--version",
+              "required": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        {
+          "name": "commands list",
+          "options": [
+            {
+              "name": "--cursor",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--json",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--lang",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--limit",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--quiet",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--schema",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--verbose",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--version",
+              "required": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        {
+          "name": "commands schema",
+          "options": [
+            {
+              "name": "--command",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--cursor",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--json",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--lang",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--limit",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--quiet",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--schema",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--verbose",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--version",
+              "required": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        {
+          "name": "config show",
+          "options": [
+            {
+              "name": "--json",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--lang",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--quiet",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--schema",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--verbose",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--version",
+              "required": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        {
+          "name": "current rose",
+          "options": [
+            {
+              "name": "--attribution",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--bounds",
+              "required": false,
+              "type": "string",
+              "unit": "m/s"
+            },
+            {
+              "name": "--calm",
+              "required": false,
+              "type": "string",
+              "unit": "m/s"
+            },
+            {
+              "name": "--check",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--depth-step",
+              "required": false,
+              "type": "string",
+              "unit": "m"
+            },
+            {
+              "name": "--depths",
+              "required": false,
+              "type": "string",
+              "unit": "m"
+            },
+            {
+              "name": "--direction-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--directions",
+              "required": false,
+              "type": "string",
+              "unit": "deg"
+            },
+            {
+              "name": "--force",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--json",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--lang",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--output",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--periods",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--profile-file",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--quiet",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--records",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--schema",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--sectors",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--series-file",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--speed-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--speeds",
+              "required": false,
+              "type": "string",
+              "unit": "m/s"
+            },
+            {
+              "name": "--time-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--times",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--verbose",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--version",
+              "required": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        {
+          "name": "current vector",
+          "options": [
+            {
+              "name": "--attribution",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--axis",
+              "required": false,
+              "type": "string",
+              "unit": "deg"
+            },
+            {
+              "name": "--depth-step",
+              "required": false,
+              "type": "string",
+              "unit": "m"
+            },
+            {
+              "name": "--depths",
+              "required": false,
+              "type": "string",
+              "unit": "m"
+            },
+            {
+              "name": "--direction-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--directions",
+              "required": false,
+              "type": "string",
+              "unit": "deg"
+            },
+            {
+              "name": "--json",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--lang",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--layer",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--max-gap",
+              "required": false,
+              "type": "string",
+              "unit": "h"
+            },
+            {
+              "name": "--min-duration",
+              "required": false,
+              "type": "string",
+              "unit": "h"
+            },
+            {
+              "name": "--periods",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--profile-file",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--quiet",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--records",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--schema",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--series-file",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--speed-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--speeds",
+              "required": false,
+              "type": "string",
+              "unit": "m/s"
+            },
+            {
+              "name": "--threshold",
+              "required": false,
+              "type": "string",
+              "unit": "m/s"
+            },
+            {
+              "name": "--time-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--times",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--verbose",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--version",
+              "required": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        {
+          "name": "heatwave events",
+          "options": [
+            {
+              "name": "--attribution",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--first-year",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--json",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--lang",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--last-year",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--min-hours",
+              "required": false,
+              "type": "string",
+              "unit": "h"
+            },
+            {
+              "name": "--quiet",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--schema",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--series-file",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--temperature-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--temperatures",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--time-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--times",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--verbose",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--version",
+              "required": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        {
+          "name": "inflow major",
+          "options": [
+            {
+              "name": "--attribution",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--bottom-depth",
+              "required": false,
+              "type": "string",
+              "unit": "m"
+            },
+            {
+              "name": "--depth-step",
+              "required": false,
+              "type": "string",
+              "unit": "m"
+            },
+            {
+              "name": "--json",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--lang",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--max-gap",
+              "required": false,
+              "type": "string",
+              "unit": "h"
+            },
+            {
+              "name": "--profile-file",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--quiet",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--records",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--schema",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--surface-depth",
+              "required": false,
+              "type": "string",
+              "unit": "m"
+            },
+            {
+              "name": "--verbose",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--version",
+              "required": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        {
+          "name": "mcp",
+          "options": [
+            {
+              "name": "--allow-dir",
+              "required": false,
+              "type": "array"
+            },
+            {
+              "name": "--allow-writes",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--json",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--lang",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--quiet",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--schema",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--tools",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--verbose",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--version",
+              "required": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        {
+          "name": "oceanolog",
+          "options": [
+            {
+              "name": "--json",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--lang",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--quiet",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--schema",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--verbose",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--version",
+              "required": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        {
+          "name": "profile monthly",
+          "options": [
+            {
+              "name": "--attribution",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--check",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--depth-step",
+              "required": false,
+              "type": "string",
+              "unit": "m"
+            },
+            {
+              "name": "--depths",
+              "required": false,
+              "type": "string",
+              "unit": "m"
+            },
+            {
+              "name": "--force",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--json",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--lang",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--latitude",
+              "required": false,
+              "type": "string",
+              "unit": "deg"
+            },
+            {
+              "name": "--longitude",
+              "required": false,
+              "type": "string",
+              "unit": "deg"
+            },
+            {
+              "name": "--output",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--periods",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--profile-file",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--quiet",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--records",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--schema",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--verbose",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--version",
+              "required": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        {
+          "name": "profile stratification",
+          "options": [
+            {
+              "name": "--attribution",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--depth-step",
+              "required": false,
+              "type": "string",
+              "unit": "m"
+            },
+            {
+              "name": "--depths",
+              "required": false,
+              "type": "string",
+              "unit": "m"
+            },
+            {
+              "name": "--halocline-gradient",
+              "required": false,
+              "type": "string",
+              "unit": "1/m"
+            },
+            {
+              "name": "--json",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--lang",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--latitude",
+              "required": false,
+              "type": "string",
+              "unit": "deg"
+            },
+            {
+              "name": "--longitude",
+              "required": false,
+              "type": "string",
+              "unit": "deg"
+            },
+            {
+              "name": "--periods",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--profile-file",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--quiet",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--records",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--schema",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--thermocline-gradient",
+              "required": false,
+              "type": "string",
+              "unit": "degC/m"
+            },
+            {
+              "name": "--verbose",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--version",
+              "required": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        {
+          "name": "sealevel datum",
+          "options": [
+            {
+              "name": "--attribution",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--check",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--datum-name",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--first-year",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--force",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--json",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--lang",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--last-year",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--level-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--levels",
+              "required": false,
+              "type": "string",
+              "unit": "m"
+            },
+            {
+              "name": "--output",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--quiet",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--schema",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--series-datum",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--series-file",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--shift",
+              "required": false,
+              "type": "string",
+              "unit": "m"
+            },
+            {
+              "name": "--time-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--times",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--verbose",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--version",
+              "required": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        {
+          "name": "sealevel surge",
+          "options": [
+            {
+              "name": "--attribution",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--json",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--kind",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--lang",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--level-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--levels",
+              "required": false,
+              "type": "string",
+              "unit": "m"
+            },
+            {
+              "name": "--max-gap",
+              "required": false,
+              "type": "string",
+              "unit": "h"
+            },
+            {
+              "name": "--min-duration",
+              "required": false,
+              "type": "string",
+              "unit": "h"
+            },
+            {
+              "name": "--periods",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--quiet",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--reference-level",
+              "required": false,
+              "type": "string",
+              "unit": "m"
+            },
+            {
+              "name": "--schema",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--series-file",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--threshold",
+              "required": false,
+              "type": "string",
+              "unit": "m"
+            },
+            {
+              "name": "--time-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--times",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--verbose",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--version",
+              "required": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        {
+          "name": "seawater properties",
+          "options": [
+            {
+              "name": "--attribution",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--depth",
+              "required": false,
+              "type": "string",
+              "unit": "m"
+            },
+            {
+              "name": "--json",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--lang",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--latitude",
+              "required": false,
+              "type": "string",
+              "unit": "deg"
+            },
+            {
+              "name": "--longitude",
+              "required": false,
+              "type": "string",
+              "unit": "deg"
+            },
+            {
+              "name": "--practical-salinity",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--pressure",
+              "required": false,
+              "type": "string",
+              "unit": "dbar"
+            },
+            {
+              "name": "--quiet",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--schema",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--temperature",
+              "required": false,
+              "type": "string",
+              "unit": "degC"
+            },
+            {
+              "name": "--verbose",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--version",
+              "required": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        {
+          "name": "server",
+          "options": [
+            {
+              "default": "127.0.0.1",
+              "name": "--host",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--json",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--lang",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "default": 8070,
+              "name": "--port",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--quiet",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--schema",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--verbose",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--version",
+              "required": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        {
+          "name": "tide harmonics",
+          "options": [
+            {
+              "name": "--attribution",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--check",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--force",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--json",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--lang",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--latitude",
+              "required": false,
+              "type": "string",
+              "unit": "deg"
+            },
+            {
+              "name": "--level-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--levels",
+              "required": false,
+              "type": "string",
+              "unit": "m"
+            },
+            {
+              "name": "--output",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--periods",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--quiet",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--schema",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--series-datum",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--series-file",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--time-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--times",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--verbose",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--version",
+              "required": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        {
+          "name": "wave joint-frequency",
+          "options": [
+            {
+              "name": "--against",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--attribution",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--direction-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--directions",
+              "required": false,
+              "type": "string",
+              "unit": "deg"
+            },
+            {
+              "name": "--height-bounds",
+              "required": false,
+              "type": "string",
+              "unit": "m"
+            },
+            {
+              "name": "--height-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--heights",
+              "required": false,
+              "type": "string",
+              "unit": "m"
+            },
+            {
+              "name": "--json",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--lang",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--mean-period-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--mean-periods",
+              "required": false,
+              "type": "string",
+              "unit": "s"
+            },
+            {
+              "name": "--peak-period-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--peak-periods",
+              "required": false,
+              "type": "string",
+              "unit": "s"
+            },
+            {
+              "name": "--period-bounds",
+              "required": false,
+              "type": "string",
+              "unit": "s"
+            },
+            {
+              "name": "--periods",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--quiet",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--schema",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--sectors",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--series-file",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--time-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--times",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--verbose",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--version",
+              "required": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        {
+          "name": "wave parameters",
+          "options": [
+            {
+              "name": "--attribution",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--density",
+              "required": false,
+              "type": "string",
+              "unit": "kg/m3"
+            },
+            {
+              "name": "--energy-period-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--energy-periods",
+              "required": false,
+              "type": "string",
+              "unit": "s"
+            },
+            {
+              "name": "--height-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--heights",
+              "required": false,
+              "type": "string",
+              "unit": "m"
+            },
+            {
+              "name": "--json",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--lang",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--max-height-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--max-heights",
+              "required": false,
+              "type": "string",
+              "unit": "m"
+            },
+            {
+              "name": "--mean-period-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--mean-periods",
+              "required": false,
+              "type": "string",
+              "unit": "s"
+            },
+            {
+              "name": "--peak-period-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--peak-periods",
+              "required": false,
+              "type": "string",
+              "unit": "s"
+            },
+            {
+              "name": "--percentiles",
+              "required": false,
+              "type": "string",
+              "unit": "%"
+            },
+            {
+              "name": "--period-ratio",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--periods",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--quiet",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--schema",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--series-file",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--time-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--times",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--verbose",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--version",
+              "required": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        {
+          "name": "wave return-values",
+          "options": [
+            {
+              "name": "--attribution",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--confidence-level",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--distribution",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--fit-method",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--height-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--heights",
+              "required": false,
+              "type": "string",
+              "unit": "m"
+            },
+            {
+              "name": "--json",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--lang",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--min-coverage",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--quiet",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--return-periods",
+              "required": false,
+              "type": "string",
+              "unit": "a"
+            },
+            {
+              "name": "--schema",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--series-file",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--time-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--times",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--verbose",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--version",
+              "required": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        {
+          "name": "wave rose",
+          "options": [
+            {
+              "name": "--attribution",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--bounds",
+              "required": false,
+              "type": "string",
+              "unit": "m"
+            },
+            {
+              "name": "--calm",
+              "required": false,
+              "type": "string",
+              "unit": "m"
+            },
+            {
+              "name": "--check",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--direction-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--directions",
+              "required": false,
+              "type": "string",
+              "unit": "deg"
+            },
+            {
+              "name": "--force",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--height-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--heights",
+              "required": false,
+              "type": "string",
+              "unit": "m"
+            },
+            {
+              "name": "--json",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--lang",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--output",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--periods",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--quiet",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--schema",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--sectors",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--series-file",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--time-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--times",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--verbose",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--version",
+              "required": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        {
+          "name": "wave storms",
+          "options": [
+            {
+              "name": "--attribution",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--direction-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--directions",
+              "required": false,
+              "type": "string",
+              "unit": "deg"
+            },
+            {
+              "name": "--height-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--heights",
+              "required": false,
+              "type": "string",
+              "unit": "m"
+            },
+            {
+              "name": "--json",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--lang",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--max-gap",
+              "required": false,
+              "type": "string",
+              "unit": "h"
+            },
+            {
+              "name": "--max-height-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--max-heights",
+              "required": false,
+              "type": "string",
+              "unit": "m"
+            },
+            {
+              "name": "--min-duration",
+              "required": false,
+              "type": "string",
+              "unit": "h"
+            },
+            {
+              "name": "--periods",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--quiet",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--schema",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--series-file",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--threshold",
+              "required": false,
+              "type": "string",
+              "unit": "m"
+            },
+            {
+              "name": "--time-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--times",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--verbose",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--version",
+              "required": false,
+              "type": "boolean"
+            }
+          ]
+        }
+      ],
+      "name": "oceanolog"
+    }
+  ],
+  "schema": "oceanolog-cli/1"
+}

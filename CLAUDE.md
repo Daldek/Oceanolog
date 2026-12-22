@@ -31,8 +31,9 @@ Nogat standard 1.8:
   change: start with a plan (DEV-17.4) and record the decision as an ADR (three digits,
   `docs/decisions/NNN-*.md`).
 - Generated files are never edited by hand (DEV-10.4): `AGENTS.md`, `llms.txt`,
-  `docs/FORMULAS.md`, `formulas/*.toml`, `src/oceanolog/schemas/*.json`; regenerate them
-  (Environment and commands). Contract tests compare them with their generators.
+  `docs/FORMULAS.md`, `formulas/*.toml`, `src/oceanolog/schemas/*.json`, `interface/`;
+  regenerate them (Environment and commands). Contract tests compare them with their
+  generators.
 - Conventions (ADR-001): times UTC; depths metres, positive down; directions degrees
   clockwise from north with an explicit `convention`, `to` for currents and `from` for
   waves; units in option and field names (DEV-8.2); shares are fractions.
@@ -65,6 +66,8 @@ uv run python -m szkarpawa.testing.corpus record --tool oceanolog.tool:TOOL --di
 # regenerate the guides after changing the catalog, src/oceanolog/guide.py or the templates:
 uv run oceanolog commands guide --format agents --output AGENTS.md --force
 uv run oceanolog commands guide --format llms --output llms.txt --force
+# the interface snapshot (Nogat AGI-4.5) after changing the catalog, the CLI, the server or __all__:
+uv run python -m szkarpawa.testing.interface write --tool oceanolog.tool:TOOL --directory interface
 ```
 
 Record the corpus only for a new command or a raised version (or a dependency update
