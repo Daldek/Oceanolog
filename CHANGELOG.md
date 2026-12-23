@@ -6,6 +6,15 @@ All notable changes to Oceanolog. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `interface/`, the snapshot of Oceanolog's public interfaces (Nogat AGI-4.5): its
+  catalog, command line, MCP tools, OpenAPI and routes, library, configuration
+  defaults and error codes, written by Szkarpawa (`uv run python -m
+  szkarpawa.testing.interface write --tool oceanolog.tool:TOOL --directory
+  interface`); the gate fails while it is stale
+  (`tests/contract/test_interface_snapshot.py`).
+
 ### Changed
 
 - The working documents (progress note, plans) are kept outside the repository and the
