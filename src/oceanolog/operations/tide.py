@@ -18,8 +18,7 @@ from typing import Literal
 
 import numpy as np
 from numpy.typing import NDArray
-from szkarpawa import JsonResultMixin, OperationOutput, cite
-from szkarpawa.exceptions import CalculationError
+from szkarpawa import CalculationError, JsonResultMixin, OperationOutput, cite
 
 from oceanolog._periods import Period, group_periods
 from oceanolog.catalog.notices import notice

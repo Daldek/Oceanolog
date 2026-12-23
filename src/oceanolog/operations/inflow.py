@@ -16,8 +16,14 @@ from typing import Any, NoReturn
 
 import numpy as np
 from numpy.typing import NDArray
-from szkarpawa import JsonResultMixin, Notice, OperationOutput, cite
-from szkarpawa.exceptions import InputDataError, InvalidParameterError
+from szkarpawa import (
+    InputDataError,
+    InvalidParameterError,
+    JsonResultMixin,
+    Notice,
+    OperationOutput,
+    cite,
+)
 
 from oceanolog._physical import refuse_outside
 from oceanolog.catalog.inputs import load_profiles

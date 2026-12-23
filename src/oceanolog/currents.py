@@ -20,7 +20,7 @@ declared in :data:`TIER_B`:
 * :func:`speed_classes` gives the default speed classes of a rose;
 * :func:`flow_runs` finds the periods of inflow and outflow, runs of hours beyond the
   threshold on the hourly calendar (Statystyk's
-  :func:`~statystyk.events.threshold_runs`), with their duration, mean and largest
+  :func:`~statystyk.threshold_runs`), with their duration, mean and largest
   speed along the axis and the distance the water travels along it.
 
 :func:`check_physical` refuses a speed below 0, a direction outside 0 to 360 degrees
@@ -60,7 +60,7 @@ from typing import Final
 
 import numpy as np
 from numpy.typing import NDArray
-from statystyk.events import threshold_runs
+from statystyk import threshold_runs
 from szkarpawa import JsonResultMixin
 from szkarpawa.nogat_formulas import Constant, FormulaSpec, Source, TierBSpec
 

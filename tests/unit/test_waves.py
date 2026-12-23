@@ -13,7 +13,7 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-from szkarpawa.exceptions import CalculationError, InvalidParameterError
+from szkarpawa import CalculationError, InvalidParameterError
 
 from oceanolog.operations.wave import wave_rose
 from oceanolog.tool import TOOL

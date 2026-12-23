@@ -19,7 +19,7 @@ holds what Oceanolog computes from them:
 outside 0 to 360 degrees and a value that is not finite (CMP-3.1). The direction rose,
 the joint table, the mean vector, the runs and the frequency analysis are Statystyk's
 formulas (:mod:`statystyk.directions`, :mod:`statystyk.joint`, :mod:`statystyk.events`,
-``statystyk.operations.series_frequency``).
+``statystyk.series_frequency``).
 
 Examples
 --------
@@ -67,8 +67,7 @@ from typing import Final
 
 import numpy as np
 from numpy.typing import NDArray
-from statystyk.directions import mean_vector
-from statystyk.events import threshold_runs
+from statystyk import mean_vector, threshold_runs
 from szkarpawa import JsonResultMixin, checked_inputs, checked_outputs
 from szkarpawa.nogat_formulas import (
     Constant,

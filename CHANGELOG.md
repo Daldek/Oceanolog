@@ -14,9 +14,17 @@ All notable changes to Oceanolog. The format follows
   szkarpawa.testing.interface write --tool oceanolog.tool:TOOL --directory
   interface`); the gate fails while it is stale
   (`tests/contract/test_interface_snapshot.py`).
+- Szkarpawa's contract suite runs on Oceanolog (`tests/contract/test_tool_contract.py`):
+  the error of every command on the command line (Nogat ERR-3), the MCP server and the
+  OpenAPI document against the catalog (AGI-5.13, AGI-6.6), and the library (AGI-7.1).
 
 ### Changed
 
+- The contract suite compares the release that the install commands of the README, USAGE
+  and the agent guides name with the one that runs.
+- Oceanolog imports only Szkarpawa's and Statystyk's public names (Nogat AGI-7.1); it needs
+  the release of Szkarpawa after 0.6.0 and Statystyk 0.3.0. A page of `commands schema`
+  ends before 20,000 characters.
 - The working documents (progress note, plans) are kept outside the repository and the
   documentation is neutral (Nogat ECO-116, DOC-1.9).
 - Szkarpawa `v0.4.0` → `v0.5.0` in the dependencies and the extras `mcp`, `server` and

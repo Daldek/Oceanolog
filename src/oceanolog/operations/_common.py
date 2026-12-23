@@ -22,14 +22,15 @@ from typing import Any
 import numpy as np
 from numpy.typing import NDArray
 from szkarpawa import (
+    InvalidParameterError,
     OperationOutput,
+    OutputError,
     OutputPlan,
     conflict_error,
     current_attribution,
     plan_output,
     plan_outputs,
 )
-from szkarpawa.exceptions import InvalidParameterError, OutputError
 
 __all__ = [
     "Drawing",

@@ -25,7 +25,7 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-from szkarpawa.exceptions import CalculationError, InvalidParameterError
+from szkarpawa import CalculationError, InvalidParameterError
 
 from oceanolog.tides import analyse, separate
 from oceanolog.tool import TOOL

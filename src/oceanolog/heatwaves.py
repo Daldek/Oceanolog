@@ -56,7 +56,7 @@ from typing import Final
 
 import numpy as np
 from numpy.typing import NDArray
-from statystyk.events import threshold_runs
+from statystyk import threshold_runs
 from szkarpawa import JsonResultMixin, checked_inputs, checked_outputs
 from szkarpawa.nogat_formulas import (
     Constant,

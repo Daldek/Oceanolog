@@ -19,12 +19,21 @@ from typing import Final, Literal
 
 import numpy as np
 from numpy.typing import NDArray
-from statystyk.directions import rose, sector_indices
-from statystyk.joint import joint_frequency
-from statystyk.operations import series_frequency
-from statystyk.operations.series import FrequencyResult
-from szkarpawa import JsonResultMixin, Notice, OperationOutput, cite
-from szkarpawa.exceptions import CalculationError, InvalidParameterError
+from statystyk import (
+    FrequencyResult,
+    joint_frequency,
+    rose,
+    sector_indices,
+    series_frequency,
+)
+from szkarpawa import (
+    CalculationError,
+    InvalidParameterError,
+    JsonResultMixin,
+    Notice,
+    OperationOutput,
+    cite,
+)
 
 from oceanolog._periods import Period, PeriodKind, group_periods
 from oceanolog._statistics import hourly_statistics
@@ -398,7 +407,7 @@ def wave_rose(
 
     Per period, the hours by direction sector (where the waves come from; sector 0
     centred on north) and class of the significant wave height Hm0
-    (:func:`statystyk.directions.rose`), the calms apart; with ``output`` the roses
+    (:func:`statystyk.rose`), the calms apart; with ``output`` the roses
     drawn as SVG, one panel per period.
 
     Parameters
@@ -671,8 +680,8 @@ def wave_joint_frequency(
 
     Per period, the hours by class of the significant wave height Hm0 (rows) and of
     the peak period, the mean zero-crossing period or the direction sector the waves
-    come from (columns), with the margins (:func:`statystyk.joint.joint_frequency`;
-    the sectors of :func:`statystyk.directions.sector_indices`).
+    come from (columns), with the margins (:func:`statystyk.joint_frequency`;
+    the sectors of :func:`statystyk.sector_indices`).
 
     Parameters
     ----------
@@ -1327,7 +1336,7 @@ def wave_return_values(
 
     The largest Hm0 of each calendar year (:func:`oceanolog.waves.annual_maxima`)
     whose hours have Hm0 for at least ``min_coverage`` of them is a sample of
-    Statystyk's frequency analysis (``statystyk.operations.series_frequency``): the
+    Statystyk's frequency analysis (``statystyk.series_frequency``): the
     Hm0 of each return period by each distribution fitted, best first.
 
     Parameters

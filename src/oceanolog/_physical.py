@@ -25,7 +25,7 @@ import math
 
 import numpy as np
 from numpy.typing import NDArray
-from szkarpawa.exceptions import InvalidParameterError
+from szkarpawa import InvalidParameterError
 
 __all__ = ["refuse_outside"]
 

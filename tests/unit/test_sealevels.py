@@ -18,7 +18,7 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-from szkarpawa.exceptions import CalculationError, InvalidParameterError
+from szkarpawa import CalculationError, InvalidParameterError
 
 from oceanolog.sealevels import find_surges, mean_levels
 from oceanolog.tool import TOOL

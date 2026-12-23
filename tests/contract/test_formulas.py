@@ -20,7 +20,7 @@ from types import ModuleType
 from typing import Any
 
 import pytest
-from szkarpawa._formulas import constraint_ranges
+from szkarpawa import constraint_ranges
 from szkarpawa.nogat_formulas import (
     Delegated,
     FormulaSpec,
