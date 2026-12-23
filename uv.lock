@@ -907,11 +907,11 @@ requires-dist = [
     { name = "gsw", specifier = ">=3.6" },
     { name = "numpy", specifier = ">=2" },
     { name = "scipy", specifier = ">=1.10" },
-    { name = "statystyk", git = "https://github.com/Daldek/Statystyk?rev=534e42b5cebe786aef2934962d4834ff658a7e20" },
-    { name = "szkarpawa", git = "https://github.com/Daldek/Szkarpawa?rev=a3dcabf034c1c2088befe6e6ce197bc6a887067d" },
-    { name = "szkarpawa", extras = ["mcp"], marker = "extra == 'mcp'", git = "https://github.com/Daldek/Szkarpawa?rev=a3dcabf034c1c2088befe6e6ce197bc6a887067d" },
-    { name = "szkarpawa", extras = ["mcp", "server"], marker = "extra == 'all'", git = "https://github.com/Daldek/Szkarpawa?rev=a3dcabf034c1c2088befe6e6ce197bc6a887067d" },
-    { name = "szkarpawa", extras = ["server"], marker = "extra == 'server'", git = "https://github.com/Daldek/Szkarpawa?rev=a3dcabf034c1c2088befe6e6ce197bc6a887067d" },
+    { name = "statystyk", git = "https://github.com/Daldek/Statystyk?rev=93aea6ff6ec55f9f7a4955627ed2f912661abcca" },
+    { name = "szkarpawa", git = "https://github.com/Daldek/Szkarpawa?rev=230551e4a5366ed9f7cde5e0cad6f114cb932e06" },
+    { name = "szkarpawa", extras = ["mcp"], marker = "extra == 'mcp'", git = "https://github.com/Daldek/Szkarpawa?rev=230551e4a5366ed9f7cde5e0cad6f114cb932e06" },
+    { name = "szkarpawa", extras = ["mcp", "server"], marker = "extra == 'all'", git = "https://github.com/Daldek/Szkarpawa?rev=230551e4a5366ed9f7cde5e0cad6f114cb932e06" },
+    { name = "szkarpawa", extras = ["server"], marker = "extra == 'server'", git = "https://github.com/Daldek/Szkarpawa?rev=230551e4a5366ed9f7cde5e0cad6f114cb932e06" },
     { name = "utide", specifier = ">=0.4.0,<0.5" },
 ]
 provides-extras = ["mcp", "server", "all"]
@@ -1446,7 +1446,7 @@ wheels = [
 [[package]]
 name = "statystyk"
 version = "0.2.2"
-source = { git = "https://github.com/Daldek/Statystyk?rev=534e42b5cebe786aef2934962d4834ff658a7e20#534e42b5cebe786aef2934962d4834ff658a7e20" }
+source = { git = "https://github.com/Daldek/Statystyk?rev=93aea6ff6ec55f9f7a4955627ed2f912661abcca#93aea6ff6ec55f9f7a4955627ed2f912661abcca" }
 dependencies = [
     { name = "numpy" },
     { name = "scipy" },
@@ -1456,7 +1456,7 @@ dependencies = [
 [[package]]
 name = "szkarpawa"
 version = "0.5.0"
-source = { git = "https://github.com/Daldek/Szkarpawa?rev=a3dcabf034c1c2088befe6e6ce197bc6a887067d#a3dcabf034c1c2088befe6e6ce197bc6a887067d" }
+source = { git = "https://github.com/Daldek/Szkarpawa?rev=230551e4a5366ed9f7cde5e0cad6f114cb932e06#230551e4a5366ed9f7cde5e0cad6f114cb932e06" }
 dependencies = [
     { name = "numpy" },
     { name = "platformdirs" },
