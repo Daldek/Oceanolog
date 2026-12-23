@@ -22,7 +22,7 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-from szkarpawa.exceptions import InvalidParameterError
+from szkarpawa import InvalidParameterError
 
 from oceanolog.inflows import find_inflows
 from oceanolog.tool import TOOL

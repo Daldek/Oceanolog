@@ -17,12 +17,15 @@ from typing import Any, NoReturn
 
 import numpy as np
 from numpy.typing import NDArray
-from statystyk.directions import mean_vector, rose
-from szkarpawa import JsonResultMixin, Notice, OperationOutput, cite
-from szkarpawa.exceptions import (
+from statystyk import mean_vector, rose
+from szkarpawa import (
     CalculationError,
     InputDataError,
     InvalidParameterError,
+    JsonResultMixin,
+    Notice,
+    OperationOutput,
+    cite,
 )
 
 from oceanolog._periods import Period, PeriodKind, group_periods
@@ -430,7 +433,7 @@ def current_rose(
 
     Per depth of a profile platform (or the single level of a series) and period, the
     hours by direction sector (where the water flows to; sector 0 centred on north)
-    and speed class (:func:`statystyk.directions.rose`), the calms apart; with
+    and speed class (:func:`statystyk.rose`), the calms apart; with
     ``output`` the roses drawn as SVG, one panel per depth and period.
 
     Parameters
@@ -821,7 +824,7 @@ def current_vector(
     """Average the currents as vectors, with flows along an axis (``current vector``).
 
     Per depth (or the layer of the depths, or the series) and period the mean vector of
-    the hours (:func:`statystyk.directions.mean_vector`, directions where the water
+    the hours (:func:`statystyk.mean_vector`, directions where the water
     flows to): the mean components, the resultant direction and speed, the mean speed
     and the persistence. With an axis (the bearing of the inflow through a strait) also
     the mean component along it, the hours of inflow and outflow beyond the threshold,

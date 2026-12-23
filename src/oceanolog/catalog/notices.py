@@ -12,7 +12,7 @@ from __future__ import annotations
 
 from typing import Any, Final
 
-from statystyk.catalog.notices import NOTICES as STATYSTYK_NOTICES
+from statystyk import NOTICES as STATYSTYK_NOTICES
 from szkarpawa import FRAMEWORK_NOTICES, Notice, NoticeRegistry, NoticeSpec
 
 __all__ = ["NOTICES", "notice"]
@@ -141,7 +141,7 @@ _STATYSTYK: Final[tuple[NoticeSpec, ...]] = tuple(
     )
 )
 """The notices of Statystyk's frequency analysis that Oceanolog's commands pass on
-(``statystyk.operations.series_frequency``), with Statystyk's own specs; registered
+(``statystyk.series_frequency``), with Statystyk's own specs; registered
 once here for every group that calls it."""
 
 NOTICES: Final[NoticeRegistry] = FRAMEWORK_NOTICES.extended(

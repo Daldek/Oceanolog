@@ -22,7 +22,7 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-from szkarpawa.exceptions import CalculationError, InvalidParameterError
+from szkarpawa import CalculationError, InvalidParameterError
 
 from oceanolog.heatwaves import Climatology, climatology, find_heatwaves
 from oceanolog.tool import TOOL
