@@ -379,7 +379,7 @@ outside is `forbidden`) and `--allow-writes` lets the drawings and batches write
 The REST server takes the values in the request:
 
 ```bash
-curl -s -X POST http://127.0.0.1:8070/api/v1/seawater/properties -H 'Content-Type: application/json' \
+curl -s -X POST http://127.0.0.1:8073/api/v1/seawater/properties -H 'Content-Type: application/json' \
   -d '{"practical_salinity": [7.5], "temperature": [10.0], "depth": [5.0], "longitude": 18.0, "latitude": 55.0}'
 ```
 
@@ -453,12 +453,24 @@ claude mcp add oceanolog -- uvx --from "oceanolog[mcp] @ git+https://github.com/
 
 ## REST server
 
-`oceanolog server` (extra `server`) serves the catalog over HTTP on `127.0.0.1:8070`
+`oceanolog server` (extra `server`) serves the catalog over HTTP on `127.0.0.1:8073`
 (`--host`, `--port`): each command at `POST /api/v1/<group>/<verb>` with the options as
 a JSON object, `GET /api/v1/server` (`nogat-server/1`) and `GET /api/v1/openapi.json`.
 The server takes no file path: give `records` or `times` with the values.
-`commands batch` and `config show` need the key `OCEANOLOG_API_KEY` in the header
-`X-API-Key`.
+`commands batch` and `config show` need the run key in the header `X-API-Key`: the value
+alone in `~/.config/nogat/keys/oceanolog-api.key` (Linux; mode `0600`), else in the file
+`OCEANOLOG_API_KEY_FILE` names; without a key they answer `401`.
+
+The port is the setting `port`, else 8073. The server answers for `localhost`, the
+loopback addresses and `--host`; name in `hosts` a public name, a container's name or
+the address behind `--host 0.0.0.0`, or it answers `403`. One client gets
+`request_limit` requests in `request_window` seconds and `job_limit` active jobs, else
+`429`. With `keys/oceanolog-front.key` (else the file `OCEANOLOG_FRONT_KEY_FILE` names),
+a line `<client> <64 hexadecimal digits>` per key, every request but `/health` needs
+`Authorization: Bearer <key>`, each key has the limits for itself, and `commands batch`
+and `config show` answer `403`. A key in a variable, a blank `*_FILE` variable or a file
+open to others stops the start. These rules are Szkarpawa's ([its
+guide](https://github.com/Daldek/Szkarpawa/blob/main/docs/USAGE.md#the-server)).
 
 ## Errors and exit codes
 
@@ -485,9 +497,10 @@ keep the licence of their source: Copernicus Marine's line (`attribution`) of an
 is carried into every envelope and drawing, to pass on with the result. A command writes
 only the file named by `--output`.
 
-Settings (`lang`, `log_level`, `data_dir`, `state_dir`, `request_limit`,
-`request_window`) come from, in order: the command-line option, `OCEANOLOG_<KEY>`,
-`NOGAT_<KEY>`, `nogat.toml` (section `[oceanolog]`, then `[nogat]`) in the user config
-directory or at `NOGAT_CONFIG`, then the default; [.env.example](../.env.example)
-describes each. `oceanolog config show` prints every setting with its source.
+Settings (`lang`, `log_level`, `data_dir`, `state_dir` and the server's `port`, `hosts`,
+`request_limit`, `request_window`, `job_limit`) come from, in order: the command-line
+option, `OCEANOLOG_<KEY>`, `NOGAT_<KEY>`, `nogat.toml` (section `[oceanolog]`, then
+`[nogat]`) in the user config directory or at `NOGAT_CONFIG`, then the default;
+[.env.example](../.env.example) describes each. `oceanolog config show` prints every
+setting with its source.
 

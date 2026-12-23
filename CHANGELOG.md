@@ -8,6 +8,10 @@ All notable changes to Oceanolog. The format follows
 
 ### Added
 
+- The settings `port`, `hosts` and `job_limit` of `oceanolog server`, and the keys of its
+  clients (Nogat AGI-6.13): `keys/oceanolog-front.key` or the file
+  `OCEANOLOG_FRONT_KEY_FILE` names. `config show` gives each credential's `state`,
+  `files`, `source` and `hidden`.
 - `interface/`, the snapshot of Oceanolog's public interfaces (Nogat AGI-4.5): its
   catalog, command line, MCP tools, OpenAPI and routes, library, configuration
   defaults and error codes, written by Szkarpawa (`uv run python -m
@@ -20,6 +24,19 @@ All notable changes to Oceanolog. The format follows
 
 ### Changed
 
+- **`oceanolog server` listens on `127.0.0.1:8073`**, the port Nogat's registry gives
+  Oceanolog (HUB-2.10), instead of 8070, which is Hydrolog's. To do: open the new address,
+  or keep the old one with `--port`, `OCEANOLOG_PORT` or `port` in `[oceanolog]`.
+- **The run key of the server comes from a file only** (Nogat DEV-13.1). To do: move it to
+  `~/.config/nogat/keys/oceanolog-api.key`, mode `0600`, or to the file
+  `OCEANOLOG_API_KEY_FILE` names, and unset `OCEANOLOG_API_KEY`, which now stops the
+  server and `config show`; a blank `OCEANOLOG_API_KEY_FILE` stops them too.
+- The server is that of Szkarpawa's release after 0.6.0, whose CHANGELOG lists each
+  change: it answers `403` for a host that is not `localhost`, a loopback address,
+  `--host` or in `hosts`, `429` above 300 requests of a client in 60 s, and `api` of
+  `nogat-server/1` is relative (`../v1`). To do: name a public name, a container's name
+  or the address behind `--host 0.0.0.0` in `hosts`; raise `request_limit` for a client
+  that sends more.
 - The contract suite compares the release that the install commands of the README, USAGE
   and the agent guides name with the one that runs.
 - Oceanolog imports only Szkarpawa's and Statystyk's public names (Nogat AGI-7.1); it needs

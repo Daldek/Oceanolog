@@ -59,6 +59,7 @@ TOOL: Final = Tool(
     ranges=TYPICAL_RANGES,
     formula_modules=FORMULA_MODULES,
     attribution=Attribution.from_lines,
+    port=8073,
     guide=GUIDE,
     mcp_instructions=(
         "Oceanolog computes offline on numbers or local files exported by Obserwator: "

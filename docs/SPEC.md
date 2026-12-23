@@ -481,12 +481,15 @@ Every published name carries the prefix `oceanolog` (`oceanolog-result/1`,
 ## 8. Settings
 
 From the command-line option, `OCEANOLOG_<KEY>`, `NOGAT_<KEY>`, `nogat.toml`
-(`[oceanolog]`, then `[nogat]`, at `NOGAT_CONFIG` or in the user config directory),
-then the default (DEV-18.1): `lang` (`pl`), `log_level` (`warning`), `data_dir`,
-`state_dir` (the REST server's logs in `<state_dir>/oceanolog/logs`), `request_limit`
-(300), `request_window` (60). Credentials from the environment only: the REST server's
-key `OCEANOLOG_API_KEY` or the file in `OCEANOLOG_API_KEY_FILE`. `config show` lists
-each with its source; `.env.example` describes them.
+(`[oceanolog]`, then `[nogat]`, at `NOGAT_CONFIG` or in the user config directory), then
+the default (DEV-18.1): `lang` (`pl`), `log_level` (`warning`), `data_dir`, `state_dir`
+(the REST server's logs in `<state_dir>/oceanolog/logs`), and those of the REST server:
+`port` (8073; only `OCEANOLOG_PORT` or `[oceanolog]`), `hosts` (none), `request_limit`
+(300), `request_window` (60), `job_limit` (2). Credentials from key files only
+(DEV-13.1): the server's run key, `keys/oceanolog-api.key` or the file
+`OCEANOLOG_API_KEY_FILE` names, and the keys of its clients, `keys/oceanolog-front.key`
+or the file `OCEANOLOG_FRONT_KEY_FILE` names. `config show` lists each with its source;
+`.env.example` describes them.
 
 ## 9. Non-functional requirements
 
