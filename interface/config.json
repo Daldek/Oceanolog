@@ -1,13 +1,29 @@
 {
   "keys": {
     "OCEANOLOG_API_KEY": {
+      "files": [
+        "keys/oceanolog-api.key",
+        "OCEANOLOG_API_KEY_FILE"
+      ],
       "secret": true
     },
-    "OCEANOLOG_API_KEY_FILE": {
+    "OCEANOLOG_FRONT_KEY": {
+      "files": [
+        "keys/oceanolog-front.key",
+        "OCEANOLOG_FRONT_KEY_FILE"
+      ],
       "secret": true
     },
     "data_dir": {
       "default": "<data_dir>",
+      "secret": false
+    },
+    "hosts": {
+      "default": "",
+      "secret": false
+    },
+    "job_limit": {
+      "default": 2,
       "secret": false
     },
     "lang": {
@@ -18,12 +34,16 @@
       "default": "warning",
       "secret": false
     },
+    "port": {
+      "default": 8073,
+      "secret": false
+    },
     "request_limit": {
-      "default": "300",
+      "default": 300,
       "secret": false
     },
     "request_window": {
-      "default": "60",
+      "default": 60,
       "secret": false
     },
     "state_dir": {
