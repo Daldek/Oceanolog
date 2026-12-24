@@ -28,8 +28,13 @@ suffix (``wave_height`` finds ``wave_height [m]``). Numbers are read from ``1.25
 ``1,25``; an empty cell, ``NaN``, ``NA``, ``N/A``, ``null`` and ``none`` are missing
 values. A JSON table is a list of records, an object of equal-length columns, or the
 export document, whose ``columns`` hold the data and whose value columns are named by
-the bare variable. Times are ISO 8601 in UTC: ``YYYY-MM-DDTHH:MM[:SS]`` with ``Z``,
-``+00:00`` or no zone, a space allowed for ``T``; they must be strictly increasing.
+the bare variable. Times are ISO 8601, ``YYYY-MM-DDTHH:MM[:SS]`` with ``Z`` or an
+offset, a space allowed for ``T``; they must be strictly increasing. One without a zone
+is read as UTC with the notice ``assumed_utc``, and refused in a document of Obserwator
+(``time_without_zone``, Nogat DAT-3.2).
+
+A document names its station in ``station_code`` or, as Obserwator writes it today, in
+``station``: both are read, the first where both stand (DAT-1.1).
 
 Attribution
 -----------
@@ -80,7 +85,15 @@ from typing import Any, Final, NoReturn
 
 import numpy as np
 from numpy.typing import NDArray
-from szkarpawa import InputDataError, InvalidParameterError, NotFoundError, cite
+from szkarpawa import (
+    AssumedUtc,
+    InputDataError,
+    InvalidParameterError,
+    NotFoundError,
+    cite,
+    notify,
+    read_field,
+)
 
 __all__ = [
     "ATTRIBUTION_COLUMNS",
@@ -113,7 +126,8 @@ ATTRIBUTION_COLUMNS: Final[tuple[str, ...]] = (
 terms lines)."""
 
 _TIME: Final = re.compile(
-    r"(\d{4}-\d{2}-\d{2})[T ](\d{2}:\d{2})(:\d{2}(?:\.\d+)?)?(Z|[+-]00:?00)?"
+    r"(\d{4}-\d{2}-\d{2})[T ](\d{2}:\d{2})(:\d{2}(?:\.\d+)?)?"
+    r"(Z|([+-])([01]\d|2[0-3]):?([0-5]\d))?"
 )
 _UNIT_SUFFIX: Final = re.compile(r"\s*\[[^\]]*\]\s*$")
 _MISSING_TOKENS: Final = frozenset({"", "nan", "na", "n/a", "null", "none"})
@@ -214,19 +228,28 @@ def _cite_document(path: Path | None, document: Mapping[str, Any]) -> None:
 
 
 def parse_times(
-    cells: Sequence[object], *, path: Path | None = None, column: str = "time"
+    cells: Sequence[object],
+    *,
+    path: Path | None = None,
+    column: str = "time",
+    exchanged: bool = False,
 ) -> NDArray[np.datetime64]:
-    """Parse ISO 8601 times in UTC into ``datetime64[s]``.
+    """Parse ISO 8601 times into ``datetime64[s]`` in UTC.
+
+    A time without a zone is read as UTC, with the notice ``assumed_utc``; in a document
+    of another program it is an error (Nogat DAT-3.2).
 
     Parameters
     ----------
     cells : sequence
-        Strings ``YYYY-MM-DDTHH:MM[:SS[.f]]`` with ``Z``, ``+00:00`` or no zone (a
-        space allowed for ``T``).
+        Strings ``YYYY-MM-DDTHH:MM[:SS[.f]]`` with ``Z``, an offset (``+01:00``) or no
+        zone (a space allowed for ``T``).
     path : pathlib.Path, optional
         The file they come from (for the error); ``None`` for an inline option.
     column : str, optional
         The column or option they come from (for the error).
+    exchanged : bool, optional
+        The file is a document between programs, by default ``False``.
 
     Returns
     -------
@@ -236,16 +259,19 @@ def parse_times(
     Raises
     ------
     InputDataError
-        A cell of a file that is not such a time (``details.reason`` ``time``).
+        A cell of a file that is not such a time (``details.reason`` ``time``), or one
+        without a zone in a document between programs (``time_without_zone``).
     InvalidParameterError
         The same of an inline option.
 
     Examples
     --------
-    >>> parse_times(["2014-12-01T06:00:00Z", "2014-12-01 07:00"]).tolist()[1]
+    >>> parse_times(["2014-12-01T06:00:00Z", "2014-12-01 08:00+01:00"]).tolist()[1]
     datetime.datetime(2014, 12, 1, 7, 0)
     """
     texts: list[str] = []
+    offsets: dict[int, int] = {}
+    assumed = 0
     for row, cell in enumerate(cells, start=1):
         match = _TIME.fullmatch(cell.strip()) if isinstance(cell, str) else None
         if match is None:
@@ -259,10 +285,25 @@ def parse_times(
                 row=row,
                 value=_shown(cell),
             )
-        seconds = (match.group(3) or ":00")[:3]
-        texts.append(f"{match.group(1)}T{match.group(2)}{seconds}")
+        day, clock, rest, zone, sign, hours, minutes = match.groups()
+        texts.append(f"{day}T{clock}{(rest or ':00')[:3]}")
+        if zone is None:
+            if exchanged:
+                _data_error(
+                    path,
+                    f"row {row} of {column!r}: the time {_shown(cell)} has no zone",
+                    "time_without_zone",
+                    column=column,
+                    row=row,
+                    value=_shown(cell),
+                )
+            assumed += 1
+        elif sign is not None and (offset := int(hours) * 60 + int(minutes)):
+            offsets[row - 1] = -offset if sign == "-" else offset
+    if assumed:
+        notify(AssumedUtc(column=column, count=assumed))
     try:
-        return np.array(texts, dtype="datetime64[s]")
+        times = np.array(texts, dtype="datetime64[s]")
     except ValueError as exc:
         _data_error(
             path,
@@ -271,6 +312,10 @@ def parse_times(
             option=column,
             column=column,
         )
+    if offsets:
+        shift = np.array(list(offsets.values()), dtype="timedelta64[m]")
+        times[list(offsets)] -= shift
+    return times
 
 
 def _check_increasing(
@@ -489,6 +534,7 @@ def _profiles_of_rows(
     dataset: str | None,
     units: dict[str, str],
     depth_step: float | None,
+    exchanged: bool = False,
 ) -> Profiles:
     """Build :class:`Profiles` from the rows of a document or of ``records``."""
     times_text: list[object] = []
@@ -510,7 +556,7 @@ def _profiles_of_rows(
         names.append(row["variable"])
         flag = row.get("flag", "value")
         value_cells.append(None if flag == "missing" else row.get("value"))
-    times = parse_times(times_text, path=path, column="time")
+    times = parse_times(times_text, path=path, column="time", exchanged=exchanged)
     depths = _numbers(depth_cells, path=path, column="depth")
     values = _numbers(value_cells, path=path, column="value")
     bad_depth = np.flatnonzero(~np.isfinite(depths))
@@ -622,7 +668,7 @@ def load_profiles(
         if isinstance(units_field, Mapping)
         else {}
     )
-    station = document.get("station")
+    station = read_field(document, "station_code")
     dataset = document.get("dataset")
     _cite_document(path, document)
     return _profiles_of_rows(
@@ -632,6 +678,7 @@ def load_profiles(
         dataset=dataset if isinstance(dataset, str) else None,
         units=units,
         depth_step=depth_step,
+        exchanged=True,
     )
 
 
@@ -709,6 +756,7 @@ class _Table:
     units: dict[str, str | None]
     station: str | None = None
     dataset: str | None = None
+    exchanged: bool = False
 
 
 def _table_from_csv(path: Path, text: str) -> _Table:
@@ -775,7 +823,8 @@ def _table_from_json(path: Path, document: Any) -> _Table:
             for name, spec in variables.items():
                 unit = spec.get("unit") if isinstance(spec, Mapping) else None
                 units[str(name)] = unit if isinstance(unit, str) else None
-        station, dataset = document.get("station"), document.get("dataset")
+        station = read_field(document, "station_code")
+        dataset = document.get("dataset")
         body = {str(key): value for key, value in found.items()}
         result = _columns_of(path, body)
         return _Table(
@@ -783,6 +832,7 @@ def _table_from_json(path: Path, document: Any) -> _Table:
             units={name: units.get(name) for name in result},
             station=station if isinstance(station, str) else None,
             dataset=dataset if isinstance(dataset, str) else None,
+            exchanged=True,
         )
     body = {
         str(key): value
@@ -883,7 +933,12 @@ def load_hourly(
             option="time_column",
             available=list(table.columns),
         )
-    parsed = parse_times(table.columns[resolved_time], path=path, column=resolved_time)
+    parsed = parse_times(
+        table.columns[resolved_time],
+        path=path,
+        column=resolved_time,
+        exchanged=table.exchanged,
+    )
     _check_increasing(parsed, path=path, column=resolved_time)
     values: dict[str, NDArray[np.float64]] = {}
     present: dict[str, bool] = {}

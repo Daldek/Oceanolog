@@ -6,6 +6,18 @@ All notable changes to Oceanolog. The format follows
 
 ## [Unreleased]
 
+### The data model: both names are read (Nogat DAT)
+
+- `obserwator-profile/1` and `obserwator-series-export/1` are read with `station_code` or
+  `station`; the present name counts where both stand.
+- Times take any offset (`+01:00`); one without a zone is read as UTC, as before, and the
+  result now says so (`assumed_utc`). In those two documents it is `data_error`,
+  `time_without_zone` (DAT-3.2); Obserwator writes `Z`.
+- The schemas of the results name the present fields beside the old ones, which are
+  `deprecated` in them and still written (AGI-4.1): `station_code` with `provider`,
+  `latitude`, `longitude`, `vertical_crs` with `vertical_epoch`,
+  `bottom_salinity_threshold_g_per_kg`, `thermocline_gradient_degc_per_m`.
+
 ### Names of options: one convention (Nogat AGI §3, DEV-8.2)
 
 | Old | New | Commands |

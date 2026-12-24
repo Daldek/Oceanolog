@@ -6,13 +6,11 @@
   "type": "object",
   "required": [
     "schema",
-    "station",
     "dataset",
     "first_time",
     "last_time",
     "surface_depth_m",
     "bottom_depth_m",
-    "bottom_salinity_threshold",
     "stratification_threshold",
     "min_duration_days",
     "max_gap_h",
@@ -25,8 +23,19 @@
     "schema": {
       "const": "oceanolog-inflow-major/1"
     },
-    "station": {
+    "station_code": {
       "type": "string"
+    },
+    "provider": {
+      "type": [
+        "null",
+        "string"
+      ]
+    },
+    "station": {
+      "type": "string",
+      "deprecated": true,
+      "description": "The old name of `station_code`"
     },
     "dataset": {
       "type": "string"
@@ -43,8 +52,13 @@
     "bottom_depth_m": {
       "type": "number"
     },
-    "bottom_salinity_threshold": {
+    "bottom_salinity_threshold_g_per_kg": {
       "type": "number"
+    },
+    "bottom_salinity_threshold": {
+      "type": "number",
+      "deprecated": true,
+      "description": "The old name of `bottom_salinity_threshold_g_per_kg`"
     },
     "stratification_threshold": {
       "type": "number"
@@ -67,5 +81,35 @@
     "inflows": {
       "type": "array"
     }
-  }
+  },
+  "allOf": [
+    {
+      "anyOf": [
+        {
+          "required": [
+            "station_code"
+          ]
+        },
+        {
+          "required": [
+            "station"
+          ]
+        }
+      ]
+    },
+    {
+      "anyOf": [
+        {
+          "required": [
+            "bottom_salinity_threshold_g_per_kg"
+          ]
+        },
+        {
+          "required": [
+            "bottom_salinity_threshold"
+          ]
+        }
+      ]
+    }
+  ]
 }
