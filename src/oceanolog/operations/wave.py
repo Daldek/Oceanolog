@@ -1440,7 +1440,7 @@ def wave_return_values(
     fitted = series_frequency(
         values=[row.hm0_m for row in kept],
         distribution=distribution,
-        return_periods=return_periods_years,
+        return_periods_years=return_periods_years,
         fit_method=fit_method,
         confidence_level=confidence_level,
     )

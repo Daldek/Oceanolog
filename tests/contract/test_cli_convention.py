@@ -107,6 +107,12 @@ OLD_NAMES = (
     ),
     ((*SURGE, *LEVELS), "--reference-level", "0.021", "--reference-level-m"),
     ((*SURGE, *HOURS), "--levels", "1.4,1.5", "--levels-m"),
+    (
+        ("heatwave", "events", "--min-hours", "1", *HOURS),
+        "--temperatures",
+        "18,19",
+        "--temperatures-degc",
+    ),
 )
 
 

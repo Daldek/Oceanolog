@@ -34,8 +34,10 @@ _TEMPERATURE_COLUMN = Option(
     ),
 )
 _TEMPERATURES = Option(
-    name="temperatures",
+    name="temperatures_degc",
     type="number_list",
+    deprecated_names=("temperatures",),
+    unit="degC",
     description="The water temperature at each of `times` [degC] inline.",
     description_pl="Temperatura wody w każdej z chwil `times` [degC] podana wprost.",
 )
