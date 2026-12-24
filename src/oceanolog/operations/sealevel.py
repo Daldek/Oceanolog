@@ -19,7 +19,14 @@ from typing import Literal
 
 import numpy as np
 from numpy.typing import NDArray
-from szkarpawa import CalculationError, JsonResultMixin, Notice, OperationOutput, cite
+from szkarpawa import (
+    CalculationError,
+    JsonResultMixin,
+    Notice,
+    OperationOutput,
+    cite,
+    year_bounds,
+)
 
 from oceanolog._periods import PeriodKind
 from oceanolog._physical import refuse_outside
@@ -127,12 +134,12 @@ def load_sea_level(
         forbid_options(
             {"time_column": time_column, "level_column": level_column},
             context="the series is given inline (times)",
-            hint="Columns name the quantities of a series_file only.",
+            hint="Columns name the quantities of an input_file only.",
         )
     else:
         forbid_options(
-            {"levels": levels},
-            context="a series_file is given",
+            {"levels_m": levels},
+            context="an input_file is given",
             hint="Give the levels with times, or name their column in the file.",
         )
     hourly = load_hourly(
@@ -141,11 +148,11 @@ def load_sea_level(
         time_column=time_column,
         columns={
             "level": HourlyColumn(
-                "level_column", level_column, LEVEL_COLUMN, "levels", levels
+                "level_column", level_column, LEVEL_COLUMN, "levels_m", levels
             )
         },
     )
-    source = "times" if inline else "series_file"
+    source = "times" if inline else "input_file"
     try:
         hourly_calendar(hourly.times)
     except ValueError as error:
@@ -163,10 +170,10 @@ def load_sea_level(
         variable="sea_level_m",
         low=low,
         high=high,
-        option="levels" if inline else "series_file",
+        option="levels_m" if inline else "input_file",
         times=hourly.times,
     )
-    variable = level_column or ("levels" if inline else LEVEL_COLUMN)
+    variable = level_column or ("levels_m" if inline else LEVEL_COLUMN)
     missing = int(np.isnan(values).sum())
     if missing == values.size:
         raise CalculationError(
@@ -265,15 +272,14 @@ def _year(time: np.datetime64) -> int:
 
 def sealevel_datum(
     *,
-    series_file: str | os.PathLike[str] | None = None,
+    input_file: str | os.PathLike[str] | None = None,
     times: Sequence[str] | None = None,
     time_column: str | None = None,
     level_column: str | None = None,
-    levels: Sequence[float | None] | None = None,
+    levels_m: Sequence[float | None] | None = None,
     series_datum: str | None = None,
-    first_year: int | None = None,
-    last_year: int | None = None,
-    shift: float | None = None,
+    years: str | None = None,
+    shift_m: float | None = None,
     datum_name: str | None = None,
     output: str | os.PathLike[str] | None = None,
     force: bool = False,
@@ -286,28 +292,29 @@ def sealevel_datum(
     for Mean Sea Level (:func:`oceanolog.sealevels.mean_levels`). The datum is the
     mean sea level of the reference years, the mean of their annual means
     (:func:`oceanolog.sealevels.mean_sea_level`; every year of the series by
-    default), or the datum a given ``shift`` leads to; the levels on it are the input's
-    plus the shift, and ``output`` writes them as an hourly series that the other
-    commands read.
+    default), or the datum a given ``shift_m`` leads to; the levels on it are the
+    input's plus the shift, and ``output`` writes them as an hourly series that the
+    other commands read.
 
     Parameters
     ----------
-    series_file : str or os.PathLike, optional
+    input_file : str or os.PathLike, optional
         The tide gauge's hourly series (Obserwator's export).
     times : sequence of str, optional
-        The hours inline (ISO 8601, UTC), with ``levels``.
+        The hours inline (ISO 8601, UTC), with ``levels_m``.
     time_column, level_column : str, optional
-        The columns of ``series_file``; ``time`` and ``sea_level`` by default.
-    levels : sequence of float, optional
+        The columns of ``input_file``; ``time`` and ``sea_level`` by default.
+    levels_m : sequence of float, optional
         The inline levels [m].
     series_datum : str, optional
         The name of the input's datum, stated in the result.
-    first_year, last_year : int, optional
-        The reference years; the series' first and last by default.
-    shift : float, optional
+    years : str, optional
+        The reference years, ``"1991-2020"``, ``"1991-"``, ``"-2020"`` or ``"2024"``; by
+        default from the series' first to its last.
+    shift_m : float, optional
         Instead of reference years: what to add to every level [m].
     datum_name : str, optional
-        The name of the datum; required with ``shift``.
+        The name of the datum; required with ``shift_m``.
     output : str or os.PathLike, optional
         The CSV file of the series on the datum.
     force, check : bool, optional
@@ -332,47 +339,39 @@ def sealevel_datum(
     ConflictError, OutputError
         ``output`` exists without ``force``, or cannot be written.
     """
-    if shift is not None:
-        for name, value in (("first_year", first_year), ("last_year", last_year)):
-            if value is not None:
-                raise option_error(
-                    name,
-                    "conflict",
-                    f"Option {name!r} does not apply with `shift`: the datum is "
-                    "either the mean sea level of reference years or a given shift",
-                    hint="Give either the reference years or shift.",
-                )
+    first_year, last_year = year_bounds(years)
+    if shift_m is not None:
+        if years is not None:
+            raise option_error(
+                "years",
+                "conflict",
+                "Option 'years' does not apply with `shift_m`: the datum is either the "
+                "mean sea level of reference years or a given shift",
+                hint="Give either years or shift_m.",
+            )
         if datum_name is None:
             raise option_error(
                 "datum_name",
-                "required",
-                "Option 'datum_name' is required with `shift`: name the datum the "
+                "missing_option",
+                "Option 'datum_name' is required with `shift_m`: name the datum the "
                 "shift leads to",
                 hint="Name the datum, e.g. the national height system.",
             )
-    if first_year is not None and last_year is not None and first_year > last_year:
-        raise option_error(
-            "last_year",
-            "before_first_year",
-            f"Option 'last_year': {last_year} lies before `first_year` {first_year}",
-            hint="Give the reference years in order.",
-            value=int(last_year),
-        )
     drawing, planned = plan_drawing(output, force=force, check=check)
     if planned is not None:
         return planned
     cite(attribution)
     series, notices = load_sea_level(
-        series_file=series_file,
+        series_file=input_file,
         times=times,
         time_column=time_column,
         level_column=level_column,
-        levels=levels,
+        levels=levels_m,
     )
     first, last = first_and_last(series.times)
-    if shift is not None:
+    if shift_m is not None:
         assert datum_name is not None
-        added = float(shift)
+        added = float(shift_m)
         rule = "shift"
         name = datum_name
         start: int | None = None
@@ -384,15 +383,14 @@ def sealevel_datum(
         start = _year(series.times[0]) if first_year is None else int(first_year)
         end = _year(series.times[-1]) if last_year is None else int(last_year)
         if start > end:
-            option = "first_year" if first_year is not None else "last_year"
             raise option_error(
-                option,
+                "years",
                 "outside_series",
-                f"Option {option!r}: the reference years {start} to {end} hold no "
+                f"Option 'years': the reference years {start} to {end} hold no "
                 f"year (the series spans {_year(series.times[0])} to "
                 f"{_year(series.times[-1])})",
                 hint="Give reference years the series covers.",
-                value=start if option == "first_year" else end,
+                value=years,
             )
         _, annual = mean_levels(series.times, series.levels)
         reference = list(range(start, end + 1))
@@ -420,7 +418,7 @@ def sealevel_datum(
         span = str(start) if start == end else f"{start}-{end}"
         name = datum_name or f"mean sea level {span}"
     on_datum = series.levels + added
-    months, years = mean_levels(series.times, on_datum)
+    months, annual_means = mean_levels(series.times, on_datum)
     result = SeaLevelDatum(
         station=series.station,
         dataset=series.dataset,
@@ -438,7 +436,7 @@ def sealevel_datum(
         hours=_hours(series.times),
         hours_with_value=int(np.isfinite(series.levels).sum()),
         months=months,
-        years=years,
+        years=annual_means,
     )
     files: tuple[os.PathLike[str] | str, ...] = ()
     if drawing.target is not None:
@@ -505,49 +503,49 @@ class SeaLevelSurges(JsonResultMixin):
 
 def sealevel_surge(
     *,
-    series_file: str | os.PathLike[str] | None = None,
+    input_file: str | os.PathLike[str] | None = None,
     times: Sequence[str] | None = None,
     time_column: str | None = None,
     level_column: str | None = None,
-    levels: Sequence[float | None] | None = None,
-    reference_level: float = 0.0,
-    threshold: float = SURGE_THRESHOLD_M,
+    levels_m: Sequence[float | None] | None = None,
+    reference_level_m: float = 0.0,
+    threshold_m: float = SURGE_THRESHOLD_M,
     kind: Literal["high", "low"] = "high",
-    min_duration: int = 1,
-    max_gap: int = 0,
+    min_duration_h: int = 1,
+    max_gap_h: int = 0,
     periods: PeriodKind = "year",
     attribution: list[str] | None = None,
 ) -> OperationOutput:
     """Find the storm surges (or storm low waters) of a sea level (``sealevel surge``).
 
-    An hour is beyond the threshold when its level lies at least ``threshold`` above
+    An hour is beyond the threshold when its level lies at least ``threshold_m`` above
     the reference level (``high``), or that far below it (``low``); runs of such hours
-    parted by at most ``max_gap`` hours make one surge
+    parted by at most ``max_gap_h`` hours make one surge
     (:func:`oceanolog.sealevels.find_surges`), classed by its extreme
     (:func:`oceanolog.sealevels.surge_class`); each period counts the surges that start
     in it.
 
     Parameters
     ----------
-    series_file : str or os.PathLike, optional
+    input_file : str or os.PathLike, optional
         The tide gauge's hourly series (Obserwator's export, or the series of
         ``sealevel datum`` or ``tide harmonics``).
     times : sequence of str, optional
-        The hours inline (ISO 8601, UTC), with ``levels``.
+        The hours inline (ISO 8601, UTC), with ``levels_m``.
     time_column, level_column : str, optional
-        The columns of ``series_file``; ``time`` and ``sea_level`` by default.
-    levels : sequence of float, optional
+        The columns of ``input_file``; ``time`` and ``sea_level`` by default.
+    levels_m : sequence of float, optional
         The inline levels [m].
-    reference_level : float, optional
+    reference_level_m : float, optional
         The level the deviations are measured from [m, the series' datum]; 0, the
         datum's zero, by default.
-    threshold : float, optional
+    threshold_m : float, optional
         The least deviation of an hour of a surge [m]; 1.0 by default.
     kind : {"high", "low"}, optional
         Storm surges or storm low waters.
-    min_duration : int, optional
+    min_duration_h : int, optional
         The shortest surge kept [h], 1 by default.
-    max_gap : int, optional
+    max_gap_h : int, optional
         The longest gap inside one surge [h], 0 by default.
     periods : str, optional
         The kind of period of the summary, calendar years by default.
@@ -571,20 +569,20 @@ def sealevel_surge(
     """
     cite(attribution)
     series, notices = load_sea_level(
-        series_file=series_file,
+        series_file=input_file,
         times=times,
         time_column=time_column,
         level_column=level_column,
-        levels=levels,
+        levels=levels_m,
     )
     found = find_surges(
         series.times,
         series.levels,
-        reference_level_m=float(reference_level),
-        threshold_m=float(threshold),
+        reference_level_m=float(reference_level_m),
+        threshold_m=float(threshold_m),
         kind=kind,
-        min_duration_h=int(min_duration),
-        max_gap_h=int(max_gap),
+        min_duration_h=int(min_duration_h),
+        max_gap_h=int(max_gap_h),
         periods=periods,
     )
     first, last = first_and_last(series.times)
@@ -593,11 +591,11 @@ def sealevel_surge(
         dataset=series.dataset,
         first_time=first,
         last_time=last,
-        reference_level_m=float(reference_level),
-        threshold_m=float(threshold),
+        reference_level_m=float(reference_level_m),
+        threshold_m=float(threshold_m),
         kind=kind,
-        min_duration_h=int(min_duration),
-        max_gap_h=int(max_gap),
+        min_duration_h=int(min_duration_h),
+        max_gap_h=int(max_gap_h),
         periods=periods,
         hours=found.hours,
         hours_with_value=found.hours_with_value,

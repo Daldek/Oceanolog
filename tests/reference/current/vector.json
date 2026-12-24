@@ -107,11 +107,11 @@
       "name": "example-2",
       "options": {
         "profile_file": "tests/fixtures/current_drogden.json",
-        "layer": true,
-        "axis": 180.0,
-        "threshold": 0.1,
-        "min_duration": 3,
-        "max_gap": 1
+        "depth_mean": true,
+        "axis_deg": 180.0,
+        "threshold_m_per_s": 0.1,
+        "min_duration_h": 3,
+        "max_gap_h": 1
       },
       "canonical": {
         "status": "ok",
@@ -200,9 +200,9 @@
     {
       "name": "example-3",
       "options": {
-        "series_file": "tests/fixtures/current_drogden_3m.csv",
+        "input_file": "tests/fixtures/current_drogden_3m.csv",
         "periods": "year_month",
-        "axis": 180.0
+        "axis_deg": 180.0
       },
       "canonical": {
         "status": "ok",
@@ -363,7 +363,7 @@
           "2020-01-01T04:00:00Z",
           "2020-01-01T05:00:00Z"
         ],
-        "speeds": [
+        "speeds_m_per_s": [
           0.3,
           0.4,
           0.2,
@@ -371,7 +371,7 @@
           0.5,
           0.3
         ],
-        "directions": [
+        "directions_deg": [
           180.0,
           180.0,
           0.0,
@@ -379,9 +379,9 @@
           180.0,
           0.0
         ],
-        "axis": 180.0,
-        "threshold": 0.25,
-        "max_gap": 1,
+        "axis_deg": 180.0,
+        "threshold_m_per_s": 0.25,
+        "max_gap_h": 1,
         "attribution": [
           "Test line"
         ]
@@ -460,12 +460,12 @@
       "options": {
         "profile_file": "tests/fixtures/current_drogden.json",
         "periods": "month",
-        "depths": [
+        "depths_m": [
           1.0,
           4.0
         ],
-        "axis": 190.0,
-        "min_duration": 6
+        "axis_deg": 190.0,
+        "min_duration_h": 6
       },
       "canonical": {
         "status": "ok",
@@ -662,11 +662,11 @@
           "2020-01-01T00:00:00Z",
           "2020-01-01T01:00:00Z"
         ],
-        "speeds": [
+        "speeds_m_per_s": [
           0.5,
           0.5
         ],
-        "directions": [
+        "directions_deg": [
           0.0,
           180.0
         ]
@@ -724,15 +724,15 @@
           "2020-01-01T00:00:00Z",
           "2020-01-01T00:30:00Z"
         ],
-        "speeds": [
+        "speeds_m_per_s": [
           0.3,
           0.3
         ],
-        "directions": [
+        "directions_deg": [
           180.0,
           180.0
         ],
-        "axis": 180.0
+        "axis_deg": 180.0
       },
       "canonical": {
         "error": {
@@ -749,36 +749,36 @@
     {
       "name": "error-threshold-without-axis",
       "options": {
-        "series_file": "tests/fixtures/current_drogden_3m.csv",
-        "threshold": 0.1
+        "input_file": "tests/fixtures/current_drogden_3m.csv",
+        "threshold_m_per_s": 0.1
       },
       "canonical": {
         "error": {
           "code": "validation_error",
           "details": {
-            "option": "threshold",
+            "option": "threshold_m_per_s",
             "reason": "not_applicable"
           }
         }
       },
-      "sha256": "f0297cc2c7328977d33fbfd9bf26cf223318cd5aedb5759a994f3414c89dd57d"
+      "sha256": "e609b52a67f0bade3a675e88ccae585c6e957fecc6ac56536de06ce3521df5b4"
     },
     {
       "name": "error-layer-of-a-series",
       "options": {
-        "series_file": "tests/fixtures/current_drogden_3m.csv",
-        "layer": true
+        "input_file": "tests/fixtures/current_drogden_3m.csv",
+        "depth_mean": true
       },
       "canonical": {
         "error": {
           "code": "validation_error",
           "details": {
-            "option": "layer",
+            "option": "depth_mean",
             "reason": "not_applicable"
           }
         }
       },
-      "sha256": "27ad37cbd68632951c3c5cfbd9449e9ebb55749191aebc9f8c3d1dbf9d32c45e"
+      "sha256": "5cf4ba2af735bfd67a5bce981e76955b7d078a9ffa8d3718429d85ba79977a99"
     },
     {
       "name": "calm-without-direction",
@@ -815,7 +815,7 @@
             "value": 180.0
           }
         ],
-        "axis": 180.0
+        "axis_deg": 180.0
       },
       "canonical": {
         "status": "ok",

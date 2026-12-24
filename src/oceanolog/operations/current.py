@@ -154,7 +154,7 @@ def _from_profile(
     keep = (
         np.ones(joined.times.size, dtype=bool)
         if depths is None
-        else select_depths(joined.depths, depths, option="depths")
+        else select_depths(joined.depths, depths, option="depths_m")
     )
     found = _Currents(
         station=profiles.station,
@@ -189,13 +189,13 @@ def _from_series(
         time_column=time_column,
         columns={
             "speed": HourlyColumn(
-                "speed_column", speed_column, "current_speed", "speeds", speeds
+                "speed_column", speed_column, "current_speed", "speeds_m_per_s", speeds
             ),
             "direction": HourlyColumn(
                 "direction_column",
                 direction_column,
                 "current_direction",
-                "directions",
+                "directions_deg",
                 directions,
             ),
         },
@@ -206,13 +206,13 @@ def _from_series(
     check_physical(
         "speed_m_per_s",
         speed,
-        option="speeds" if inline else "series_file",
+        option="speeds_m_per_s" if inline else "input_file",
         times=hourly.times,
     )
     check_physical(
         "direction_deg",
         direction,
-        option="directions" if inline else "series_file",
+        option="directions_deg" if inline else "input_file",
         times=hourly.times,
     )
     still = (speed == 0.0) & calms_count
@@ -239,7 +239,7 @@ def _from_series(
         depths=None,
         speed=speed,
         direction=direction,
-        source="times" if inline else "series_file",
+        source="times" if inline else "input_file",
     )
     return found, notices
 
@@ -266,8 +266,8 @@ def _load(
                 "time_column": time_column,
                 "speed_column": speed_column,
                 "direction_column": direction_column,
-                "speeds": speeds,
-                "directions": directions,
+                "speeds_m_per_s": speeds,
+                "directions_deg": directions,
             },
             context="a profile platform's records are given",
         )
@@ -278,9 +278,9 @@ def _load(
             depths=depths,
         )
     forbid_options(
-        {"depth_step": depth_step, "depths": depths},
+        {"depth_step_m": depth_step, "depths_m": depths},
         context="an hourly series is given",
-        hint="A series has one level; `depths` selects the levels of a profile.",
+        hint="A series has one level; `depths_m` selects the levels of a profile.",
     )
     return _from_series(
         series_file=series_file,
@@ -425,19 +425,19 @@ def current_rose(
     *,
     profile_file: str | os.PathLike[str] | None = None,
     records: Sequence[Mapping[str, Any]] | None = None,
-    series_file: str | os.PathLike[str] | None = None,
+    input_file: str | os.PathLike[str] | None = None,
     times: Sequence[str] | None = None,
     time_column: str | None = None,
     speed_column: str | None = None,
     direction_column: str | None = None,
-    speeds: Sequence[float | None] | None = None,
-    directions: Sequence[float | None] | None = None,
+    speeds_m_per_s: Sequence[float | None] | None = None,
+    directions_deg: Sequence[float | None] | None = None,
     periods: PeriodKind = "record",
-    depth_step: float | None = None,
-    depths: Sequence[float] | None = None,
+    depth_step_m: float | None = None,
+    depths_m: Sequence[float] | None = None,
     sectors: int = 16,
-    bounds: Sequence[float] | None = None,
-    calm: float | None = None,
+    class_bounds_m_per_s: Sequence[float] | None = None,
+    calm_m_per_s: float | None = None,
     output: str | os.PathLike[str] | None = None,
     force: bool = False,
     check: bool = False,
@@ -454,25 +454,25 @@ def current_rose(
     ----------
     profile_file, records : optional
         A profile platform's records (file or inline).
-    series_file, times : optional
-        A single-level hourly series (file, or times with ``speeds`` and
-        ``directions``).
+    input_file, times : optional
+        A single-level hourly series (file, or times with ``speeds_m_per_s`` and
+        ``directions_deg``).
     time_column, speed_column, direction_column : str, optional
-        The columns of ``series_file``.
-    speeds, directions : sequence of float, optional
+        The columns of ``input_file``.
+    speeds_m_per_s, directions_deg : sequence of float, optional
         The inline values of ``times`` [m/s, degrees].
     periods : str, optional
         The kind of period, by default the whole record.
-    depth_step : float, optional
+    depth_step_m : float, optional
         Round each depth to a multiple of this step [m] first.
-    depths : sequence of float, optional
+    depths_m : sequence of float, optional
         Only these depths [m] of a profile platform.
     sectors : int, optional
         The number of direction sectors, by default 16.
-    bounds : sequence of float, optional
+    class_bounds_m_per_s : sequence of float, optional
         The lower bounds of the speed classes [m/s]; 0.1 m/s steps from 0 up to the
         largest speed by default.
-    calm : float, optional
+    calm_m_per_s : float, optional
         A speed below it is a calm [m/s]; by default none is.
     output : str or os.PathLike, optional
         SVG file of the roses.
@@ -507,17 +507,17 @@ def current_rose(
     currents, notices = _load(
         profile_file=profile_file,
         records=records,
-        series_file=series_file,
+        series_file=input_file,
         times=times,
         time_column=time_column,
         speed_column=speed_column,
         direction_column=direction_column,
-        speeds=speeds,
-        directions=directions,
-        depth_step=depth_step,
-        depths=depths,
+        speeds=speeds_m_per_s,
+        directions=directions_deg,
+        depth_step=depth_step_m,
+        depths=depths_m,
     )
-    classes = _bounds(currents, bounds)
+    classes = _bounds(currents, class_bounds_m_per_s)
     roses: list[CurrentRose] = []
     shape = None
     for depth, rows in currents.levels():
@@ -529,7 +529,7 @@ def current_rose(
                     currents.speed[at],
                     sectors=sectors,
                     bounds=classes,
-                    calm=calm,
+                    calm=calm_m_per_s,
                     convention="to",
                 )
             except CalculationError:
@@ -539,12 +539,13 @@ def current_rose(
                 if error.details.get("reason") != "below_first_bound":
                     raise
                 raise option_error(
-                    "bounds",
+                    "class_bounds_m_per_s",
                     "below_first_bound",
-                    f"Option 'bounds': a speed of {error.details['value']:g} m/s "
-                    f"lies below the first bound {float(classes[0]):g}",
-                    hint="Start the bounds at 0, or give `calm` to count slower "
-                    "currents as calms.",
+                    f"Option 'class_bounds_m_per_s': a speed of "
+                    f"{error.details['value']:g} m/s lies below the first bound "
+                    f"{float(classes[0]):g}",
+                    hint="Start the bounds at 0, or give `calm_m_per_s` to count "
+                    "slower currents as calms.",
                     value=error.details["value"],
                 ) from None
             first, last = first_and_last(currents.times[at])
@@ -599,7 +600,7 @@ def current_rose(
                 sector_width=result.sector_width_deg,
                 class_bounds=result.class_bounds_m_per_s,
                 shares=item.shares,
-                calm_share=None if calm is None else item.calm_share,
+                calm_share=None if calm_m_per_s is None else item.calm_share,
                 total=item.hours,
             )
             for item in roses
@@ -819,21 +820,21 @@ def current_vector(
     *,
     profile_file: str | os.PathLike[str] | None = None,
     records: Sequence[Mapping[str, Any]] | None = None,
-    series_file: str | os.PathLike[str] | None = None,
+    input_file: str | os.PathLike[str] | None = None,
     times: Sequence[str] | None = None,
     time_column: str | None = None,
     speed_column: str | None = None,
     direction_column: str | None = None,
-    speeds: Sequence[float | None] | None = None,
-    directions: Sequence[float | None] | None = None,
+    speeds_m_per_s: Sequence[float | None] | None = None,
+    directions_deg: Sequence[float | None] | None = None,
     periods: PeriodKind = "record",
-    depth_step: float | None = None,
-    depths: Sequence[float] | None = None,
-    layer: bool = False,
-    axis: float | None = None,
-    threshold: float | None = None,
-    min_duration: int | None = None,
-    max_gap: int | None = None,
+    depth_step_m: float | None = None,
+    depths_m: Sequence[float] | None = None,
+    depth_mean: bool = False,
+    axis_deg: float | None = None,
+    threshold_m_per_s: float | None = None,
+    min_duration_h: int | None = None,
+    max_gap_h: int | None = None,
     attribution: list[str] | None = None,
 ) -> OperationOutput:
     """Average the currents as vectors, with flows along an axis (``current vector``).
@@ -850,31 +851,32 @@ def current_vector(
     ----------
     profile_file, records : optional
         A profile platform's records (file or inline).
-    series_file, times : optional
-        A single-level hourly series (file, or times with ``speeds`` and
-        ``directions``).
+    input_file, times : optional
+        A single-level hourly series (file, or times with ``speeds_m_per_s`` and
+        ``directions_deg``).
     time_column, speed_column, direction_column : str, optional
-        The columns of ``series_file``.
-    speeds, directions : sequence of float, optional
+        The columns of ``input_file``.
+    speeds_m_per_s, directions_deg : sequence of float, optional
         The inline values of ``times`` [m/s, degrees].
     periods : str, optional
         The kind of period, by default the whole record.
-    depth_step : float, optional
+    depth_step_m : float, optional
         Round each depth to a multiple of this step [m] first.
-    depths : sequence of float, optional
+    depths_m : sequence of float, optional
         Only these depths [m] of a profile platform.
-    layer : bool, optional
+    depth_mean : bool, optional
         Average the depths' components hour by hour into one layer current (an hour
         counts when every depth has a current).
-    axis : float, optional
+    axis_deg : float, optional
         The bearing of the inflow along a strait [degrees clockwise from north].
-    threshold : float, optional
-        With ``axis``: the least along-axis speed of an hour of inflow or outflow
+    threshold_m_per_s : float, optional
+        With ``axis_deg``: the least along-axis speed of an hour of inflow or outflow
         [m/s], 0 by default.
-    min_duration : int, optional
-        With ``axis``: the shortest period of inflow or outflow kept [h], 1 by default.
-    max_gap : int, optional
-        With ``axis``: periods of one side parted by at most this many hours merge,
+    min_duration_h : int, optional
+        With ``axis_deg``: the shortest period of inflow or outflow kept [h], 1 by
+        default.
+    max_gap_h : int, optional
+        With ``axis_deg``: periods of one side parted by at most this many hours merge,
         0 by default.
     attribution : list of str, optional
         Lines of the providers of inline data.
@@ -894,63 +896,63 @@ def current_vector(
     CalculationError
         No depth and period of the input has a current.
     """
-    if axis is None:
+    if axis_deg is None:
         forbid_options(
             {
-                "threshold": threshold,
-                "min_duration": min_duration,
-                "max_gap": max_gap,
+                "threshold_m_per_s": threshold_m_per_s,
+                "min_duration_h": min_duration_h,
+                "max_gap_h": max_gap_h,
             },
             context="no axis is given",
-            hint="Give `axis`, the bearing of the inflow, for the flows along it.",
+            hint="Give `axis_deg`, the bearing of the inflow, for the flows along it.",
         )
     cite(attribution)
     currents, notices = _load(
         profile_file=profile_file,
         records=records,
-        series_file=series_file,
+        series_file=input_file,
         times=times,
         time_column=time_column,
         speed_column=speed_column,
         direction_column=direction_column,
-        speeds=speeds,
-        directions=directions,
-        depth_step=depth_step,
-        depths=depths,
+        speeds=speeds_m_per_s,
+        directions=directions_deg,
+        depth_step=depth_step_m,
+        depths=depths_m,
         calms_count=True,
     )
     layer_depths: list[float] | None = None
-    if layer:
+    if depth_mean:
         if currents.depths is None:
             raise option_error(
-                "layer",
+                "depth_mean",
                 "not_applicable",
-                "Option 'layer' does not apply when an hourly series is given",
+                "Option 'depth_mean' does not apply when an hourly series is given",
                 hint="A series has one level already.",
             )
         layer_depths = np.unique(currents.depths).tolist()
         currents = _layer(currents)
-    minimum = 0.0 if threshold is None else float(threshold)
+    minimum = 0.0 if threshold_m_per_s is None else float(threshold_m_per_s)
     vectors: list[CurrentVector] = []
     flows: list[FlowRun] = []
     for depth, rows in currents.levels():
         for period, hours in group_periods(currents.times[rows], periods):
             found = _vector(
-                currents, rows[hours], depth, period, axis=axis, threshold=minimum
+                currents, rows[hours], depth, period, axis=axis_deg, threshold=minimum
             )
             if found is None:
                 notices.append(_empty(depth, period))
             else:
                 vectors.append(found)
-        if axis is not None:
+        if axis_deg is not None:
             flows += _flows(
                 currents,
                 rows,
                 depth,
-                axis=axis,
+                axis=axis_deg,
                 threshold=minimum,
-                min_duration=1 if min_duration is None else min_duration,
-                max_gap=0 if max_gap is None else max_gap,
+                min_duration=1 if min_duration_h is None else min_duration_h,
+                max_gap=0 if max_gap_h is None else max_gap_h,
             )
     if not vectors:
         raise CalculationError(
@@ -966,8 +968,8 @@ def current_vector(
         first_time=first,
         last_time=last,
         layer_depths_m=layer_depths,
-        axis_deg=None if axis is None else float(axis),
-        threshold_m_per_s=None if axis is None else minimum,
+        axis_deg=None if axis_deg is None else float(axis_deg),
+        threshold_m_per_s=None if axis_deg is None else minimum,
         vectors=vectors,
         flows=flows,
     )

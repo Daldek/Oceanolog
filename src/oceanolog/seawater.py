@@ -175,22 +175,22 @@ def seawater_properties(
     """
     if (depth_m is None) == (pressure_dbar is None):
         raise InvalidParameterError(
-            "Give either depth or pressure",
-            details={"option": "depth", "reason": "one_of"},
+            "Give either depth_m or pressure_dbar",
+            details={"option": "depth_m", "reason": "one_of"},
         )
     salinity = np.asarray(practical_salinity, dtype=np.float64)
     temperature = np.asarray(temperature_c, dtype=np.float64)
     check_physical("practical_salinity", salinity, option="practical_salinity")
-    check_physical("temperature_c", temperature, option="temperature")
+    check_physical("temperature_c", temperature, option="temperature_degc")
     if depth_m is not None:
         depth = np.asarray(depth_m, dtype=np.float64)
-        check_physical("depth_m", depth, option="depth")
+        check_physical("depth_m", depth, option="depth_m")
         pressure = np.asarray(gsw.p_from_z(-depth, latitude_deg), dtype=np.float64)
         # p_from_z gives -0.0 at the surface; a sea pressure has no sign there
         pressure = pressure + 0.0
     else:
         pressure = np.asarray(pressure_dbar, dtype=np.float64)
-        check_physical("pressure_dbar", pressure, option="pressure")
+        check_physical("pressure_dbar", pressure, option="pressure_dbar")
     salinity, temperature, pressure = np.broadcast_arrays(
         salinity, temperature, pressure
     )

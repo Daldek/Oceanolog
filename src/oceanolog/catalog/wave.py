@@ -31,16 +31,16 @@ from oceanolog.catalog._options import (
 )
 from oceanolog.waves import MIN_COVERAGE, SEAWATER_DENSITY
 
-_ONE_OF = (("series_file",), ("times",))
+_ONE_OF = (("input_file",), ("times",))
 _HEIGHT_COLUMN = Option(
     name="height_column",
     type="string",
     description=(
-        "The column of the significant wave height Hm0 in `series_file` [m]; "
+        "The column of the significant wave height Hm0 in `input_file` [m]; "
         "`wave_height` (Obserwator's export of CMEMS's VHM0) by default."
     ),
     description_pl=(
-        "Kolumna wysokości fali znacznej Hm0 w `series_file` [m]; domyślnie "
+        "Kolumna wysokości fali znacznej Hm0 w `input_file` [m]; domyślnie "
         "`wave_height` (eksport Obserwatora, VHM0 CMEMS)."
     ),
 )
@@ -48,11 +48,11 @@ _MAX_HEIGHT_COLUMN = Option(
     name="max_height_column",
     type="string",
     description=(
-        "The column of the maximum wave height Hmax in `series_file` [m]; "
+        "The column of the maximum wave height Hmax in `input_file` [m]; "
         "`wave_height_max` (CMEMS's VZMX) by default; without it Hmax is empty."
     ),
     description_pl=(
-        "Kolumna maksymalnej wysokości fali Hmax w `series_file` [m]; domyślnie "
+        "Kolumna maksymalnej wysokości fali Hmax w `input_file` [m]; domyślnie "
         "`wave_height_max` (VZMX CMEMS); bez niej Hmax jest pusta."
     ),
 )
@@ -60,11 +60,11 @@ _PEAK_PERIOD_COLUMN = Option(
     name="peak_period_column",
     type="string",
     description=(
-        "The column of the peak period Tp in `series_file` [s]; `wave_period_peak` "
+        "The column of the peak period Tp in `input_file` [s]; `wave_period_peak` "
         "(CMEMS's VTPK) by default."
     ),
     description_pl=(
-        "Kolumna okresu szczytowego Tp w `series_file` [s]; domyślnie "
+        "Kolumna okresu szczytowego Tp w `input_file` [s]; domyślnie "
         "`wave_period_peak` (VTPK CMEMS)."
     ),
 )
@@ -72,11 +72,11 @@ _MEAN_PERIOD_COLUMN = Option(
     name="mean_period_column",
     type="string",
     description=(
-        "The column of the mean zero-crossing period Tm02 in `series_file` [s]; "
+        "The column of the mean zero-crossing period Tm02 in `input_file` [s]; "
         "`wave_period_mean` (CMEMS's VTM02) by default."
     ),
     description_pl=(
-        "Kolumna średniego okresu przejść przez zero Tm02 w `series_file` [s]; "
+        "Kolumna średniego okresu przejść przez zero Tm02 w `input_file` [s]; "
         "domyślnie `wave_period_mean` (VTM02 CMEMS)."
     ),
 )
@@ -84,12 +84,12 @@ _ENERGY_PERIOD_COLUMN = Option(
     name="energy_period_column",
     type="string",
     description=(
-        "The column of the energy period Te = Tm-1,0 in `series_file` [s] (CMEMS's "
+        "The column of the energy period Te = Tm-1,0 in `input_file` [s] (CMEMS's "
         "VTM10) where the buoy gives it: the wave power then takes Te from it "
         "instead of `period_ratio` times Tm02."
     ),
     description_pl=(
-        "Kolumna okresu energetycznego Te = Tm-1,0 w `series_file` [s] (VTM10 "
+        "Kolumna okresu energetycznego Te = Tm-1,0 w `input_file` [s] (VTM10 "
         "CMEMS), jeśli boja go podaje: moc fal bierze wtedy Te z niej zamiast "
         "`period_ratio` razy Tm02."
     ),
@@ -98,41 +98,45 @@ _DIRECTION_COLUMN = Option(
     name="direction_column",
     type="string",
     description=(
-        "The column of the mean wave direction in `series_file` [degrees, where the "
+        "The column of the mean wave direction in `input_file` [degrees, where the "
         "waves come from]; `wave_direction` (CMEMS's VMDR) by default."
     ),
     description_pl=(
-        "Kolumna średniego kierunku fal w `series_file` [stopnie, skąd przychodzą "
+        "Kolumna średniego kierunku fal w `input_file` [stopnie, skąd przychodzą "
         "fale]; domyślnie `wave_direction` (VMDR CMEMS)."
     ),
 )
 _HEIGHTS = Option(
-    name="heights",
+    name="heights_m",
     type="number_list",
+    deprecated_names=("heights",),
     unit="m",
     minimum=0,
     description="The significant wave height Hm0 at each of `times` [m] inline.",
     description_pl="Wysokość fali znacznej Hm0 w każdej z chwil `times` [m] wprost.",
 )
 _MAX_HEIGHTS = Option(
-    name="max_heights",
+    name="max_heights_m",
     type="number_list",
+    deprecated_names=("max_heights",),
     unit="m",
     minimum=0,
     description="The maximum wave height Hmax at each of `times` [m] inline.",
     description_pl="Maksymalna wysokość fali Hmax w każdej z chwil `times` [m] wprost.",
 )
 _PEAK_PERIODS = Option(
-    name="peak_periods",
+    name="peak_periods_s",
     type="number_list",
+    deprecated_names=("peak_periods",),
     unit="s",
     exclusive_minimum=0,
     description="The peak period Tp at each of `times` [s] inline.",
     description_pl="Okres szczytowy Tp w każdej z chwil `times` [s] wprost.",
 )
 _MEAN_PERIODS = Option(
-    name="mean_periods",
+    name="mean_periods_s",
     type="number_list",
+    deprecated_names=("mean_periods",),
     unit="s",
     exclusive_minimum=0,
     description="The mean zero-crossing period Tm02 at each of `times` [s] inline.",
@@ -141,8 +145,9 @@ _MEAN_PERIODS = Option(
     ),
 )
 _ENERGY_PERIODS = Option(
-    name="energy_periods",
+    name="energy_periods_s",
     type="number_list",
+    deprecated_names=("energy_periods",),
     unit="s",
     exclusive_minimum=0,
     description=(
@@ -155,8 +160,9 @@ _ENERGY_PERIODS = Option(
     ),
 )
 _DIRECTIONS = Option(
-    name="directions",
+    name="directions_deg",
     type="number_list",
+    deprecated_names=("directions",),
     unit="deg",
     minimum=0,
     maximum=360,
@@ -170,8 +176,9 @@ _DIRECTIONS = Option(
     ),
 )
 _BOUNDS = Option(
-    name="bounds",
+    name="class_bounds_m",
     type="number_list",
+    deprecated_names=("bounds",),
     unit="m",
     minimum=0,
     description=(
@@ -184,8 +191,9 @@ _BOUNDS = Option(
     ),
 )
 _CALM = Option(
-    name="calm",
+    name="calm_m",
     type="number",
+    deprecated_names=("calm",),
     unit="m",
     minimum=0,
     description=(
@@ -216,8 +224,9 @@ _AGAINST = Option(
     description_pl="Wielkość kolumn tabeli; jej wiersze to klasy Hm0.",
 )
 _HEIGHT_BOUNDS = Option(
-    name="height_bounds",
+    name="height_bounds_m",
     type="number_list",
+    deprecated_names=("height_bounds",),
     unit="m",
     minimum=0,
     description=(
@@ -230,8 +239,9 @@ _HEIGHT_BOUNDS = Option(
     ),
 )
 _PERIOD_BOUNDS = Option(
-    name="period_bounds",
+    name="period_bounds_s",
     type="number_list",
+    deprecated_names=("period_bounds",),
     unit="s",
     minimum=0,
     description=(
@@ -286,8 +296,9 @@ _PERIOD_RATIO = Option(
     ),
 )
 _DENSITY = Option(
-    name="density",
+    name="density_kg_per_m3",
     type="number",
+    deprecated_names=("density",),
     unit="kg/m3",
     minimum=950,
     maximum=1250,
@@ -302,8 +313,9 @@ _DENSITY = Option(
     ),
 )
 _WATER_DEPTH = Option(
-    name="depth",
+    name="depth_m",
     type="number",
+    deprecated_names=("depth",),
     unit="m",
     exclusive_minimum=0,
     maximum=11000,
@@ -320,8 +332,9 @@ _WATER_DEPTH = Option(
 )
 _STORM_PERIODS = replace(PERIODS, default="year")
 _THRESHOLD = Option(
-    name="threshold",
+    name="threshold_m",
     type="number",
+    deprecated_names=("threshold",),
     unit="m",
     minimum=0,
     description=(
@@ -334,8 +347,9 @@ _THRESHOLD = Option(
     ),
 )
 _MIN_DURATION = Option(
-    name="min_duration",
+    name="min_duration_h",
     type="integer",
+    deprecated_names=("min_duration",),
     unit="h",
     minimum=1,
     description=("The shortest storm kept [h], bridged hours included; 1 by default."),
@@ -344,8 +358,9 @@ _MIN_DURATION = Option(
     ),
 )
 _MAX_GAP = Option(
-    name="max_gap",
+    name="max_gap_h",
     type="integer",
+    deprecated_names=("max_gap",),
     unit="h",
     minimum=0,
     description=(
@@ -373,8 +388,9 @@ _MIN_COVERAGE = Option(
     ),
 )
 _RETURN_PERIODS = Option(
-    name="return_periods",
+    name="return_periods_years",
     type="number_list",
+    deprecated_names=("return_periods",),
     unit="a",
     exclusive_minimum=1,
     default=(2.0, 5.0, 10.0, 20.0, 50.0, 100.0),
@@ -532,19 +548,19 @@ COMMANDS: tuple[Command, ...] = (
             "Z `output` zapisywany jest SVG; `check` tylko go planuje.",
         ),
         examples=(
-            {"series_file": _SERIES},
+            {"input_file": _SERIES},
             {
-                "series_file": _SERIES,
+                "input_file": _SERIES,
                 "periods": "year_month",
                 "sectors": 8,
-                "bounds": [0.0, 1.0, 2.0],
+                "class_bounds_m": [0.0, 1.0, 2.0],
             },
             {
                 "times": _HOURS,
-                "heights": _INLINE_HEIGHTS,
-                "directions": _INLINE_DIRECTIONS,
+                "heights_m": _INLINE_HEIGHTS,
+                "directions_deg": _INLINE_DIRECTIONS,
                 "sectors": 4,
-                "bounds": [0.0, 3.5],
+                "class_bounds_m": [0.0, 3.5],
             },
         ),
         example_results=(
@@ -623,15 +639,15 @@ COMMANDS: tuple[Command, ...] = (
             "`against` wybiera kolumny: peak_period, mean_period albo direction.",
         ),
         examples=(
-            {"series_file": _SERIES},
-            {"series_file": _SERIES, "against": "direction", "sectors": 8},
+            {"input_file": _SERIES},
+            {"input_file": _SERIES, "against": "direction", "sectors": 8},
             {
                 "times": _HOURS,
-                "heights": _INLINE_HEIGHTS,
-                "mean_periods": _INLINE_MEAN_PERIODS,
+                "heights_m": _INLINE_HEIGHTS,
+                "mean_periods_s": _INLINE_MEAN_PERIODS,
                 "against": "mean_period",
-                "height_bounds": [0.0, 3.5],
-                "period_bounds": [0.0, 6.0],
+                "height_bounds_m": [0.0, 3.5],
+                "period_bounds_s": [0.0, 6.0],
             },
         ),
         example_results=(
@@ -662,7 +678,7 @@ COMMANDS: tuple[Command, ...] = (
             "and maximum with its hour of Hm0, Hmax, Tp, Tm02, the energy period Te "
             "and the wave power per metre of crest of each hour, P = ρg²Hm0²Te/(64π) "
             "in deep water (EPRI 2011). Te is the given Tm-1,0, else 1.2 Tm02 "
-            "(`period_ratio`); `te_source` states which. `depth` adds a notice."
+            "(`period_ratio`); `te_source` states which. `depth_m` adds a notice."
         ),
         description_pl=(
             "Dla każdego okresu godzinowego szeregu boi falowej: liczba godzin, "
@@ -670,7 +686,7 @@ COMMANDS: tuple[Command, ...] = (
             "energetycznego Te i mocy fal na metr grzbietu każdej godziny, "
             "P = ρg²Hm0²Te/(64π) na głębokiej wodzie (EPRI 2011). Te to podany "
             "Tm-1,0, inaczej 1,2 Tm02 (`period_ratio`); `te_source` mówi, które. "
-            "`depth` dodaje powiadomienie."
+            "`depth_m` dodaje powiadomienie."
         ),
         function="oceanolog.operations.wave.wave_parameters",
         options=(
@@ -708,18 +724,18 @@ COMMANDS: tuple[Command, ...] = (
             "Podaj okresy energetyczne, gdy boja podaje Tm-1,0.",
         ),
         examples=(
-            {"series_file": _SERIES},
+            {"input_file": _SERIES},
             {
-                "series_file": _SERIES,
+                "input_file": _SERIES,
                 "periods": "year_month",
                 "percentiles": [50.0, 90.0],
                 "period_ratio": 1.206,
-                "density": 1005.0,
+                "density_kg_per_m3": 1005.0,
             },
             {
                 "times": _HOURS,
-                "heights": _INLINE_HEIGHTS,
-                "energy_periods": [7.06, 7.27, 7.43, 7.32],
+                "heights_m": _INLINE_HEIGHTS,
+                "energy_periods_s": [7.06, 7.27, 7.43, 7.32],
                 "percentiles": [50.0],
             },
         ),
@@ -760,14 +776,15 @@ COMMANDS: tuple[Command, ...] = (
         "liczone wg okresu",
         description=(
             "Storms of a wave buoy's hourly series: runs of hours with Hm0 at or above "
-            "`threshold`, dips of up to `max_gap` hours bridged (Statystyk's threshold "
-            "runs); by default Boccotti's sea storm, 1.5 times the mean Hm0 and 12 h "
-            "(Fedele and Arena 2010). Per storm its start, end, duration, peak Hm0, "
-            "largest Hmax and mean direction; per period the storms and their hours."
+            "`threshold_m`, dips of up to `max_gap_h` hours bridged (Statystyk's "
+            "threshold runs); by default Boccotti's sea storm, 1.5 times the mean Hm0 "
+            "and 12 h (Fedele and Arena 2010). Per storm its start, end, duration, "
+            "peak Hm0, largest Hmax and mean direction; per period the storms and "
+            "their hours."
         ),
         description_pl=(
             "Sztormy godzinowego szeregu boi falowej: ciągi godzin z Hm0 równą lub "
-            "większą od `threshold`, spadki do `max_gap` godzin scalane (ciągi "
+            "większą od `threshold_m`, spadki do `max_gap_h` godzin scalane (ciągi "
             "progowe Statystyka); domyślnie sztorm Boccottiego, 1,5 średniej Hm0 i "
             "12 h (Fedele i Arena 2010). Dla każdego sztormu początek, koniec, czas "
             "trwania, szczytowa Hm0, największa Hmax i średni kierunek; dla każdego "
@@ -797,26 +814,26 @@ COMMANDS: tuple[Command, ...] = (
         errors=_ERRORS,
         rules=(
             _SERIES_RULE,
-            "Give `threshold` in metres, or leave it out for Boccotti's storms.",
+            "Give `threshold_m` in metres, or leave it out for Boccotti's storms.",
         ),
         rules_pl=(
             _SERIES_RULE_PL,
-            "Podaj `threshold` w metrach albo pomiń go dla sztormów Boccottiego.",
+            "Podaj `threshold_m` w metrach albo pomiń go dla sztormów Boccottiego.",
         ),
         examples=(
-            {"series_file": _SERIES},
+            {"input_file": _SERIES},
             {
-                "series_file": _SERIES,
-                "threshold": 2.0,
-                "min_duration": 3,
-                "max_gap": 0,
+                "input_file": _SERIES,
+                "threshold_m": 2.0,
+                "min_duration_h": 3,
+                "max_gap_h": 0,
                 "periods": "record",
             },
             {
                 "times": _HOURS,
-                "heights": _INLINE_HEIGHTS,
-                "directions": _INLINE_DIRECTIONS,
-                "threshold": 3.2,
+                "heights_m": _INLINE_HEIGHTS,
+                "directions_deg": _INLINE_DIRECTIONS,
+                "threshold_m": 3.2,
             },
         ),
         example_results=(
@@ -901,13 +918,13 @@ COMMANDS: tuple[Command, ...] = (
         examples=(
             {
                 "times": _FINO2_PEAK_HOURS,
-                "heights": _FINO2_PEAKS,
+                "heights_m": _FINO2_PEAKS,
                 "min_coverage": 0.0,
-                "return_periods": [10.0, 50.0],
+                "return_periods_years": [10.0, 50.0],
             },
             {
                 "times": _FINO2_PEAK_HOURS,
-                "heights": _FINO2_PEAKS,
+                "heights_m": _FINO2_PEAKS,
                 "min_coverage": 0.0,
                 "distribution": "gev",
                 "confidence_level": [0.95, 0.68],

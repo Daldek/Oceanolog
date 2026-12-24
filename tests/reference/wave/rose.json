@@ -5,7 +5,7 @@
     {
       "name": "example-1",
       "options": {
-        "series_file": "tests/fixtures/wave_fino2.csv"
+        "input_file": "tests/fixtures/wave_fino2.csv"
       },
       "canonical": {
         "status": "ok",
@@ -521,10 +521,10 @@
     {
       "name": "example-2",
       "options": {
-        "series_file": "tests/fixtures/wave_fino2.csv",
+        "input_file": "tests/fixtures/wave_fino2.csv",
         "periods": "year_month",
         "sectors": 8,
-        "bounds": [
+        "class_bounds_m": [
           0.0,
           1.0,
           2.0
@@ -739,20 +739,20 @@
           "2023-05-05T20:00:00Z",
           "2023-05-05T21:00:00Z"
         ],
-        "heights": [
+        "heights_m": [
           3.061,
           3.2235,
           3.4755,
           3.5253
         ],
-        "directions": [
+        "directions_deg": [
           100.26,
           97.94,
           98.81,
           104.76
         ],
         "sectors": 4,
-        "bounds": [
+        "class_bounds_m": [
           0.0,
           3.5
         ]
@@ -881,10 +881,10 @@
     {
       "name": "periods-month-calm",
       "options": {
-        "series_file": "tests/fixtures/wave_fino2.csv",
+        "input_file": "tests/fixtures/wave_fino2.csv",
         "periods": "month",
-        "calm": 0.3,
-        "bounds": [
+        "calm_m": 0.3,
+        "class_bounds_m": [
           0.0,
           0.5,
           1.0,
@@ -1265,7 +1265,7 @@
     {
       "name": "column-names",
       "options": {
-        "series_file": "tests/fixtures/wave_fino2.csv",
+        "input_file": "tests/fixtures/wave_fino2.csv",
         "height_column": "wave_height [m]",
         "direction_column": "wave_direction",
         "sectors": 36
@@ -2328,15 +2328,15 @@
           "2023-05-01T00:00:00Z",
           "2023-05-01T01:00:00Z"
         ],
-        "heights": [
+        "heights_m": [
           0.3,
           1.2
         ],
-        "directions": [
+        "directions_deg": [
           90.0,
           95.0
         ],
-        "bounds": [
+        "class_bounds_m": [
           0.5,
           1.0
         ]
@@ -2345,13 +2345,13 @@
         "error": {
           "code": "validation_error",
           "details": {
-            "option": "bounds",
+            "option": "class_bounds_m",
             "reason": "below_first_bound",
             "value": 0.3
           }
         }
       },
-      "sha256": "fb1cd5b57851f30c469eeeaed71cdef8d35c279a0803090f41c9f6c137571456"
+      "sha256": "14b09d908db1fc7377e5a1d08cd13efcbee3b86e08502c4f5ed7d93ceff34755"
     },
     {
       "name": "error-not-hourly",
@@ -2360,11 +2360,11 @@
           "2023-05-01T00:00:00Z",
           "2023-05-01T00:30:00Z"
         ],
-        "heights": [
+        "heights_m": [
           0.3,
           1.2
         ],
-        "directions": [
+        "directions_deg": [
           90.0,
           95.0
         ]
@@ -2383,8 +2383,8 @@
     {
       "name": "error-not-applicable",
       "options": {
-        "series_file": "tests/fixtures/wave_fino2.csv",
-        "heights": [
+        "input_file": "tests/fixtures/wave_fino2.csv",
+        "heights_m": [
           0.5
         ]
       },
@@ -2392,17 +2392,17 @@
         "error": {
           "code": "validation_error",
           "details": {
-            "option": "heights",
+            "option": "heights_m",
             "reason": "not_applicable"
           }
         }
       },
-      "sha256": "ba68f44a226b7bb7e7102dc7c4cd20e7c84f0297d100d91f013125ee7efc1a07"
+      "sha256": "b4fda8c0eac67138a6e7c32d372276da66ec9ffaafee1c260ec30d1559108201"
     },
     {
       "name": "error-missing-column",
       "options": {
-        "series_file": "tests/fixtures/wave_fino2.csv",
+        "input_file": "tests/fixtures/wave_fino2.csv",
         "direction_column": "VMDR"
       },
       "canonical": {

@@ -59,11 +59,11 @@ def test_the_rose_of_four_hours_is_hand_counted():
     result = _run(
         "current rose",
         times=HOURS[:4],
-        speeds=[0.15, 0.09, 0.42, 0.65],
-        directions=[48.2, 54.1, 190.0, 200.0],
+        speeds_m_per_s=[0.15, 0.09, 0.42, 0.65],
+        directions_deg=[48.2, 54.1, 190.0, 200.0],
         sectors=4,
-        bounds=[0.0, 0.5],
-        calm=0.1,
+        class_bounds_m_per_s=[0.0, 0.5],
+        calm_m_per_s=0.1,
     )["result"]
 
     # Sectors [315, 45), [45, 135), [135, 225), [225, 315): 0.09 m/s is a calm, 48.2
@@ -79,12 +79,15 @@ def test_a_speed_below_the_first_bound_names_the_bounds():
     details = _refused(
         "current rose",
         times=HOURS[:2],
-        speeds=[0.05, 0.4],
-        directions=[0.0, 90.0],
-        bounds=[0.1, 0.3],
+        speeds_m_per_s=[0.05, 0.4],
+        directions_deg=[0.0, 90.0],
+        class_bounds_m_per_s=[0.1, 0.3],
     )
 
-    assert (details["option"], details["reason"]) == ("bounds", "below_first_bound")
+    assert (details["option"], details["reason"]) == (
+        "class_bounds_m_per_s",
+        "below_first_bound",
+    )
 
 
 def test_a_direction_outside_the_circle_is_refused():
@@ -116,7 +119,10 @@ def test_components_stand_in_for_a_missing_pair():
 
 def test_opposite_currents_have_no_persistence():
     result = _run(
-        "current vector", times=HOURS[:2], speeds=[0.5, 0.5], directions=[0.0, 180.0]
+        "current vector",
+        times=HOURS[:2],
+        speeds_m_per_s=[0.5, 0.5],
+        directions_deg=[0.0, 180.0],
     )["result"]
 
     [vector] = result["vectors"]
@@ -134,7 +140,7 @@ def test_a_calm_counts_in_every_mean_with_or_without_a_direction(tmp_path, beari
         encoding="utf-8",
     )
 
-    envelope = _run("current vector", series_file=str(path), axis=180.0)
+    envelope = _run("current vector", input_file=str(path), axis_deg=180.0)
 
     [vector] = envelope["result"]["vectors"]
     assert (vector["hours"], vector["missing"]) == (3, 1)
@@ -149,7 +155,10 @@ def test_a_calm_counts_in_every_mean_with_or_without_a_direction(tmp_path, beari
 def _directions_notice(directions):
     times = [f"2020-01-{1 + i // 24:02d}T{i % 24:02d}:00:00Z" for i in range(100)]
     envelope = _run(
-        "current vector", times=times, speeds=[0.2] * 100, directions=directions
+        "current vector",
+        times=times,
+        speeds_m_per_s=[0.2] * 100,
+        directions_deg=directions,
     )
     return [n["details"] for n in envelope["notices"]]
 
@@ -169,11 +178,11 @@ def test_the_flows_along_an_axis_are_hand_counted():
     result = _run(
         "current vector",
         times=HOURS,
-        speeds=[0.3, 0.4, 0.2, 0.5, 0.5, 0.3],
-        directions=[180.0, 180.0, 0.0, 180.0, 180.0, 0.0],
-        axis=180.0,
-        threshold=0.25,
-        max_gap=1,
+        speeds_m_per_s=[0.3, 0.4, 0.2, 0.5, 0.5, 0.3],
+        directions_deg=[180.0, 180.0, 0.0, 180.0, 180.0, 0.0],
+        axis_deg=180.0,
+        threshold_m_per_s=0.25,
+        max_gap_h=1,
     )["result"]
 
     [vector] = result["vectors"]
@@ -188,7 +197,7 @@ def test_the_flows_along_an_axis_are_hand_counted():
 
 
 def test_a_layer_averages_the_depths_hour_by_hour():
-    result = _run("current vector", profile_file=PROFILE, layer=True)["result"]
+    result = _run("current vector", profile_file=PROFILE, depth_mean=True)["result"]
 
     assert result["layer_depths_m"] == [1.0, 3.0, 4.0]
     assert [vector["depth_m"] for vector in result["vectors"]] == [None]
@@ -197,10 +206,18 @@ def test_a_layer_averages_the_depths_hour_by_hour():
 @pytest.mark.parametrize(
     ("command", "options", "option"),
     [
-        ("current vector", {"series_file": SERIES, "layer": True}, "layer"),
-        ("current vector", {"series_file": SERIES, "threshold": 0.1}, "threshold"),
-        ("current rose", {"series_file": SERIES, "depths": [3.0]}, "depths"),
-        ("current rose", {"profile_file": PROFILE, "speeds": [0.1]}, "speeds"),
+        ("current vector", {"input_file": SERIES, "depth_mean": True}, "depth_mean"),
+        (
+            "current vector",
+            {"input_file": SERIES, "threshold_m_per_s": 0.1},
+            "threshold_m_per_s",
+        ),
+        ("current rose", {"input_file": SERIES, "depths_m": [3.0]}, "depths_m"),
+        (
+            "current rose",
+            {"profile_file": PROFILE, "speeds_m_per_s": [0.1]},
+            "speeds_m_per_s",
+        ),
     ],
 )
 def test_options_that_do_not_apply_are_refused(command, options, option):
@@ -213,9 +230,9 @@ def test_flows_need_hourly_times():
     details = _refused(
         "current vector",
         times=["2020-01-01T00:00:00Z", "2020-01-01T00:30:00Z"],
-        speeds=[0.3, 0.3],
-        directions=[180.0, 180.0],
-        axis=180.0,
+        speeds_m_per_s=[0.3, 0.3],
+        directions_deg=[180.0, 180.0],
+        axis_deg=180.0,
     )
 
     assert details["reason"] == "off_the_hour"

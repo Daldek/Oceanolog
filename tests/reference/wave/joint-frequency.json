@@ -5,7 +5,7 @@
     {
       "name": "example-1",
       "options": {
-        "series_file": "tests/fixtures/wave_fino2.csv"
+        "input_file": "tests/fixtures/wave_fino2.csv"
       },
       "canonical": {
         "status": "ok",
@@ -277,7 +277,7 @@
     {
       "name": "example-2",
       "options": {
-        "series_file": "tests/fixtures/wave_fino2.csv",
+        "input_file": "tests/fixtures/wave_fino2.csv",
         "against": "direction",
         "sectors": 8
       },
@@ -547,24 +547,24 @@
           "2023-05-05T20:00:00Z",
           "2023-05-05T21:00:00Z"
         ],
-        "heights": [
+        "heights_m": [
           3.061,
           3.2235,
           3.4755,
           3.5253
         ],
-        "mean_periods": [
+        "mean_periods_s": [
           5.85,
           6.03,
           6.16,
           6.07
         ],
         "against": "mean_period",
-        "height_bounds": [
+        "height_bounds_m": [
           0.0,
           3.5
         ],
-        "period_bounds": [
+        "period_bounds_s": [
           0.0,
           6.0
         ]
@@ -649,7 +649,7 @@
     {
       "name": "mean-period",
       "options": {
-        "series_file": "tests/fixtures/wave_fino2.csv",
+        "input_file": "tests/fixtures/wave_fino2.csv",
         "against": "mean_period"
       },
       "canonical": {
@@ -893,7 +893,7 @@
     {
       "name": "direction-default-sectors-by-month",
       "options": {
-        "series_file": "tests/fixtures/wave_fino2.csv",
+        "input_file": "tests/fixtures/wave_fino2.csv",
         "against": "direction",
         "periods": "year_month"
       },
@@ -1309,14 +1309,14 @@
     {
       "name": "custom-bounds-season",
       "options": {
-        "series_file": "tests/fixtures/wave_fino2.csv",
-        "height_bounds": [
+        "input_file": "tests/fixtures/wave_fino2.csv",
+        "height_bounds_m": [
           0.0,
           1.0,
           2.0,
           3.0
         ],
-        "period_bounds": [
+        "period_bounds_s": [
           0.0,
           3.0,
           5.0,
@@ -1458,7 +1458,7 @@
     {
       "name": "error-sectors-not-applicable",
       "options": {
-        "series_file": "tests/fixtures/wave_fino2.csv",
+        "input_file": "tests/fixtures/wave_fino2.csv",
         "sectors": 8
       },
       "canonical": {
@@ -1475,9 +1475,9 @@
     {
       "name": "error-period-bounds-not-applicable",
       "options": {
-        "series_file": "tests/fixtures/wave_fino2.csv",
+        "input_file": "tests/fixtures/wave_fino2.csv",
         "against": "direction",
-        "period_bounds": [
+        "period_bounds_s": [
           0.0,
           5.0
         ]
@@ -1486,12 +1486,12 @@
         "error": {
           "code": "validation_error",
           "details": {
-            "option": "period_bounds",
+            "option": "period_bounds_s",
             "reason": "not_applicable"
           }
         }
       },
-      "sha256": "0ede56476029b2dd592a31015d9f410ca2b2ac29844ecaf06bbd5ae2be14d927"
+      "sha256": "226de46239974049d9c50136f61f3722559c1ee354d0d1d6282ca65f34ec1959"
     },
     {
       "name": "error-below-first-height-bound",
@@ -1500,15 +1500,15 @@
           "2023-05-01T00:00:00Z",
           "2023-05-01T01:00:00Z"
         ],
-        "heights": [
+        "heights_m": [
           0.3,
           1.2
         ],
-        "peak_periods": [
+        "peak_periods_s": [
           3.0,
           4.5
         ],
-        "height_bounds": [
+        "height_bounds_m": [
           0.5,
           1.0
         ]
@@ -1517,13 +1517,13 @@
         "error": {
           "code": "validation_error",
           "details": {
-            "option": "height_bounds",
+            "option": "height_bounds_m",
             "reason": "below_first_bound",
             "value": 0.3
           }
         }
       },
-      "sha256": "fc68930ccdd71b6e74ee3194f5759d3dd99496ed86693664256fe55beef8ff9e"
+      "sha256": "86d60997294adc10849d7d46435d4a7a555e3d6cf87aed692b55e75f2f35f60f"
     },
     {
       "name": "error-below-first-period-bound",
@@ -1532,15 +1532,15 @@
           "2023-05-01T00:00:00Z",
           "2023-05-01T01:00:00Z"
         ],
-        "heights": [
+        "heights_m": [
           0.3,
           1.2
         ],
-        "peak_periods": [
+        "peak_periods_s": [
           3.0,
           4.5
         ],
-        "period_bounds": [
+        "period_bounds_s": [
           4.0,
           6.0
         ]
@@ -1549,13 +1549,13 @@
         "error": {
           "code": "validation_error",
           "details": {
-            "option": "period_bounds",
+            "option": "period_bounds_s",
             "reason": "below_first_bound",
             "value": 3.0
           }
         }
       },
-      "sha256": "217ddc89f6a7e5c560aa3fe375cf2d6b6ead1edf514e190db843c140135c0c1f"
+      "sha256": "8ac89edc41b7e46df8a8ecc2d40012081d493308da9d921b57b09f6d1c5c1917"
     }
   ]
 }

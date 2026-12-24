@@ -5,7 +5,7 @@
     {
       "name": "example-1",
       "options": {
-        "series_file": "tests/fixtures/heatwave_gedser_daily.csv",
+        "input_file": "tests/fixtures/heatwave_gedser_daily.csv",
         "min_hours": 1
       },
       "canonical": {
@@ -611,10 +611,9 @@
     {
       "name": "example-2",
       "options": {
-        "series_file": "tests/fixtures/heatwave_gedser_daily.csv",
+        "input_file": "tests/fixtures/heatwave_gedser_daily.csv",
         "min_hours": 1,
-        "first_year": 2007,
-        "last_year": 2016
+        "years": "2007-2016"
       },
       "canonical": {
         "status": "ok",

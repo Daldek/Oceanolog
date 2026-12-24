@@ -179,7 +179,7 @@ def test_the_prediction_is_the_record_of_known_constituents():
 
 
 def test_a_year_at_warnemuende_is_ticon4s_tide():
-    result = _run("tide harmonics", series_file=YEAR, latitude=WARNEMUENDE)["result"]
+    result = _run("tide harmonics", input_file=YEAR, latitude=WARNEMUENDE)["result"]
 
     [year] = result["analyses"]
     assert (year["hours"], year["hours_with_value"]) == (8760, 8760)
@@ -203,7 +203,7 @@ def test_a_year_at_warnemuende_is_ticon4s_tide():
 def test_the_written_series_is_what_sealevel_surge_reads(tmp_path):
     output = tmp_path / "tide.csv"
     tide = _run(
-        "tide harmonics", series_file=YEAR, latitude=WARNEMUENDE, output=str(output)
+        "tide harmonics", input_file=YEAR, latitude=WARNEMUENDE, output=str(output)
     )
 
     with output.open(encoding="utf-8", newline="") as handle:
@@ -214,12 +214,12 @@ def test_the_written_series_is_what_sealevel_surge_reads(tmp_path):
     residual = np.array([float(row["residual [m]"]) for row in rows])
     np.testing.assert_allclose(residual, observed - predicted, rtol=0, atol=1e-12)
     # The observed levels pass unchanged: their surges are those of the export.
-    on_levels = _run("sealevel surge", series_file=str(output))["result"]["surges"]
-    assert on_levels == _run("sealevel surge", series_file=YEAR)["result"]["surges"]
+    on_levels = _run("sealevel surge", input_file=str(output))["result"]["surges"]
+    assert on_levels == _run("sealevel surge", input_file=YEAR)["result"]["surges"]
     # The non-tidal residual of the storm surge of 20 October 2023 (Pugh 1987, eq.
     # 6:1): the level of 1.501 m at 22:00 stood on a predicted 0.22 m, so the
     # residual peaks later and lower.
-    surges = _run("sealevel surge", series_file=str(output), level_column="residual")
+    surges = _run("sealevel surge", input_file=str(output), level_column="residual")
     assert surges["attribution"] == tide["attribution"]
     [october] = [s for s in surges["result"]["surges"] if s["start"][:7] == "2023-10"]
     assert october["peak_time"] == "2023-10-21T02:00:00Z"
@@ -230,7 +230,7 @@ def test_a_record_longer_than_four_years_is_refused_and_each_year_analysed():
     times = np.concatenate([_hours(48, "2015-03-01T00"), _hours(48, "2019-03-01T00")])
     hours = np.arange(48)
     day = 0.1 * np.cos(2 * np.pi * hours / 12.4206012)
-    options = {"times": _iso(times), "levels": [*day, *day], "latitude": WARNEMUENDE}
+    options = {"times": _iso(times), "levels_m": [*day, *day], "latitude": WARNEMUENDE}
 
     with pytest.raises(InvalidParameterError) as caught:
         TOOL.run_command("tide harmonics", options)
@@ -251,7 +251,7 @@ def test_a_year_that_cannot_be_analysed_is_named_in_a_notice():
     document = _run(
         "tide harmonics",
         times=_iso(times),
-        levels=levels,
+        levels_m=levels,
         latitude=WARNEMUENDE,
         periods="year",
     )
@@ -270,7 +270,7 @@ def test_a_record_too_short_for_a_constituent_is_a_calculation_error():
             "tide harmonics",
             {
                 "times": _iso(_hours(12)),
-                "levels": [0.1] * 12,
+                "levels_m": [0.1] * 12,
                 "latitude": WARNEMUENDE,
             },
         )

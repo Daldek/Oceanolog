@@ -5,7 +5,7 @@
     {
       "name": "example-1",
       "options": {
-        "series_file": "tests/fixtures/sealevel_warnemuende_2023.json",
+        "input_file": "tests/fixtures/sealevel_warnemuende_2023.json",
         "series_datum": "BSCD2000(DHHN2016)"
       },
       "canonical": {
@@ -135,8 +135,8 @@
     {
       "name": "example-2",
       "options": {
-        "series_file": "tests/fixtures/sealevel_warnemuende_2023-10.json",
-        "shift": 4.979,
+        "input_file": "tests/fixtures/sealevel_warnemuende_2023-10.json",
+        "shift_m": 4.979,
         "datum_name": "PNP Warnemünde (NHN - 4.979 m)"
       },
       "canonical": {
@@ -194,9 +194,8 @@
     {
       "name": "reference-years-named",
       "options": {
-        "series_file": "tests/fixtures/sealevel_warnemuende_2023.json",
-        "first_year": 2022,
-        "last_year": 2023,
+        "input_file": "tests/fixtures/sealevel_warnemuende_2023.json",
+        "years": "2022-2023",
         "datum_name": "MSL 2022-2023"
       },
       "canonical": {
@@ -343,13 +342,13 @@
           "2023-10-20T22:00:00Z",
           "2023-10-20T23:00:00Z"
         ],
-        "levels": [
+        "levels_m": [
           1.441,
           1.481,
           1.501,
           1.451
         ],
-        "shift": -0.147,
+        "shift_m": -0.147,
         "datum_name": "mean sea level 2023"
       },
       "canonical": {
@@ -400,7 +399,7 @@
     {
       "name": "plan-output",
       "options": {
-        "series_file": "tests/fixtures/sealevel_warnemuende_2023.json",
+        "input_file": "tests/fixtures/sealevel_warnemuende_2023.json",
         "output": "msl.csv",
         "check": true
       },
@@ -423,7 +422,7 @@
     {
       "name": "output-written",
       "options": {
-        "series_file": "tests/fixtures/sealevel_warnemuende_2023.json",
+        "input_file": "tests/fixtures/sealevel_warnemuende_2023.json",
         "output": "msl.csv"
       },
       "canonical": {
@@ -561,7 +560,7 @@
     {
       "name": "error-no-annual-mean",
       "options": {
-        "series_file": "tests/fixtures/sealevel_warnemuende_2023-10.json"
+        "input_file": "tests/fixtures/sealevel_warnemuende_2023-10.json"
       },
       "canonical": {
         "error": {
@@ -579,57 +578,57 @@
     {
       "name": "error-shift-unnamed",
       "options": {
-        "series_file": "tests/fixtures/sealevel_warnemuende_2023-10.json",
-        "shift": 1.0
+        "input_file": "tests/fixtures/sealevel_warnemuende_2023-10.json",
+        "shift_m": 1.0
       },
       "canonical": {
         "error": {
           "code": "validation_error",
           "details": {
             "option": "datum_name",
-            "reason": "required"
+            "reason": "missing_option"
           }
         }
       },
-      "sha256": "7923951157e1632402d4aefa68d41b919731353252afd7de2e5a7341b1ea5531"
+      "sha256": "b230b5443f6b88c3ccf25f6ba11ed85b5be7fa3098ce4e4bf72c419f0c3850ab"
     },
     {
       "name": "error-shift-and-years",
       "options": {
-        "series_file": "tests/fixtures/sealevel_warnemuende_2023-10.json",
-        "shift": 1.0,
+        "input_file": "tests/fixtures/sealevel_warnemuende_2023-10.json",
+        "shift_m": 1.0,
         "datum_name": "x",
-        "first_year": 2023
+        "years": "2023-"
       },
       "canonical": {
         "error": {
           "code": "validation_error",
           "details": {
-            "option": "first_year",
+            "option": "years",
             "reason": "conflict"
           }
         }
       },
-      "sha256": "607422bdd5fa0d0db0d356f2fa03eff636cd7a8a3631d8df1e52e06c86234a5c"
+      "sha256": "4339c6f2f68110cc03c7c32d72b5997773bfdefbbb9c98dcbe752ef015db8b62"
     },
     {
       "name": "error-years-reversed",
       "options": {
-        "series_file": "tests/fixtures/sealevel_warnemuende_2023.json",
-        "first_year": 2024,
-        "last_year": 2023
+        "input_file": "tests/fixtures/sealevel_warnemuende_2023.json",
+        "years": "2024-2023"
       },
       "canonical": {
         "error": {
           "code": "validation_error",
           "details": {
-            "option": "last_year",
-            "reason": "before_first_year",
-            "value": 2023
+            "option": "years",
+            "reason": "out_of_range",
+            "expected": "string (years: 2024, 1991-2020, 1991-, or a list of them)",
+            "value": "2024-2023"
           }
         }
       },
-      "sha256": "9abab934b42fa26d896d2938d2dc27a2ee1daa0705f0ad6d3aa1ed1cd6e56a72"
+      "sha256": "8c7fb3575ec310bb49eb4a01c98e39b6824acd2901ebdf71ac1f3d234a5aa72a"
     }
   ]
 }
