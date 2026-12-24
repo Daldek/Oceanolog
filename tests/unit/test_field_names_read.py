@@ -3,11 +3,9 @@
 from __future__ import annotations
 
 import json
-from importlib import resources
 
 import pytest
-from jsonschema import Draft202012Validator
-from szkarpawa import AssumedUtc, InputDataError
+from szkarpawa import InputDataError, InvalidParameterError
 
 from oceanolog.catalog.inputs import (
     HourlyColumn,
@@ -52,18 +50,19 @@ def _hourly(path):
 @pytest.mark.parametrize("form", FORMS)
 class TestTheStationOfADocument:
     def test_of_an_exported_series(self, tmp_path, form):
-        assert _hourly(_file(tmp_path, {**EXPORT, **FORMS[form]})).station == CODE
+        assert _hourly(_file(tmp_path, {**EXPORT, **FORMS[form]})).station_code == CODE
 
     def test_of_a_profile(self, tmp_path, form):
         path = _file(tmp_path, {**PROFILE, **FORMS[form]})
-        assert load_profiles(profile_file=path).station == CODE
+        assert load_profiles(profile_file=path).station_code == CODE
 
-    def test_a_result_still_writes_the_old_name(self, tmp_path, form):
+    def test_a_result_names_it_with_its_provider(self, tmp_path, form):
         path = _file(tmp_path, {**EXPORT, **FORMS[form]})
         options = {"input_file": path, "threshold_m": 0.5}
         document = TOOL.run_command("sealevel surge", options).to_dict()["result"]
-        assert document["station"] == CODE
-        assert "station_code" not in document
+        assert document["station_code"] == CODE
+        assert document["provider"] == FORMS[form].get("provider")
+        assert "station" not in document
 
 
 class TestTimes:
@@ -96,12 +95,16 @@ class TestTimes:
         said = [n.details for n in assumed.notices if n.code == "assumed_utc"]
         assert said == [{"column": "time", "count": 3}]
 
-    def test_an_option_without_a_zone_is_utc_with_the_notice(self):
-        with pytest.warns(AssumedUtc, match="times.*2"):
-            times = parse_times(
-                ["2023-10-20T00:00", "2023-10-20T01:00"], column="times"
-            )
-        assert times.astype(str).tolist()[1] == "2023-10-20T01:00:00"
+    def test_an_option_without_a_zone_is_refused(self):
+        options = {"times": ["2023-10-20T00:00Z", "2023-10-20T01:00"]}
+        with pytest.raises(InvalidParameterError) as caught:
+            TOOL.run_command("sealevel surge", {**options, "levels_m": [0.1, 0.2]})
+        details = caught.value.details
+        assert (details["option"], details["reason"], details["row"]) == (
+            "times",
+            "time_without_zone",
+            2,
+        )
 
     @pytest.mark.parametrize("kind", ["series", "profile"])
     def test_a_document_of_a_program_without_a_zone_is_refused(self, tmp_path, kind):
@@ -116,23 +119,3 @@ class TestTimes:
             _hourly(path) if kind == "series" else load_profiles(profile_file=path)
         details = caught.value.details
         assert (details["reason"], details["row"]) == ("time_without_zone", 2)
-
-
-def test_the_schema_of_the_datum_takes_both_forms(tmp_path):
-    name = "oceanolog-sealevel-datum-1.schema.json"
-    text = (resources.files("oceanolog") / "schemas" / name).read_text("utf-8")
-    validator = Draft202012Validator(json.loads(text))
-    options = {
-        "input_file": _file(tmp_path, {**EXPORT, "station": CODE}),
-        "shift_m": -0.16,
-        "datum_name": "EPSG:9651",
-    }
-    written = TOOL.run_command("sealevel datum", options).to_dict()["result"]
-
-    validator.validate(written)
-    present = {**written, "provider": "CMEMS", "vertical_epoch": None}
-    present["station_code"] = present.pop("station")
-    present["vertical_crs"] = present.pop("datum")
-    validator.validate(present)
-    del present["vertical_crs"]
-    assert not validator.is_valid(present)

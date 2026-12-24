@@ -546,8 +546,8 @@ Plain text: `n = floor(I / D) with I / D rounded to nine decimals, I = T - T_cli
 
 | Variable | Symbol | Unit | Kind | Physical range | Applicability | Typical range |
 |---|---|---|---|---|---|---|
-| `anomaly_c` | $I$ | degC | real | (-inf, inf), test bound low -40.0 and high 40.0 (the largest anomaly of a sea temperature from its climatology is bounded by the range of sea water temperatures, about 40 degC (TEOS-10's oceanographic range)) | unstated | [1.5, 5.7]: Copernicus Marine Service (2026). Baltic Sea in situ near real time observations, INSITU_BAL_PHYBGCWAV_DISCRETE_MYNRT_013_032 (doi 10.48670/moi-00032): the tide gauge Gedser (DMI), daily means of all 24 hours of its water temperature with QC flag 1 or 2, 2007-2025 (Obserwator's export), with the climatology of 2007-2025 (this module, equal to the reference implementation's): the anomalies of the 589 days above the threshold from 1.49 to 5.73 degC, the difference between the threshold and the climatological mean from 1.47 degC (Feb 3) to 2.28 degC (Jul 27) |
-| `threshold_anomaly_c` | $D$ | degC | real | (0.0, inf), test bound high 40.0 (the largest anomaly of a sea temperature from its climatology is bounded by the range of sea water temperatures, about 40 degC (TEOS-10's oceanographic range)) | unstated | [1.5, 2.3]: Copernicus Marine Service (2026). Baltic Sea in situ near real time observations, INSITU_BAL_PHYBGCWAV_DISCRETE_MYNRT_013_032 (doi 10.48670/moi-00032): the tide gauge Gedser (DMI), daily means of all 24 hours of its water temperature with QC flag 1 or 2, 2007-2025 (Obserwator's export), with the climatology of 2007-2025 (this module, equal to the reference implementation's): the anomalies of the 589 days above the threshold from 1.49 to 5.73 degC, the difference between the threshold and the climatological mean from 1.47 degC (Feb 3) to 2.28 degC (Jul 27) |
+| `anomaly_degc` | $I$ | degC | real | (-inf, inf), test bound low -40.0 and high 40.0 (the largest anomaly of a sea temperature from its climatology is bounded by the range of sea water temperatures, about 40 degC (TEOS-10's oceanographic range)) | unstated | [1.5, 5.7]: Copernicus Marine Service (2026). Baltic Sea in situ near real time observations, INSITU_BAL_PHYBGCWAV_DISCRETE_MYNRT_013_032 (doi 10.48670/moi-00032): the tide gauge Gedser (DMI), daily means of all 24 hours of its water temperature with QC flag 1 or 2, 2007-2025 (Obserwator's export), with the climatology of 2007-2025 (this module, equal to the reference implementation's): the anomalies of the 589 days above the threshold from 1.49 to 5.73 degC, the difference between the threshold and the climatological mean from 1.47 degC (Feb 3) to 2.28 degC (Jul 27) |
+| `threshold_anomaly_degc` | $D$ | degC | real | (0.0, inf), test bound high 40.0 (the largest anomaly of a sea temperature from its climatology is bounded by the range of sea water temperatures, about 40 degC (TEOS-10's oceanographic range)) | unstated | [1.5, 2.3]: Copernicus Marine Service (2026). Baltic Sea in situ near real time observations, INSITU_BAL_PHYBGCWAV_DISCRETE_MYNRT_013_032 (doi 10.48670/moi-00032): the tide gauge Gedser (DMI), daily means of all 24 hours of its water temperature with QC flag 1 or 2, 2007-2025 (Obserwator's export), with the climatology of 2007-2025 (this module, equal to the reference implementation's): the anomalies of the 589 days above the threshold from 1.49 to 5.73 degC, the difference between the threshold and the climatological mean from 1.47 degC (Feb 3) to 2.28 degC (Jul 27) |
 
 **Constants**
 
@@ -582,12 +582,12 @@ None stated.
 **Numerical traps (CMP-6.6)**
 
 - `class_limit`: reference cases hobday-2018-*: each multiple and just below it on exactly representable D (0.25, 0.5, 1, 2), and the multiples of D 0.2 and 0.4 that a bare floor misses (0.6 / 0.2, 1.2 / 0.4); limit whole_multiples: every multiple of D from 0.10 to 4.00 degC
-- `gap_propagation`: type case anomaly_c-nan: NaN is refused; a day without a temperature is the climatological mean
+- `gap_propagation`: type case anomaly_degc-nan: NaN is refused; a day without a temperature is the climatological mean
 
 **Properties (CMP-6.5)**
 
 - units: homogeneous
-- scaling `temperatures_in_another_unit`: inputs times 2^e (`anomaly_c` e = 1.0, `threshold_anomaly_c` e = 1.0) give outputs times 2^e (none)
+- scaling `temperatures_in_another_unit`: inputs times 2^e (`anomaly_degc` e = 1.0, `threshold_anomaly_degc` e = 1.0) give outputs times 2^e (none)
 - limit `ordered_categories`: a larger anomaly never gives a weaker category
 - limit `whole_multiples`: an anomaly a whole multiple of the threshold's, both given in hundredths of a degree, reaches the category of that multiple and one a thousandth of a degree below it the category below
 

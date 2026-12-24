@@ -43,7 +43,6 @@ _YEARS = years(
 _SHIFT = Option(
     name="shift_m",
     type="number",
-    deprecated_names=("shift",),
     unit="m",
     minimum=-100,
     maximum=100,
@@ -86,7 +85,6 @@ _SERIES_OUTPUT = replace(
 _REFERENCE_LEVEL = Option(
     name="reference_level_m",
     type="number",
-    deprecated_names=("reference_level",),
     unit="m",
     minimum=-10,
     maximum=10,
@@ -109,7 +107,6 @@ _REFERENCE_LEVEL = Option(
 _THRESHOLD = Option(
     name="threshold_m",
     type="number",
-    deprecated_names=("threshold",),
     unit="m",
     exclusive_minimum=0,
     maximum=10,
@@ -145,7 +142,6 @@ _KIND = Option(
 _MIN_DURATION = Option(
     name="min_duration_h",
     type="integer",
-    deprecated_names=("min_duration",),
     unit="h",
     minimum=1,
     default=1,
@@ -157,7 +153,6 @@ _MIN_DURATION = Option(
 _MAX_GAP = Option(
     name="max_gap_h",
     type="integer",
-    deprecated_names=("max_gap",),
     unit="h",
     minimum=0,
     default=0,
@@ -233,7 +228,7 @@ COMMANDS: tuple[Command, ...] = (
             ATTRIBUTION,
         ),
         one_of=_ONE_OF,
-        computation_version=2,
+        computation_version=3,
         result_schema="oceanolog-sealevel-datum/1",
         cardinality="bounded",
         errors=(*_ERRORS, "conflict", "io_error", "forbidden"),
@@ -261,9 +256,10 @@ COMMANDS: tuple[Command, ...] = (
         ),
         example_results=(
             {
-                "station": "CMEMS-WarnemuendeTG",
-                "series_datum": _GERMAN_DATUM,
-                "datum": "mean sea level 2023",
+                "station_code": "CMEMS-WarnemuendeTG",
+                "series_vertical_crs": "BSCD2000",
+                "vertical_crs": "MSL",
+                "vertical_epoch": "2023",
                 "datum_rule": "reference_years",
                 "years_used": [2023],
                 "mean_sea_level_m": 0.14678767123287673,
@@ -271,7 +267,7 @@ COMMANDS: tuple[Command, ...] = (
                 "years": [{"year": 2023, "months_with_mean": 12, "max_m": 1.35421}],
             },
             {
-                "datum": _WARNEMUENDE_ZERO,
+                "vertical_crs": _WARNEMUENDE_ZERO,
                 "datum_rule": "shift",
                 "shift_m": 4.979,
                 "months": [{"year": 2023, "month": 10, "days_with_mean": 31}],
@@ -318,7 +314,7 @@ COMMANDS: tuple[Command, ...] = (
             ATTRIBUTION,
         ),
         one_of=_ONE_OF,
-        computation_version=2,
+        computation_version=3,
         result_schema="oceanolog-sealevel-surge/1",
         cardinality="bounded",
         errors=(*_ERRORS, "forbidden"),
@@ -345,7 +341,7 @@ COMMANDS: tuple[Command, ...] = (
         ),
         example_results=(
             {
-                "station": "CMEMS-WarnemuendeTG",
+                "station_code": "CMEMS-WarnemuendeTG",
                 "reference_level_m": _WARNEMUENDE_NMW,
                 "threshold_m": 1.0,
                 "surges": [

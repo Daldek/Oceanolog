@@ -27,7 +27,7 @@ Sixty days of an M2 tide of 5 cm and a K1 tide of 3 cm about a mean of 10 cm:
 >>> times = np.datetime64("2020-01-01T00", "s") + hours * np.timedelta64(3600, "s")
 >>> levels = (0.10 + 0.05 * np.cos(2 * np.pi * hours / 12.4206012)
 ...           + 0.03 * np.cos(2 * np.pi * hours / 23.9344697))
->>> fit = analyse(times, levels, latitude_deg=54.6)
+>>> fit = analyse(times, levels, latitude=54.6)
 >>> [c.name for c in fit.constituents[:2]], round(fit.mean_m, 4)
 (['M2', 'K1'], 0.1)
 >>> parts = separate(fit, times, levels)
@@ -159,7 +159,7 @@ class Constituent(JsonResultMixin):
     ----------
     name : str
         Its name (``M2``).
-    frequency_cph : float
+    frequency_per_h : float
         Its frequency [cycles per hour].
     amplitude_m : float
         Its amplitude [m].
@@ -179,7 +179,7 @@ class Constituent(JsonResultMixin):
     """
 
     name: str
-    frequency_cph: float
+    frequency_per_h: float
     amplitude_m: float
     amplitude_ci_m: float
     phase_deg: float
@@ -319,7 +319,7 @@ def analyse(
     times: NDArray[np.datetime64],
     levels: NDArray[np.float64],
     *,
-    latitude_deg: float,
+    latitude: float,
 ) -> TideFit:
     """Analyse the tide of a record by UTide (delegated).
 
@@ -337,7 +337,7 @@ def analyse(
         The hours of the record, strictly increasing (UTC).
     levels : numpy.ndarray of float64
         The sea level of each hour [m]; NaN without one.
-    latitude_deg : float
+    latitude : float
         The latitude of the gauge [degrees north], for the nodal corrections.
 
     Returns
@@ -383,7 +383,7 @@ def analyse(
             coef = utide.solve(
                 times,
                 levels,
-                lat=latitude_deg,
+                lat=latitude,
                 constit=constituents,
                 conf_int="linear",
                 method="ols",
@@ -428,7 +428,7 @@ def analyse(
     found = [
         Constituent(
             name=names[i],
-            frequency_cph=float(frequency[i]),
+            frequency_per_h=float(frequency[i]),
             amplitude_m=float(amplitude[i]),
             amplitude_ci_m=float(ci[i]),
             phase_deg=float(phase[i]),

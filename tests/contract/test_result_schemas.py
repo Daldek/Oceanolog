@@ -101,8 +101,8 @@ def test_a_schema_is_not_vacuous():
         "seawater properties",
         {
             "practical_salinity": [7.5],
-            "temperature": [4.0],
-            "depth": [2.0],
+            "temperature_degc": [4.0],
+            "depth_m": [2.0],
             "longitude": 12.7,
             "latitude": 54.7,
         },
@@ -113,7 +113,7 @@ def test_a_schema_is_not_vacuous():
 
     missing = {key: value for key, value in document.items() if key != "samples"}
     assert _violations(schema_id, missing)
-    assert _violations(schema_id, {**document, "latitude_deg": "54.7"})
+    assert _violations(schema_id, {**document, "latitude": "54.7"})
     assert _violations(
         schema_id, {**document, "schema": "oceanolog-seawater-properties/2"}
     )

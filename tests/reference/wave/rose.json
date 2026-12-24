@@ -1,6 +1,6 @@
 {
   "command": "wave rose",
-  "computation_version": 2,
+  "computation_version": 3,
   "cases": [
     {
       "name": "example-1",
@@ -11,7 +11,8 @@
         "status": "ok",
         "result": {
           "schema": "oceanolog-wave-rose/1",
-          "station": null,
+          "provider": null,
+          "station_code": null,
           "dataset": null,
           "convention": "from",
           "periods": "record",
@@ -516,7 +517,7 @@
         },
         "notices": []
       },
-      "sha256": "649afee076b4a664d6e331a4fe68b85b2b1de77c70fbc19fa31711b14d969de0"
+      "sha256": "3247a9911fbcaaff336fb0cb7638fee161a9f456a8e8f599e8855bff6923478e"
     },
     {
       "name": "example-2",
@@ -534,7 +535,8 @@
         "status": "ok",
         "result": {
           "schema": "oceanolog-wave-rose/1",
-          "station": null,
+          "provider": null,
+          "station_code": null,
           "dataset": null,
           "convention": "from",
           "periods": "year_month",
@@ -728,7 +730,7 @@
         },
         "notices": []
       },
-      "sha256": "98611f3792996d258b99add3eb5c590366c9fdd91f605c0cc708295e8489b74a"
+      "sha256": "542a7737e4f44d4cbcdb0b0791fdca2b2e82c20047aaf72f506f952c82a33243"
     },
     {
       "name": "example-3",
@@ -761,7 +763,8 @@
         "status": "ok",
         "result": {
           "schema": "oceanolog-wave-rose/1",
-          "station": null,
+          "provider": null,
+          "station_code": null,
           "dataset": null,
           "convention": "from",
           "periods": "record",
@@ -876,7 +879,7 @@
         },
         "notices": []
       },
-      "sha256": "06c0d0623d92f4c31c55db77680ca20ed0028c3d24d5e62944ec942c88803ae5"
+      "sha256": "1002769fd6d62932e272746f21cf8d981341f86cbd39e1e50991eca502508904"
     },
     {
       "name": "periods-month-calm",
@@ -895,7 +898,8 @@
         "status": "ok",
         "result": {
           "schema": "oceanolog-wave-rose/1",
-          "station": null,
+          "provider": null,
+          "station_code": null,
           "dataset": null,
           "convention": "from",
           "periods": "month",
@@ -1260,7 +1264,7 @@
         },
         "notices": []
       },
-      "sha256": "8a2e589c7bfd0f9b4761124b2527da3ca63e5ca4bf96b38f5800c4eca80e233a"
+      "sha256": "ff18cb3383e1f087a1ca2bbceadfcdfc1baa9f48e0843b167f9d399105db4540"
     },
     {
       "name": "column-names",
@@ -1274,7 +1278,8 @@
         "status": "ok",
         "result": {
           "schema": "oceanolog-wave-rose/1",
-          "station": null,
+          "provider": null,
+          "station_code": null,
           "dataset": null,
           "convention": "from",
           "periods": "record",
@@ -2319,7 +2324,7 @@
         },
         "notices": []
       },
-      "sha256": "e7a9d185ef770cfc8ee1758aa6b4b9fb7af31ac465a778c01b994aa2872a5836"
+      "sha256": "4c93f1cc150023431247a90bceec29041d86893767cc582c96f386922d802f04"
     },
     {
       "name": "error-below-first-bound",

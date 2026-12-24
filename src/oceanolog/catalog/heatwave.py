@@ -70,8 +70,8 @@ _FIRST_GEDSER_HEATWAVE = {
     "end": "2008-05-18",
     "peak": "2008-05-12",
     "duration_days": 14,
-    "intensity_max_c": 4.227965299195162,
-    "peak_temperature_c": 16.25416666666667,
+    "intensity_max_degc": 4.227965299195162,
+    "peak_temperature_degc": 16.25416666666667,
     "category": "strong",
 }
 
@@ -107,6 +107,7 @@ COMMANDS: tuple[Command, ...] = (
             ATTRIBUTION,
         ),
         one_of=(("input_file",), ("times",)),
+        computation_version=2,
         result_schema="oceanolog-heatwave-events/1",
         cardinality="bounded",
         errors=(

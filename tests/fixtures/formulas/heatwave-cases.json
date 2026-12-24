@@ -15,8 +15,8 @@
    "locator": "function detect, docstring of 'category': 'a value of 1 indicates the MHW intensity (relative to the climatology) was >=1 times the value of the threshold (but less than 2 times; relative to climatology, i.e., threshold - climatology)', 'Category types are defined as 1=moderate, 2=strong, 3=severe, 4=extreme'; code: categories[min(floor(1 + (T - thresh) / (thresh - seas)), 4) - 1]"
   },
   "inputs": {
-   "anomaly_c": 0.99,
-   "threshold_anomaly_c": 1.0
+   "anomaly_degc": 0.99,
+   "threshold_anomaly_degc": 1.0
   },
   "expected": {
    "category": "none"
@@ -43,8 +43,8 @@
    "locator": "function detect, docstring of 'category': 'a value of 1 indicates the MHW intensity (relative to the climatology) was >=1 times the value of the threshold (but less than 2 times; relative to climatology, i.e., threshold - climatology)', 'Category types are defined as 1=moderate, 2=strong, 3=severe, 4=extreme'; code: categories[min(floor(1 + (T - thresh) / (thresh - seas)), 4) - 1]"
   },
   "inputs": {
-   "anomaly_c": 1.0,
-   "threshold_anomaly_c": 1.0
+   "anomaly_degc": 1.0,
+   "threshold_anomaly_degc": 1.0
   },
   "expected": {
    "category": "moderate"
@@ -71,8 +71,8 @@
    "locator": "function detect, docstring of 'category': 'a value of 1 indicates the MHW intensity (relative to the climatology) was >=1 times the value of the threshold (but less than 2 times; relative to climatology, i.e., threshold - climatology)', 'Category types are defined as 1=moderate, 2=strong, 3=severe, 4=extreme'; code: categories[min(floor(1 + (T - thresh) / (thresh - seas)), 4) - 1]"
   },
   "inputs": {
-   "anomaly_c": 1.99,
-   "threshold_anomaly_c": 1.0
+   "anomaly_degc": 1.99,
+   "threshold_anomaly_degc": 1.0
   },
   "expected": {
    "category": "moderate"
@@ -99,8 +99,8 @@
    "locator": "function detect, docstring of 'category': 'a value of 1 indicates the MHW intensity (relative to the climatology) was >=1 times the value of the threshold (but less than 2 times; relative to climatology, i.e., threshold - climatology)', 'Category types are defined as 1=moderate, 2=strong, 3=severe, 4=extreme'; code: categories[min(floor(1 + (T - thresh) / (thresh - seas)), 4) - 1]"
   },
   "inputs": {
-   "anomaly_c": 2.0,
-   "threshold_anomaly_c": 1.0
+   "anomaly_degc": 2.0,
+   "threshold_anomaly_degc": 1.0
   },
   "expected": {
    "category": "strong"
@@ -127,8 +127,8 @@
    "locator": "function detect, docstring of 'category': 'a value of 1 indicates the MHW intensity (relative to the climatology) was >=1 times the value of the threshold (but less than 2 times; relative to climatology, i.e., threshold - climatology)', 'Category types are defined as 1=moderate, 2=strong, 3=severe, 4=extreme'; code: categories[min(floor(1 + (T - thresh) / (thresh - seas)), 4) - 1]"
   },
   "inputs": {
-   "anomaly_c": 2.99,
-   "threshold_anomaly_c": 1.0
+   "anomaly_degc": 2.99,
+   "threshold_anomaly_degc": 1.0
   },
   "expected": {
    "category": "strong"
@@ -155,8 +155,8 @@
    "locator": "function detect, docstring of 'category': 'a value of 1 indicates the MHW intensity (relative to the climatology) was >=1 times the value of the threshold (but less than 2 times; relative to climatology, i.e., threshold - climatology)', 'Category types are defined as 1=moderate, 2=strong, 3=severe, 4=extreme'; code: categories[min(floor(1 + (T - thresh) / (thresh - seas)), 4) - 1]"
   },
   "inputs": {
-   "anomaly_c": 3.0,
-   "threshold_anomaly_c": 1.0
+   "anomaly_degc": 3.0,
+   "threshold_anomaly_degc": 1.0
   },
   "expected": {
    "category": "severe"
@@ -183,8 +183,8 @@
    "locator": "function detect, docstring of 'category': 'a value of 1 indicates the MHW intensity (relative to the climatology) was >=1 times the value of the threshold (but less than 2 times; relative to climatology, i.e., threshold - climatology)', 'Category types are defined as 1=moderate, 2=strong, 3=severe, 4=extreme'; code: categories[min(floor(1 + (T - thresh) / (thresh - seas)), 4) - 1]"
   },
   "inputs": {
-   "anomaly_c": 3.99,
-   "threshold_anomaly_c": 1.0
+   "anomaly_degc": 3.99,
+   "threshold_anomaly_degc": 1.0
   },
   "expected": {
    "category": "severe"
@@ -211,8 +211,8 @@
    "locator": "function detect, docstring of 'category': 'a value of 1 indicates the MHW intensity (relative to the climatology) was >=1 times the value of the threshold (but less than 2 times; relative to climatology, i.e., threshold - climatology)', 'Category types are defined as 1=moderate, 2=strong, 3=severe, 4=extreme'; code: categories[min(floor(1 + (T - thresh) / (thresh - seas)), 4) - 1]"
   },
   "inputs": {
-   "anomaly_c": 4.0,
-   "threshold_anomaly_c": 1.0
+   "anomaly_degc": 4.0,
+   "threshold_anomaly_degc": 1.0
   },
   "expected": {
    "category": "extreme"
@@ -239,8 +239,8 @@
    "locator": "function detect, docstring of 'category': 'a value of 1 indicates the MHW intensity (relative to the climatology) was >=1 times the value of the threshold (but less than 2 times; relative to climatology, i.e., threshold - climatology)', 'Category types are defined as 1=moderate, 2=strong, 3=severe, 4=extreme'; code: categories[min(floor(1 + (T - thresh) / (thresh - seas)), 4) - 1]"
   },
   "inputs": {
-   "anomaly_c": 5.5,
-   "threshold_anomaly_c": 1.0
+   "anomaly_degc": 5.5,
+   "threshold_anomaly_degc": 1.0
   },
   "expected": {
    "category": "extreme"
@@ -267,8 +267,8 @@
    "locator": "function detect, docstring of 'category': 'a value of 1 indicates the MHW intensity (relative to the climatology) was >=1 times the value of the threshold (but less than 2 times; relative to climatology, i.e., threshold - climatology)', 'Category types are defined as 1=moderate, 2=strong, 3=severe, 4=extreme'; code: categories[min(floor(1 + (T - thresh) / (thresh - seas)), 4) - 1]"
   },
   "inputs": {
-   "anomaly_c": 0.75,
-   "threshold_anomaly_c": 0.25
+   "anomaly_degc": 0.75,
+   "threshold_anomaly_degc": 0.25
   },
   "expected": {
    "category": "severe"
@@ -295,8 +295,8 @@
    "locator": "function detect, docstring of 'category': 'a value of 1 indicates the MHW intensity (relative to the climatology) was >=1 times the value of the threshold (but less than 2 times; relative to climatology, i.e., threshold - climatology)', 'Category types are defined as 1=moderate, 2=strong, 3=severe, 4=extreme'; code: categories[min(floor(1 + (T - thresh) / (thresh - seas)), 4) - 1]"
   },
   "inputs": {
-   "anomaly_c": 1.0,
-   "threshold_anomaly_c": 0.25
+   "anomaly_degc": 1.0,
+   "threshold_anomaly_degc": 0.25
   },
   "expected": {
    "category": "extreme"
@@ -323,8 +323,8 @@
    "locator": "function detect, docstring of 'category': 'a value of 1 indicates the MHW intensity (relative to the climatology) was >=1 times the value of the threshold (but less than 2 times; relative to climatology, i.e., threshold - climatology)', 'Category types are defined as 1=moderate, 2=strong, 3=severe, 4=extreme'; code: categories[min(floor(1 + (T - thresh) / (thresh - seas)), 4) - 1]"
   },
   "inputs": {
-   "anomaly_c": 1.0,
-   "threshold_anomaly_c": 0.5
+   "anomaly_degc": 1.0,
+   "threshold_anomaly_degc": 0.5
   },
   "expected": {
    "category": "strong"
@@ -351,8 +351,8 @@
    "locator": "function detect, docstring of 'category': 'a value of 1 indicates the MHW intensity (relative to the climatology) was >=1 times the value of the threshold (but less than 2 times; relative to climatology, i.e., threshold - climatology)', 'Category types are defined as 1=moderate, 2=strong, 3=severe, 4=extreme'; code: categories[min(floor(1 + (T - thresh) / (thresh - seas)), 4) - 1]"
   },
   "inputs": {
-   "anomaly_c": 1.5,
-   "threshold_anomaly_c": 0.5
+   "anomaly_degc": 1.5,
+   "threshold_anomaly_degc": 0.5
   },
   "expected": {
    "category": "severe"
@@ -379,8 +379,8 @@
    "locator": "function detect, docstring of 'category': 'a value of 1 indicates the MHW intensity (relative to the climatology) was >=1 times the value of the threshold (but less than 2 times; relative to climatology, i.e., threshold - climatology)', 'Category types are defined as 1=moderate, 2=strong, 3=severe, 4=extreme'; code: categories[min(floor(1 + (T - thresh) / (thresh - seas)), 4) - 1]"
   },
   "inputs": {
-   "anomaly_c": 2.0,
-   "threshold_anomaly_c": 2.0
+   "anomaly_degc": 2.0,
+   "threshold_anomaly_degc": 2.0
   },
   "expected": {
    "category": "moderate"
@@ -407,8 +407,8 @@
    "locator": "function detect, docstring of 'category': 'a value of 1 indicates the MHW intensity (relative to the climatology) was >=1 times the value of the threshold (but less than 2 times; relative to climatology, i.e., threshold - climatology)', 'Category types are defined as 1=moderate, 2=strong, 3=severe, 4=extreme'; code: categories[min(floor(1 + (T - thresh) / (thresh - seas)), 4) - 1]"
   },
   "inputs": {
-   "anomaly_c": 3.98,
-   "threshold_anomaly_c": 2.0
+   "anomaly_degc": 3.98,
+   "threshold_anomaly_degc": 2.0
   },
   "expected": {
    "category": "moderate"
@@ -435,8 +435,8 @@
    "locator": "function detect, docstring of 'category': 'a value of 1 indicates the MHW intensity (relative to the climatology) was >=1 times the value of the threshold (but less than 2 times; relative to climatology, i.e., threshold - climatology)', 'Category types are defined as 1=moderate, 2=strong, 3=severe, 4=extreme'; code: categories[min(floor(1 + (T - thresh) / (thresh - seas)), 4) - 1]"
   },
   "inputs": {
-   "anomaly_c": 4.0,
-   "threshold_anomaly_c": 2.0
+   "anomaly_degc": 4.0,
+   "threshold_anomaly_degc": 2.0
   },
   "expected": {
    "category": "strong"
@@ -463,8 +463,8 @@
    "locator": "function detect, docstring of 'category': 'a value of 1 indicates the MHW intensity (relative to the climatology) was >=1 times the value of the threshold (but less than 2 times; relative to climatology, i.e., threshold - climatology)', 'Category types are defined as 1=moderate, 2=strong, 3=severe, 4=extreme'; code: categories[min(floor(1 + (T - thresh) / (thresh - seas)), 4) - 1]"
   },
   "inputs": {
-   "anomaly_c": 6.0,
-   "threshold_anomaly_c": 2.0
+   "anomaly_degc": 6.0,
+   "threshold_anomaly_degc": 2.0
   },
   "expected": {
    "category": "severe"
@@ -491,8 +491,8 @@
    "locator": "function detect, docstring of 'category': 'a value of 1 indicates the MHW intensity (relative to the climatology) was >=1 times the value of the threshold (but less than 2 times; relative to climatology, i.e., threshold - climatology)', 'Category types are defined as 1=moderate, 2=strong, 3=severe, 4=extreme'; code: categories[min(floor(1 + (T - thresh) / (thresh - seas)), 4) - 1]"
   },
   "inputs": {
-   "anomaly_c": 8.0,
-   "threshold_anomaly_c": 2.0
+   "anomaly_degc": 8.0,
+   "threshold_anomaly_degc": 2.0
   },
   "expected": {
    "category": "extreme"
@@ -519,8 +519,8 @@
    "locator": "function detect, docstring of 'category': 'a value of 1 indicates the MHW intensity (relative to the climatology) was >=1 times the value of the threshold (but less than 2 times; relative to climatology, i.e., threshold - climatology)', 'Category types are defined as 1=moderate, 2=strong, 3=severe, 4=extreme'; code: categories[min(floor(1 + (T - thresh) / (thresh - seas)), 4) - 1]"
   },
   "inputs": {
-   "anomaly_c": 0.6,
-   "threshold_anomaly_c": 0.2
+   "anomaly_degc": 0.6,
+   "threshold_anomaly_degc": 0.2
   },
   "expected": {
    "category": "severe"
@@ -547,8 +547,8 @@
    "locator": "function detect, docstring of 'category': 'a value of 1 indicates the MHW intensity (relative to the climatology) was >=1 times the value of the threshold (but less than 2 times; relative to climatology, i.e., threshold - climatology)', 'Category types are defined as 1=moderate, 2=strong, 3=severe, 4=extreme'; code: categories[min(floor(1 + (T - thresh) / (thresh - seas)), 4) - 1]"
   },
   "inputs": {
-   "anomaly_c": 1.2,
-   "threshold_anomaly_c": 0.4
+   "anomaly_degc": 1.2,
+   "threshold_anomaly_degc": 0.4
   },
   "expected": {
    "category": "severe"
@@ -575,8 +575,8 @@
    "locator": "function detect, docstring of 'category': 'a value of 1 indicates the MHW intensity (relative to the climatology) was >=1 times the value of the threshold (but less than 2 times; relative to climatology, i.e., threshold - climatology)', 'Category types are defined as 1=moderate, 2=strong, 3=severe, 4=extreme'; code: categories[min(floor(1 + (T - thresh) / (thresh - seas)), 4) - 1]"
   },
   "inputs": {
-   "anomaly_c": 0.3,
-   "threshold_anomaly_c": 0.1
+   "anomaly_degc": 0.3,
+   "threshold_anomaly_degc": 0.1
   },
   "expected": {
    "category": "severe"

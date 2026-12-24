@@ -20,8 +20,8 @@ Examples
 --------
 A sample of the Darss Sill's bottom water during an inflow:
 
->>> found = seawater_properties([17.5], [7.0], depth_m=[19.0], longitude_deg=12.7,
-...                             latitude_deg=54.7)
+>>> found = seawater_properties([17.5], [7.0], depth_m=[19.0], longitude=12.7,
+...                             latitude=54.7)
 >>> round(float(found.absolute_salinity_g_per_kg[0]), 3)
 17.626
 >>> round(float(found.sigma0_kg_per_m3[0]), 3)
@@ -59,7 +59,7 @@ __all__ = [
 
 PHYSICAL_RANGES: Final[dict[str, tuple[float, float]]] = {
     "practical_salinity": (0.0, 42.0),
-    "temperature_c": (-2.5, 40.0),
+    "temperature_degc": (-2.5, 40.0),
     "depth_m": (0.0, 11000.0),
     "pressure_dbar": (0.0, 11000.0),
 }
@@ -82,9 +82,9 @@ class SeawaterProperties:
         Sea pressure (absolute pressure minus 10.1325 dbar).
     absolute_salinity_g_per_kg : ndarray
         Absolute salinity S_A.
-    conservative_temperature_c : ndarray
+    conservative_temperature_degc : ndarray
         Conservative temperature Θ.
-    potential_temperature_c : ndarray
+    potential_temperature_degc : ndarray
         Potential temperature θ referenced to 0 dbar.
     sigma0_kg_per_m3 : ndarray
         Potential density anomaly σ₀: the density at 0 dbar minus 1000 kg/m³.
@@ -94,8 +94,8 @@ class SeawaterProperties:
 
     pressure_dbar: NDArray[np.float64]
     absolute_salinity_g_per_kg: NDArray[np.float64]
-    conservative_temperature_c: NDArray[np.float64]
-    potential_temperature_c: NDArray[np.float64]
+    conservative_temperature_degc: NDArray[np.float64]
+    potential_temperature_degc: NDArray[np.float64]
     sigma0_kg_per_m3: NDArray[np.float64]
     density_kg_per_m3: NDArray[np.float64]
 
@@ -138,12 +138,12 @@ def check_physical(name: str, values: NDArray[np.float64], *, option: str) -> No
 
 def seawater_properties(
     practical_salinity: Sequence[float] | NDArray[np.float64],
-    temperature_c: Sequence[float] | NDArray[np.float64],
+    temperature_degc: Sequence[float] | NDArray[np.float64],
     *,
     depth_m: Sequence[float] | NDArray[np.float64] | None = None,
     pressure_dbar: Sequence[float] | NDArray[np.float64] | None = None,
-    longitude_deg: float,
-    latitude_deg: float,
+    longitude: float,
+    latitude: float,
 ) -> SeawaterProperties:
     """Return the TEOS-10 properties of seawater samples at one place.
 
@@ -151,7 +151,7 @@ def seawater_properties(
     ----------
     practical_salinity : array_like of float
         Practical salinity S_P (PSS-78, dimensionless; CMEMS's ``PSAL``).
-    temperature_c : array_like of float
+    temperature_degc : array_like of float
         In-situ temperature t (ITS-90) [°C].
     depth_m : array_like of float, optional
         Depth below the sea surface [m, positive down]; turned into sea pressure at
@@ -159,7 +159,7 @@ def seawater_properties(
         ``pressure_dbar``; each broadcasts against the others.
     pressure_dbar : array_like of float, optional
         Sea pressure [dbar].
-    longitude_deg, latitude_deg : float
+    longitude, latitude : float
         The place [degrees east, degrees north].
 
     Returns
@@ -179,13 +179,13 @@ def seawater_properties(
             details={"option": "depth_m", "reason": "one_of"},
         )
     salinity = np.asarray(practical_salinity, dtype=np.float64)
-    temperature = np.asarray(temperature_c, dtype=np.float64)
+    temperature = np.asarray(temperature_degc, dtype=np.float64)
     check_physical("practical_salinity", salinity, option="practical_salinity")
-    check_physical("temperature_c", temperature, option="temperature_degc")
+    check_physical("temperature_degc", temperature, option="temperature_degc")
     if depth_m is not None:
         depth = np.asarray(depth_m, dtype=np.float64)
         check_physical("depth_m", depth, option="depth_m")
-        pressure = np.asarray(gsw.p_from_z(-depth, latitude_deg), dtype=np.float64)
+        pressure = np.asarray(gsw.p_from_z(-depth, latitude), dtype=np.float64)
         # p_from_z gives -0.0 at the surface; a sea pressure has no sign there
         pressure = pressure + 0.0
     else:
@@ -195,7 +195,7 @@ def seawater_properties(
         salinity, temperature, pressure
     )
     absolute = np.asarray(
-        gsw.SA_from_SP(salinity, pressure, longitude_deg, latitude_deg),
+        gsw.SA_from_SP(salinity, pressure, longitude, latitude),
         dtype=np.float64,
     )
     conservative = np.asarray(gsw.CT_from_t(absolute, temperature, pressure))
@@ -205,8 +205,8 @@ def seawater_properties(
     return SeawaterProperties(
         pressure_dbar=np.asarray(pressure, dtype=np.float64).copy(),
         absolute_salinity_g_per_kg=absolute,
-        conservative_temperature_c=np.asarray(conservative, dtype=np.float64),
-        potential_temperature_c=np.asarray(potential, dtype=np.float64),
+        conservative_temperature_degc=np.asarray(conservative, dtype=np.float64),
+        potential_temperature_degc=np.asarray(potential, dtype=np.float64),
         sigma0_kg_per_m3=np.asarray(sigma0, dtype=np.float64),
         density_kg_per_m3=np.asarray(density, dtype=np.float64),
     )

@@ -50,7 +50,7 @@ class MajorInflows(JsonResultMixin):
 
     Attributes
     ----------
-    station, dataset : str or None
+    provider, station_code, dataset : str or None
         The platform and its dataset, when the input names them.
     first_time, last_time : str
         The first and last hour with a salinity at either level (ISO 8601, UTC).
@@ -74,7 +74,8 @@ class MajorInflows(JsonResultMixin):
         The inflows in time order.
     """
 
-    station: str | None
+    provider: str | None
+    station_code: str | None
     dataset: str | None
     first_time: str
     last_time: str
@@ -238,7 +239,8 @@ def inflow_major(
     ]
     first, last = first_and_last(times)
     result = MajorInflows(
-        station=profiles.station,
+        provider=profiles.provider,
+        station_code=profiles.station_code,
         dataset=profiles.dataset,
         first_time=first,
         last_time=last,

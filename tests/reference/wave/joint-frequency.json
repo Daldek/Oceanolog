@@ -1,6 +1,6 @@
 {
   "command": "wave joint-frequency",
-  "computation_version": 2,
+  "computation_version": 3,
   "cases": [
     {
       "name": "example-1",
@@ -11,7 +11,8 @@
         "status": "ok",
         "result": {
           "schema": "oceanolog-wave-joint-frequency/1",
-          "station": null,
+          "provider": null,
+          "station_code": null,
           "dataset": null,
           "against": "peak_period",
           "periods": "record",
@@ -272,7 +273,7 @@
           }
         ]
       },
-      "sha256": "2e171db12d1a4127e0ada4c3ee061005c11a043997ccdcfc2c88bff83d613c42"
+      "sha256": "e5438dca23d70a33ef35f1c1fbc10332d0744b9a8e686746979493a65fc8c611"
     },
     {
       "name": "example-2",
@@ -285,7 +286,8 @@
         "status": "ok",
         "result": {
           "schema": "oceanolog-wave-joint-frequency/1",
-          "station": null,
+          "provider": null,
+          "station_code": null,
           "dataset": null,
           "against": "direction",
           "periods": "record",
@@ -536,7 +538,7 @@
         },
         "notices": []
       },
-      "sha256": "1ed4ad58a66f1f5c158be4bcb7ea547d30b76fb462951745ae47a9ebde64513a"
+      "sha256": "c185c0a00e518d2c4d4636b1a706f428e5f959a9e895b17fef0772a08b2c69d4"
     },
     {
       "name": "example-3",
@@ -573,7 +575,8 @@
         "status": "ok",
         "result": {
           "schema": "oceanolog-wave-joint-frequency/1",
-          "station": null,
+          "provider": null,
+          "station_code": null,
           "dataset": null,
           "against": "mean_period",
           "periods": "record",
@@ -644,7 +647,7 @@
         },
         "notices": []
       },
-      "sha256": "905ae2eaa53776533ab9057eb7c9e17c5331909087ae56e13dece0eb844297fc"
+      "sha256": "6547ecc649463f85ba98fe11e077bfc0a99d90822891d3447baf27470466604b"
     },
     {
       "name": "mean-period",
@@ -656,7 +659,8 @@
         "status": "ok",
         "result": {
           "schema": "oceanolog-wave-joint-frequency/1",
-          "station": null,
+          "provider": null,
+          "station_code": null,
           "dataset": null,
           "against": "mean_period",
           "periods": "record",
@@ -888,7 +892,7 @@
         },
         "notices": []
       },
-      "sha256": "d77fca6f66096fcb63196c7d1d91ff308a68d25581d320ca73e3298a4ad68adb"
+      "sha256": "aca0a5fc68cda882de69254f7d0a62536588009d29846b93ad002e5325f7ddd2"
     },
     {
       "name": "direction-default-sectors-by-month",
@@ -901,7 +905,8 @@
         "status": "ok",
         "result": {
           "schema": "oceanolog-wave-joint-frequency/1",
-          "station": null,
+          "provider": null,
+          "station_code": null,
           "dataset": null,
           "against": "direction",
           "periods": "year_month",
@@ -1304,7 +1309,7 @@
         },
         "notices": []
       },
-      "sha256": "9d1607cb282449701c106c170ae10da9ad50f423dc331621186488dc4ff6e271"
+      "sha256": "2b778bd5fa11a1ec33b90b7d49d1c1c53ce5266a7cc2dcabd722b9d96467551a"
     },
     {
       "name": "custom-bounds-season",
@@ -1328,7 +1333,8 @@
         "status": "ok",
         "result": {
           "schema": "oceanolog-wave-joint-frequency/1",
-          "station": null,
+          "provider": null,
+          "station_code": null,
           "dataset": null,
           "against": "peak_period",
           "periods": "season",
@@ -1453,7 +1459,7 @@
           }
         ]
       },
-      "sha256": "2ae2bd0edb7fd36826353983c38ccf0f46b68ae03c1fe7f2a300ac47f073c0ef"
+      "sha256": "bdcc9e297e823fdb0f0988ff1062c217406ed293d52f64f629ef30171e41d058"
     },
     {
       "name": "error-sectors-not-applicable",
