@@ -138,6 +138,28 @@ def test_parted_hours_make_an_inflow_by_their_daily_means():
     assert inflow.hours_meeting == 138
 
 
+@pytest.mark.parametrize(
+    ("days_in_a_row", "days_after", "hours_meeting", "is_an_inflow"),
+    [(4, 3, 128, False), (5, 1, 127, True)],
+)
+def test_the_daily_means_meet_the_criteria_on_five_days_in_a_row(
+    days_in_a_row, days_after, hours_meeting, is_an_inflow
+):
+    """The hours add up to five days in both runs, never more than 23 in a row."""
+    whole = np.r_[13.0, np.full(23, 17.0)]  # the mean, 16.8 over 18, meets them
+    half = np.r_[np.full(12, 5.0), np.full(12, 17.0)]  # the mean, 11 over 18, does not
+    surface = np.r_[np.tile(whole, days_in_a_row), np.tile(half, days_after)]
+
+    found = find_inflows(_hours(surface.size), surface, np.full(surface.size, 18.0))
+
+    assert [run.hours_meeting for run in found.inflows] == (
+        [hours_meeting] if is_an_inflow else []
+    )
+    assert [(run.hours_meeting, run.days_in_a_row) for run in found.left_out] == (
+        [] if is_an_inflow else [(hours_meeting, days_in_a_row)]
+    )
+
+
 def test_the_bottom_must_lie_below_the_surface():
     with pytest.raises(InvalidParameterError) as caught:
         TOOL.run_command(
