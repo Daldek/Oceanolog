@@ -1,6 +1,6 @@
 {
   "command": "sealevel surge",
-  "computation_version": 1,
+  "computation_version": 2,
   "cases": [
     {
       "name": "example-1",
@@ -428,6 +428,103 @@
         }
       },
       "sha256": "d61b786b2892d9cd5d097a8ef1f26295263092f20b4f3a099d72a1ed94fcf5a3"
+    },
+    {
+      "name": "gap-code-repeated",
+      "options": {
+        "times": [
+          "2023-01-01T00:00:00Z",
+          "2023-01-01T01:00:00Z",
+          "2023-01-01T02:00:00Z",
+          "2023-01-01T03:00:00Z"
+        ],
+        "levels": [
+          0.1,
+          9.99,
+          0.2,
+          9.99
+        ],
+        "reference_level": 0.0
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "oceanolog-sealevel-surge/1",
+          "station": null,
+          "dataset": null,
+          "first_time": "2023-01-01T00:00:00Z",
+          "last_time": "2023-01-01T03:00:00Z",
+          "reference_level_m": 0.0,
+          "threshold_m": 1.0,
+          "kind": "high",
+          "min_duration_h": 1,
+          "max_gap_h": 0,
+          "periods": "year",
+          "hours": 4,
+          "hours_with_value": 4,
+          "hours_beyond": 2,
+          "surges": [
+            {
+              "start": "2023-01-01T01:00:00Z",
+              "end": "2023-01-01T02:00:00Z",
+              "duration_h": 1,
+              "hours_beyond": 1,
+              "missing_hours": 0,
+              "peak_height_m": 9.99,
+              "peak_level_m": 9.99,
+              "peak_time": "2023-01-01T01:00:00Z",
+              "mean_height_m": 9.99,
+              "surge_class": "very_heavy_surge",
+              "open_start": false,
+              "open_end": false
+            },
+            {
+              "start": "2023-01-01T03:00:00Z",
+              "end": "2023-01-01T04:00:00Z",
+              "duration_h": 1,
+              "hours_beyond": 1,
+              "missing_hours": 0,
+              "peak_height_m": 9.99,
+              "peak_level_m": 9.99,
+              "peak_time": "2023-01-01T03:00:00Z",
+              "mean_height_m": 9.99,
+              "surge_class": "very_heavy_surge",
+              "open_start": false,
+              "open_end": true
+            }
+          ],
+          "summary": [
+            {
+              "period": {
+                "kind": "year",
+                "label": "2023",
+                "year": 2023,
+                "season": null,
+                "month": null
+              },
+              "surges": 2,
+              "surge_hours": 2,
+              "hours_beyond": 2,
+              "hours_with_value": 4,
+              "hours": 4
+            }
+          ]
+        },
+        "notices": [
+          {
+            "level": "warning",
+            "code": "gap_code_repeated",
+            "details": {
+              "variable": "levels",
+              "value": 9.99,
+              "count": 2,
+              "total": 4,
+              "first_time": "2023-01-01T01:00:00Z"
+            }
+          }
+        ]
+      },
+      "sha256": "f79df2cdff7a636ca8af913dcf37852f78bf7678e01c6a3fb60a4d7fb9f5d845"
     }
   ]
 }

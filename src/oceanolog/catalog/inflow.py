@@ -85,14 +85,16 @@ COMMANDS: tuple[Command, ...] = (
         description=(
             "Hours of a sill's mooring whose bottom salinity is at least 17 and whose "
             "G = 1 - S_s/S_b is at most 0.2 (Franck et al. 1987), runs merged across "
-            "`max_gap` hours, make an inflow once they add up to five days: its "
+            "`max_gap` hours, make an inflow once they add up to five days and last "
+            "five days in a row, by the hours or by the daily means: its "
             "duration k, mean salinity S and intensity index "
             "Q = 50 ((k - 5)/25 + (S - 17)/7) with its class."
         ),
         description_pl=(
             "Godziny boi na progu z zasoleniem przy dnie co najmniej 17 i "
             "G = 1 - S_s/S_b co najwyżej 0,2 (Franck i in. 1987), ciągi scalone przez "
-            "`max_gap` godzin, tworzą wlew, gdy łącznie dają pięć dni: jego czas "
+            "`max_gap` godzin, tworzą wlew, gdy łącznie dają pięć dni i trwają pięć "
+            "dni z rzędu, według godzin albo średnich dobowych: jego czas "
             "trwania k, średnie zasolenie S i indeks intensywności "
             "Q = 50 ((k - 5)/25 + (S - 17)/7) z klasą."
         ),
@@ -107,6 +109,7 @@ COMMANDS: tuple[Command, ...] = (
             ATTRIBUTION,
         ),
         one_of=PROFILE_ONE_OF,
+        computation_version=2,
         result_schema="oceanolog-inflow-major/1",
         cardinality="bounded",
         errors=("validation_error", "not_found", "data_error", "forbidden"),

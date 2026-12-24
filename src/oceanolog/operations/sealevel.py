@@ -30,6 +30,7 @@ from oceanolog.operations._common import (
     forbid_options,
     option_error,
     plan_drawing,
+    repeated_code_notice,
     series_csv,
     write_drawing,
 )
@@ -165,18 +166,19 @@ def load_sea_level(
         option="levels" if inline else "series_file",
         times=hourly.times,
     )
+    variable = level_column or ("levels" if inline else LEVEL_COLUMN)
     missing = int(np.isnan(values).sum())
     if missing == values.size:
         raise CalculationError(
             "No hour of the input has a sea level",
             details={"n_values": int(values.size), "n_missing": missing},
         )
-    notices: list[Notice] = []
+    notices = repeated_code_notice(values, "sea_level_m", variable, hourly.times)
     if missing:
         notices.append(
             notice(
                 "missing_values",
-                variable=level_column or ("levels" if inline else LEVEL_COLUMN),
+                variable=variable,
                 missing=missing,
                 total=int(values.size),
             )

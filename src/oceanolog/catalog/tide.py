@@ -127,6 +127,7 @@ COMMANDS: tuple[Command, ...] = (
             ATTRIBUTION,
         ),
         one_of=(("series_file",), ("times",)),
+        computation_version=2,
         result_schema="oceanolog-tide-harmonics/1",
         cardinality="bounded",
         errors=(
@@ -143,7 +144,7 @@ COMMANDS: tuple[Command, ...] = (
                 "Give Obserwator's hourly export of a tide gauge or `times` with "
                 "`levels`; one analysis takes four years at most, else `periods` year."
             ),
-            "A constituent without `significant` (SNR below 2) is noise.",
+            "Not `significant` (SNR below 2): noise. `left_out`: gaps.",
         ),
         rules_pl=(
             (
@@ -151,7 +152,7 @@ COMMANDS: tuple[Command, ...] = (
                 "`levels`; jedna analiza bierze najwyżej cztery lata, inaczej "
                 "`periods` year."
             ),
-            "Składowa bez `significant` (SNR poniżej 2) to szum.",
+            "Bez `significant` (SNR poniżej 2): szum. `left_out`: przerwy.",
         ),
         examples=(
             {

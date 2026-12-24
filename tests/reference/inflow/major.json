@@ -1,6 +1,6 @@
 {
   "command": "inflow major",
-  "computation_version": 1,
+  "computation_version": 2,
   "cases": [
     {
       "name": "example-1",
@@ -323,6 +323,47 @@
         }
       },
       "sha256": "e55d75ddc251cb2a7e7859373e932037f9df04d6651bc7dcedb87f7557a9ffe8"
+    },
+    {
+      "name": "scattered-hours-no-inflow",
+      "options": {
+        "profile_file": "tests/fixtures/inflow_scattered.json",
+        "surface_depth": 7.0,
+        "bottom_depth": 19.0
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "oceanolog-inflow-major/1",
+          "station": null,
+          "dataset": null,
+          "first_time": "2023-01-01T00:00:00Z",
+          "last_time": "2023-01-11T21:00:00Z",
+          "surface_depth_m": 7.0,
+          "bottom_depth_m": 19.0,
+          "bottom_salinity_threshold": 17.0,
+          "stratification_threshold": 0.2,
+          "min_duration_days": 5,
+          "max_gap_h": 47,
+          "hours": 262,
+          "hours_with_both": 262,
+          "hours_meeting": 131,
+          "inflows": []
+        },
+        "notices": [
+          {
+            "level": "info",
+            "code": "run_not_five_days",
+            "details": {
+              "start": "2023-01-01T00:00:00Z",
+              "end": "2023-01-11T21:00:00Z",
+              "hours_meeting": 131,
+              "days_in_a_row": 0
+            }
+          }
+        ]
+      },
+      "sha256": "b6da862dec9cf361b5141ace2f5702bf379678446be4a1ed49a5eee7ab932b30"
     }
   ]
 }

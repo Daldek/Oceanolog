@@ -136,8 +136,9 @@ def inflow_major(
     criteria of a major inflow: a bottom salinity of at least 17 and a stratification
     coefficient of at most 0.2; their runs merge across interruptions of at most
     ``max_gap`` hours, and a merged run whose hours meeting the criteria add up to
-    five days is an inflow (:func:`oceanolog.inflows.find_inflows`), with its
-    duration, mean salinity and intensity index.
+    five days, and last five days in a row by the hours or by the daily means, is an
+    inflow (:func:`oceanolog.inflows.find_inflows`), with its duration, mean salinity
+    and intensity index.
 
     Parameters
     ----------
@@ -223,6 +224,16 @@ def inflow_major(
                 )
             )
     found = find_inflows(times, surface, bottom, max_gap_h=int(max_gap))
+    notices += [
+        notice(
+            "run_not_five_days",
+            start=run.start,
+            end=run.end,
+            hours_meeting=run.hours_meeting,
+            days_in_a_row=run.days_in_a_row,
+        )
+        for run in found.left_out
+    ]
     first, last = first_and_last(times)
     result = MajorInflows(
         station=profiles.station,

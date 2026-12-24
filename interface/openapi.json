@@ -1003,7 +1003,7 @@
                     "type": "string"
                   },
                   "times": {
-                    "description": "The times inline instead of `series_file`: ISO 8601 in UTC (YYYY-MM-DDTHH:MM:SSZ), strictly increasing, one per value.",
+                    "description": "The times inline instead of `series_file`: ISO 8601 in UTC (YYYY-MM-DDTHH:MM:SSZ), strictly increasing, one per value; a value may not be null, so leave an hour without one out.",
                     "items": {
                       "minLength": 1,
                       "type": "string"
@@ -1257,7 +1257,7 @@
                     "type": "string"
                   },
                   "times": {
-                    "description": "The times inline instead of `series_file`: ISO 8601 in UTC (YYYY-MM-DDTHH:MM:SSZ), strictly increasing, one per value.",
+                    "description": "The times inline instead of `series_file`: ISO 8601 in UTC (YYYY-MM-DDTHH:MM:SSZ), strictly increasing, one per value; a value may not be null, so leave an hour without one out.",
                     "items": {
                       "minLength": 1,
                       "type": "string"
@@ -1427,7 +1427,7 @@
                     "type": "string"
                   },
                   "times": {
-                    "description": "The times inline instead of `series_file`: ISO 8601 in UTC (YYYY-MM-DDTHH:MM:SSZ), strictly increasing, one per value.",
+                    "description": "The times inline instead of `series_file`: ISO 8601 in UTC (YYYY-MM-DDTHH:MM:SSZ), strictly increasing, one per value; a value may not be null, so leave an hour without one out.",
                     "items": {
                       "minLength": 1,
                       "type": "string"
@@ -1535,7 +1535,7 @@
     },
     "/inflow/major": {
       "post": {
-        "description": "Hours of a sill's mooring whose bottom salinity is at least 17 and whose G = 1 - S_s/S_b is at most 0.2 (Franck et al. 1987), runs merged across `max_gap` hours, make an inflow once they add up to five days: its duration k, mean salinity S and intensity index Q = 50 ((k - 5)/25 + (S - 17)/7) with its class.\n\nRules: Give both levels: `surface_depth` 7 and `bottom_depth` 19 at the Darss Sill. Check `open_start` and `open_end`: an inflow may run past the records.\n\nExample: oceanolog inflow major --profile-file tests/fixtures/inflow_darss_2014.json --surface-depth 7 --bottom-depth 19",
+        "description": "Hours of a sill's mooring whose bottom salinity is at least 17 and whose G = 1 - S_s/S_b is at most 0.2 (Franck et al. 1987), runs merged across `max_gap` hours, make an inflow once they add up to five days and last five days in a row, by the hours or by the daily means: its duration k, mean salinity S and intensity index Q = 50 ((k - 5)/25 + (S - 17)/7) with its class.\n\nRules: Give both levels: `surface_depth` 7 and `bottom_depth` 19 at the Darss Sill. Check `open_start` and `open_end`: an inflow may run past the records.\n\nExample: oceanolog inflow major --profile-file tests/fixtures/inflow_darss_2014.json --surface-depth 7 --bottom-depth 19",
         "operationId": "oceanolog_inflow_major",
         "requestBody": {
           "content": {
@@ -2561,7 +2561,7 @@
                     "type": "string"
                   },
                   "levels": {
-                    "description": "The sea level of each of `times` [m above the gauge's datum] inline; null without one. [m]",
+                    "description": "The sea level of each of `times` [m above the gauge's datum] inline; leave an hour without a level out of both lists. [m]",
                     "items": {
                       "type": "number"
                     },
@@ -2585,7 +2585,7 @@
                     "type": "string"
                   },
                   "times": {
-                    "description": "The times inline instead of `series_file`: ISO 8601 in UTC (YYYY-MM-DDTHH:MM:SSZ), strictly increasing, one per value.",
+                    "description": "The times inline instead of `series_file`: ISO 8601 in UTC (YYYY-MM-DDTHH:MM:SSZ), strictly increasing, one per value; a value may not be null, so leave an hour without one out.",
                     "items": {
                       "minLength": 1,
                       "type": "string"
@@ -2758,7 +2758,7 @@
                     "type": "string"
                   },
                   "levels": {
-                    "description": "The sea level of each of `times` [m above the gauge's datum] inline; null without one. [m]",
+                    "description": "The sea level of each of `times` [m above the gauge's datum] inline; leave an hour without a level out of both lists. [m]",
                     "items": {
                       "type": "number"
                     },
@@ -2810,7 +2810,7 @@
                     "type": "string"
                   },
                   "times": {
-                    "description": "The times inline instead of `series_file`: ISO 8601 in UTC (YYYY-MM-DDTHH:MM:SSZ), strictly increasing, one per value.",
+                    "description": "The times inline instead of `series_file`: ISO 8601 in UTC (YYYY-MM-DDTHH:MM:SSZ), strictly increasing, one per value; a value may not be null, so leave an hour without one out.",
                     "items": {
                       "minLength": 1,
                       "type": "string"
@@ -3165,7 +3165,7 @@
     },
     "/tide/harmonics": {
       "post": {
-        "description": "UTide's harmonic analysis (Codiga 2011) of a tide gauge's hourly sea level, the record or each year: the constituents it resolves with frequency, amplitude, Greenwich phase lag (UTC), 95 % intervals and SNR, by least squares with a mean, a trend and nodal corrections. `output` writes the predicted level and the residual.\n\nRules: Give Obserwator's hourly export of a tide gauge or `times` with `levels`; one analysis takes four years at most, else `periods` year. A constituent without `significant` (SNR below 2) is noise.\n\nExample: oceanolog tide harmonics --series-file tests/fixtures/sealevel_warnemuende_2023-10.json --latitude 54.17 --series-datum 'BSCD2000(DHHN2016)'",
+        "description": "UTide's harmonic analysis (Codiga 2011) of a tide gauge's hourly sea level, the record or each year: the constituents it resolves with frequency, amplitude, Greenwich phase lag (UTC), 95 % intervals and SNR, by least squares with a mean, a trend and nodal corrections. `output` writes the predicted level and the residual.\n\nRules: Give Obserwator's hourly export of a tide gauge or `times` with `levels`; one analysis takes four years at most, else `periods` year. Not `significant` (SNR below 2): noise. `left_out`: gaps.\n\nExample: oceanolog tide harmonics --series-file tests/fixtures/sealevel_warnemuende_2023-10.json --latitude 54.17 --series-datum 'BSCD2000(DHHN2016)'",
         "operationId": "oceanolog_tide_harmonics",
         "parameters": [
           {
@@ -3279,7 +3279,7 @@
                     "type": "string"
                   },
                   "levels": {
-                    "description": "The sea level of each of `times` [m above the gauge's datum] inline; null without one. [m]",
+                    "description": "The sea level of each of `times` [m above the gauge's datum] inline; leave an hour without a level out of both lists. [m]",
                     "items": {
                       "type": "number"
                     },
@@ -3306,7 +3306,7 @@
                     "type": "string"
                   },
                   "times": {
-                    "description": "The times inline instead of `series_file`: ISO 8601 in UTC (YYYY-MM-DDTHH:MM:SSZ), strictly increasing, one per value.",
+                    "description": "The times inline instead of `series_file`: ISO 8601 in UTC (YYYY-MM-DDTHH:MM:SSZ), strictly increasing, one per value; a value may not be null, so leave an hour without one out.",
                     "items": {
                       "minLength": 1,
                       "type": "string"
@@ -3588,7 +3588,7 @@
                     "type": "string"
                   },
                   "times": {
-                    "description": "The times inline instead of `series_file`: ISO 8601 in UTC (YYYY-MM-DDTHH:MM:SSZ), strictly increasing, one per value.",
+                    "description": "The times inline instead of `series_file`: ISO 8601 in UTC (YYYY-MM-DDTHH:MM:SSZ), strictly increasing, one per value; a value may not be null, so leave an hour without one out.",
                     "items": {
                       "minLength": 1,
                       "type": "string"
@@ -3696,7 +3696,7 @@
     },
     "/wave/parameters": {
       "post": {
-        "description": "Per period of a wave buoy's hourly series: the hours, mean, percentiles and maximum with its hour of Hm0, Hmax, Tp, Tm02, the energy period Te and the wave power per metre of crest of each hour, P = ρg²Hm0²Te/(64π) in deep water (EPRI 2011). Te is the given Tm-1,0, else 1.2 Tm02 (`period_ratio`); `te_source` states which.\n\nRules: Give Obserwator's hourly export of a wave buoy, or `times` with the values. Give the energy periods when the buoy reports Tm-1,0.\n\nExample: oceanolog wave parameters --series-file tests/fixtures/wave_fino2.csv",
+        "description": "Per period of a wave buoy's hourly series: the hours, mean, percentiles and maximum with its hour of Hm0, Hmax, Tp, Tm02, the energy period Te and the wave power per metre of crest of each hour, P = ρg²Hm0²Te/(64π) in deep water (EPRI 2011). Te is the given Tm-1,0, else 1.2 Tm02 (`period_ratio`); `te_source` states which. `depth` adds a notice.\n\nRules: Give Obserwator's hourly export of a wave buoy, or `times` with the values. Give the energy periods when the buoy reports Tm-1,0.\n\nExample: oceanolog wave parameters --series-file tests/fixtures/wave_fino2.csv",
         "operationId": "oceanolog_wave_parameters",
         "requestBody": {
           "content": {
@@ -3753,6 +3753,12 @@
                     "description": "The density of the sea water of the wave power [kg/m3]; 1025 by default (EPRI 2011, WMO-No. 702's 0.49 kW/m), about 1005 in the Baltic Proper.",
                     "maximum": 1250,
                     "minimum": 950,
+                    "type": "number"
+                  },
+                  "depth": {
+                    "description": "The depth of the water at the buoy [m]. The wave power stays that of deep water; the notice `finite_depth` tells in how many hours the energy flux of linear waves in this depth differs from it by more than 5 %.",
+                    "exclusiveMinimum": 0,
+                    "maximum": 11000,
                     "type": "number"
                   },
                   "energy_period_column": {
@@ -3859,7 +3865,7 @@
                     "type": "string"
                   },
                   "times": {
-                    "description": "The times inline instead of `series_file`: ISO 8601 in UTC (YYYY-MM-DDTHH:MM:SSZ), strictly increasing, one per value.",
+                    "description": "The times inline instead of `series_file`: ISO 8601 in UTC (YYYY-MM-DDTHH:MM:SSZ), strictly increasing, one per value; a value may not be null, so leave an hour without one out.",
                     "items": {
                       "minLength": 1,
                       "type": "string"
@@ -4114,7 +4120,7 @@
                     "type": "string"
                   },
                   "times": {
-                    "description": "The times inline instead of `series_file`: ISO 8601 in UTC (YYYY-MM-DDTHH:MM:SSZ), strictly increasing, one per value.",
+                    "description": "The times inline instead of `series_file`: ISO 8601 in UTC (YYYY-MM-DDTHH:MM:SSZ), strictly increasing, one per value; a value may not be null, so leave an hour without one out.",
                     "items": {
                       "minLength": 1,
                       "type": "string"
@@ -4367,7 +4373,7 @@
                     "type": "string"
                   },
                   "times": {
-                    "description": "The times inline instead of `series_file`: ISO 8601 in UTC (YYYY-MM-DDTHH:MM:SSZ), strictly increasing, one per value.",
+                    "description": "The times inline instead of `series_file`: ISO 8601 in UTC (YYYY-MM-DDTHH:MM:SSZ), strictly increasing, one per value; a value may not be null, so leave an hour without one out.",
                     "items": {
                       "minLength": 1,
                       "type": "string"
@@ -4609,7 +4615,7 @@
                     "type": "string"
                   },
                   "times": {
-                    "description": "The times inline instead of `series_file`: ISO 8601 in UTC (YYYY-MM-DDTHH:MM:SSZ), strictly increasing, one per value.",
+                    "description": "The times inline instead of `series_file`: ISO 8601 in UTC (YYYY-MM-DDTHH:MM:SSZ), strictly increasing, one per value; a value may not be null, so leave an hour without one out.",
                     "items": {
                       "minLength": 1,
                       "type": "string"
