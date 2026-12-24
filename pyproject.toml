@@ -98,6 +98,9 @@ dev = [
     "openapi-spec-validator>=0.7",
     # Starlette's TestClient (the REST tests), which uses httpx2.
     "httpx2>=2.16,<3",
+    # Tuga's conformance suite of a server, which Szkarpawa's contract suite runs
+    # (Nogat AGI-6.13), asks with it.
+    "httpx>=0.27",
     # The generated range, type and property tests of the formulas (Hypothesis, Nogat
     # CMP-6.5, CMP-6.9), at the version of Nogat's release set (CMP-8.3).
     "hypothesis>=6.170.15",

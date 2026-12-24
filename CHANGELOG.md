@@ -20,7 +20,8 @@ All notable changes to Oceanolog. The format follows
   (`tests/contract/test_interface_snapshot.py`).
 - Szkarpawa's contract suite runs on Oceanolog (`tests/contract/test_tool_contract.py`):
   the error of every command on the command line (Nogat ERR-3), the MCP server and the
-  OpenAPI document against the catalog (AGI-5.13, AGI-6.6), and the library (AGI-7.1).
+  OpenAPI document against the catalog (AGI-5.13, AGI-6.6), the library (AGI-7.1)
+  and the server against Tuga's conformance suite (AGI-6.13).
 - `wave parameters` takes `depth`, the depth of the water at the buoy: the notice
   `finite_depth` tells in how many hours the energy flux differs from that of deep water
   by more than 5 %, and the ratio of the mean power. No number changes.
