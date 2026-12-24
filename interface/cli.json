@@ -786,9 +786,18 @@
               "type": "string"
             },
             {
+              "deprecated": true,
               "name": "--temperatures",
+              "replaced_by": "--temperatures-degc",
               "required": false,
-              "type": "string"
+              "type": "string",
+              "unit": "degC"
+            },
+            {
+              "name": "--temperatures-degc",
+              "required": false,
+              "type": "string",
+              "unit": "degC"
             },
             {
               "name": "--time-column",

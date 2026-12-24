@@ -76,5 +76,25 @@ ERROR_TEXTS_PL: Final[Mapping[str, Sequence[tuple[str, str]]]] = {
         ),
     ),
     "length": (("Opcja {flag}: liczba wartości nie zgadza się z pozostałymi", ""),),
+    "too_short": (
+        (
+            "Szereg jest za krótki na analizę pływu: godzin z poziomem: "
+            "{hours_with_value}",
+            "Podaj co najmniej dobę wartości godzinowych",
+        ),
+    ),
+    "too_gappy": (
+        (
+            "Szereg ma za dużo przerw na analizę pływu: godzin z poziomem: "
+            "{hours_with_value}",
+            "Podaj szereg z mniejszą liczbą przerw",
+        ),
+    ),
+    "calculation_error": (
+        (
+            "Za mało lat z maksimum Hm0: {count}, a potrzeba co najmniej {minimum}",
+            "Podaj dłuższy szereg albo mniejsze --min-coverage",
+        ),
+    ),
 }
 """Oceanolog's wordings; a reason that is not here is shown in English."""

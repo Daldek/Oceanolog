@@ -1555,9 +1555,10 @@
             }
           },
           "items": "number",
-          "name": "temperatures",
+          "name": "temperatures_degc",
           "required": false,
-          "type": "array"
+          "type": "array",
+          "unit": "degC"
         },
         {
           "default": 24,

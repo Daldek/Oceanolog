@@ -405,8 +405,8 @@ a value of a variable), `gap_code_repeated`.
 ### 4.15 `heatwave events` (since 0.2.0)
 
 - **Input:** a station's water temperature (`input_file` with `temperature_column`,
-  `T` by default, or `times` with `temperatures`) [°C], hourly (Obserwator's export of a
-  tide gauge or mooring) or one value a day.
+  `T` by default, or `times` with `temperatures_degc`) [°C], hourly (Obserwator's export
+  of a tide gauge or mooring) or one value a day.
 - **Options:** `min_hours` (24; 1 for a series of daily means), `years`
   (the baseline years; the first and last year with a daily mean by
   default).
