@@ -5,10 +5,10 @@
 sea from in situ observations;
 decisions: [DECISIONS.md](DECISIONS.md); usage: [USAGE.md](USAGE.md); formulas:
 [FORMULAS.md](FORMULAS.md) (generated from the specs).
-**Dependencies:** Szkarpawa `v0.6.0` (git tag, Nogat REL-5.1): the `Tool` declaration,
+**Dependencies:** Szkarpawa `v0.7.0` (git tag, Nogat REL-5.1): the `Tool` declaration,
 the catalog and dispatch, the envelope `oceanolog-result/1`, the error registry, the
 CLI, the MCP and REST servers, the guides, the formula machinery and
-`szkarpawa.testing`; Statystyk `v0.3.0`: the rose, the mean vector, the joint table,
+`szkarpawa.testing`; Statystyk `v0.4.0`: the rose, the mean vector, the joint table,
 the threshold runs and the frequency analysis; gsw (TEOS-10); UTide (`utide`, the
 harmonic analysis of the tides, MIT); NumPy and SciPy.
 **Standard:** Nogat 1.8 (DEVELOPMENT_STANDARDS, AGENT_INTERFACE, COMPUTATIONS).
