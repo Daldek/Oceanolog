@@ -289,7 +289,7 @@ a value of a variable), `gap_code_repeated`.
   `min_coverage` (WMO-No. 1203 sect. 4.4.2 by analogy), at least 3 years, fitted by
   Statystyk. **Notices:** `years_left_out` and Statystyk's `small_sample`,
   `short_record`, `ks_test_approximate`, `distribution_left_out`, `outside_support`,
-  `interval_not_computed`, `incomplete_years`.
+  `interval_not_computed`, `narrow_intervals`, `ad_critical_values_inflated`.
 
 ### 4.11 `inflow major` (since 0.2.0)
 

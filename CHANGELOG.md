@@ -61,6 +61,11 @@ All notable changes to Oceanolog. The format follows
   `nogat-server/1` is relative (`../v1`). To do: name a public name, a container's name
   or the address behind `--host 0.0.0.0` in `hosts`; raise `request_limit` for a client
   that sends more.
+- `wave return-values` passes on two more notices of Statystyk's frequency analysis:
+  `narrow_intervals`, for a record too short for its intervals, and
+  `ad_critical_values_inflated`, with `ad_inconclusive_levels` in the result, for a test
+  that decides nothing at some levels. `incomplete_years`, which it never gave, is gone
+  from the registry of notices.
 - The contract suite compares the release that the install commands of the README, USAGE
   and the agent guides name with the one that runs.
 - Oceanolog imports only Szkarpawa's and Statystyk's public names (Nogat AGI-7.1); it needs

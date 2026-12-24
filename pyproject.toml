@@ -43,26 +43,28 @@ classifiers = [
 # PyPI (Nogat REL-5.1, ECO-106); a release set pins one version for every tool
 # (REL-6.6). gsw is TEOS-10 (BSD-3-Clause); UTide is the harmonic analysis of the tides
 # (MIT), held below its next minor, whose results may differ (`tide harmonics`).
+# While their next releases are pending: their commits in Nogat's release set
+# candidate-29 (REL-5.3); the release pull request puts the tags back (REL-2.1).
 dependencies = [
     "numpy>=2",
     "scipy>=1.10",
     "gsw>=3.6",
     "utide>=0.4.0,<0.5",
-    "szkarpawa @ git+https://github.com/Daldek/Szkarpawa@v0.6.0",
-    "statystyk @ git+https://github.com/Daldek/Statystyk@v0.3.0",
+    "szkarpawa @ git+https://github.com/Daldek/Szkarpawa@783857e0d5419bad8da8d17c48b12d6de1e98059",
+    "statystyk @ git+https://github.com/Daldek/Statystyk@5af5d041a0281df53e07a1ad61c41345c9621c41",
 ]
 
 [project.optional-dependencies]
 # The MCP server (`oceanolog mcp`, MCP SDK v2) and the REST server (`oceanolog server`)
 # are Szkarpawa's extras; "all" repeats both.
 mcp = [
-    "szkarpawa[mcp] @ git+https://github.com/Daldek/Szkarpawa@v0.6.0",
+    "szkarpawa[mcp] @ git+https://github.com/Daldek/Szkarpawa@783857e0d5419bad8da8d17c48b12d6de1e98059",
 ]
 server = [
-    "szkarpawa[server] @ git+https://github.com/Daldek/Szkarpawa@v0.6.0",
+    "szkarpawa[server] @ git+https://github.com/Daldek/Szkarpawa@783857e0d5419bad8da8d17c48b12d6de1e98059",
 ]
 all = [
-    "szkarpawa[mcp,server] @ git+https://github.com/Daldek/Szkarpawa@v0.6.0",
+    "szkarpawa[mcp,server] @ git+https://github.com/Daldek/Szkarpawa@783857e0d5419bad8da8d17c48b12d6de1e98059",
 ]
 
 [project.scripts]
@@ -102,6 +104,10 @@ dev = [
     # Exact oracles of the formulas, evaluated at 50 digits (Nogat CMP-6.2).
     "mpmath>=1.4.1",
 ]
+
+[tool.uv]
+# The build backends' versions of Nogat's current release set candidate (DEV-6.3).
+build-constraint-dependencies = ["hatchling==1.33.0", "setuptools==84.2.1"]
 
 [tool.ruff]
 target-version = "py312"

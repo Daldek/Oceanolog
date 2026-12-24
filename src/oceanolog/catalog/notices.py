@@ -177,7 +177,8 @@ _STATYSTYK: Final[tuple[NoticeSpec, ...]] = tuple(
         "distribution_left_out",
         "outside_support",
         "interval_not_computed",
-        "incomplete_years",
+        "narrow_intervals",
+        "ad_critical_values_inflated",
     )
 )
 """The notices of Statystyk's frequency analysis that Oceanolog's commands pass on
