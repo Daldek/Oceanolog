@@ -243,10 +243,13 @@ def east_and_north(
     Returns
     -------
     (ndarray, ndarray)
-        The east and north components [m/s]; NaN where either input is missing.
+        The east and north components [m/s]; both 0 for a still current, with or
+        without a direction; NaN where the speed, or the direction of a current that
+        is not still, is missing.
     """
     speed = np.asarray(speed_m_per_s, dtype=np.float64)
-    angle = np.radians(np.asarray(direction_deg, dtype=np.float64))
+    bearing = np.asarray(direction_deg, dtype=np.float64)
+    angle = np.radians(np.where((speed == 0.0) & np.isnan(bearing), 0.0, bearing))
     return speed * np.sin(angle), speed * np.cos(angle)
 
 
@@ -606,7 +609,8 @@ TIER_B: Final[tuple[TierBSpec, ...]] = (
         "s cos(theta) of a current of speed s flowing to theta.",
         convention="Bearings clockwise from north where the water flows to; u "
         "positive eastward, v northward (CF eastward_ and northward_sea_water_"
-        "velocity).",
+        "velocity); a still current (s = 0) has the components 0 without a direction "
+        "too, a calm as Statystyk's mean vector counts it.",
         source=_CF,
     ),
     TierBSpec(
@@ -639,7 +643,9 @@ TIER_B: Final[tuple[TierBSpec, ...]] = (
         "threshold T, out when it is below -T; the shares of hours of a period are "
         "their counts over the hours with a current.",
         convention="Strict inequalities: an hour at or within the threshold (a = 0 "
-        "with T = 0) is neither; an hour without a value is neither.",
+        "with T = 0) is neither; an hour without a value is neither, a calm without "
+        "a direction is an hour with a = 0. The component is compared as computed: "
+        "one that equals T but for its last binary digits may fall on either side.",
         source=_NOAA_AXES,
     ),
     TierBSpec(

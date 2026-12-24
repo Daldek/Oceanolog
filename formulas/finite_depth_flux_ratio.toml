@@ -1,0 +1,151 @@
+schema = "nogat-formula-card/1"
+name = "finite_depth_flux_ratio"
+title = "Energy flux of waves in water of a given depth over that of deep water"
+function = "oceanolog.waves.finite_depth_ratio"
+family = "empirical"
+formula_version = 1
+status = "referenced"
+equation = "R = c_g(Te, d) / (g Te / (4 pi)) = tanh(k d) (1 + 2 k d / sinh(2 k d)) with (2 pi / Te)^2 = g k tanh(k d)"
+latex = "R = \\tanh(kd) \\left( 1 + \\frac{2kd}{\\sinh 2kd} \\right), \\quad \\left(\\frac{2\\pi}{T_e}\\right)^2 = g k \\tanh(kd)"
+validation = "none: a deduction of linear wave theory"
+conventions = ["the whole sea state travels with the group velocity of its energy period, a monochromatic stand-in for EPRI's (2011) integral over the spectrum (eq. A-6): for a JONSWAP spectrum of peak period 8 s in 20 m the ratio is 1.15 over the spectrum", "the height of the waves is the one measured at the site, so only the group velocity differs from deep water"]
+assumptions = ["linear waves without a current over an even bottom"]
+notices = []
+reference_cases = ["tests/fixtures/formulas/wave-cases.json"]
+constraints = []
+tables = []
+
+[properties]
+units = "unit_specific"
+scalings = []
+conservation = []
+symmetries = []
+
+[properties.monotonic]
+
+[[properties.limits]]
+name = "deep_water"
+text = "in water deeper than the waves are long the flux is that of deep water"
+
+[[properties.limits]]
+name = "shallow_water"
+text = "long waves in shallow water carry their energy with sqrt(g d)"
+
+[[properties.limits]]
+name = "dispersion_root"
+text = "the ratio equals c_g of a wave number found by bracketing"
+
+[[sources]]
+citation = "Holthuijsen, L. H. (2007). Waves in Oceanic and Coastal Waters. Cambridge University Press, Cambridge"
+access = "open"
+locator = "sect. 5.4, linear wave theory for arbitrary depth: the dispersion relationship omega^2 = g k tanh(k d); the group velocity c_g = n c with n = (1 + 2 k d / sinh(2 k d)) / 2, 1/2 in deep water (eqs. 5.4.31 and 5.4.32)"
+url = "https://doi.org/10.1017/CBO9780511618536"
+
+[[sources]]
+citation = "USACE, Coastal Engineering Research Center (1984). Shore Protection Manual, fourth edition, Volume II. US Army Corps of Engineers, Waterways Experiment Station, Vicksburg, MS"
+access = "open"
+locator = "Appendix C, Table C-1: functions of d/L for even increments of d/L0, the column C_G/C_0, the group velocity over the phase velocity of deep water"
+url = "https://luk.staff.ugm.ac.id/USACE/USACE-ShoreProtectionManual2.pdf"
+
+[[sources]]
+citation = "EPRI (2011). Mapping and Assessment of the United States Ocean Wave Energy Resource. Technical report 1024637, Electric Power Research Institute, Palo Alto, CA"
+access = "open"
+locator = "Appendix A: eq. A-5, Te = m-1 / m0; eq. A-6, P = rho g integral of c_G(f, d) S(f) df; eq. A-7, in deep water (a depth over half a wavelength) P0 = rho g^2 m-1 / (4 pi) = rho g^2 Te Hm0^2 / (64 pi) = 490 Te Hm0^2 W/m for a seawater density of 1025 kg/m3 and g = 9.8067 m/s2"
+url = "https://www1.eere.energy.gov/water/pdfs/mappingandassessment.pdf"
+
+[[variables]]
+name = "te_s"
+symbol = "T_e"
+unit = "s"
+kind = "real_array"
+description = "Energy period of each sea state."
+applicability = "unstated"
+gaps_allowed = false
+dims = 1
+min_length = 1
+
+[variables.physical]
+low = 0.0
+low_inclusive = false
+test_high = 30.0
+test_reason = "the longest swell periods buoys report are about 25 s: 30 s leaves room"
+
+[variables.typical]
+low = 1.0
+low_inclusive = true
+high = 13.0
+high_inclusive = true
+
+[variables.typical.source]
+citation = "Björkqvist, J.-V. et al. (2017). Brief communication: Characteristic properties of extreme wave events observed in the northern Baltic Proper, Baltic Sea. Natural Hazards and Earth System Sciences 17, 1653-1658"
+access = "open"
+locator = "Table 1: the largest peak periods of the five severest storms measured in the northern Baltic Proper (1996-2017), 12.0 to 12.8 s; a sea's energy and mean periods lie below its peak period (Te / Tp = 0.85 for the Bretschneider spectrum, Cahill and Lewis 2014)"
+url = "https://doi.org/10.5194/nhess-17-1653-2017"
+
+[[variables]]
+name = "depth_m"
+symbol = "d"
+unit = "m"
+kind = "real"
+description = "Depth of the water at the site."
+applicability = "unstated"
+
+[variables.physical]
+low = 0.0
+low_inclusive = false
+high = 11000.0
+high_inclusive = true
+
+[variables.typical]
+low = 5.0
+low_inclusive = true
+high = 459.0
+high_inclusive = true
+
+[variables.typical.source]
+citation = "Leppäranta, M. and Myrberg, K. (2009). Physical Oceanography of the Baltic Sea. Springer, Berlin and Heidelberg"
+access = "open"
+locator = "the greatest depth of the Baltic Sea, 459 m in the Landsort Deep"
+url = "https://doi.org/10.1007/978-3-540-79703-6"
+
+[[constants]]
+name = "g"
+value = 9.80665
+unit = "m/s2"
+symbol = "g"
+
+[constants.source]
+citation = "NIST. The NIST Reference on Constants, Units, and Uncertainty: standard acceleration of gravity (an adopted value, 3rd CGPM 1901)"
+access = "open"
+locator = "g_n = 9.806 65 m s^-2, exact"
+url = "https://physics.nist.gov/cgi-bin/cuu/Value?gn"
+
+[[outputs]]
+name = "flux_ratio"
+unit = "-"
+kind = "real_array"
+symbol = "R"
+description = "The energy flux in the depth over that of deep water, of each sea state: 1 in deep water, 1.2 at most, below 1 in shallow water."
+gaps_allowed = false
+
+[outputs.physical]
+low = 0.0
+low_inclusive = true
+high = 1.2
+high_inclusive = true
+
+[[traps]]
+name = "singular_at_bound"
+description = "log, sqrt or a negative or fractional power of an input at a bound of its range."
+test = "limit shallow_water; the start of Newton's steps is sqrt(x) near x = 0"
+
+[[traps]]
+name = "exp_overflow"
+description = "exp of a scaled input at its test bound."
+test = "limit deep_water: sinh is not computed from x = 40"
+
+[[oracles]]
+kind = "algorithm"
+description = "the wave number of the dispersion relationship by scipy.optimize.brentq (SciPy 1.18) and c_g = n omega / k"
+test = "tests/unit/test_formulas_waves.py (limit dispersion_root)"
+conventions = []

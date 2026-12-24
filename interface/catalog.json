@@ -578,7 +578,7 @@
     },
     {
       "check": "current rose",
-      "computation_version": 1,
+      "computation_version": 2,
       "description": "Per depth of a profile platform (or a single-level series) and period: the share of hours by direction sector, where the water flows to (oceanographic convention), and speed class, 0.1 m/s steps by default, calms apart if asked (Statystyk's rose, WMO-No. 100). With `output`, the roses as SVG.",
       "effects": {
         "destructive": true,
@@ -731,7 +731,7 @@
           "type": "string"
         },
         {
-          "description": "The times inline instead of `series_file`: ISO 8601 in UTC (YYYY-MM-DDTHH:MM:SSZ), strictly increasing, one per value.",
+          "description": "The times inline instead of `series_file`: ISO 8601 in UTC (YYYY-MM-DDTHH:MM:SSZ), strictly increasing, one per value; a value may not be null, so leave an hour without one out.",
           "examples": [
             [
               "2009-07-29T00:00:00Z",
@@ -742,7 +742,7 @@
           ],
           "i18n": {
             "pl": {
-              "description": "Czasy podane wprost zamiast `series_file`: ISO 8601 w UTC (RRRR-MM-DDTGG:MM:SSZ), ściśle rosnące, po jednym na wartość."
+              "description": "Czasy podane wprost zamiast `series_file`: ISO 8601 w UTC (RRRR-MM-DDTGG:MM:SSZ), ściśle rosnące, po jednym na wartość; wartość nie może być null, więc godzinę bez niej pomiń."
             }
           },
           "items": "string",
@@ -1027,7 +1027,7 @@
     },
     {
       "check": null,
-      "computation_version": 1,
+      "computation_version": 2,
       "description": "Per depth (or a layer of depths, or a series) and period: the mean vector of the currents, its direction (where the water flows to) and speed, the mean speed and the persistence, their ratio (EPA 2000). With `axis`, the inflow along a strait: the mean along-axis component, the hours beyond `threshold` each way and the runs of inflow and outflow.",
       "effects": {
         "destructive": false,
@@ -1163,10 +1163,10 @@
           "type": "string"
         },
         {
-          "description": "The times inline instead of `series_file`: ISO 8601 in UTC (YYYY-MM-DDTHH:MM:SSZ), strictly increasing, one per value.",
+          "description": "The times inline instead of `series_file`: ISO 8601 in UTC (YYYY-MM-DDTHH:MM:SSZ), strictly increasing, one per value; a value may not be null, so leave an hour without one out.",
           "i18n": {
             "pl": {
-              "description": "Czasy podane wprost zamiast `series_file`: ISO 8601 w UTC (RRRR-MM-DDTGG:MM:SSZ), ściśle rosnące, po jednym na wartość."
+              "description": "Czasy podane wprost zamiast `series_file`: ISO 8601 w UTC (RRRR-MM-DDTGG:MM:SSZ), ściśle rosnące, po jednym na wartość; wartość nie może być null, więc godzinę bez niej pomiń."
             }
           },
           "items": "string",
@@ -1515,10 +1515,10 @@
           "type": "string"
         },
         {
-          "description": "The times inline instead of `series_file`: ISO 8601 in UTC (YYYY-MM-DDTHH:MM:SSZ), strictly increasing, one per value.",
+          "description": "The times inline instead of `series_file`: ISO 8601 in UTC (YYYY-MM-DDTHH:MM:SSZ), strictly increasing, one per value; a value may not be null, so leave an hour without one out.",
           "i18n": {
             "pl": {
-              "description": "Czasy podane wprost zamiast `series_file`: ISO 8601 w UTC (RRRR-MM-DDTGG:MM:SSZ), ściśle rosnące, po jednym na wartość."
+              "description": "Czasy podane wprost zamiast `series_file`: ISO 8601 w UTC (RRRR-MM-DDTGG:MM:SSZ), ściśle rosnące, po jednym na wartość; wartość nie może być null, więc godzinę bez niej pomiń."
             }
           },
           "items": "string",
@@ -1641,8 +1641,8 @@
     },
     {
       "check": null,
-      "computation_version": 1,
-      "description": "Hours of a sill's mooring whose bottom salinity is at least 17 and whose G = 1 - S_s/S_b is at most 0.2 (Franck et al. 1987), runs merged across `max_gap` hours, make an inflow once they add up to five days: its duration k, mean salinity S and intensity index Q = 50 ((k - 5)/25 + (S - 17)/7) with its class.",
+      "computation_version": 2,
+      "description": "Hours of a sill's mooring whose bottom salinity is at least 17 and whose G = 1 - S_s/S_b is at most 0.2 (Franck et al. 1987), runs merged across `max_gap` hours, make an inflow once they add up to five days and last five days in a row, by the hours or by the daily means: its duration k, mean salinity S and intensity index Q = 50 ((k - 5)/25 + (S - 17)/7) with its class.",
       "effects": {
         "destructive": false,
         "idempotent": true,
@@ -1704,7 +1704,7 @@
       "function": "oceanolog.operations.inflow.inflow_major",
       "i18n": {
         "pl": {
-          "description": "Godziny boi na progu z zasoleniem przy dnie co najmniej 17 i G = 1 - S_s/S_b co najwyżej 0,2 (Franck i in. 1987), ciągi scalone przez `max_gap` godzin, tworzą wlew, gdy łącznie dają pięć dni: jego czas trwania k, średnie zasolenie S i indeks intensywności Q = 50 ((k - 5)/25 + (S - 17)/7) z klasą.",
+          "description": "Godziny boi na progu z zasoleniem przy dnie co najmniej 17 i G = 1 - S_s/S_b co najwyżej 0,2 (Franck i in. 1987), ciągi scalone przez `max_gap` godzin, tworzą wlew, gdy łącznie dają pięć dni i trwają pięć dni z rzędu, według godzin albo średnich dobowych: jego czas trwania k, średnie zasolenie S i indeks intensywności Q = 50 ((k - 5)/25 + (S - 17)/7) z klasą.",
           "rules": [
             "Podaj oba poziomy: `surface_depth` 7 i `bottom_depth` 19 na Progu Darsser.",
             "Sprawdź `open_start` i `open_end`: wlew może wykraczać poza rekordy."
@@ -2465,7 +2465,7 @@
     },
     {
       "check": "sealevel datum",
-      "computation_version": 1,
+      "computation_version": 2,
       "description": "Monthly means of a tide gauge's daily means (all 24 hours), none with over 15 days missing; annual means of 11 or more monthly means weighted by their days (PSMSL). The datum: the mean of the annual means of reference years, or a given `shift`; `output` writes the series on it.",
       "effects": {
         "destructive": true,
@@ -2571,10 +2571,10 @@
           "type": "string"
         },
         {
-          "description": "The times inline instead of `series_file`: ISO 8601 in UTC (YYYY-MM-DDTHH:MM:SSZ), strictly increasing, one per value.",
+          "description": "The times inline instead of `series_file`: ISO 8601 in UTC (YYYY-MM-DDTHH:MM:SSZ), strictly increasing, one per value; a value may not be null, so leave an hour without one out.",
           "i18n": {
             "pl": {
-              "description": "Czasy podane wprost zamiast `series_file`: ISO 8601 w UTC (RRRR-MM-DDTGG:MM:SSZ), ściśle rosnące, po jednym na wartość."
+              "description": "Czasy podane wprost zamiast `series_file`: ISO 8601 w UTC (RRRR-MM-DDTGG:MM:SSZ), ściśle rosnące, po jednym na wartość; wartość nie może być null, więc godzinę bez niej pomiń."
             }
           },
           "items": "string",
@@ -2606,10 +2606,10 @@
           "type": "string"
         },
         {
-          "description": "The sea level of each of `times` [m above the gauge's datum] inline; null without one.",
+          "description": "The sea level of each of `times` [m above the gauge's datum] inline; leave an hour without a level out of both lists.",
           "i18n": {
             "pl": {
-              "description": "Poziom morza w każdej z chwil `times` [m nad poziomem odniesienia mareografu] podany wprost; null bez wartości."
+              "description": "Poziom morza w każdej z chwil `times` [m nad poziomem odniesienia mareografu] podany wprost; godzinę bez poziomu pomiń w obu listach."
             }
           },
           "items": "number",
@@ -2755,7 +2755,7 @@
     },
     {
       "check": null,
-      "computation_version": 1,
+      "computation_version": 2,
       "description": "Runs of hours at least `threshold` above (or below) `reference_level` on a tide gauge's hourly series, parted by up to `max_gap` hours (Statystyk's threshold runs); per surge its hours, peak and class (BSH: light from 1.00 m, medium 1.25, heavy 1.50, very heavy 2.00); per period the surges.",
       "effects": {
         "destructive": false,
@@ -2866,7 +2866,7 @@
           "type": "string"
         },
         {
-          "description": "The times inline instead of `series_file`: ISO 8601 in UTC (YYYY-MM-DDTHH:MM:SSZ), strictly increasing, one per value.",
+          "description": "The times inline instead of `series_file`: ISO 8601 in UTC (YYYY-MM-DDTHH:MM:SSZ), strictly increasing, one per value; a value may not be null, so leave an hour without one out.",
           "examples": [
             [
               "2023-10-20T20:00:00Z",
@@ -2877,7 +2877,7 @@
           ],
           "i18n": {
             "pl": {
-              "description": "Czasy podane wprost zamiast `series_file`: ISO 8601 w UTC (RRRR-MM-DDTGG:MM:SSZ), ściśle rosnące, po jednym na wartość."
+              "description": "Czasy podane wprost zamiast `series_file`: ISO 8601 w UTC (RRRR-MM-DDTGG:MM:SSZ), ściśle rosnące, po jednym na wartość; wartość nie może być null, więc godzinę bez niej pomiń."
             }
           },
           "items": "string",
@@ -2909,7 +2909,7 @@
           "type": "string"
         },
         {
-          "description": "The sea level of each of `times` [m above the gauge's datum] inline; null without one.",
+          "description": "The sea level of each of `times` [m above the gauge's datum] inline; leave an hour without a level out of both lists.",
           "examples": [
             [
               1.441,
@@ -2920,7 +2920,7 @@
           ],
           "i18n": {
             "pl": {
-              "description": "Poziom morza w każdej z chwil `times` [m nad poziomem odniesienia mareografu] podany wprost; null bez wartości."
+              "description": "Poziom morza w każdej z chwil `times` [m nad poziomem odniesienia mareografu] podany wprost; godzinę bez poziomu pomiń w obu listach."
             }
           },
           "items": "number",
@@ -3312,7 +3312,7 @@
     },
     {
       "check": "tide harmonics",
-      "computation_version": 1,
+      "computation_version": 2,
       "description": "UTide's harmonic analysis (Codiga 2011) of a tide gauge's hourly sea level, the record or each year: the constituents it resolves with frequency, amplitude, Greenwich phase lag (UTC), 95 % intervals and SNR, by least squares with a mean, a trend and nodal corrections. `output` writes the predicted level and the residual.",
       "effects": {
         "destructive": true,
@@ -3394,7 +3394,7 @@
           "description": "Analiza harmoniczna UTide (Codiga 2011) godzinowego poziomu morza mareografu, całego zapisu albo każdego roku: rozdzielone składowe z częstotliwością, amplitudą, fazą Greenwich (UTC), 95-procentowymi przedziałami i SNR, metodą najmniejszych kwadratów ze średnią, trendem i poprawkami węzłowymi. `output` zapisuje poziom przewidywany i residuum.",
           "rules": [
             "Podaj godzinowy eksport mareografu z Obserwatora albo `times` z `levels`; jedna analiza bierze najwyżej cztery lata, inaczej `periods` year.",
-            "Składowa bez `significant` (SNR poniżej 2) to szum."
+            "Bez `significant` (SNR poniżej 2): szum. `left_out`: przerwy."
           ],
           "summary": "Składowe pływowe mareografu wg UTide: amplituda, faza, przedział ufności i SNR"
         }
@@ -3427,7 +3427,7 @@
           "type": "string"
         },
         {
-          "description": "The times inline instead of `series_file`: ISO 8601 in UTC (YYYY-MM-DDTHH:MM:SSZ), strictly increasing, one per value.",
+          "description": "The times inline instead of `series_file`: ISO 8601 in UTC (YYYY-MM-DDTHH:MM:SSZ), strictly increasing, one per value; a value may not be null, so leave an hour without one out.",
           "examples": [
             [
               "2023-10-01T00:00:00Z",
@@ -3459,7 +3459,7 @@
           ],
           "i18n": {
             "pl": {
-              "description": "Czasy podane wprost zamiast `series_file`: ISO 8601 w UTC (RRRR-MM-DDTGG:MM:SSZ), ściśle rosnące, po jednym na wartość."
+              "description": "Czasy podane wprost zamiast `series_file`: ISO 8601 w UTC (RRRR-MM-DDTGG:MM:SSZ), ściśle rosnące, po jednym na wartość; wartość nie może być null, więc godzinę bez niej pomiń."
             }
           },
           "items": "string",
@@ -3491,7 +3491,7 @@
           "type": "string"
         },
         {
-          "description": "The sea level of each of `times` [m above the gauge's datum] inline; null without one.",
+          "description": "The sea level of each of `times` [m above the gauge's datum] inline; leave an hour without a level out of both lists.",
           "examples": [
             [
               0.061,
@@ -3523,7 +3523,7 @@
           ],
           "i18n": {
             "pl": {
-              "description": "Poziom morza w każdej z chwil `times` [m nad poziomem odniesienia mareografu] podany wprost; null bez wartości."
+              "description": "Poziom morza w każdej z chwil `times` [m nad poziomem odniesienia mareografu] podany wprost; godzinę bez poziomu pomiń w obu listach."
             }
           },
           "items": "number",
@@ -3649,13 +3649,13 @@
       },
       "rules": [
         "Give Obserwator's hourly export of a tide gauge or `times` with `levels`; one analysis takes four years at most, else `periods` year.",
-        "A constituent without `significant` (SNR below 2) is noise."
+        "Not `significant` (SNR below 2): noise. `left_out`: gaps."
       ],
       "summary": "Tidal constituents of a tide gauge by UTide: amplitude, phase, confidence and SNR"
     },
     {
       "check": null,
-      "computation_version": 1,
+      "computation_version": 2,
       "description": "Per period of a wave buoy's hourly series: the hours by class of the significant wave height Hm0 (rows, 0.5 m steps by default) and of the peak period Tp (the scatter diagram, WMO-No. 702), the mean period Tm02 (1 s steps by default) or the direction sector the waves come from (columns), with the margins (Statystyk's joint table).",
       "effects": {
         "destructive": false,
@@ -3780,7 +3780,7 @@
           "type": "string"
         },
         {
-          "description": "The times inline instead of `series_file`: ISO 8601 in UTC (YYYY-MM-DDTHH:MM:SSZ), strictly increasing, one per value.",
+          "description": "The times inline instead of `series_file`: ISO 8601 in UTC (YYYY-MM-DDTHH:MM:SSZ), strictly increasing, one per value; a value may not be null, so leave an hour without one out.",
           "examples": [
             [
               "2023-05-05T18:00:00Z",
@@ -3791,7 +3791,7 @@
           ],
           "i18n": {
             "pl": {
-              "description": "Czasy podane wprost zamiast `series_file`: ISO 8601 w UTC (RRRR-MM-DDTGG:MM:SSZ), ściśle rosnące, po jednym na wartość."
+              "description": "Czasy podane wprost zamiast `series_file`: ISO 8601 w UTC (RRRR-MM-DDTGG:MM:SSZ), ściśle rosnące, po jednym na wartość; wartość nie może być null, więc godzinę bez niej pomiń."
             }
           },
           "items": "string",
@@ -4095,8 +4095,8 @@
     },
     {
       "check": null,
-      "computation_version": 1,
-      "description": "Per period of a wave buoy's hourly series: the hours, mean, percentiles and maximum with its hour of Hm0, Hmax, Tp, Tm02, the energy period Te and the wave power per metre of crest of each hour, P = ρg²Hm0²Te/(64π) in deep water (EPRI 2011). Te is the given Tm-1,0, else 1.2 Tm02 (`period_ratio`); `te_source` states which.",
+      "computation_version": 2,
+      "description": "Per period of a wave buoy's hourly series: the hours, mean, percentiles and maximum with its hour of Hm0, Hmax, Tp, Tm02, the energy period Te and the wave power per metre of crest of each hour, P = ρg²Hm0²Te/(64π) in deep water (EPRI 2011). Te is the given Tm-1,0, else 1.2 Tm02 (`period_ratio`); `te_source` states which. `depth` adds a notice.",
       "effects": {
         "destructive": false,
         "idempotent": true,
@@ -4169,7 +4169,7 @@
       "function": "oceanolog.operations.wave.wave_parameters",
       "i18n": {
         "pl": {
-          "description": "Dla każdego okresu godzinowego szeregu boi falowej: liczba godzin, średnia, percentyle i maksimum z godziną dla Hm0, Hmax, Tp, Tm02, okresu energetycznego Te i mocy fal na metr grzbietu każdej godziny, P = ρg²Hm0²Te/(64π) na głębokiej wodzie (EPRI 2011). Te to podany Tm-1,0, inaczej 1,2 Tm02 (`period_ratio`); `te_source` mówi, które.",
+          "description": "Dla każdego okresu godzinowego szeregu boi falowej: liczba godzin, średnia, percentyle i maksimum z godziną dla Hm0, Hmax, Tp, Tm02, okresu energetycznego Te i mocy fal na metr grzbietu każdej godziny, P = ρg²Hm0²Te/(64π) na głębokiej wodzie (EPRI 2011). Te to podany Tm-1,0, inaczej 1,2 Tm02 (`period_ratio`); `te_source` mówi, które. `depth` dodaje powiadomienie.",
           "rules": [
             "Podaj godzinowy eksport boi falowej z Obserwatora albo `times` z wartościami.",
             "Podaj okresy energetyczne, gdy boja podaje Tm-1,0."
@@ -4205,7 +4205,7 @@
           "type": "string"
         },
         {
-          "description": "The times inline instead of `series_file`: ISO 8601 in UTC (YYYY-MM-DDTHH:MM:SSZ), strictly increasing, one per value.",
+          "description": "The times inline instead of `series_file`: ISO 8601 in UTC (YYYY-MM-DDTHH:MM:SSZ), strictly increasing, one per value; a value may not be null, so leave an hour without one out.",
           "examples": [
             [
               "2023-05-05T18:00:00Z",
@@ -4216,7 +4216,7 @@
           ],
           "i18n": {
             "pl": {
-              "description": "Czasy podane wprost zamiast `series_file`: ISO 8601 w UTC (RRRR-MM-DDTGG:MM:SSZ), ściśle rosnące, po jednym na wartość."
+              "description": "Czasy podane wprost zamiast `series_file`: ISO 8601 w UTC (RRRR-MM-DDTGG:MM:SSZ), ściśle rosnące, po jednym na wartość; wartość nie może być null, więc godzinę bez niej pomiń."
             }
           },
           "items": "string",
@@ -4484,6 +4484,20 @@
           "unit": "kg/m3"
         },
         {
+          "description": "The depth of the water at the buoy [m]. The wave power stays that of deep water; the notice `finite_depth` tells in how many hours the energy flux of linear waves in this depth differs from it by more than 5 %.",
+          "exclusive_minimum": 0,
+          "i18n": {
+            "pl": {
+              "description": "Głębokość wody przy boi [m]. Moc fal pozostaje mocą na głębokiej wodzie; powiadomienie `finite_depth` mówi, w ilu godzinach strumień energii fal liniowych na tej głębokości różni się od niej o więcej niż 5 %."
+            }
+          },
+          "max": 11000,
+          "name": "depth",
+          "required": false,
+          "type": "number",
+          "unit": "m"
+        },
+        {
           "description": "Attribution lines of the providers of inline data (Nogat DEV-20), e.g. the `attribution` of the Obserwator document the values came from; on the command line a JSON array. The result carries them; a file's lines are read without it.",
           "i18n": {
             "pl": {
@@ -4513,7 +4527,7 @@
     },
     {
       "check": null,
-      "computation_version": 1,
+      "computation_version": 2,
       "description": "The largest Hm0 of each calendar year with Hm0 on at least `min_coverage` of its hours (0.8 by default), fitted by Statystyk's frequency analysis (log-normal, GEV, Pearson III and Weibull; L-moments by default, sorted by AIC): the Hm0 of each return period with its confidence intervals. Needs at least 3 such years.",
       "effects": {
         "destructive": false,
@@ -4597,7 +4611,7 @@
           "type": "string"
         },
         {
-          "description": "The times inline instead of `series_file`: ISO 8601 in UTC (YYYY-MM-DDTHH:MM:SSZ), strictly increasing, one per value.",
+          "description": "The times inline instead of `series_file`: ISO 8601 in UTC (YYYY-MM-DDTHH:MM:SSZ), strictly increasing, one per value; a value may not be null, so leave an hour without one out.",
           "examples": [
             [
               "2023-10-20T17:00:00Z",
@@ -4608,7 +4622,7 @@
           ],
           "i18n": {
             "pl": {
-              "description": "Czasy podane wprost zamiast `series_file`: ISO 8601 w UTC (RRRR-MM-DDTGG:MM:SSZ), ściśle rosnące, po jednym na wartość."
+              "description": "Czasy podane wprost zamiast `series_file`: ISO 8601 w UTC (RRRR-MM-DDTGG:MM:SSZ), ściśle rosnące, po jednym na wartość; wartość nie może być null, więc godzinę bez niej pomiń."
             }
           },
           "items": "string",
@@ -4841,7 +4855,7 @@
     },
     {
       "check": "wave rose",
-      "computation_version": 1,
+      "computation_version": 2,
       "description": "Per period of a wave buoy's hourly series: the share of hours by direction sector, where the waves come from (VMDR, meteorological convention), and class of the significant wave height Hm0, 0.5 m steps by default, calms apart if asked (Statystyk's rose). With `output`, the roses as SVG.",
       "effects": {
         "destructive": true,
@@ -4983,7 +4997,7 @@
           "type": "string"
         },
         {
-          "description": "The times inline instead of `series_file`: ISO 8601 in UTC (YYYY-MM-DDTHH:MM:SSZ), strictly increasing, one per value.",
+          "description": "The times inline instead of `series_file`: ISO 8601 in UTC (YYYY-MM-DDTHH:MM:SSZ), strictly increasing, one per value; a value may not be null, so leave an hour without one out.",
           "examples": [
             [
               "2023-05-05T18:00:00Z",
@@ -4994,7 +5008,7 @@
           ],
           "i18n": {
             "pl": {
-              "description": "Czasy podane wprost zamiast `series_file`: ISO 8601 w UTC (RRRR-MM-DDTGG:MM:SSZ), ściśle rosnące, po jednym na wartość."
+              "description": "Czasy podane wprost zamiast `series_file`: ISO 8601 w UTC (RRRR-MM-DDTGG:MM:SSZ), ściśle rosnące, po jednym na wartość; wartość nie może być null, więc godzinę bez niej pomiń."
             }
           },
           "items": "string",
@@ -5252,7 +5266,7 @@
     },
     {
       "check": null,
-      "computation_version": 1,
+      "computation_version": 2,
       "description": "Storms of a wave buoy's hourly series: runs of hours with Hm0 at or above `threshold`, dips of up to `max_gap` hours bridged (Statystyk's threshold runs); by default Boccotti's sea storm, 1.5 times the mean Hm0 and 12 h (Fedele and Arena 2010). Per storm its start, end, duration, peak Hm0, largest Hmax and mean direction; per period the storms and their hours.",
       "effects": {
         "destructive": false,
@@ -5354,7 +5368,7 @@
           "type": "string"
         },
         {
-          "description": "The times inline instead of `series_file`: ISO 8601 in UTC (YYYY-MM-DDTHH:MM:SSZ), strictly increasing, one per value.",
+          "description": "The times inline instead of `series_file`: ISO 8601 in UTC (YYYY-MM-DDTHH:MM:SSZ), strictly increasing, one per value; a value may not be null, so leave an hour without one out.",
           "examples": [
             [
               "2023-05-05T18:00:00Z",
@@ -5365,7 +5379,7 @@
           ],
           "i18n": {
             "pl": {
-              "description": "Czasy podane wprost zamiast `series_file`: ISO 8601 w UTC (RRRR-MM-DDTGG:MM:SSZ), ściśle rosnące, po jednym na wartość."
+              "description": "Czasy podane wprost zamiast `series_file`: ISO 8601 w UTC (RRRR-MM-DDTGG:MM:SSZ), ściśle rosnące, po jednym na wartość; wartość nie może być null, więc godzinę bez niej pomiń."
             }
           },
           "items": "string",

@@ -94,10 +94,19 @@ def test_the_names_follow_the_group_and_the_verb(command: Command):
     assert command.function == f"oceanolog.operations.{group}.{function}"
 
 
+FIRST_VERSION = {
+    "seawater properties",
+    "profile monthly",
+    "profile stratification",
+    "heatwave events",
+}
+"""The commands whose results are still those of their first release."""
+
+
 @pytest.mark.parametrize("command", COMMANDS, ids=lambda command: command.name)
-def test_the_computation_version_is_the_first(command: Command):
-    """Oceanolog 0.1.0 is the first release of its commands (CMP-2.9)."""
-    assert command.computation_version == 1
+def test_the_computation_version_is_the_declared_one(command: Command):
+    """ADR-003 raised every version but those of :data:`FIRST_VERSION` (CMP-2.9)."""
+    assert command.computation_version == (1 if command.name in FIRST_VERSION else 2)
 
 
 def test_every_result_document_has_a_shipped_schema():

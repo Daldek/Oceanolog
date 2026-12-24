@@ -8,7 +8,9 @@ Gibbs SeaWater (GSW) Oceanographic Toolbox (``gsw``, the Python implementation o
 IOC, SCOR and IAPSO 2010; Nogat CMP-1.2): Oceanolog adds no formula of its own, only
 the checks of its inputs and the order of the calls. Absolute salinity takes the
 Baltic Sea's own composition where the place lies in it (``gsw.SA_from_SP``, Feistel
-et al. 2010), so the position matters.
+et al. 2010), so the position matters. The toolbox does not refuse a place on land: it
+takes the Baltic's composition or that of standard sea water there, and has no value
+(NaN) near the South Pole, outside its atlas.
 
 :data:`oceanolog._formulas.DELEGATED` names each delegated computation with the smoke
 test that pins it to the check values the toolbox publishes
@@ -62,10 +64,12 @@ PHYSICAL_RANGES: Final[dict[str, tuple[float, float]]] = {
     "pressure_dbar": (0.0, 11000.0),
 }
 """The physical range of each input of :func:`seawater_properties`: practical salinity
-0-42 (PSS-78 is defined for 2-42 and extended below 2 by Hill et al. 1986, which the
-toolbox applies), temperature from below the freezing point of the saltiest sea water
-to 40 °C (TEOS-10's oceanographic range), depth and pressure from the surface to the
-deepest trench."""
+0-42 (PSS-78 is defined for 2-42; ``SA_from_SP`` scales any value, and a conductivity
+below 2 must have been turned into salinity by Hill et al. 1986's extension before),
+temperature from below the freezing point of the saltiest sea water to 40 °C, depth and
+pressure from the surface to the deepest trench. The polynomial of the density is
+fitted to the waters met in the ocean: in the corners of these ranges (40 °C at
+11,000 m) it is up to 0.4 kg/m³ from the equation of state itself."""
 
 
 @dataclass(frozen=True)

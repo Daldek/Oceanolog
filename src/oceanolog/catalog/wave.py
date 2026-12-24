@@ -301,6 +301,23 @@ _DENSITY = Option(
         "2011, 0,49 kW/m WMO-No. 702), około 1005 w Bałtyku Właściwym."
     ),
 )
+_WATER_DEPTH = Option(
+    name="depth",
+    type="number",
+    unit="m",
+    exclusive_minimum=0,
+    maximum=11000,
+    description=(
+        "The depth of the water at the buoy [m]. The wave power stays that of deep "
+        "water; the notice `finite_depth` tells in how many hours the energy flux of "
+        "linear waves in this depth differs from it by more than 5 %."
+    ),
+    description_pl=(
+        "Głębokość wody przy boi [m]. Moc fal pozostaje mocą na głębokiej wodzie; "
+        "powiadomienie `finite_depth` mówi, w ilu godzinach strumień energii fal "
+        "liniowych na tej głębokości różni się od niej o więcej niż 5 %."
+    ),
+)
 _STORM_PERIODS = replace(PERIODS, default="year")
 _THRESHOLD = Option(
     name="threshold",
@@ -502,6 +519,7 @@ COMMANDS: tuple[Command, ...] = (
             ATTRIBUTION,
         ),
         one_of=_ONE_OF,
+        computation_version=2,
         result_schema="oceanolog-wave-rose/1",
         cardinality="bounded",
         errors=(*_ERRORS, "conflict", "io_error"),
@@ -592,6 +610,7 @@ COMMANDS: tuple[Command, ...] = (
             ATTRIBUTION,
         ),
         one_of=_ONE_OF,
+        computation_version=2,
         result_schema="oceanolog-wave-joint-frequency/1",
         cardinality="bounded",
         errors=_ERRORS,
@@ -643,14 +662,15 @@ COMMANDS: tuple[Command, ...] = (
             "and maximum with its hour of Hm0, Hmax, Tp, Tm02, the energy period Te "
             "and the wave power per metre of crest of each hour, P = ρg²Hm0²Te/(64π) "
             "in deep water (EPRI 2011). Te is the given Tm-1,0, else 1.2 Tm02 "
-            "(`period_ratio`); `te_source` states which."
+            "(`period_ratio`); `te_source` states which. `depth` adds a notice."
         ),
         description_pl=(
             "Dla każdego okresu godzinowego szeregu boi falowej: liczba godzin, "
             "średnia, percentyle i maksimum z godziną dla Hm0, Hmax, Tp, Tm02, okresu "
             "energetycznego Te i mocy fal na metr grzbietu każdej godziny, "
             "P = ρg²Hm0²Te/(64π) na głębokiej wodzie (EPRI 2011). Te to podany "
-            "Tm-1,0, inaczej 1,2 Tm02 (`period_ratio`); `te_source` mówi, które."
+            "Tm-1,0, inaczej 1,2 Tm02 (`period_ratio`); `te_source` mówi, które. "
+            "`depth` dodaje powiadomienie."
         ),
         function="oceanolog.operations.wave.wave_parameters",
         options=(
@@ -671,9 +691,11 @@ COMMANDS: tuple[Command, ...] = (
             _PERCENTILES,
             _PERIOD_RATIO,
             _DENSITY,
+            _WATER_DEPTH,
             ATTRIBUTION,
         ),
         one_of=_ONE_OF,
+        computation_version=2,
         result_schema="oceanolog-wave-parameters/1",
         cardinality="bounded",
         errors=_ERRORS,
@@ -769,6 +791,7 @@ COMMANDS: tuple[Command, ...] = (
             ATTRIBUTION,
         ),
         one_of=_ONE_OF,
+        computation_version=2,
         result_schema="oceanolog-wave-storms/1",
         cardinality="bounded",
         errors=_ERRORS,
@@ -863,6 +886,7 @@ COMMANDS: tuple[Command, ...] = (
             ATTRIBUTION,
         ),
         one_of=_ONE_OF,
+        computation_version=2,
         result_schema="oceanolog-wave-return-values/1",
         cardinality="bounded",
         errors=_ERRORS,

@@ -1,6 +1,6 @@
 {
   "command": "current vector",
-  "computation_version": 1,
+  "computation_version": 2,
   "cases": [
     {
       "name": "example-1",
@@ -779,6 +779,112 @@
         }
       },
       "sha256": "27ad37cbd68632951c3c5cfbd9449e9ebb55749191aebc9f8c3d1dbf9d32c45e"
+    },
+    {
+      "name": "calm-without-direction",
+      "options": {
+        "records": [
+          {
+            "time": "2023-01-01T00:00:00Z",
+            "depth": 3.0,
+            "variable": "current_speed",
+            "value": 0.4
+          },
+          {
+            "time": "2023-01-01T00:00:00Z",
+            "depth": 3.0,
+            "variable": "current_direction",
+            "value": 180.0
+          },
+          {
+            "time": "2023-01-01T01:00:00Z",
+            "depth": 3.0,
+            "variable": "current_speed",
+            "value": 0.0
+          },
+          {
+            "time": "2023-01-01T02:00:00Z",
+            "depth": 3.0,
+            "variable": "current_speed",
+            "value": 0.2
+          },
+          {
+            "time": "2023-01-01T02:00:00Z",
+            "depth": 3.0,
+            "variable": "current_direction",
+            "value": 180.0
+          }
+        ],
+        "axis": 180.0
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "oceanolog-current-vector/1",
+          "station": null,
+          "dataset": null,
+          "convention": "to",
+          "periods": "record",
+          "first_time": "2023-01-01T00:00:00Z",
+          "last_time": "2023-01-01T02:00:00Z",
+          "layer_depths_m": null,
+          "axis_deg": 180.0,
+          "threshold_m_per_s": 0.0,
+          "vectors": [
+            {
+              "depth_m": 3.0,
+              "period": {
+                "kind": "record",
+                "label": "record",
+                "year": null,
+                "season": null,
+                "month": null
+              },
+              "first_time": "2023-01-01T00:00:00Z",
+              "last_time": "2023-01-01T02:00:00Z",
+              "hours": 3,
+              "missing": 0,
+              "mean_east_m_per_s": 2.4492935982947068e-17,
+              "mean_north_m_per_s": -0.20000000000000004,
+              "resultant_direction_deg": 180.0,
+              "resultant_speed_m_per_s": 0.20000000000000004,
+              "mean_speed_m_per_s": 0.20000000000000004,
+              "persistence": 1.0,
+              "mean_along_axis_m_per_s": 0.20000000000000004,
+              "inflow_hours": 2,
+              "outflow_hours": 0,
+              "inflow_share": 0.6666666666666666,
+              "outflow_share": 0.0
+            }
+          ],
+          "flows": [
+            {
+              "depth_m": 3.0,
+              "kind": "inflow",
+              "start": "2023-01-01T00:00:00Z",
+              "end": "2023-01-01T01:00:00Z",
+              "duration_h": 1,
+              "missing_hours": 0,
+              "mean_speed_m_per_s": 0.4,
+              "max_speed_m_per_s": 0.4,
+              "distance_km": 1.4400000000000002
+            },
+            {
+              "depth_m": 3.0,
+              "kind": "inflow",
+              "start": "2023-01-01T02:00:00Z",
+              "end": "2023-01-01T03:00:00Z",
+              "duration_h": 1,
+              "missing_hours": 0,
+              "mean_speed_m_per_s": 0.2,
+              "max_speed_m_per_s": 0.2,
+              "distance_km": 0.7200000000000001
+            }
+          ]
+        },
+        "notices": []
+      },
+      "sha256": "012caa109457d621674d9230708c382a28cf794affe79ebf13b958ccfb0d307f"
     }
   ]
 }

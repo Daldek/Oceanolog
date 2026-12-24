@@ -15,8 +15,14 @@ five days, two inflows parted by less than two days counting as one. This module
 * the inflows of an hourly series of the surface and bottom salinity of a sill
   (:func:`find_inflows`, Tier B, :data:`TIER_B`): the hours meeting the criteria,
   their runs merged across interruptions shorter than two days (Statystyk's threshold
-  runs), an inflow where the merged hours meeting the criteria add up to five days;
-  its S the mean of the surface and bottom salinity over those hours.
+  runs), an inflow where the merged hours meeting the criteria add up to five days and
+  last five days in a row, by the hours or by the daily means; its S the mean of the
+  surface and bottom salinity over those hours.
+
+These criteria read the salinity of one sill. The Leibniz Institute for Baltic Sea
+Research (IOW) has ranked inflows by the salt they carry since Mohrholz (2018), so its
+list differs: the inflow of December 2023, "midsize" to the IOW, had a bottom salinity
+under 17 at the Darss Sill and is not found here.
 
 At the Darss Sill the Leibniz Institute for Baltic Sea Research reads the surface
 layer at 7 m and the near-bottom layer at 19 m of the MARNET station; on Copernicus
@@ -89,6 +95,7 @@ from szkarpawa.nogat_formulas import (
     assert_within,
 )
 
+from oceanolog._statistics import daily_means
 from oceanolog.waves import hourly_calendar
 
 __all__ = [
@@ -99,6 +106,7 @@ __all__ = [
     "MIN_DURATION_DAYS",
     "SALINITY_THRESHOLD",
     "SPECS",
+    "RunLeftOut",
     "STRATIFICATION",
     "STRATIFICATION_THRESHOLD",
     "TIER_B",
@@ -120,6 +128,11 @@ days."""
 MAX_GAP_H: Final = 47
 """The longest interruption inside one inflow [h]: hours not meeting the criteria or
 without a decided outcome, shorter than two days (Franck et al. 1987)."""
+STRATIFICATION_DECIMALS: Final = 9
+"""The decimals G is rounded to before it is compared with its threshold: salinities of
+13.6 and 17.0 give 0.2 and not a binary fraction above it."""
+DAY_MIN_HOURS: Final = 12
+"""The fewest hours with both salinities that give a day its daily means: half of it."""
 INTENSITY_CLASSES: Final[tuple[str, ...]] = (
     "weak",
     "moderate",
@@ -776,6 +789,26 @@ class Inflow(JsonResultMixin):
 
 
 @dataclass(frozen=True)
+class RunLeftOut:
+    """A merged run with five days of hours meeting the criteria that is no inflow.
+
+    Attributes
+    ----------
+    start, end : str
+        The start of its first and the end of its last hour meeting the criteria.
+    hours_meeting : int
+        Its hours meeting the criteria.
+    days_in_a_row : int
+        The most days in a row whose daily means meet them.
+    """
+
+    start: str
+    end: str
+    hours_meeting: int
+    days_in_a_row: int
+
+
+@dataclass(frozen=True)
 class Inflows:
     """The major inflows of a series and the counts of its hours.
 
@@ -789,12 +822,52 @@ class Inflows:
         Its hours with a surface and a bottom salinity.
     hours_meeting : int
         Its hours meeting the criteria.
+    left_out : list of RunLeftOut
+        The merged runs whose hours meeting the criteria add up to five days, but
+        neither follow each other for five days nor give five daily means in a row
+        that meet them.
     """
 
     inflows: list[Inflow]
     hours: int
     hours_with_both: int
     hours_meeting: int
+    left_out: list[RunLeftOut]
+
+
+def _longest_run(flags: NDArray[np.bool_]) -> int:
+    """Return the length of the longest run of true flags."""
+    starts, ends = threshold_runs(flags)
+    return int((ends - starts).max()) + 1 if starts.size else 0
+
+
+def _days_meeting(
+    calendar: NDArray[np.datetime64],
+    surface: NDArray[np.float64],
+    bottom: NDArray[np.float64],
+) -> tuple[np.datetime64, NDArray[np.bool_]]:
+    """Return the first day and whether each day's mean salinities meet the criteria."""
+    both = np.isfinite(surface) & np.isfinite(bottom)
+    top = daily_means(
+        calendar, np.where(both, surface, np.nan), min_hours=DAY_MIN_HOURS
+    )
+    low = daily_means(calendar, np.where(both, bottom, np.nan), min_hours=DAY_MIN_HOURS)
+    salty = np.isfinite(low.means) & (np.nan_to_num(low.means) >= SALINITY_THRESHOLD)
+    meets = np.zeros(salty.size, dtype=bool)
+    rows = np.flatnonzero(salty)
+    if rows.size:
+        meets[rows] = _weakly_stratified(
+            stratification_coefficient(top.means[rows], low.means[rows])
+        )
+    return top.days[0], meets
+
+
+def _weakly_stratified(coefficient: NDArray[np.float64]) -> NDArray[np.bool_]:
+    """Return where G is at most its threshold, rounded to nine decimals first."""
+    with np.errstate(invalid="ignore"):
+        return np.asarray(
+            np.round(coefficient, STRATIFICATION_DECIMALS) <= STRATIFICATION_THRESHOLD
+        )
 
 
 def find_inflows(
@@ -810,13 +883,16 @@ def find_inflows(
     (:func:`oceanolog.waves.hourly_calendar`). An hour meets the criteria when
     its bottom salinity is at least :data:`SALINITY_THRESHOLD` and its stratification
     coefficient (:func:`stratification_coefficient`) at most
-    :data:`STRATIFICATION_THRESHOLD`; its outcome is unknown without a bottom
-    salinity, or without a surface salinity when the bottom passes. The runs of hours
-    meeting the criteria merge across interruptions of at most ``max_gap_h`` hours
-    that do not meet them (Statystyk's ``threshold_runs``), and a merged run whose
-    hours meeting the criteria add up to :data:`MIN_DURATION_DAYS` days is an inflow,
-    with its duration, the mean salinity of those hours, its intensity index
-    (:func:`intensity_index`) and class (:func:`intensity_class`).
+    :data:`STRATIFICATION_THRESHOLD`, rounded to nine decimals; its outcome is unknown
+    without a bottom salinity, or without a surface salinity when the bottom passes.
+    The runs of hours meeting the criteria merge across interruptions of at most
+    ``max_gap_h`` hours that do not meet them (Statystyk's ``threshold_runs``). A
+    merged run whose hours meeting the criteria add up to :data:`MIN_DURATION_DAYS`
+    days is an inflow when these hours follow each other for five days, or when the
+    daily means of the two salinities (days of :data:`DAY_MIN_HOURS` hours at least)
+    meet the criteria on five days in a row; without either it is left out. An inflow
+    has its duration, the mean salinity of its hours meeting the criteria, its
+    intensity index (:func:`intensity_index`) and class (:func:`intensity_class`).
 
     Parameters
     ----------
@@ -854,15 +930,33 @@ def find_inflows(
             surface[decided], bottom[decided]
         )
     with np.errstate(invalid="ignore"):
-        meets = salty & both & (stratification <= STRATIFICATION_THRESHOLD)
+        meets = salty & both & _weakly_stratified(stratification)
     unknown = ~np.isfinite(bottom) | (salty & ~np.isfinite(surface))
     starts, ends = threshold_runs(meets, max_gap_days=max_gap_h + 1)
+    first_day, days_meet = _days_meeting(calendar, surface, bottom)
     inflows: list[Inflow] = []
+    left_out: list[RunLeftOut] = []
     for start, end in zip(starts.tolist(), ends.tolist(), strict=True):
         window = slice(start, end + 1)
         meeting = meets[window]
         if int(meeting.sum()) < MIN_DURATION_DAYS * _HOURS_PER_DAY:
             continue
+        if _longest_run(meeting) < MIN_DURATION_DAYS * _HOURS_PER_DAY:
+            day = [
+                int((calendar[at].astype("datetime64[D]") - first_day).astype(np.int64))
+                for at in (start, end)
+            ]
+            in_a_row = _longest_run(days_meet[day[0] : day[1] + 1])
+            if in_a_row < MIN_DURATION_DAYS:
+                left_out.append(
+                    RunLeftOut(
+                        start=_iso(calendar[start]),
+                        end=_iso(calendar[end] + _HOUR),
+                        hours_meeting=int(meeting.sum()),
+                        days_in_a_row=in_a_row,
+                    )
+                )
+                continue
         surfaces = surface[window][meeting]
         bottoms = bottom[window][meeting]
         hours = end - start + 1
@@ -895,6 +989,7 @@ def find_inflows(
         hours=size,
         hours_with_both=int(both.sum()),
         hours_meeting=int(meets.sum()),
+        left_out=left_out,
     )
 
 
@@ -907,13 +1002,19 @@ TIER_B: Final[tuple[TierBSpec, ...]] = (
         "least 17 and its stratification coefficient at most 0.2; runs of such hours "
         "parted by at most max_gap_h hours that do not meet them merge (Statystyk's "
         "threshold_runs); a merged run whose hours meeting the criteria add up to five "
-        "days is an inflow, with its duration k (from its first to its last hour "
+        "days is an inflow when they follow each other for five days, or when the "
+        "daily means of both salinities meet the criteria on five days in a row, "
+        "with its duration k (from its first to its last hour "
         "meeting the criteria, in days), its mean salinity S (the mean of the surface "
         "and the bottom salinity over those hours), its largest bottom salinity, its "
         "intensity index Q(k, S) and class",
         convention="the criteria of Franck et al. (1987) hour by hour on the records "
         "of a sill's mooring, as Feistel et al. (2003) applied them to the Darss Sill "
-        "mast; an hour without a bottom salinity, or without a surface salinity when "
+        "mast; G rounded to nine decimals before it is compared, so 1 - 13.6/17.0 is "
+        "0.2; the daily means, of days with both salinities on twelve hours at least, "
+        "hold Franck et al.'s '5 consecutive days' of daily salinities where the "
+        "hours alone are parted; an hour without a bottom salinity, or without a "
+        "surface salinity when "
         "the bottom passes, has an unknown outcome and interrupts like an hour that "
         "fails; max_gap_h 47 by default, Franck et al.'s interruption 'shorter than 2 "
         "days' (Mohrholz 2018), without its unpublished limits on the salinity of the "

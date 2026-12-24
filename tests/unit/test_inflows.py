@@ -104,6 +104,40 @@ def test_five_days_of_hours_meeting_the_criteria_make_an_inflow():
     assert inflow.intensity == "weak"
 
 
+@pytest.mark.parametrize(("surface", "bottom"), [(13.6, 17.0), (14.4, 18.0)])
+def test_a_coefficient_of_exactly_a_fifth_meets_the_criterion(surface, bottom):
+    # 1 - 13.6 / 17.0 is 0.20000000000000007 in floating point.
+    times = _hours(24 * 5)
+
+    found = find_inflows(
+        times, np.full(times.size, surface), np.full(times.size, bottom)
+    )
+
+    assert [inflow.hours for inflow in found.inflows] == [120]
+
+
+def test_scattered_hours_are_no_inflow():
+    # One hour in 48 meets the criteria: 121 of them once made a "very strong" inflow.
+    times = _hours(48 * 121)
+    surface = np.where(np.arange(times.size) % 48 == 0, 18.0, 8.0)
+
+    found = find_inflows(times, surface, np.full(times.size, 18.0))
+
+    assert found.inflows == []
+    [run] = found.left_out
+    assert (run.hours_meeting, run.days_in_a_row) == (121, 0)
+
+
+def test_parted_hours_make_an_inflow_by_their_daily_means():
+    # Six days of 23 hours in 24: 138 hours, never more than 23 in a row.
+    times = _hours(24 * 6)
+    surface = np.where(np.arange(times.size) % 24 == 0, 13.0, 17.0)
+
+    [inflow] = find_inflows(times, surface, np.full(times.size, 18.0)).inflows
+
+    assert inflow.hours_meeting == 138
+
+
 def test_the_bottom_must_lie_below_the_surface():
     with pytest.raises(InvalidParameterError) as caught:
         TOOL.run_command(

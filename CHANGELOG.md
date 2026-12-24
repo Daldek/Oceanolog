@@ -21,9 +21,33 @@ All notable changes to Oceanolog. The format follows
 - Szkarpawa's contract suite runs on Oceanolog (`tests/contract/test_tool_contract.py`):
   the error of every command on the command line (Nogat ERR-3), the MCP server and the
   OpenAPI document against the catalog (AGI-5.13, AGI-6.6), and the library (AGI-7.1).
+- `wave parameters` takes `depth`, the depth of the water at the buoy: the notice
+  `finite_depth` tells in how many hours the energy flux differs from that of deep water
+  by more than 5 %, and the ratio of the mean power. No number changes.
+- `tide harmonics` gives `left_out`, the constituents that the hours with a level cannot
+  separate, with the notice `constituents_left_out`
+  ([ADR-003](docs/decisions/003-gaps-calms-and-limits.md)).
+- The notices `gap_code_repeated` (a direction of 99 degrees or a sea level such as
+  9.99 m that repeats) and `run_not_five_days` (`inflow major`).
 
 ### Changed
 
+- **`tide harmonics` of a record with long gaps** leaves out the constituents its hours
+  cannot separate; it gave them amplitudes of up to kilometres, marked significant. A
+  record that cannot tell M2 is refused (`too_gappy`). Records whose gaps do no harm, and
+  those without one, keep their numbers.
+- **`inflow major` asks five days in a row** of a run merged across interruptions: by the
+  hours, or by the daily means of the two salinities. The inflows of the Darss Sill's
+  record of 1995 to 2026 stay the same.
+- **`current vector` counts a speed of 0 without a direction as a calm** in the hours, both
+  mean speeds, the resultant, the mean along the axis and the shares, as Statystyk's mean
+  vector does; it was left out as missing.
+- **Codes of a missing value are refused** (reason `gap_code`, with their count and first
+  time) in wave heights and periods and in current speeds: 99.0, 999.0, 9999.0 and the
+  like. To do: empty those cells of the file.
+- `computation_version` 2 for `current rose`, `current vector`, `inflow major`, `sealevel
+  datum`, `sealevel surge`, `tide harmonics` and the `wave` commands: compute stored
+  results again. The numbers of a complete record without calms are the same.
 - **`oceanolog server` listens on `127.0.0.1:8073`**, the port Nogat's registry gives
   Oceanolog (HUB-2.10), instead of 8070, which is Hydrolog's. To do: open the new address,
   or keep the old one with `--port`, `OCEANOLOG_PORT` or `port` in `[oceanolog]`.
@@ -46,6 +70,16 @@ All notable changes to Oceanolog. The format follows
   documentation is neutral (Nogat ECO-116, DOC-1.9).
 - Szkarpawa `v0.4.0` → `v0.5.0` in the dependencies and the extras `mcp`, `server` and
   `all`, Statystyk `v0.2.1` → `v0.2.2`; `uv.lock` updated (Nogat REL-5.1).
+
+### Fixed
+
+- `inflow major`: an hour whose stratification coefficient is exactly 0.2 meets the
+  criterion; for two in five such pairs of salinities the last binary digit decided
+  against it (13.6 over 17.0).
+- The texts of inline values no longer promise a null: leave an hour without a value out.
+- The documentation says what `seawater properties` does on land and at the ends of its
+  ranges, that the ratio Te / Tm02 of a JONSWAP spectrum is 1.16 when integrated (1.18 in
+  the source's table), and why the list of the IOW holds other inflows.
 
 ## [0.2.0] - 2026-12-10
 

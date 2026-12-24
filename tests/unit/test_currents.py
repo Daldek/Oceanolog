@@ -124,6 +124,46 @@ def test_opposite_currents_have_no_persistence():
     assert vector["persistence"] < 1e-15
 
 
+@pytest.mark.parametrize("bearing", ["", "0"])
+def test_a_calm_counts_in_every_mean_with_or_without_a_direction(tmp_path, bearing):
+    path = tmp_path / "currents.csv"
+    path.write_text(
+        "time,current_speed [m/s],current_direction [deg]\n"
+        f"{HOURS[0]},0.4,180\n{HOURS[1]},0,{bearing}\n{HOURS[2]},0.2,180\n"
+        f"{HOURS[3]},,180\n",
+        encoding="utf-8",
+    )
+
+    envelope = _run("current vector", series_file=str(path), axis=180.0)
+
+    [vector] = envelope["result"]["vectors"]
+    assert (vector["hours"], vector["missing"]) == (3, 1)
+    for name in ("mean_speed_m_per_s", "mean_along_axis_m_per_s"):
+        assert vector[name] == pytest.approx(0.2, rel=1e-12), name
+    assert vector["resultant_speed_m_per_s"] == pytest.approx(0.2, rel=1e-12)
+    assert vector["inflow_share"] == pytest.approx(2 / 3, rel=1e-15)
+    absent = [n["details"]["variable"] for n in envelope["notices"]]
+    assert absent == ["current_speed"]
+
+
+def _directions_notice(directions):
+    times = [f"2020-01-{1 + i // 24:02d}T{i % 24:02d}:00:00Z" for i in range(100)]
+    envelope = _run(
+        "current vector", times=times, speeds=[0.2] * 100, directions=directions
+    )
+    return [n["details"] for n in envelope["notices"]]
+
+
+def test_a_direction_of_99_degrees_that_repeats_is_told():
+    # Whole degrees: 98, 99 and 100 are as frequent as any other.
+    whole = [float(90 + i % 20) for i in range(100)]
+    assert _directions_notice(whole) == []
+    coded = [99.0 if i % 10 == 3 else 181.5 + i / 10 for i in range(100)]
+    [details] = _directions_notice(coded)
+    assert (details["value"], details["count"]) == (99.0, 10)
+    assert details["first_time"] == "2020-01-01T03:00:00Z"
+
+
 def test_the_flows_along_an_axis_are_hand_counted():
     # Along the axis 180 (southwards): +0.3, +0.4, -0.2, +0.5, +0.5, -0.3 m/s.
     result = _run(

@@ -1513,6 +1513,12 @@
               "unit": "kg/m3"
             },
             {
+              "name": "--depth",
+              "required": false,
+              "type": "string",
+              "unit": "m"
+            },
+            {
               "name": "--energy-period-column",
               "required": false,
               "type": "string"

@@ -108,16 +108,22 @@ Major Baltic Inflows (§ 4.11), sea level on one datum and storm surges (§ 4.12
 
 ## 4. Commands
 
-Every command has `computation_version` 1, a route `/api/v1/<group>/<verb>` (`POST`),
+Every command has a `computation_version` (2 for the groups `current`, `wave`, `inflow`,
+`sealevel` and `tide` since [ADR-003](decisions/003-gaps-calms-and-limits.md), 1 for the
+others), a route `/api/v1/<group>/<verb>` (`POST`),
 the errors `validation_error`, `not_found`, `data_error`, `calculation_error` and
 `forbidden`, and takes the providers' lines of inline data as `attribution`. A result
 carries `station` and `dataset` when the input names them, and `first_time` and
 `last_time` of the hours used. A value outside its physical range is refused
 (`validation_error` or `data_error` with `details.reason` `outside_physical_range`,
-CMP-3.1). The profile inputs are `profile_file` or `records`; the hourly inputs
-`series_file` (with its `*_column` options) or `times` with value lists. Common
-notices: `missing_records` (records without a value), `missing_values` (hours without
-a value of a variable).
+CMP-3.1). A provider's code of a missing value (99.0, 999.0, 9999.0 and the like; the
+list is `oceanolog._physical.GAP_CODES`) is refused with the reason `gap_code`, its
+`count` and first `time`, where the variable cannot reach it (wave heights and periods,
+current speeds); where it can be real (a direction of 99 degrees, a sea level of
+9.99 m) and repeats, the notice `gap_code_repeated` tells. The profile inputs are
+`profile_file` or `records`; the hourly inputs `series_file` (with its `*_column`
+options) or `times` with value lists. Common notices: `missing_records` (records without a value), `missing_values` (hours without
+a value of a variable), `gap_code_repeated`.
 
 ### 4.1 `seawater properties`
 
@@ -130,7 +136,10 @@ a value of a variable).
 - **Computation:** TEOS-10 (IOC, SCOR and IAPSO 2010) by gsw: `p_from_z`,
   `SA_from_SP` (the Baltic Sea's composition, Feistel et al. 2010, inside the
   Baltic), `CT_from_t`, `pt0_from_t`, `sigma0`, `rho` (delegated, pinned by the
-  toolbox's check values).
+  toolbox's check values). The toolbox does not refuse a place on land; near the South
+  Pole, outside its atlas, the properties are `null`. In the corners of the ranges
+  (40 °C at 11,000 m) the density is up to 0.4 kg/m³ from the equation of state, outside the
+  waters its polynomial is fitted to.
 
 ### 4.2 `profile monthly`
 
@@ -197,7 +206,10 @@ a value of a variable).
   `mean_speed_m_per_s`, `max_speed_m_per_s`, `distance_km`.
 - **Computation:** Statystyk's `mean_vector` (Tier A `resultant_vector`); persistence
   = resultant speed / mean speed (EPA 2000); along-axis component
-  a = u sin α + v cos α; an hour flows in when a > T, out when a < −T; runs by
+  a = u sin α + v cos α; an hour flows in when a > T, out when a < −T (strictly, on the
+  component as computed: one that equals T but for its last binary digits may fall on
+  either side); every mean and share is over the same hours, those with a speed and a
+  direction or with a speed of 0 (a calm needs no direction); runs by
   Statystyk's `threshold_runs` on the hourly calendar; distance = Σ |a| · 3.6 km per
   m/s-hour. `layer`: the components of the depths averaged hour by hour, an hour only
   when every depth has one. Runs need hourly records (else `data_error`).
@@ -232,15 +244,19 @@ a value of a variable).
 - **Input:** Hm0, Hmax, Tp, Tm02 and optionally the energy period Tm-1,0
   (`energy_period_column`, `energy_periods`).
 - **Options:** `periods`, `percentiles` (10, 25, 50, 75, 90, 95, 99), `period_ratio`
-  (1.2), `density` (1025 kg/m³).
+  (1.2), `density` (1025 kg/m³), `depth` [m] of the water at the buoy, for the notice
+  alone.
 - **Result `oceanolog-wave-parameters/1`:** `percentiles`, `te_source` (`given`,
   `tm02`), `period_ratio`, `density_kg_per_m3`, `parameters[]` per period:
   `calendar_hours` and for each of `hm0_m`, `hmax_m`, `tp_s`, `tm02_s`, `te_s`,
   `power_kw_per_m`: `{hours, mean, percentiles, maximum, maximum_time}`.
 - **Computation:** Te = Tm-1,0 when given, else `period_ratio` × Tm02 (Tier A
   `energy_period_from_tm02`; Cahill and Lewis 2014); P = ρ g² Hm0² Te / (64 π) per
-  hour (Tier A `wave_power`; EPRI 2011 eq. A-7, WMO-No. 702 sect. 1.3.8).
-  **Notices:** `quantity_absent`, `period_without_waves`.
+  hour (Tier A `wave_power`; EPRI 2011 eq. A-7, WMO-No. 702 sect. 1.3.8), always that
+  of deep water. With `depth`, the ratio of the energy flux of linear waves in it to
+  that of deep water (Tier A `finite_depth_flux_ratio`) decides the notice
+  `finite_depth`: the hours in which it differs by more than 5 % and the ratio of the
+  mean power. **Notices:** `quantity_absent`, `period_without_waves`, `finite_depth`.
 
 ### 4.9 `wave storms`
 
@@ -291,13 +307,16 @@ a value of a variable).
   `open_start`, `open_end`.
 - **Computation:** an hour meets the criteria when its bottom salinity is at least 17
   and G = 1 − S_s/S_b at most 0.2 (Tier A `stratification_coefficient`; Franck et al.
-  1987, Matthäus 2006); runs merge across at most `max_gap` hours that fail or lack a
-  salinity (Statystyk's `threshold_runs`); an inflow needs five days of hours meeting
-  the criteria; k from its first to its last such hour, S the mean of the surface and
-  bottom salinity over them (Feistel et al. 2003), Q = 50 ((k − 5)/25 + (S − 17)/7)
+  1987, Matthäus 2006), G rounded to nine decimals; runs merge across at most `max_gap`
+  hours that fail or lack a salinity (Statystyk's `threshold_runs`); an inflow needs
+  five days of hours meeting the criteria that last five days in a row, by the hours or
+  by the daily means of both salinities (days with twelve hours of both at least); k
+  from its first to its last such hour, S the mean of the surface and bottom salinity
+  over them (Feistel et al. 2003), Q = 50 ((k − 5)/25 + (S − 17)/7)
   and its class (Tier A `mbi_intensity_index`, `mbi_intensity_class`; Matthäus 1993).
   **Errors:** `not_below_surface`, `depth_not_found`, `not_hourly`. **Notices:**
-  `missing_records`, `missing_values` (per level).
+  `missing_records`, `missing_values` (per level), `run_not_five_days` (hours that add
+  up to five days and do not last them).
 
 ### 4.12 `sealevel datum` (since 0.2.0)
 
@@ -356,7 +375,8 @@ a value of a variable).
 - **Result `oceanolog-tide-harmonics/1`:** `series_datum`, `latitude_deg`,
   `periods`, `hours`, `hours_with_value`, `min_snr` (2), `analyses[]` per period:
   `period`, `first_time`, `last_time`, `hours`, `hours_with_value`, `parameters`,
-  `mean_m` (at `reference_time`, on the input's datum), `trend_m_per_day`,
+  `left_out` (the constituents its hours cannot separate), `mean_m` (at
+  `reference_time`, on the input's datum), `trend_m_per_day`,
   `reference_time`, `constituents[]` by decreasing energy: `name`, `frequency_cph`,
   `amplitude_m`, `amplitude_ci_m`, `phase_deg` (Greenwich, UTC), `phase_ci_deg`,
   `snr`, `energy_share`, `significant`.
@@ -364,7 +384,12 @@ a value of a variable).
   the period resolves (`constit="auto"`, the Rayleigh criterion 1), ordinary least
   squares with a mean, a linear trend and nodal corrections at the exact times,
   Greenwich phase lags and the linearised 95 % intervals from the residuals' coloured
-  spectrum (MATLAB's `'OLS'`, `'LinCI'`); a constituent is significant when its SNR
+  spectrum (MATLAB's `'OLS'`, `'LinCI'`). A record that lacks hours first loses the
+  constituents its hours with a level cannot separate: while the variance inflation
+  factor of one is above 10, the less energetic of it and the constituent it correlates
+  with most is left out (Tier B `constituents_of_a_record_with_gaps`; Codiga 2011,
+  sect. II.D.1.d); one that cannot tell M2 is refused. A constituent is significant
+  when its SNR
   is at least 2. The prediction is the mean with its trend and the tide of the
   significant constituents (`utide.reconstruct`); the residual the observed level
   minus it (Tier B `non_tidal_residual`, Pugh 1987, eq. 6:1). One analysis holds the
@@ -372,9 +397,10 @@ a value of a variable).
   35,064 hours (1461 days); `year` takes any length. **Checked:** against MATLAB
   UTide's output for Honolulu 2010 (amplitudes within 1e-5 mm, phases within
   1e-3°), and against TICON-4 at Warnemünde ([ADR-002](decisions/002-inflows-sea-level-tides-heatwaves.md), decision 3). **Errors:**
-  `record_too_long`, `not_hourly` (`validation_error`); `too_short`,
+  `record_too_long`, `not_hourly` (`validation_error`); `too_short`, `too_gappy`,
   `utide_failed` (`calculation_error`: no year analysed, or the record). **Notices:**
-  `missing_values`, `period_without_tide` (a year that cannot be analysed).
+  `missing_values`, `period_without_tide` (a year that cannot be analysed),
+  `constituents_left_out`.
 
 ### 4.15 `heatwave events` (since 0.2.0)
 
@@ -419,7 +445,7 @@ batch` are Szkarpawa's, the same in every tool on it (AGI-2.4, AGI-3.8, DEV-18.6
 | `records` | profile commands | the same rows inline |
 | Hourly CSV | `series_file` | comma or semicolon, a header row; a column found by its name without the unit (`wave_height` → `wave_height [m]`); Obserwator's export unchanged, its `attribution` and `terms_notice` columns read as providers' lines; also the series `sealevel datum` and `tide harmonics` write, and a table of daily means (one time a day) for `heatwave events` with `min_hours` 1 |
 | Hourly JSON | `series_file` | `obserwator-series-export/1`, a list of records or an object of columns |
-| `times` and lists | hourly commands | ISO 8601 UTC, strictly increasing |
+| `times` and lists | hourly commands | ISO 8601 UTC, strictly increasing; numbers only, no null: an hour without a value is left out of every list |
 
 Malformed input is `data_error` with `details.path` and `details.reason`; a missing file
 `not_found`; a path outside the MCP server's `--allow-dir` is `forbidden`; the REST

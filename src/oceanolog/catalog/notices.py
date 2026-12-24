@@ -31,6 +31,14 @@ _INPUTS: Final[tuple[NoticeSpec, ...]] = (
         "{missing} of {total} hour(s) of {variable} have no value and were left out",
         ("variable", "missing", "total"),
     ),
+    NoticeSpec(
+        "gap_code_repeated",
+        "warning",
+        "{count} of {total} value(s) of {variable} are exactly {value}, a number that "
+        "some providers write where there is no value; the first at {first_time}. They "
+        "were used: if they are gaps, leave their cells empty",
+        ("variable", "value", "count", "total", "first_time"),
+    ),
 )
 
 _PROFILE: Final[tuple[NoticeSpec, ...]] = (
@@ -82,6 +90,30 @@ _WAVE: Final[tuple[NoticeSpec, ...]] = (
     ),
 )
 
+_WAVE_POWER: Final[tuple[NoticeSpec, ...]] = (
+    NoticeSpec(
+        "finite_depth",
+        "warning",
+        "The wave power is that of deep water. In {depth_m} m the energy flux of "
+        "linear waves differs from it by more than {limit_percent} % in {hours} of "
+        "{total} hour(s); the mean power of the series would be {mean_ratio} times "
+        "the one given",
+        ("depth_m", "limit_percent", "hours", "total", "mean_ratio"),
+    ),
+)
+
+_INFLOW: Final[tuple[NoticeSpec, ...]] = (
+    NoticeSpec(
+        "run_not_five_days",
+        "info",
+        "The hours meeting the criteria from {start} to {end} add up to "
+        "{hours_meeting}, but they do not last five days in a row, and their daily "
+        "means meet the criteria on {days_in_a_row} day(s) in a row at most: no major "
+        "inflow",
+        ("start", "end", "hours_meeting", "days_in_a_row"),
+    ),
+)
+
 _SEA_LEVEL: Final[tuple[NoticeSpec, ...]] = (
     NoticeSpec(
         "years_without_annual_mean",
@@ -100,6 +132,14 @@ _TIDE: Final[tuple[NoticeSpec, ...]] = (
         "The period {period} cannot be analysed ({hours_with_value} hour(s) with a "
         "level): {reason}",
         ("period", "hours_with_value", "reason"),
+    ),
+    NoticeSpec(
+        "constituents_left_out",
+        "warning",
+        "The {hours_with_value} hour(s) with a level of the {hours} of the period "
+        "{period} cannot separate every constituent its span resolves: {count} were "
+        "left out ({names})",
+        ("period", "hours_with_value", "hours", "count", "names"),
     ),
 )
 
@@ -150,6 +190,8 @@ NOTICES: Final[NoticeRegistry] = FRAMEWORK_NOTICES.extended(
         *_PROFILE,
         *_CURRENT,
         *_WAVE,
+        *_WAVE_POWER,
+        *_INFLOW,
         *_SEA_LEVEL,
         *_TIDE,
         *_HEATWAVE,

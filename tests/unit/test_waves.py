@@ -199,6 +199,43 @@ def test_given_energy_periods_replace_the_estimate_and_its_ratio():
     assert (details["option"], details["reason"]) == ("period_ratio", "not_applicable")
 
 
+def test_a_depth_adds_a_notice_and_changes_no_number():
+    deep = _run("wave parameters", series_file=SERIES)
+    shallow = _run("wave parameters", series_file=SERIES, depth=24.0)
+
+    assert shallow["result"] == deep["result"]
+    [told] = [n for n in shallow["notices"] if n["code"] == "finite_depth"]
+    details = told["details"]
+    assert details["limit_percent"] == 5
+    assert 0 < details["hours"] < details["total"] == 240
+    assert 1.0 < details["mean_ratio"] < 1.2
+    in_deep_water = _run("wave parameters", series_file=SERIES, depth=300.0)
+    assert in_deep_water["notices"] == deep["notices"]
+
+
+@pytest.mark.parametrize("code", [99.0, 99.99, 999.0, 9999.0])
+def test_a_providers_code_of_a_gap_is_no_wave(tmp_path, code):
+    path = tmp_path / "waves.csv"
+    rows = [(stamp, 1.0) for stamp in _hours(5)]
+    rows[2], rows[4] = (rows[2][0], code), (rows[4][0], code)
+    path.write_text(
+        "time,wave_height [m]\n" + "".join(f"{t},{h}\n" for t, h in rows),
+        encoding="utf-8",
+    )
+
+    details = _refused("wave storms", series_file=str(path))
+
+    assert (details["reason"], details["variable"]) == ("gap_code", "hm0_m")
+    assert (details["value"], details["count"], details["index"]) == (code, 2, 2)
+    assert details["time"] == rows[2][0]
+
+
+def test_a_high_sea_is_no_code():
+    result = _run("wave storms", times=_hours(2), heights=[9.99, 9.99])["result"]
+
+    assert result["mean_hm0_m"] == 9.99
+
+
 def test_the_coverage_counts_the_hours_of_the_span():
     times = ["2023-05-01T00:00:00Z", "2023-05-01T01:00:00Z", "2023-05-01T04:00:00Z"]
 
