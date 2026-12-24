@@ -68,8 +68,8 @@ All notable changes to Oceanolog. The format follows
   ends before 20,000 characters.
 - The working documents (progress note, plans) are kept outside the repository and the
   documentation is neutral (Nogat ECO-116, DOC-1.9).
-- Szkarpawa `v0.4.0` → `v0.5.0` in the dependencies and the extras `mcp`, `server` and
-  `all`, Statystyk `v0.2.1` → `v0.2.2`; `uv.lock` updated (Nogat REL-5.1).
+- Szkarpawa `v0.4.0` → `v0.6.0` in the dependencies and the extras `mcp`, `server` and
+  `all`, Statystyk `v0.2.1` → `v0.3.0`; `uv.lock` updated (Nogat REL-5.1).
 
 ### Fixed
 
