@@ -1,6 +1,6 @@
 {
   "command": "wave return-values",
-  "computation_version": 1,
+  "computation_version": 2,
   "cases": [
     {
       "name": "example-1",
@@ -140,7 +140,8 @@
                     ],
                     "ci_samples": 999
                   }
-                ]
+                ],
+                "ad_inconclusive_levels": []
               },
               {
                 "distribution_name": "pearson3",
@@ -192,6 +193,13 @@
                     ],
                     "ci_samples": 999
                   }
+                ],
+                "ad_inconclusive_levels": [
+                  "15%",
+                  "10%",
+                  "5%",
+                  "2.5%",
+                  "1%"
                 ]
               },
               {
@@ -238,6 +246,12 @@
                     "ci_upper": null,
                     "ci_samples": null
                   }
+                ],
+                "ad_inconclusive_levels": [
+                  "10%",
+                  "5%",
+                  "2.5%",
+                  "1%"
                 ]
               },
               {
@@ -290,7 +304,8 @@
                     ],
                     "ci_samples": 999
                   }
-                ]
+                ],
+                "ad_inconclusive_levels": []
               }
             ],
             "empirical": {
@@ -315,7 +330,8 @@
             },
             "incomplete_years": null,
             "fit_method": "l_moments",
-            "source": "values"
+            "source": "values",
+            "years_with_missing_days": null
           }
         },
         "notices": [
@@ -330,6 +346,35 @@
           {
             "level": "warning",
             "code": "ks_test_approximate"
+          },
+          {
+            "level": "warning",
+            "code": "ad_critical_values_inflated",
+            "details": {
+              "distribution": "pearson3",
+              "share": 0.2032032032032032,
+              "levels": [
+                "15%",
+                "10%",
+                "5%",
+                "2.5%",
+                "1%"
+              ]
+            }
+          },
+          {
+            "level": "warning",
+            "code": "ad_critical_values_inflated",
+            "details": {
+              "distribution": "weibull",
+              "share": 0.14994363021420518,
+              "levels": [
+                "10%",
+                "5%",
+                "2.5%",
+                "1%"
+              ]
+            }
           },
           {
             "level": "warning",
@@ -348,7 +393,7 @@
           }
         ]
       },
-      "sha256": "5a37e6fd8350fea261ffb4052a433dc1512f55a288c66df99f6ac066162fc34a",
+      "sha256": "e91cf705aeeb50fa827ca50dfd7cb05ba60f0373ee0a83bc41c84da0618cdda1",
       "iterative": "scipy.optimize.brentq of the GEV shape of the L-moments, also in the parametric bootstrap of the A² critical values"
     },
     {
@@ -543,7 +588,8 @@
                     ],
                     "ci_samples": 999
                   }
-                ]
+                ],
+                "ad_inconclusive_levels": []
               }
             ],
             "empirical": {
@@ -568,7 +614,8 @@
             },
             "incomplete_years": null,
             "fit_method": "l_moments",
-            "source": "values"
+            "source": "values",
+            "years_with_missing_days": null
           }
         },
         "notices": [
@@ -586,7 +633,7 @@
           }
         ]
       },
-      "sha256": "b0263ad7f8933cfbbf51520909a552edaabf0a34e56db140ca1ac4b57e60db4f",
+      "sha256": "9ef2421b1bf43ffad056d50fad776c011fd05cf3a463ae27f1e6c4c205f06513",
       "iterative": "scipy.optimize.brentq of the GEV shape of the L-moments"
     },
     {
@@ -722,7 +769,8 @@
                     ],
                     "ci_samples": null
                   }
-                ]
+                ],
+                "ad_inconclusive_levels": null
               },
               {
                 "distribution_name": "gev",
@@ -768,7 +816,8 @@
                     ],
                     "ci_samples": null
                   }
-                ]
+                ],
+                "ad_inconclusive_levels": null
               }
             ],
             "empirical": {
@@ -793,7 +842,8 @@
             },
             "incomplete_years": null,
             "fit_method": "mle",
-            "source": "values"
+            "source": "values",
+            "years_with_missing_days": null
           }
         },
         "notices": [
@@ -828,6 +878,15 @@
           },
           {
             "level": "warning",
+            "code": "narrow_intervals",
+            "details": {
+              "distribution": "gev",
+              "years": 4,
+              "minimum": 60
+            }
+          },
+          {
+            "level": "warning",
             "code": "distribution_left_out",
             "details": {
               "distribution": "pearson3",
@@ -848,7 +907,7 @@
           }
         ]
       },
-      "sha256": "1a1a4b07ce91f4be74dc5a2f73b8814114a57e982c90626afb38df5d9adbc8c7",
+      "sha256": "70f362d10fab1890066e199f966dc613345ca8419c18d79dd5c40b71dd9e9b82",
       "iterative": "scipy.optimize.minimize (Nelder-Mead) of the maximum likelihood; scipy.optimize.brentq of a GEV shape"
     },
     {
@@ -1018,6 +1077,13 @@
                     ],
                     "ci_samples": 999
                   }
+                ],
+                "ad_inconclusive_levels": [
+                  "15%",
+                  "10%",
+                  "5%",
+                  "2.5%",
+                  "1%"
                 ]
               }
             ],
@@ -1043,7 +1109,8 @@
             },
             "incomplete_years": null,
             "fit_method": "l_moments",
-            "source": "values"
+            "source": "values",
+            "years_with_missing_days": null
           }
         },
         "notices": [
@@ -1058,10 +1125,25 @@
           {
             "level": "warning",
             "code": "ks_test_approximate"
+          },
+          {
+            "level": "warning",
+            "code": "ad_critical_values_inflated",
+            "details": {
+              "distribution": "pearson3",
+              "share": 0.2032032032032032,
+              "levels": [
+                "15%",
+                "10%",
+                "5%",
+                "2.5%",
+                "1%"
+              ]
+            }
           }
         ]
       },
-      "sha256": "da1205e14b064b495fd3606f2a2157d9ae9a98ed00a1dacb2c19f52f18a25a2d"
+      "sha256": "99f6515fbdcebcd0db2bc17d4f861acfe41188549d9251578f4d00c189cb8054"
     },
     {
       "name": "log-normal",
@@ -1230,7 +1312,8 @@
                     ],
                     "ci_samples": 999
                   }
-                ]
+                ],
+                "ad_inconclusive_levels": []
               }
             ],
             "empirical": {
@@ -1255,7 +1338,8 @@
             },
             "incomplete_years": null,
             "fit_method": "l_moments",
-            "source": "values"
+            "source": "values",
+            "years_with_missing_days": null
           }
         },
         "notices": [
@@ -1273,7 +1357,7 @@
           }
         ]
       },
-      "sha256": "5792490fbccc14655b8ab5e320e767277323f80230dfe400ec038a2d2d14b19c"
+      "sha256": "1442246cb5b9a220995878163d5bd011f936bd9b438deab31a8ed1b922f6ccc7"
     },
     {
       "name": "years-left-out",
@@ -1455,7 +1539,8 @@
                     ],
                     "ci_samples": 999
                   }
-                ]
+                ],
+                "ad_inconclusive_levels": []
               }
             ],
             "empirical": {
@@ -1477,7 +1562,8 @@
             },
             "incomplete_years": null,
             "fit_method": "l_moments",
-            "source": "values"
+            "source": "values",
+            "years_with_missing_days": null
           }
         },
         "notices": [
@@ -1506,7 +1592,7 @@
           }
         ]
       },
-      "sha256": "3e4c54e6341821e13164c8fba4ce00d3434474ef7800da9ab8b76d9e6ecc0ca6"
+      "sha256": "9c1faa732928c4f9b84e28e684581de35dc06e856c099e5c2d6f8d7afb24cc89"
     },
     {
       "name": "error-too-few-years",

@@ -22,7 +22,7 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-from szkarpawa.exceptions import InvalidParameterError
+from szkarpawa import InvalidParameterError
 
 from oceanolog.inflows import find_inflows
 from oceanolog.tool import TOOL
@@ -102,6 +102,62 @@ def test_five_days_of_hours_meeting_the_criteria_make_an_inflow():
     assert (inflow.hours, inflow.duration_days) == (120, 5.0)
     assert inflow.intensity_index < 0.0  # S = 15.35: below the scale's floor
     assert inflow.intensity == "weak"
+
+
+@pytest.mark.parametrize(("surface", "bottom"), [(13.6, 17.0), (14.4, 18.0)])
+def test_a_coefficient_of_exactly_a_fifth_meets_the_criterion(surface, bottom):
+    # 1 - 13.6 / 17.0 is 0.20000000000000007 in floating point.
+    times = _hours(24 * 5)
+
+    found = find_inflows(
+        times, np.full(times.size, surface), np.full(times.size, bottom)
+    )
+
+    assert [inflow.hours for inflow in found.inflows] == [120]
+
+
+def test_scattered_hours_are_no_inflow():
+    # One hour in 48 meets the criteria: 121 of them once made a "very strong" inflow.
+    times = _hours(48 * 121)
+    surface = np.where(np.arange(times.size) % 48 == 0, 18.0, 8.0)
+
+    found = find_inflows(times, surface, np.full(times.size, 18.0))
+
+    assert found.inflows == []
+    [run] = found.left_out
+    assert (run.hours_meeting, run.days_in_a_row) == (121, 0)
+
+
+def test_parted_hours_make_an_inflow_by_their_daily_means():
+    # Six days of 23 hours in 24: 138 hours, never more than 23 in a row.
+    times = _hours(24 * 6)
+    surface = np.where(np.arange(times.size) % 24 == 0, 13.0, 17.0)
+
+    [inflow] = find_inflows(times, surface, np.full(times.size, 18.0)).inflows
+
+    assert inflow.hours_meeting == 138
+
+
+@pytest.mark.parametrize(
+    ("days_in_a_row", "days_after", "hours_meeting", "is_an_inflow"),
+    [(4, 3, 128, False), (5, 1, 127, True)],
+)
+def test_the_daily_means_meet_the_criteria_on_five_days_in_a_row(
+    days_in_a_row, days_after, hours_meeting, is_an_inflow
+):
+    """The hours add up to five days in both runs, never more than 23 in a row."""
+    whole = np.r_[13.0, np.full(23, 17.0)]  # the mean, 16.8 over 18, meets them
+    half = np.r_[np.full(12, 5.0), np.full(12, 17.0)]  # the mean, 11 over 18, does not
+    surface = np.r_[np.tile(whole, days_in_a_row), np.tile(half, days_after)]
+
+    found = find_inflows(_hours(surface.size), surface, np.full(surface.size, 18.0))
+
+    assert [run.hours_meeting for run in found.inflows] == (
+        [hours_meeting] if is_an_inflow else []
+    )
+    assert [(run.hours_meeting, run.days_in_a_row) for run in found.left_out] == (
+        [] if is_an_inflow else [(hours_meeting, days_in_a_row)]
+    )
 
 
 def test_the_bottom_must_lie_below_the_surface():

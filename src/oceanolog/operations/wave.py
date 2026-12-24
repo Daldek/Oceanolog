@@ -19,12 +19,21 @@ from typing import Final, Literal
 
 import numpy as np
 from numpy.typing import NDArray
-from statystyk.directions import rose, sector_indices
-from statystyk.joint import joint_frequency
-from statystyk.operations import series_frequency
-from statystyk.operations.series import FrequencyResult
-from szkarpawa import JsonResultMixin, Notice, OperationOutput, cite
-from szkarpawa.exceptions import CalculationError, InvalidParameterError
+from statystyk import (
+    FrequencyResult,
+    joint_frequency,
+    rose,
+    sector_indices,
+    series_frequency,
+)
+from szkarpawa import (
+    CalculationError,
+    InvalidParameterError,
+    JsonResultMixin,
+    Notice,
+    OperationOutput,
+    cite,
+)
 
 from oceanolog._periods import Period, PeriodKind, group_periods
 from oceanolog._statistics import hourly_statistics
@@ -38,9 +47,11 @@ from oceanolog.operations._common import (
     iso,
     option_error,
     plan_drawing,
+    repeated_code_notice,
     write_drawing,
 )
 from oceanolog.waves import (
+    FINITE_DEPTH_SHARE,
     HEIGHT_CLASS_STEP,
     MIN_COVERAGE,
     PERIOD_CLASS_STEP,
@@ -56,6 +67,7 @@ from oceanolog.waves import (
     class_bounds,
     energy_period,
     find_storms,
+    finite_depth_ratio,
     hourly_calendar,
     wave_power,
 )
@@ -233,6 +245,7 @@ def _load(
                     total=int(values.size),
                 )
             )
+        notices += repeated_code_notice(values, quantity.physical, named, hourly.times)
     waves = _Waves(
         station=hourly.station,
         dataset=hourly.dataset,
@@ -398,7 +411,7 @@ def wave_rose(
 
     Per period, the hours by direction sector (where the waves come from; sector 0
     centred on north) and class of the significant wave height Hm0
-    (:func:`statystyk.directions.rose`), the calms apart; with ``output`` the roses
+    (:func:`statystyk.rose`), the calms apart; with ``output`` the roses
     drawn as SVG, one panel per period.
 
     Parameters
@@ -671,8 +684,8 @@ def wave_joint_frequency(
 
     Per period, the hours by class of the significant wave height Hm0 (rows) and of
     the peak period, the mean zero-crossing period or the direction sector the waves
-    come from (columns), with the margins (:func:`statystyk.joint.joint_frequency`;
-    the sectors of :func:`statystyk.directions.sector_indices`).
+    come from (columns), with the margins (:func:`statystyk.joint_frequency`;
+    the sectors of :func:`statystyk.sector_indices`).
 
     Parameters
     ----------
@@ -946,6 +959,31 @@ def _statistics(
     )
 
 
+def _finite_depth(
+    power: NDArray[np.float64], te: NDArray[np.float64], depth: float
+) -> list[Notice]:
+    """Return the notice of a depth in which the deep-water power is not the flux."""
+    known = np.flatnonzero(np.isfinite(power))
+    if not known.size:
+        return []
+    ratio = finite_depth_ratio(te[known], depth)
+    beyond = int(np.count_nonzero(np.abs(ratio - 1.0) > FINITE_DEPTH_SHARE))
+    if not beyond:
+        return []
+    total = float(np.sum(power[known]))
+    mean = float(np.sum(power[known] * ratio)) / total if total > 0.0 else 1.0
+    return [
+        notice(
+            "finite_depth",
+            depth_m=depth,
+            limit_percent=round(100.0 * FINITE_DEPTH_SHARE),
+            hours=beyond,
+            total=int(known.size),
+            mean_ratio=round(mean, 3),
+        )
+    ]
+
+
 def wave_parameters(
     *,
     series_file: str | os.PathLike[str] | None = None,
@@ -965,6 +1003,7 @@ def wave_parameters(
     percentiles: Sequence[float] | None = None,
     period_ratio: float | None = None,
     density: float = SEAWATER_DENSITY,
+    depth: float | None = None,
     attribution: list[str] | None = None,
 ) -> OperationOutput:
     """Summarise the sea states of each period and their power (``wave parameters``).
@@ -996,6 +1035,9 @@ sequence of float, optional
         Without a given energy period: Te = period_ratio x Tm02, 1.2 by default.
     density : float, optional
         The density of the sea water [kg/m3], 1025 by default.
+    depth : float, optional
+        The depth of the water at the buoy [m]: a notice tells when the energy flux in
+        it differs from that of deep water; the power stays that of deep water.
     attribution : list of str, optional
         Lines of the providers of inline data.
 
@@ -1057,6 +1099,8 @@ sequence of float, optional
     pairs = np.isfinite(hm0) & np.isfinite(te)
     if pairs.any():
         power[pairs] = wave_power(hm0[pairs], te[pairs], density)
+    if depth is not None:
+        notices += _finite_depth(power, te, float(depth))
     calendar, _ = hourly_calendar(waves.times)
     spans = {
         period.label: int(hours.size)
@@ -1327,7 +1371,7 @@ def wave_return_values(
 
     The largest Hm0 of each calendar year (:func:`oceanolog.waves.annual_maxima`)
     whose hours have Hm0 for at least ``min_coverage`` of them is a sample of
-    Statystyk's frequency analysis (``statystyk.operations.series_frequency``): the
+    Statystyk's frequency analysis (``statystyk.series_frequency``): the
     Hm0 of each return period by each distribution fitted, best first.
 
     Parameters

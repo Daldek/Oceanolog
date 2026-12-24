@@ -17,8 +17,7 @@ from dataclasses import dataclass, field
 
 import numpy as np
 from numpy.typing import NDArray
-from szkarpawa import JsonResultMixin, Notice, OperationOutput, cite
-from szkarpawa.exceptions import CalculationError
+from szkarpawa import CalculationError, JsonResultMixin, Notice, OperationOutput, cite
 
 from oceanolog._physical import refuse_outside
 from oceanolog._statistics import HOURS_PER_DAY, daily_means

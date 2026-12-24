@@ -3,7 +3,10 @@
 The harmonic analysis of a tide gauge's hourly sea level is delegated to UTide (Codiga
 2011; the Python package ``utide``): :func:`analyse` fits the constituents that the
 record resolves (``constit="auto"``, the Rayleigh criterion 1), a mean and a linear
-trend by ordinary least squares with nodal corrections and Greenwich phase lags, and
+trend by ordinary least squares with nodal corrections and Greenwich phase lags. The
+Rayleigh criterion looks at the span of the record alone, so :func:`separable` leaves
+out of a record with gaps the constituents that its hours with a level cannot tell
+apart (Codiga 2011, sect. II.D.1.d; Tier B). The analysis also gives
 the linearised 95 % confidence intervals from the band-averaged spectrum of the
 residuals; their signal-to-noise ratio SNR = (A / (A_ci / 1.96))^2 tells the
 significant constituents (SNR at least 2, UTide's default). :func:`separate` predicts
@@ -35,6 +38,8 @@ References
 ----------
 Codiga, D. L. (2011): Unified tidal analysis and prediction using the UTide Matlab
     functions. GSO Technical Report 2011-01, University of Rhode Island.
+O'Brien, R. M. (2007): A caution regarding rules of thumb for variance inflation
+    factors. Quality and Quantity 41, 673-690.
 Pugh, D. T. (1987): Tides, Surges and Mean Sea-Level. John Wiley & Sons, Chichester
     (reprinted with corrections, 1996).
 """
@@ -42,17 +47,19 @@ Pugh, D. T. (1987): Tides, Surges and Mean Sea-Level. John Wiley & Sons, Chiches
 from __future__ import annotations
 
 import warnings
+from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Any, Final
 
 import numpy as np
 from numpy.typing import NDArray
 from szkarpawa import JsonResultMixin
-from szkarpawa.nogat_formulas import FormulaSpec, Source, TierBSpec
+from szkarpawa.nogat_formulas import Constant, FormulaSpec, Source, TierBSpec
 
 __all__ = [
     "CONFIDENCE_LEVEL",
     "MAX_RECORD_HOURS",
+    "MAX_VARIANCE_INFLATION",
     "MIN_SNR",
     "SPECS",
     "TIER_B",
@@ -61,6 +68,7 @@ __all__ = [
     "TideFit",
     "TideFitError",
     "analyse",
+    "separable",
     "separate",
 ]
 
@@ -82,6 +90,32 @@ _UNIX_DAYS_OF_UTIDE: Final = 719163.0
 719163."""
 _LEAST_VALUES: Final = 3
 """The fewest values UTide is called with: its mean and trend alone need three."""
+MAX_VARIANCE_INFLATION: Final = 10.0
+"""The largest variance inflation factor of a constituent of a record with gaps: how
+many times larger the variance of its amplitude is than if its hours told it apart from
+every other term of the model (the usual limit, O'Brien 2007). An hourly record without
+a gap stays below 4 from 25 hours to 366 days."""
+_PRINCIPAL: Final = "M2"
+"""The constituent without which a record gives no tide."""
+
+_CODIGA: Final = Source(
+    citation="Codiga, D. L. (2011). Unified tidal analysis and prediction using the "
+    "UTide Matlab functions. GSO Technical Report 2011-01, Graduate School of "
+    "Oceanography, University of Rhode Island, Narragansett, RI",
+    locator="sect. II.D.1.d, p. 33: 'High cross-covariance between model parameters of "
+    "a pair of constituents indicates they that are less independent, so the less "
+    "energetic of the pair should be considered for removal from the model'; sect. I, "
+    "p. 4: for irregular temporal sampling 'constituent selection methods remain less "
+    "well-defined, suggesting the need for new diagnostics'",
+    url="https://www.po.gso.uri.edu/~codiga/utide/2011Codiga-UTide-Report.pdf",
+)
+_OBRIEN: Final = Source(
+    citation="O'Brien, R. M. (2007). A caution regarding rules of thumb for variance "
+    "inflation factors. Quality and Quantity 41, 673-690",
+    locator="abstract: the variance inflation factor and the rule of thumb of 10 that "
+    "is commonly applied to it",
+    url="https://doi.org/10.1007/s11135-006-9018-6",
+)
 
 _PUGH: Final = Source(
     citation="Pugh, D. T. (1987). Tides, Surges and Mean Sea-Level. John Wiley & "
@@ -102,6 +136,8 @@ class TideFitError(ValueError):
         What is wrong.
     reason : str
         ``"too_short"``: too few values for the model, or no constituent resolved;
+        ``"too_gappy"``: the hours with a level cannot tell the principal lunar tide
+        from the other terms of the model;
         ``"utide_failed"``: UTide cannot solve the record.
 
     Attributes
@@ -171,6 +207,9 @@ class TideFit:
         The hours with a value the fit used.
     parameters : int
         The parameters of its model: two per constituent, the mean and the trend.
+    left_out : tuple of str
+        The constituents the span of the record resolves and its hours with a value
+        cannot separate, in the order they were left out (:func:`separable`).
     coefficients : object
         UTide's coefficients (``utide.solve``), for its prediction.
     """
@@ -181,6 +220,7 @@ class TideFit:
     reference_time: np.datetime64
     hours_analysed: int
     parameters: int
+    left_out: tuple[str, ...]
     coefficients: Any
 
 
@@ -188,6 +228,91 @@ def _datetime(days: float) -> np.datetime64:
     """Return a UTide time as UTC to the second."""
     seconds = round((days - _UNIX_DAYS_OF_UTIDE) * 86_400.0)
     return np.datetime64(seconds, "s")
+
+
+def _resolved_by_the_span(
+    hours: NDArray[np.float64], valued: NDArray[np.bool_]
+) -> list[str]:
+    """Return the constituents UTide's ``constit="auto"`` takes: the Rayleigh criterion.
+
+    UTide measures the record over all its times when they are evenly spaced, and over
+    the times with a value otherwise.
+    """
+    from utide import ut_constants
+
+    even = np.unique(np.diff(hours)).size == 1
+    span = float(np.ptp(hours if even else hours[valued]))
+    table = ut_constants.const
+    return [
+        str(name)
+        for name, separation in zip(table.name, table.df, strict=True)
+        if separation * span >= 1.0
+    ]
+
+
+def separable(
+    hours: NDArray[np.float64], names: Sequence[str]
+) -> tuple[list[str], list[str]]:
+    """Leave out the constituents that the hours of a record cannot tell apart (Tier B).
+
+    The least squares of the record has a mean, a trend and a cosine and a sine of each
+    constituent. The inverse of its matrix gives the variance of each term, in units of
+    that of a term independent of the others: the variance inflation factor. While the
+    largest one of a constituent is above :data:`MAX_VARIANCE_INFLATION`, the
+    constituent and the one its terms correlate with most are a pair the hours cannot
+    separate, and the one of the smaller amplitude in the equilibrium tide is left out;
+    the constituent itself when it is the mean or the trend it cannot be told from.
+
+    Parameters
+    ----------
+    hours : ndarray of float64
+        The times with a value [h, from any origin].
+    names : sequence of str
+        The constituents to choose from (UTide's names).
+
+    Returns
+    -------
+    (list of str, list of str)
+        The constituents kept, in the order given, and those left out, in the order
+        they were.
+    """
+    from utide import constit_index_dict, ut_constants
+
+    table = ut_constants.const
+    rows = [constit_index_dict[name] for name in names]
+    energy = np.nan_to_num(np.abs(np.asarray(table.doodsonamp, dtype=np.float64)))[rows]
+    centred = hours - hours.mean()
+    phase = 2.0 * np.pi * np.outer(np.asarray(table.freq, np.float64)[rows], centred)
+    basis = np.empty((2 + 2 * len(rows), centred.size))
+    basis[0] = 1.0
+    basis[1] = centred / max(float(np.sqrt(np.mean(centred**2))), np.finfo(float).tiny)
+    basis[2::2] = np.sqrt(2.0) * np.cos(phase)
+    basis[3::2] = np.sqrt(2.0) * np.sin(phase)
+    products = basis @ basis.T / centred.size
+    kept = list(range(len(rows)))
+    left_out: list[int] = []
+    while kept:
+        terms = np.r_[0, 1, np.ravel([(2 + 2 * k, 3 + 2 * k) for k in kept])]
+        values, vectors = np.linalg.eigh(products[np.ix_(terms, terms)])
+        inverse = (vectors / np.maximum(values, 1e-12)) @ vectors.T
+        variance = np.diag(inverse)
+        inflation = np.maximum(variance[2::2], variance[3::2])
+        worst = int(np.argmax(inflation))
+        if inflation[worst] <= MAX_VARIANCE_INFLATION:
+            break
+        own = slice(2 + 2 * worst, 4 + 2 * worst)
+        correlation = np.abs(inverse[own] / np.sqrt(np.outer(variance[own], variance)))
+        strongest = correlation.max(axis=0)
+        strongest[own] = 0.0
+        pairs = np.maximum(strongest[2::2], strongest[3::2])
+        other = int(np.argmax(pairs))
+        weaker = worst
+        if pairs[other] >= strongest[:2].max() and (
+            energy[kept[other]] < energy[kept[worst]]
+        ):
+            weaker = other
+        left_out.append(kept.pop(weaker))
+    return [str(names[k]) for k in kept], [str(names[k]) for k in left_out]
 
 
 def analyse(
@@ -202,7 +327,9 @@ def analyse(
     the Rayleigh criterion 1), ordinary least squares with a mean and a linear trend,
     nodal corrections at the exact times, Greenwich phase lags and the linearised
     confidence intervals of the residuals' coloured spectrum: the options of Codiga's
-    MATLAB ``ut_solv`` with ``'OLS'`` and ``'LinCI'``.
+    MATLAB ``ut_solv`` with ``'OLS'`` and ``'LinCI'``. In a record with gaps the
+    constituents that its hours with a value cannot separate are left out first
+    (:func:`separable`); one without them, or whose gaps do not matter, is UTide's.
 
     Parameters
     ----------
@@ -222,17 +349,34 @@ def analyse(
     ------
     TideFitError
         If the record resolves no constituent, has no more values than the model's
-        parameters, or UTide cannot solve it.
+        parameters, cannot tell M2 from the other terms for its gaps, or UTide cannot
+        solve it.
     """
     import utide
 
-    valued = int(np.isfinite(levels).sum())
+    present = np.isfinite(levels)
+    valued = int(present.sum())
     if valued < _LEAST_VALUES:
         raise TideFitError(
             f"the record has {valued} value(s); a mean and a trend need "
             f"{_LEAST_VALUES} at least",
             "too_short",
         )
+    hours = (times - times[0]) / np.timedelta64(1, "h")
+    constituents: str | list[str] = "auto"
+    left_out: list[str] = []
+    if valued < round(float(hours[-1])) + 1:  # hours are missing
+        resolved = _resolved_by_the_span(hours, present)
+        kept, left_out = separable(hours[present], resolved)
+        if _PRINCIPAL in left_out:
+            raise TideFitError(
+                f"the {valued} hours with a level cannot tell {_PRINCIPAL} from the "
+                f"other terms of the model: {len(left_out)} of the {len(resolved)} "
+                "constituents of the record's span cannot be separated",
+                "too_gappy",
+            )
+        if left_out:
+            constituents = kept
     with warnings.catch_warnings(), np.errstate(all="ignore"):
         warnings.simplefilter("ignore")
         try:
@@ -240,7 +384,7 @@ def analyse(
                 times,
                 levels,
                 lat=latitude_deg,
-                constit="auto",
+                constit=constituents,
                 conf_int="linear",
                 method="ols",
                 trend=True,
@@ -302,6 +446,7 @@ def analyse(
         reference_time=_datetime(float(coef["aux"]["reftime"])),
         hours_analysed=valued,
         parameters=parameters,
+        left_out=tuple(left_out),
         coefficients=coef,
     )
 
@@ -357,6 +502,29 @@ def separate(
 
 
 TIER_B: Final[tuple[TierBSpec, ...]] = (
+    TierBSpec(
+        name="constituents_of_a_record_with_gaps",
+        function="oceanolog.tides.separable",
+        definition="Of the constituents the span of a record resolves (the Rayleigh "
+        "criterion 1), those its hours with a level can separate: while the largest "
+        "variance inflation factor of a constituent, the diagonal of the inverse of "
+        "the least squares' matrix over that of independent terms, is above the "
+        "limit, of the constituent and the one its terms correlate with most the one "
+        "of the smaller equilibrium amplitude is left out",
+        convention="only for a record that lacks hours; the matrix without nodal "
+        "corrections, with the mean and the trend; the equilibrium amplitudes are "
+        "UTide's (doodsonamp), a constituent without one counting as 0; a record that "
+        "loses M2 is refused",
+        source=_CODIGA,
+        constants=(
+            Constant(
+                name="max_variance_inflation",
+                value=MAX_VARIANCE_INFLATION,
+                unit="-",
+                source=_OBRIEN,
+            ),
+        ),
+    ),
     TierBSpec(
         name="non_tidal_residual",
         function="oceanolog.tides.separate",

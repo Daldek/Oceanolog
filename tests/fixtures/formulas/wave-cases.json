@@ -50,5 +50,78 @@
       "WMO names no density; 0.49 is the deep-water coefficient of sea water of 1025 kg/m3 (EPRI 2011, eq. A-7)"
     ],
     "status": "single_source"
+  },
+  {
+    "formula": "finite_depth_flux_ratio",
+    "case_id": "spm-1984-table-c1-depth-over-length-0-10",
+    "source": {
+      "citation": "USACE, Coastal Engineering Research Center (1984). Shore Protection Manual, fourth edition, Volume II. US Army Corps of Engineers, Waterways Experiment Station, Vicksburg, MS",
+      "locator": "Appendix C, Table C-1, p. C-8: d/L0 = 0.1000, C_G/C_0 = 0.5747",
+      "url": "https://luk.staff.ugm.ac.id/USACE/USACE-ShoreProtectionManual2.pdf",
+      "access": "open"
+    },
+    "inputs": {
+      "te_s": [8.0],
+      "depth_m": 9.988972
+    },
+    "expected": {
+      "flux_ratio": [1.1494]
+    },
+    "printed_precision": {
+      "flux_ratio": 0.0002
+    },
+    "conventions": [
+      "the table gives the group velocity over the phase velocity of deep water, C_G/C_0; the group velocity of deep water is half of C_0, so the ratio is twice the printed value",
+      "the depth is 0.1000 L0 with L0 = g T^2 / (2 pi) = 99.88972 m for T = 8 s"
+    ],
+    "status": "single_source"
+  },
+  {
+    "formula": "finite_depth_flux_ratio",
+    "case_id": "spm-1984-table-c1-depth-over-length-0-14",
+    "source": {
+      "citation": "USACE, Coastal Engineering Research Center (1984). Shore Protection Manual, fourth edition, Volume II. US Army Corps of Engineers, Waterways Experiment Station, Vicksburg, MS",
+      "locator": "Appendix C, Table C-1, p. C-8: d/L0 = 0.1400, C_G/C_0 = 0.5978",
+      "url": "https://luk.staff.ugm.ac.id/USACE/USACE-ShoreProtectionManual2.pdf",
+      "access": "open"
+    },
+    "inputs": {
+      "te_s": [8.0],
+      "depth_m": 13.98456
+    },
+    "expected": {
+      "flux_ratio": [1.1956]
+    },
+    "printed_precision": {
+      "flux_ratio": 0.0002
+    },
+    "conventions": [
+      "twice the printed C_G/C_0; the depth is 0.1400 L0 with L0 = 99.88972 m for T = 8 s"
+    ],
+    "status": "single_source"
+  },
+  {
+    "formula": "finite_depth_flux_ratio",
+    "case_id": "spm-1984-table-c1-depth-over-length-0-25",
+    "source": {
+      "citation": "USACE, Coastal Engineering Research Center (1984). Shore Protection Manual, fourth edition, Volume II. US Army Corps of Engineers, Waterways Experiment Station, Vicksburg, MS",
+      "locator": "Appendix C, Table C-1, p. C-10: d/L0 = 0.2500, C_G/C_0 = 0.5752",
+      "url": "https://luk.staff.ugm.ac.id/USACE/USACE-ShoreProtectionManual2.pdf",
+      "access": "open"
+    },
+    "inputs": {
+      "te_s": [8.0],
+      "depth_m": 24.972429
+    },
+    "expected": {
+      "flux_ratio": [1.1504]
+    },
+    "printed_precision": {
+      "flux_ratio": 0.0002
+    },
+    "conventions": [
+      "twice the printed C_G/C_0; the depth is 0.2500 L0 with L0 = 99.88972 m for T = 8 s"
+    ],
+    "status": "single_source"
   }
 ]

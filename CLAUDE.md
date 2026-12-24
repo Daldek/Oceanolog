@@ -55,7 +55,7 @@ uv run pytest tests/unit -q          # a part of the tests
 HYPOTHESIS_PROFILE=nightly uv run pytest -m formula   # the long property runs of the formulas (CMP-6.9), never in the gate
 uv run oceanolog --help              # the CLI
 uv run oceanolog mcp --allow-dir .   # the MCP server (stdio, extra [mcp])
-OCEANOLOG_API_KEY=k uv run oceanolog server --port 18073   # the REST server /api/v1 (extra [server])
+uv run oceanolog server              # the REST server /api/v1 on 127.0.0.1:8073 (extra [server])
 # regenerate after changing the formulas, the catalog or the results:
 uv run scripts/generate_formulas.py          # docs/FORMULAS.md, formulas/*.toml (--check: stale?)
 uv run scripts/generate_result_schemas.py    # src/oceanolog/schemas/*.json

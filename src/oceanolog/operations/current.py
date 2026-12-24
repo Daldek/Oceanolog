@@ -17,12 +17,15 @@ from typing import Any, NoReturn
 
 import numpy as np
 from numpy.typing import NDArray
-from statystyk.directions import mean_vector, rose
-from szkarpawa import JsonResultMixin, Notice, OperationOutput, cite
-from szkarpawa.exceptions import (
+from statystyk import mean_vector, rose
+from szkarpawa import (
     CalculationError,
     InputDataError,
     InvalidParameterError,
+    JsonResultMixin,
+    Notice,
+    OperationOutput,
+    cite,
 )
 
 from oceanolog._periods import Period, PeriodKind, group_periods
@@ -48,6 +51,7 @@ from oceanolog.operations._common import (
     forbid_options,
     option_error,
     plan_drawing,
+    repeated_code_notice,
     select_depths,
     write_drawing,
 )
@@ -141,6 +145,9 @@ def _from_profile(
         check_physical(
             name, values, option=source, times=joined.times, depths=joined.depths
         )
+    notices += repeated_code_notice(
+        direction, "direction_deg", "current_direction", joined.times
+    )
     speed, direction, derived = current_pairs(speed, direction, east, north)
     if derived.any():
         notices.append(notice("components_used", records=int(derived.sum())))
@@ -170,8 +177,12 @@ def _from_series(
     direction_column: str | None,
     speeds: Sequence[float | None] | None,
     directions: Sequence[float | None] | None,
+    calms_count: bool,
 ) -> tuple[_Currents, list[Notice]]:
-    """Load the currents of a single-level hourly series."""
+    """Load the currents of a single-level hourly series.
+
+    With ``calms_count`` an hour of speed 0 without a direction is no missing value.
+    """
     hourly = load_hourly(
         series_file=series_file,
         times=times,
@@ -204,19 +215,23 @@ def _from_series(
         option="directions" if inline else "series_file",
         times=hourly.times,
     )
+    still = (speed == 0.0) & calms_count
     notices = [
         notice(
             "missing_values",
             variable=variable,
-            missing=int(np.isnan(values).sum()),
-            total=int(values.size),
+            missing=int(absent.sum()),
+            total=int(absent.size),
         )
-        for variable, values in (
-            ("current_speed", speed),
-            ("current_direction", direction),
+        for variable, absent in (
+            ("current_speed", np.isnan(speed)),
+            ("current_direction", np.isnan(direction) & ~still),
         )
-        if np.isnan(values).any()
+        if absent.any()
     ]
+    notices += repeated_code_notice(
+        direction, "direction_deg", "current_direction", hourly.times
+    )
     found = _Currents(
         station=hourly.station,
         dataset=hourly.dataset,
@@ -242,6 +257,7 @@ def _load(
     directions: Sequence[float | None] | None,
     depth_step: float | None,
     depths: Sequence[float] | None,
+    calms_count: bool = False,
 ) -> tuple[_Currents, list[Notice]]:
     """Load the currents of a profile platform or of an hourly series."""
     if profile_file is not None or records is not None:
@@ -274,6 +290,7 @@ def _load(
         direction_column=direction_column,
         speeds=speeds,
         directions=directions,
+        calms_count=calms_count,
     )
 
 
@@ -430,7 +447,7 @@ def current_rose(
 
     Per depth of a profile platform (or the single level of a series) and period, the
     hours by direction sector (where the water flows to; sector 0 centred on north)
-    and speed class (:func:`statystyk.directions.rose`), the calms apart; with
+    and speed class (:func:`statystyk.rose`), the calms apart; with
     ``output`` the roses drawn as SVG, one panel per depth and period.
 
     Parameters
@@ -617,7 +634,8 @@ class CurrentVector(JsonResultMixin):
     first_time, last_time : str
         Its first and last hour with a record (ISO 8601, UTC).
     hours : int
-        The hours with a current (speed and direction), averaged.
+        The hours with a current, averaged: a speed and a direction, or a speed of 0
+        (a calm needs no direction). Every mean and share of the result is over them.
     missing : int
         The hours with a record but without one, left out.
     mean_east_m_per_s, mean_north_m_per_s : float
@@ -821,7 +839,7 @@ def current_vector(
     """Average the currents as vectors, with flows along an axis (``current vector``).
 
     Per depth (or the layer of the depths, or the series) and period the mean vector of
-    the hours (:func:`statystyk.directions.mean_vector`, directions where the water
+    the hours (:func:`statystyk.mean_vector`, directions where the water
     flows to): the mean components, the resultant direction and speed, the mean speed
     and the persistence. With an axis (the bearing of the inflow through a strait) also
     the mean component along it, the hours of inflow and outflow beyond the threshold,
@@ -899,6 +917,7 @@ def current_vector(
         directions=directions,
         depth_step=depth_step,
         depths=depths,
+        calms_count=True,
     )
     layer_depths: list[float] | None = None
     if layer:

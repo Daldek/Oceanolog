@@ -14,7 +14,7 @@ from pathlib import Path
 import gsw
 import numpy as np
 import pytest
-from szkarpawa.exceptions import InvalidParameterError
+from szkarpawa import InvalidParameterError
 
 from oceanolog.seawater import seawater_properties
 from oceanolog.tool import TOOL

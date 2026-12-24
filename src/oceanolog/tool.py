@@ -12,8 +12,7 @@ from __future__ import annotations
 
 from typing import Final
 
-from szkarpawa import Tool
-from szkarpawa.tool import CONFIG_GROUP, META_GROUP
+from szkarpawa import CONFIG_GROUP, META_GROUP, Tool
 
 from oceanolog import __version__
 from oceanolog._attribution import Attribution
@@ -60,6 +59,7 @@ TOOL: Final = Tool(
     ranges=TYPICAL_RANGES,
     formula_modules=FORMULA_MODULES,
     attribution=Attribution.from_lines,
+    port=8073,
     guide=GUIDE,
     mcp_instructions=(
         "Oceanolog computes offline on numbers or local files exported by Obserwator: "

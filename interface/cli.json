@@ -1248,7 +1248,7 @@
               "type": "string"
             },
             {
-              "default": 8070,
+              "default": 8073,
               "name": "--port",
               "required": false,
               "type": "string"
@@ -1511,6 +1511,12 @@
               "required": false,
               "type": "string",
               "unit": "kg/m3"
+            },
+            {
+              "name": "--depth",
+              "required": false,
+              "type": "string",
+              "unit": "m"
             },
             {
               "name": "--energy-period-column",

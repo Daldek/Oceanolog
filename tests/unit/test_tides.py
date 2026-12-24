@@ -25,9 +25,9 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-from szkarpawa.exceptions import CalculationError, InvalidParameterError
+from szkarpawa import CalculationError, InvalidParameterError
 
-from oceanolog.tides import analyse, separate
+from oceanolog.tides import TideFitError, analyse, separate
 from oceanolog.tool import TOOL
 
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures"
@@ -109,6 +109,54 @@ def test_the_analysis_is_matlab_utides(run):
         np.testing.assert_allclose(ci, matlab["amplitude_ci_mm"], rtol=0.015, atol=0)
         phase_ci = np.array([c.phase_ci_deg for c in fit.constituents])
         np.testing.assert_allclose(phase_ci, matlab["phase_ci_deg"], rtol=0.015, atol=0)
+
+
+def _honolulu(keep):
+    """The levels [m] of Honolulu's year with only the hours of a mask."""
+    levels = np.array(HONOLULU["levels_mm"], dtype=np.float64) / 1000.0
+    levels[~keep(np.arange(levels.size))] = np.nan
+    return levels
+
+
+def _fit(levels):
+    return analyse(
+        _hours(levels.size, "2010-01-01T00"),
+        levels,
+        latitude_deg=HONOLULU["latitude_deg"],
+    )
+
+
+@pytest.mark.parametrize("ends", [240, 440, 660])
+def test_a_long_gap_gives_no_impossible_tide(ends):
+    # The first and last hours of the year alone; the Rayleigh criterion on the span
+    # would fit 59 constituents, K1 of 2592 m to the twice ten days.
+    fit = _fit(_honolulu(lambda hour: (hour < ends) | (hour >= 8760 - ends)))
+    whole = {
+        c.name: c.amplitude_m
+        for c in _fit(_honolulu(lambda hour: hour >= 0)).constituents
+    }
+
+    assert fit.left_out
+    found = {c.name: c.amplitude_m for c in fit.constituents}
+    assert not set(found) & set(fit.left_out)
+    assert max(found.values()) < 0.25  # the year's largest is M2, 0.177 m
+    for name in ("M2", "K1"):
+        assert found[name] == pytest.approx(whole[name], rel=0, abs=0.07), name
+
+
+def test_gaps_that_separate_nothing_less_change_nothing():
+    # A month missing: every constituent of the span stays, UTide's own choice.
+    fit = _fit(_honolulu(lambda hour: (hour < 3000) | (hour >= 3720)))
+
+    assert (fit.left_out, len(fit.constituents)) == ((), 59)
+
+
+def test_a_record_that_cannot_tell_m2_is_refused():
+    # Three hours in the middle of each lunar day for a year: M2 stands still.
+    with pytest.raises(TideFitError) as caught:
+        _fit(_honolulu(lambda hour: hour % 24.8412 < 2.0))
+
+    assert caught.value.reason == "too_gappy"
 
 
 def test_the_prediction_is_the_record_of_known_constituents():

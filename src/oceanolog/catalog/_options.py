@@ -81,12 +81,12 @@ LEVELS: Final = Option(
     type="number_list",
     unit="m",
     description=(
-        "The sea level of each of `times` [m above the gauge's datum] inline; null "
-        "without one."
+        "The sea level of each of `times` [m above the gauge's datum] inline; leave "
+        "an hour without a level out of both lists."
     ),
     description_pl=(
         "Poziom morza w każdej z chwil `times` [m nad poziomem odniesienia "
-        "mareografu] podany wprost; null bez wartości."
+        "mareografu] podany wprost; godzinę bez poziomu pomiń w obu listach."
     ),
 )
 SERIES_DATUM: Final = Option(
@@ -173,11 +173,13 @@ TIMES: Final = Option(
     type="string_list",
     description=(
         "The times inline instead of `series_file`: ISO 8601 in UTC "
-        "(YYYY-MM-DDTHH:MM:SSZ), strictly increasing, one per value."
+        "(YYYY-MM-DDTHH:MM:SSZ), strictly increasing, one per value; a value may not "
+        "be null, so leave an hour without one out."
     ),
     description_pl=(
         "Czasy podane wprost zamiast `series_file`: ISO 8601 w UTC "
-        "(RRRR-MM-DDTGG:MM:SSZ), ściśle rosnące, po jednym na wartość."
+        "(RRRR-MM-DDTGG:MM:SSZ), ściśle rosnące, po jednym na wartość; wartość nie "
+        "może być null, więc godzinę bez niej pomiń."
     ),
 )
 TIME_COLUMN: Final = Option(

@@ -18,8 +18,7 @@ from typing import Literal
 
 import numpy as np
 from numpy.typing import NDArray
-from szkarpawa import JsonResultMixin, OperationOutput, cite
-from szkarpawa.exceptions import CalculationError
+from szkarpawa import CalculationError, JsonResultMixin, OperationOutput, cite
 
 from oceanolog._periods import Period, group_periods
 from oceanolog.catalog.notices import notice
@@ -65,6 +64,9 @@ class TideAnalysis(JsonResultMixin):
         Its hours with a level, the ones the analysis used.
     parameters : int
         The parameters of the model: two per constituent, the mean and the trend.
+    left_out : list of str
+        The constituents its span resolves and its hours with a level cannot
+        separate, left out of the model; empty for a record without long gaps.
     mean_m : float
         The mean level at the reference time [m, the series' datum].
     trend_m_per_day : float
@@ -81,6 +83,7 @@ class TideAnalysis(JsonResultMixin):
     hours: int
     hours_with_value: int
     parameters: int
+    left_out: list[str]
     mean_m: float
     trend_m_per_day: float
     reference_time: str
@@ -198,7 +201,7 @@ def tide_harmonics(
         The file is missing or malformed, or lacks a column.
     CalculationError
         No hour has a level, or no period can be analysed (``too_short``,
-        ``utide_failed``).
+        ``too_gappy``, ``utide_failed``).
     ConflictError, OutputError
         ``output`` exists without ``force``, or cannot be written.
     """
@@ -250,6 +253,17 @@ def tide_harmonics(
             )
             continue
         first, last = first_and_last(at)
+        if fit.left_out:
+            notices.append(
+                notice(
+                    "constituents_left_out",
+                    period=period.label,
+                    hours_with_value=valued,
+                    hours=_span(at),
+                    count=len(fit.left_out),
+                    names=", ".join(fit.left_out),
+                )
+            )
         analyses.append(
             TideAnalysis(
                 period=period,
@@ -258,6 +272,7 @@ def tide_harmonics(
                 hours=_span(at),
                 hours_with_value=valued,
                 parameters=fit.parameters,
+                left_out=list(fit.left_out),
                 mean_m=fit.mean_m,
                 trend_m_per_day=fit.trend_m_per_day,
                 reference_time=iso(fit.reference_time),

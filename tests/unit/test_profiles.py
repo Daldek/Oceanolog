@@ -16,7 +16,7 @@ from pathlib import Path
 import gsw
 import numpy as np
 import pytest
-from szkarpawa.exceptions import InputDataError, InvalidParameterError
+from szkarpawa import InputDataError, InvalidParameterError
 
 from oceanolog.catalog.inputs import load_profiles
 from oceanolog.profiles import (

@@ -18,7 +18,7 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-from szkarpawa.exceptions import CalculationError, InvalidParameterError
+from szkarpawa import CalculationError, InvalidParameterError
 
 from oceanolog.sealevels import find_surges, mean_levels
 from oceanolog.tool import TOOL
@@ -201,6 +201,21 @@ def test_runs_merge_across_max_gap_hours():
     assert [surge.duration_h for surge in merged.surges] == [5, 1]
     assert merged.surges[0].hours_beyond == 3
     assert merged.surges[0].surge_class == "medium_surge"
+
+
+def test_a_code_inside_the_range_is_told_when_it_repeats():
+    times = [f"2023-01-01T{hour:02d}:00:00Z" for hour in range(4)]
+
+    def codes(levels):
+        document = TOOL.run_command(
+            "sealevel surge", {"times": times, "levels": levels}
+        ).to_dict()
+        return [n["details"] for n in document["notices"]]
+
+    assert codes([0.1, 9.99, 0.2, 0.3]) == []
+    [details] = codes([0.1, -9.99, 0.2, -9.99])
+    assert (details["value"], details["count"]) == (-9.99, 2)
+    assert details["first_time"] == times[1]
 
 
 def test_a_level_outside_the_physical_range_is_refused():

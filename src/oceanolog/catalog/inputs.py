@@ -40,11 +40,11 @@ are cited for the run (:func:`szkarpawa.cite`), never read as data.
 
 Errors
 ------
-A missing file is :class:`~szkarpawa.exceptions.NotFoundError`; an unreadable or
-malformed file is :class:`~szkarpawa.exceptions.InputDataError` with ``details``
+A missing file is :class:`~szkarpawa.NotFoundError`; an unreadable or
+malformed file is :class:`~szkarpawa.InputDataError` with ``details``
 ``path`` and ``reason`` (and ``column``, ``row`` -- the 1-based data row -- and
 ``value`` where they apply); a wrong inline argument is
-:class:`~szkarpawa.exceptions.InvalidParameterError` with ``details.option``.
+:class:`~szkarpawa.InvalidParameterError` with ``details.option``.
 
 Examples
 --------
@@ -80,8 +80,7 @@ from typing import Any, Final, NoReturn
 
 import numpy as np
 from numpy.typing import NDArray
-from szkarpawa import cite
-from szkarpawa.exceptions import InputDataError, InvalidParameterError, NotFoundError
+from szkarpawa import InputDataError, InvalidParameterError, NotFoundError, cite
 
 __all__ = [
     "ATTRIBUTION_COLUMNS",
