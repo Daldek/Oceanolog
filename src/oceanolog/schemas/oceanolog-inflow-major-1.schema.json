@@ -11,6 +11,7 @@
     "last_time",
     "surface_depth_m",
     "bottom_depth_m",
+    "bottom_salinity_threshold",
     "stratification_threshold",
     "min_duration_days",
     "max_gap_h",
@@ -52,13 +53,8 @@
     "bottom_depth_m": {
       "type": "number"
     },
-    "bottom_salinity_threshold_g_per_kg": {
-      "type": "number"
-    },
     "bottom_salinity_threshold": {
-      "type": "number",
-      "deprecated": true,
-      "description": "The old name of `bottom_salinity_threshold_g_per_kg`"
+      "type": "number"
     },
     "stratification_threshold": {
       "type": "number"
@@ -93,20 +89,6 @@
         {
           "required": [
             "station"
-          ]
-        }
-      ]
-    },
-    {
-      "anyOf": [
-        {
-          "required": [
-            "bottom_salinity_threshold_g_per_kg"
-          ]
-        },
-        {
-          "required": [
-            "bottom_salinity_threshold"
           ]
         }
       ]
