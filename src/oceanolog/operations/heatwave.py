@@ -78,7 +78,7 @@ def _load(
         )
     else:
         forbid_options(
-            {"temperatures": temperatures},
+            {"temperatures_degc": temperatures},
             context="an input_file is given",
             hint="Give the temperatures with times, or name their column in the file.",
         )
@@ -91,7 +91,7 @@ def _load(
                 "temperature_column",
                 temperature_column,
                 TEMPERATURE,
-                "temperatures",
+                "temperatures_degc",
                 temperatures,
             )
         },
@@ -115,7 +115,7 @@ def _load(
         variable="temperature_degc",
         low=low,
         high=high,
-        option="temperatures" if inline else "input_file",
+        option="temperatures_degc" if inline else "input_file",
         times=hourly.times,
     )
     return _Temperatures(
@@ -182,7 +182,7 @@ def heatwave_events(
     times: Sequence[str] | None = None,
     time_column: str | None = None,
     temperature_column: str | None = None,
-    temperatures: Sequence[float | None] | None = None,
+    temperatures_degc: Sequence[float | None] | None = None,
     min_hours: int = HOURS_PER_DAY,
     years: str | None = None,
     attribution: list[str] | None = None,
@@ -201,10 +201,10 @@ def heatwave_events(
     input_file : str or os.PathLike, optional
         The station's series: Obserwator's hourly export, or a table of daily means.
     times : sequence of str, optional
-        The times inline (ISO 8601, UTC), with ``temperatures``.
+        The times inline (ISO 8601, UTC), with ``temperatures_degc``.
     time_column, temperature_column : str, optional
         The columns of ``input_file``; ``time`` and ``T`` by default.
-    temperatures : sequence of float, optional
+    temperatures_degc : sequence of float, optional
         The inline water temperatures [degC].
     min_hours : int, optional
         The fewest hours with a temperature that give a day its mean, every hour of
@@ -238,7 +238,7 @@ def heatwave_events(
         times=times,
         time_column=time_column,
         temperature_column=temperature_column,
-        temperatures=temperatures,
+        temperatures=temperatures_degc,
     )
     daily = daily_means(series.times, series.values, min_hours=int(min_hours))
     with_mean = np.isfinite(daily.means)

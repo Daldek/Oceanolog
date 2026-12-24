@@ -1393,7 +1393,7 @@
                     "minLength": 1,
                     "type": "string"
                   },
-                  "temperatures": {
+                  "temperatures_degc": {
                     "description": "The water temperature at each of `times` [degC] inline.",
                     "items": {
                       "type": "number"

@@ -59,6 +59,7 @@ results by it computes them once more.
 | `--heights`, `--max-heights`, `--height-bounds` | `--heights-m`, `--max-heights-m`, `--height-bounds-m` | `wave` |
 | `--peak-periods`, `--mean-periods`, `--energy-periods`, `--period-bounds` | the same with `-s` | `wave` |
 | `--return-periods` | `--return-periods-years` | `wave return-values` |
+| `--temperatures` | `--temperatures-degc` | `heatwave events` |
 | `--density`, `--depth` | `--density-kg-per-m3`, `--depth-m` | `wave parameters` |
 | `--temperature`, `--depth`, `--pressure` | `--temperature-degc`, `--depth-m`, `--pressure-dbar` | `seawater properties` |
 | `--surface-depth`, `--bottom-depth` | `--surface-depth-m`, `--bottom-depth-m` | `inflow major` |

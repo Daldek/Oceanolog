@@ -133,6 +133,7 @@ def test_a_written_series_is_crlf_and_says_where_it_comes_from(tmp_path):
     ("command", "options"),
     [
         ("heatwave events", {"first_year": 1991}),
+        ("heatwave events", {"temperatures": [18.0]}),
         ("wave storms", {"threshold": 2.0}),
         ("seawater properties", {"temperature": [4.1]}),
     ],

@@ -118,8 +118,8 @@ _WAVE: Final[tuple[NoticeSpec, ...]] = (
         "left out of the frequency analysis: {years}",
         ("count", "min_coverage", "years"),
         template_pl=(
-            "Lata, w których Hm0 ma mniej niż {min_coverage} godzin ({count}), "
-            "pominięto w analizie częstości: {years}"
+            "Lata, w których część godzin z Hm0 jest mniejsza niż {min_coverage} "
+            "({count}), pominięto w analizie częstości: {years}"
         ),
     ),
 )
@@ -184,8 +184,8 @@ _TIDE: Final[tuple[NoticeSpec, ...]] = (
         "level): {reason}",
         ("period", "hours_with_value", "reason"),
         template_pl=(
-            "Okresu {period} nie da się zanalizować (godzin z poziomem: "
-            "{hours_with_value}): {reason}"
+            "Okresu {period} nie da się zanalizować: przy tylu godzinach z poziomem "
+            "({hours_with_value}) jest za krótki albo ma za dużo przerw"
         ),
     ),
     NoticeSpec(

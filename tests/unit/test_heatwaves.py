@@ -146,7 +146,7 @@ def test_daily_means_need_min_hours_hours():
     hours = np.datetime64("2021-07-01T00", "h") + np.arange(47)
     options = {
         "times": [f"{hour}:00Z" for hour in hours],
-        "temperatures": [18.0] * 24 + [19.0] * 23,
+        "temperatures_degc": [18.0] * 24 + [19.0] * 23,
     }
 
     strict = TOOL.run_command("heatwave events", options).to_dict()
@@ -170,7 +170,7 @@ def test_the_baseline_is_the_years_with_a_daily_mean_by_default():
     ]
     result = TOOL.run_command(
         "heatwave events",
-        {"times": times, "temperatures": [10.0] * len(times), "min_hours": 2},
+        {"times": times, "temperatures_degc": [10.0] * len(times), "min_hours": 2},
     ).to_dict()["result"]
 
     assert result["first_time"] == "2019-12-31T23:00:00Z"
@@ -190,7 +190,7 @@ def test_a_series_of_daily_means_needs_min_hours_one():
         ({"years": "2016-2010"}, "years", "out_of_range"),
         ({"years": "1990-1999"}, "years", "outside_series"),
         ({"years": "2030-"}, "years", "outside_series"),
-        ({"temperatures": [1.0]}, "temperatures", "not_applicable"),
+        ({"temperatures_degc": [1.0]}, "temperatures_degc", "not_applicable"),
     ],
 )
 def test_the_options_are_checked(options, option, reason):
@@ -216,7 +216,7 @@ def test_the_options_are_checked(options, option, reason):
 def test_the_input_is_checked(times, temperatures, reason):
     with pytest.raises(InvalidParameterError) as caught:
         TOOL.run_command(
-            "heatwave events", {"times": times, "temperatures": temperatures}
+            "heatwave events", {"times": times, "temperatures_degc": temperatures}
         )
     assert caught.value.details["reason"] == reason
 
