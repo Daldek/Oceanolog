@@ -7,7 +7,6 @@
   "required": [
     "schema",
     "dataset",
-    "series_datum",
     "periods",
     "first_time",
     "last_time",
@@ -46,11 +45,19 @@
         "string"
       ]
     },
-    "series_datum": {
+    "series_vertical_crs": {
       "type": [
         "null",
         "string"
       ]
+    },
+    "series_datum": {
+      "type": [
+        "null",
+        "string"
+      ],
+      "deprecated": true,
+      "description": "The old name of `series_vertical_crs`"
     },
     "latitude": {
       "type": "number"
@@ -93,6 +100,20 @@
         {
           "required": [
             "station"
+          ]
+        }
+      ]
+    },
+    {
+      "anyOf": [
+        {
+          "required": [
+            "series_vertical_crs"
+          ]
+        },
+        {
+          "required": [
+            "series_datum"
           ]
         }
       ]

@@ -16,7 +16,7 @@ All notable changes to Oceanolog. The format follows
 - The schemas of the results name the present fields beside the old ones, which are
   `deprecated` in them and still written (AGI-4.1): `station_code` with `provider`,
   `latitude`, `longitude`, `vertical_crs` with `vertical_epoch`,
-  `bottom_salinity_threshold_g_per_kg`, `thermocline_gradient_degc_per_m`.
+  `series_vertical_crs`, `thermocline_gradient_degc_per_m`.
 
 ### Names of options: one convention (Nogat AGI §3, DEV-8.2)
 

@@ -9,7 +9,6 @@
     "dataset",
     "first_time",
     "last_time",
-    "series_datum",
     "datum_rule",
     "first_year",
     "last_year",
@@ -49,11 +48,19 @@
     "last_time": {
       "type": "string"
     },
-    "series_datum": {
+    "series_vertical_crs": {
       "type": [
         "null",
         "string"
       ]
+    },
+    "series_datum": {
+      "type": [
+        "null",
+        "string"
+      ],
+      "deprecated": true,
+      "description": "The old name of `series_vertical_crs`"
     },
     "vertical_crs": {
       "type": "string"
@@ -124,6 +131,20 @@
         {
           "required": [
             "station"
+          ]
+        }
+      ]
+    },
+    {
+      "anyOf": [
+        {
+          "required": [
+            "series_vertical_crs"
+          ]
+        },
+        {
+          "required": [
+            "series_datum"
           ]
         }
       ]
