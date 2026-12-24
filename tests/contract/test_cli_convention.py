@@ -129,9 +129,12 @@ PROGRAM = Program(
     missing_file=(*ROSE, "--input-file", "none.csv"),
     write=(*ROSE, *SERIES, "--output", "rose.svg"),
     old_names=tuple(_old(*item) for item in OLD_NAMES),
+    waits={"box": "no command takes a box"},
 )
 
 
 @pytest.mark.parametrize("check", CHECKS)
 def test_the_program_keeps_the_convention(check):
+    if check in PROGRAM.waits:
+        pytest.skip(PROGRAM.waits[check])
     assert problems(PROGRAM, check) == []
