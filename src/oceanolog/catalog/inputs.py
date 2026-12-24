@@ -147,7 +147,7 @@ def _file_path(path: str | os.PathLike[str]) -> Path:
     if not resolved.is_file():
         raise NotFoundError(
             f"Input file not found: {resolved}",
-            details={"path": str(resolved), "reason": "file_not_found"},
+            details={"path": str(resolved), "reason": "path_missing"},
             hint="Give the path of an existing file.",
         )
     return resolved
@@ -591,9 +591,9 @@ def load_profiles(
     """
     if (profile_file is None) == (records is None):
         raise InvalidParameterError(
-            "Give either profile_file or records",
-            details={"option": "profile_file", "reason": "one_of"},
-            hint="Pass the document of `obserwator profiles read` as profile_file.",
+            "Give either a file of a platform's records or records",
+            details={"option": "records", "reason": "one_of"},
+            hint="Pass the document of `obserwator profiles read` as the file.",
         )
     if records is not None:
         rows = _profile_rows(None, list(records))
@@ -859,9 +859,9 @@ def load_hourly(
     """
     if (series_file is None) == (times is None):
         raise InvalidParameterError(
-            "Give either series_file or times",
-            details={"option": "series_file", "reason": "one_of"},
-            hint="Pass Obserwator's export of the hourly series as series_file.",
+            "Give either input_file or times",
+            details={"option": "input_file", "reason": "one_of"},
+            hint="Pass Obserwator's export of the hourly series as input_file.",
         )
     if times is not None:
         return _hourly_inline(list(times), columns)
@@ -934,7 +934,7 @@ def _hourly_inline(times: list[str], columns: Mapping[str, HourlyColumn]) -> Hou
             if spec.required:
                 raise InvalidParameterError(
                     f"Option {spec.inline_option!r} is required with times",
-                    details={"option": spec.inline_option, "reason": "required"},
+                    details={"option": spec.inline_option, "reason": "missing_option"},
                 )
             values[key] = np.full(parsed.size, np.nan)
             present[key] = False

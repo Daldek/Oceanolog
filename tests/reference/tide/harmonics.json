@@ -5,7 +5,7 @@
     {
       "name": "example-1",
       "options": {
-        "series_file": "tests/fixtures/sealevel_warnemuende_2023-10.json",
+        "input_file": "tests/fixtures/sealevel_warnemuende_2023-10.json",
         "latitude": 54.17,
         "series_datum": "BSCD2000(DHHN2016)"
       },
@@ -466,7 +466,7 @@
           "2023-10-01T23:00:00Z",
           "2023-10-02T00:00:00Z"
         ],
-        "levels": [
+        "levels_m": [
           0.061,
           0.091,
           0.121,
@@ -584,7 +584,7 @@
     {
       "name": "year-periods",
       "options": {
-        "series_file": "tests/fixtures/sealevel_warnemuende_2023-10.json",
+        "input_file": "tests/fixtures/sealevel_warnemuende_2023-10.json",
         "latitude": 54.17,
         "periods": "year"
       },
@@ -1070,7 +1070,7 @@
           "2023-01-02T22:00:00Z",
           "2023-01-02T23:00:00Z"
         ],
-        "levels": [
+        "levels_m": [
           0.1,
           0.2,
           0.1,
@@ -1272,7 +1272,7 @@
           "2015-01-01T00:00:00Z",
           "2019-01-02T00:00:00Z"
         ],
-        "levels": [
+        "levels_m": [
           0.1,
           0.2
         ],
@@ -1308,7 +1308,7 @@
           "2023-01-01T10:00:00Z",
           "2023-01-01T11:00:00Z"
         ],
-        "levels": [
+        "levels_m": [
           0.1,
           0.1,
           0.1,
@@ -1342,7 +1342,7 @@
           "2023-01-01T00:00:00Z",
           "2023-01-01T00:30:00Z"
         ],
-        "levels": [
+        "levels_m": [
           0.1,
           0.2
         ],
@@ -1508,7 +1508,7 @@
           "2023-03-01T22:00:00Z",
           "2023-03-01T23:00:00Z"
         ],
-        "levels": [
+        "levels_m": [
           0.18,
           0.1727,
           0.1525,
@@ -1959,7 +1959,7 @@
           "2023-01-30T00:00:00Z",
           "2023-01-30T01:00:00Z"
         ],
-        "levels": [
+        "levels_m": [
           0.18,
           0.1727,
           0.1787,

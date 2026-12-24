@@ -30,7 +30,7 @@ from oceanolog.tool import TOOL
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures"
 JANUARY_2003 = str(FIXTURES / "inflow_darss_2003.json")
 DECEMBER_2014 = str(FIXTURES / "inflow_darss_2014.json")
-DARSS = {"surface_depth": 7.0, "bottom_depth": 19.0}
+DARSS = {"surface_depth_m": 7.0, "bottom_depth_m": 19.0}
 
 
 def _run(**options):
@@ -42,7 +42,7 @@ def _hours(count, start="2020-01-01T00"):
 
 
 def test_the_inflow_of_january_2003_is_feistels():
-    [inflow] = _run(profile_file=JANUARY_2003, **DARSS)["result"]["inflows"]
+    [inflow] = _run(input_file=JANUARY_2003, **DARSS)["result"]["inflows"]
 
     # Feistel et al. (2003): 16 January 12:00 to 22 January 21:00, the hourly records
     # meet the criteria from 10:00; S = 18.3 and Q = 12.1 to their printed digit.
@@ -59,7 +59,7 @@ def test_the_inflow_of_january_2003_is_feistels():
 
 
 def test_the_inflow_of_december_2014_starts_on_mohrholzs_day():
-    result = _run(profile_file=DECEMBER_2014, **DARSS)["result"]
+    result = _run(input_file=DECEMBER_2014, **DARSS)["result"]
 
     [inflow] = result["inflows"]
     assert inflow["start"].startswith("2014-12-13")
@@ -68,7 +68,7 @@ def test_the_inflow_of_december_2014_starts_on_mohrholzs_day():
 
 
 def test_the_surface_sensor_at_two_metres_misses_the_inflow_of_2014():
-    result = _run(profile_file=DECEMBER_2014, surface_depth=2.0, bottom_depth=19.0)[
+    result = _run(input_file=DECEMBER_2014, surface_depth_m=2.0, bottom_depth_m=19.0)[
         "result"
     ]
 
@@ -164,7 +164,11 @@ def test_the_bottom_must_lie_below_the_surface():
     with pytest.raises(InvalidParameterError) as caught:
         TOOL.run_command(
             "inflow major",
-            {"profile_file": JANUARY_2003, "surface_depth": 19.0, "bottom_depth": 7.0},
+            {
+                "input_file": JANUARY_2003,
+                "surface_depth_m": 19.0,
+                "bottom_depth_m": 7.0,
+            },
         )
 
     assert caught.value.details["reason"] == "not_below_surface"
@@ -174,12 +178,16 @@ def test_a_level_the_records_lack_is_named():
     with pytest.raises(InvalidParameterError) as caught:
         TOOL.run_command(
             "inflow major",
-            {"profile_file": JANUARY_2003, "surface_depth": 2.0, "bottom_depth": 19.0},
+            {
+                "input_file": JANUARY_2003,
+                "surface_depth_m": 2.0,
+                "bottom_depth_m": 19.0,
+            },
         )
 
     details = caught.value.details
     assert (details["option"], details["reason"]) == (
-        "surface_depth",
+        "surface_depth_m",
         "depth_not_found",
     )
     assert details["available"] == [7.0, 19.0]

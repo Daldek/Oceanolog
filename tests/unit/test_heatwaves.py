@@ -115,7 +115,7 @@ def test_the_events_are_olivers_on_gedser():
 
 def test_the_command_gives_olivers_events_on_the_daily_means_of_gedser():
     envelope = TOOL.run_command(
-        "heatwave events", {"series_file": GEDSER, "min_hours": 1}
+        "heatwave events", {"input_file": GEDSER, "min_hours": 1}
     ).to_dict()
     result = envelope["result"]
 
@@ -133,7 +133,7 @@ def test_a_category_counts_the_largest_multiple_of_its_days():
     """Gedser 2018: the summer's event peaks at 5.73 degC, 2.62 times its threshold's
     anomaly of 2.18 degC, so it is strong."""
     full = TOOL.run_command(
-        "heatwave events", {"series_file": GEDSER, "min_hours": 1}
+        "heatwave events", {"input_file": GEDSER, "min_hours": 1}
     ).to_dict()["result"]["heatwaves"]
     summer = next(event for event in full if event["start"] == "2018-07-22")
 
@@ -179,7 +179,7 @@ def test_the_baseline_is_the_years_with_a_daily_mean_by_default():
 
 def test_a_series_of_daily_means_needs_min_hours_one():
     with pytest.raises(CalculationError) as caught:
-        TOOL.run_command("heatwave events", {"series_file": GEDSER})
+        TOOL.run_command("heatwave events", {"input_file": GEDSER})
     assert caught.value.details["reason"] == "no_daily_mean"
     assert "min_hours 1" in (caught.value.hint or "")
 
@@ -187,16 +187,16 @@ def test_a_series_of_daily_means_needs_min_hours_one():
 @pytest.mark.parametrize(
     ("options", "option", "reason"),
     [
-        ({"first_year": 2016, "last_year": 2010}, "last_year", "before_first_year"),
-        ({"first_year": 1990, "last_year": 1999}, "first_year", "outside_series"),
-        ({"first_year": 2030}, "first_year", "outside_series"),
+        ({"years": "2016-2010"}, "years", "out_of_range"),
+        ({"years": "1990-1999"}, "years", "outside_series"),
+        ({"years": "2030-"}, "years", "outside_series"),
         ({"temperatures": [1.0]}, "temperatures", "not_applicable"),
     ],
 )
 def test_the_options_are_checked(options, option, reason):
     with pytest.raises(InvalidParameterError) as caught:
         TOOL.run_command(
-            "heatwave events", {"series_file": GEDSER, "min_hours": 1, **options}
+            "heatwave events", {"input_file": GEDSER, "min_hours": 1, **options}
         )
     details = caught.value.details
     assert (details["option"], details["reason"]) == (option, reason)

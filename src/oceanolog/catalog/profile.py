@@ -23,7 +23,7 @@ from oceanolog.catalog._options import (
     OUTPUT,
     PERIOD_MEANINGS,
     PERIOD_MEANINGS_PL,
-    PROFILE_FILE,
+    PLATFORM_FILE,
     PROFILE_ONE_OF,
     RECORDS,
 )
@@ -47,8 +47,9 @@ _PERIODS = Option(
     ),
 )
 _HALOCLINE_GRADIENT = Option(
-    name="halocline_gradient",
+    name="halocline_gradient_per_m",
     type="number",
+    deprecated_names=("halocline_gradient",),
     unit="1/m",
     minimum=0,
     default=HALOCLINE_GRADIENT,
@@ -64,8 +65,9 @@ _HALOCLINE_GRADIENT = Option(
     ),
 )
 _THERMOCLINE_GRADIENT = Option(
-    name="thermocline_gradient",
+    name="thermocline_gradient_degc_per_m",
     type="number",
+    deprecated_names=("thermocline_gradient",),
     unit="degC/m",
     minimum=0,
     default=THERMOCLINE_GRADIENT,
@@ -121,7 +123,7 @@ COMMANDS: tuple[Command, ...] = (
         ),
         function="oceanolog.operations.profile.profile_monthly",
         options=(
-            PROFILE_FILE,
+            PLATFORM_FILE,
             RECORDS,
             LONGITUDE,
             LATITUDE,
@@ -153,13 +155,13 @@ COMMANDS: tuple[Command, ...] = (
             "Z `output` zapisywany jest SVG; `check` tylko go planuje.",
         ),
         examples=(
-            {"profile_file": _FIXTURE, "longitude": 12.7, "latitude": 54.7},
+            {"input_file": _FIXTURE, "longitude": 12.7, "latitude": 54.7},
             {
-                "profile_file": _FIXTURE,
+                "input_file": _FIXTURE,
                 "longitude": 12.7,
                 "latitude": 54.7,
                 "periods": "year_month",
-                "depths": [2.0, 19.0],
+                "depths_m": [2.0, 19.0],
             },
             {"records": _RECORDS_EXAMPLE, "longitude": 12.7, "latitude": 54.7},
         ),
@@ -223,7 +225,7 @@ COMMANDS: tuple[Command, ...] = (
         ),
         function="oceanolog.operations.profile.profile_stratification",
         options=(
-            PROFILE_FILE,
+            PLATFORM_FILE,
             RECORDS,
             LONGITUDE,
             LATITUDE,
@@ -248,7 +250,7 @@ COMMANDS: tuple[Command, ...] = (
         ),
         examples=(
             {
-                "profile_file": _FIXTURE,
+                "input_file": _FIXTURE,
                 "longitude": 12.7,
                 "latitude": 54.7,
                 "periods": "year_month",

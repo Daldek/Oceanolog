@@ -59,9 +59,9 @@ def _lengths(
 def seawater_properties(
     *,
     practical_salinity: Sequence[float],
-    temperature: Sequence[float],
-    depth: Sequence[float] | None = None,
-    pressure: Sequence[float] | None = None,
+    temperature_degc: Sequence[float],
+    depth_m: Sequence[float] | None = None,
+    pressure_dbar: Sequence[float] | None = None,
     longitude: float,
     latitude: float,
     attribution: list[str] | None = None,
@@ -72,12 +72,12 @@ def seawater_properties(
     ----------
     practical_salinity : sequence of float
         Practical salinity of each sample (PSS-78).
-    temperature : sequence of float
+    temperature_degc : sequence of float
         In-situ temperature of each sample [°C].
-    depth : sequence of float, optional
+    depth_m : sequence of float, optional
         Depth of each sample [m, positive down], or one for all.
-    pressure : sequence of float, optional
-        Sea pressure of each sample [dbar], or one for all, instead of ``depth``.
+    pressure_dbar : sequence of float, optional
+        Sea pressure of each sample [dbar], or one for all, instead of ``depth_m``.
     longitude, latitude : float
         The place [degrees].
     attribution : list of str, optional
@@ -97,22 +97,24 @@ def seawater_properties(
     count = _lengths(
         {
             "practical_salinity": practical_salinity,
-            "temperature": temperature,
-            "depth": depth,
-            "pressure": pressure,
+            "temperature_degc": temperature_degc,
+            "depth_m": depth_m,
+            "pressure_dbar": pressure_dbar,
         }
     )
     found = _properties(
         practical_salinity,
-        temperature,
-        depth_m=depth,
-        pressure_dbar=pressure,
+        temperature_degc,
+        depth_m=depth_m,
+        pressure_dbar=pressure_dbar,
         longitude_deg=longitude,
         latitude_deg=latitude,
     )
     salinity = np.broadcast_to(np.asarray(practical_salinity, dtype=float), count)
-    temperatures = np.broadcast_to(np.asarray(temperature, dtype=float), count)
-    depths = None if depth is None else np.broadcast_to(np.asarray(depth, float), count)
+    temperatures = np.broadcast_to(np.asarray(temperature_degc, dtype=float), count)
+    depths = (
+        None if depth_m is None else np.broadcast_to(np.asarray(depth_m, float), count)
+    )
     samples = [
         SeawaterSample(
             practical_salinity=float(salinity[index]),

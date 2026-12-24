@@ -5,7 +5,7 @@
     {
       "name": "example-1",
       "options": {
-        "profile_file": "tests/fixtures/profile_darss.json",
+        "input_file": "tests/fixtures/profile_darss.json",
         "longitude": 12.7,
         "latitude": 54.7,
         "periods": "year_month"
@@ -397,7 +397,7 @@
     {
       "name": "month",
       "options": {
-        "profile_file": "tests/fixtures/profile_darss.json",
+        "input_file": "tests/fixtures/profile_darss.json",
         "longitude": 12.7,
         "latitude": 54.7
       },
@@ -687,17 +687,17 @@
     {
       "name": "thresholds-and-depths",
       "options": {
-        "profile_file": "tests/fixtures/profile_darss.json",
+        "input_file": "tests/fixtures/profile_darss.json",
         "longitude": 12.7,
         "latitude": 54.7,
         "periods": "year_month",
-        "depths": [
+        "depths_m": [
           2.0,
           12.0,
           19.0
         ],
-        "halocline_gradient": 2.0,
-        "thermocline_gradient": 0.0
+        "halocline_gradient_per_m": 2.0,
+        "thermocline_gradient_degc_per_m": 0.0
       },
       "canonical": {
         "status": "ok",
@@ -972,10 +972,10 @@
     {
       "name": "depth-step",
       "options": {
-        "profile_file": "tests/fixtures/profile_darss.json",
+        "input_file": "tests/fixtures/profile_darss.json",
         "longitude": 12.7,
         "latitude": 54.7,
-        "depth_step": 2.5
+        "depth_step_m": 2.5
       },
       "canonical": {
         "status": "ok",
@@ -1263,8 +1263,8 @@
     {
       "name": "error-depth-not-found",
       "options": {
-        "profile_file": "tests/fixtures/profile_darss.json",
-        "depths": [
+        "input_file": "tests/fixtures/profile_darss.json",
+        "depths_m": [
           20.0
         ],
         "longitude": 12.7,
@@ -1274,7 +1274,7 @@
         "error": {
           "code": "validation_error",
           "details": {
-            "option": "depths",
+            "option": "depths_m",
             "reason": "depth_not_found",
             "value": 20.0,
             "available": [
@@ -1288,7 +1288,7 @@
           }
         }
       },
-      "sha256": "d00e1a36de54e0aea75e927ae156f2b363073e412f698aac55ab47fa2de0f1dc"
+      "sha256": "ad3fb3738eaa9ddbf4481f8fbe664d6d9e16adbdd258d410b8219cd04aa9eb9a"
     }
   ]
 }

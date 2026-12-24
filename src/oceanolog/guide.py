@@ -20,8 +20,8 @@ _EXAMPLE: Final[tuple[str, Mapping[str, object]]] = (
     "seawater properties",
     {
         "practical_salinity": [8.2, 17.5],
-        "temperature": [4.1, 7.0],
-        "depth": [2.0, 19.0],
+        "temperature_degc": [4.1, 7.0],
+        "depth_m": [2.0, 19.0],
         "longitude": 12.7,
         "latitude": 54.7,
     },
@@ -68,7 +68,7 @@ GUIDE: Final = Guide(
     ),
     error_advice={
         "validation_error": "wrong or missing option: fix `details.option` (`hint`)",
-        "not_found": "unknown command (`details.suggestions`) or input file",
+        "not_found": "a missing input file (`path_missing`)",
         "conflict": "output file exists: another `output` or `force`",
         "missing_dependency": "optional extra missing: install it (`hint`)",
         "data_error": "malformed input file: see `details.path`, `details.reason`",
@@ -116,13 +116,13 @@ GUIDE: Final = Guide(
                     "each quantity (`levels`, `sigma0_kg_per_m3`); the option output "
                     "draws the mean profiles as SVG.",
                     "profile monthly",
-                    {"profile_file": _PROFILES, **_DARSS},
+                    {"input_file": _PROFILES, **_DARSS},
                 ),
                 Step(
                     "per month the `halocline`, `thermocline` and `pycnocline` of the "
                     "mean profile and its `salinity_difference`.",
                     "profile stratification",
-                    {"profile_file": _PROFILES, **_DARSS},
+                    {"input_file": _PROFILES, **_DARSS},
                 ),
             ),
         ),
@@ -150,7 +150,7 @@ GUIDE: Final = Guide(
                     "the mean current of the layer (`vectors`, `persistence`) and the "
                     "periods of inflow and outflow along the strait (`flows`).",
                     "current vector",
-                    {"profile_file": _CURRENTS, "layer": True, "axis": 180.0},
+                    {"profile_file": _CURRENTS, "depth_mean": True, "axis_deg": 180.0},
                 ),
             ),
         ),
@@ -171,18 +171,18 @@ GUIDE: Final = Guide(
                     "the hours by direction and Hm0 class (`roses`, `class_bounds_m`); "
                     "the option output draws them as SVG.",
                     "wave rose",
-                    {"series_file": _WAVES},
+                    {"input_file": _WAVES},
                 ),
                 Step(
                     "per month the statistics of Hm0, Hmax, Tp and Tm02 and the wave "
                     "power (`hm0_m`, `power_kw_per_m`, `te_source`).",
                     "wave parameters",
-                    {"series_file": _WAVES, "periods": "year_month"},
+                    {"input_file": _WAVES, "periods": "year_month"},
                 ),
                 Step(
                     "the storms over 1.5 times the mean Hm0 (`storms`, `threshold_m`).",
                     "wave storms",
-                    {"series_file": _WAVES},
+                    {"input_file": _WAVES},
                 ),
             ),
         ),
@@ -204,14 +204,14 @@ GUIDE: Final = Guide(
                     "level of the years (`mean_sea_level_m`, `shift_m`); the option "
                     "output writes the series on it.",
                     "sealevel datum",
-                    {"series_file": _SEA_LEVEL, "series_datum": "BSCD2000(DHHN2016)"},
+                    {"input_file": _SEA_LEVEL, "series_datum": "BSCD2000(DHHN2016)"},
                 ),
                 Step(
                     "the storm surges above the BSH's Normalmittelwasser, 0.021 m "
                     "above NHN at Warnemünde, with their class (`surges`, "
                     "`surge_class`).",
                     "sealevel surge",
-                    {"series_file": _SEA_LEVEL, "reference_level": 0.021},
+                    {"input_file": _SEA_LEVEL, "reference_level_m": 0.021},
                 ),
             ),
         ),
@@ -226,7 +226,7 @@ GUIDE: Final = Guide(
                     "option output writes the predicted level and the residual, which "
                     "sealevel surge reads with level_column residual.",
                     "tide harmonics",
-                    {"series_file": _SEA_LEVEL, "latitude": 54.17},
+                    {"input_file": _SEA_LEVEL, "latitude": 54.17},
                 ),
             ),
         ),

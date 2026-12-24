@@ -231,8 +231,8 @@ def test_the_teos10_properties_are_the_seawater_commands():
     sample = _run(
         "seawater properties",
         practical_salinity=[17.5],
-        temperature=[7.0],
-        depth=[19.0],
+        temperature_degc=[7.0],
+        depth_m=[19.0],
         **PLACE,
     )["result"]["samples"][0]
 
@@ -311,7 +311,7 @@ def test_stratification_of_one_depth_has_no_cline():
 
 
 def test_the_climatological_months_are_in_calendar_order():
-    result = _run("profile monthly", profile_file=FIXTURE, **PLACE)["result"]
+    result = _run("profile monthly", input_file=FIXTURE, **PLACE)["result"]
 
     assert [p["period"]["label"] for p in result["profiles"]] == ["01", "11", "12"]
     assert result["depths_m"] == [2.0, 5.0, 7.0, 12.0, 17.0, 19.0]
@@ -329,9 +329,9 @@ def test_the_climatological_months_are_in_calendar_order():
 
 
 def test_each_years_month_is_a_period():
-    result = _run(
-        "profile monthly", profile_file=FIXTURE, periods="year_month", **PLACE
-    )["result"]
+    result = _run("profile monthly", input_file=FIXTURE, periods="year_month", **PLACE)[
+        "result"
+    ]
 
     assert [p["period"]["label"] for p in result["profiles"]] == [
         "2014-11",
@@ -342,14 +342,14 @@ def test_each_years_month_is_a_period():
 
 
 def test_the_records_without_a_value_are_noticed():
-    envelope = _run("profile monthly", profile_file=FIXTURE, **PLACE)
+    envelope = _run("profile monthly", input_file=FIXTURE, **PLACE)
 
     assert envelope["notices"][0]["code"] == "missing_records"
     assert envelope["notices"][0]["details"] == {"missing": 10}
 
 
 def test_only_the_depths_asked_are_given():
-    result = _run("profile monthly", profile_file=FIXTURE, depths=[19, 2], **PLACE)[
+    result = _run("profile monthly", input_file=FIXTURE, depths_m=[19, 2], **PLACE)[
         "result"
     ]
 
@@ -363,7 +363,7 @@ def test_only_the_depths_asked_are_given():
 def test_a_depth_not_in_the_data_is_refused():
     with pytest.raises(InvalidParameterError) as caught:
         TOOL.run_command(
-            "profile monthly", {"profile_file": FIXTURE, "depths": [3.0], **PLACE}
+            "profile monthly", {"input_file": FIXTURE, "depths_m": [3.0], **PLACE}
         )
 
     assert caught.value.details["reason"] == "depth_not_found"
@@ -377,7 +377,7 @@ def test_rounded_depths_merge_and_match_the_depths_asked():
     ]
 
     result = _run(
-        "profile monthly", records=rows, depth_step=0.1, depths=[1.3], **PLACE
+        "profile monthly", records=rows, depth_step_m=0.1, depths_m=[1.3], **PLACE
     )["result"]
 
     assert result["depths_m"] == [1.3]
@@ -414,7 +414,7 @@ def test_a_file_without_temperature_and_salinity_is_a_data_error():
     currents = str(ROOT / "tests" / "fixtures" / "current_drogden.json")
 
     with pytest.raises(InputDataError) as caught:
-        TOOL.run_command("profile stratification", {"profile_file": currents, **PLACE})
+        TOOL.run_command("profile stratification", {"input_file": currents, **PLACE})
 
     assert caught.value.details["reason"] == "missing_variable"
 
@@ -441,9 +441,7 @@ def test_a_salinity_outside_its_physical_range_is_refused():
 def test_the_drawing_shows_the_teos10_profiles(tmp_path):
     output = tmp_path / "darss.svg"
 
-    envelope = _run(
-        "profile monthly", profile_file=FIXTURE, output=str(output), **PLACE
-    )
+    envelope = _run("profile monthly", input_file=FIXTURE, output=str(output), **PLACE)
 
     assert [item["path"] for item in envelope["result"]["files"]] == [str(output)]
     svg = output.read_text(encoding="utf-8")
@@ -473,7 +471,7 @@ def test_an_existing_drawing_is_planned_and_kept(tmp_path):
     output.write_text("old", encoding="utf-8")
 
     plan = _run(
-        "profile monthly", profile_file=FIXTURE, output=str(output), check=True, **PLACE
+        "profile monthly", input_file=FIXTURE, output=str(output), check=True, **PLACE
     )
 
     assert plan["result"]["schema"] == "oceanolog-plan/1"
@@ -482,7 +480,7 @@ def test_an_existing_drawing_is_planned_and_kept(tmp_path):
 
 def test_the_stratification_of_the_inflow_month():
     result = _run(
-        "profile stratification", profile_file=FIXTURE, periods="year_month", **PLACE
+        "profile stratification", input_file=FIXTURE, periods="year_month", **PLACE
     )["result"]
 
     december = result["profiles"][1]
@@ -498,10 +496,10 @@ def test_the_stratification_of_the_inflow_month():
 def test_the_thresholds_decide_presence():
     result = _run(
         "profile stratification",
-        profile_file=FIXTURE,
+        input_file=FIXTURE,
         periods="year_month",
-        halocline_gradient=2.0,
-        thermocline_gradient=0.0,
+        halocline_gradient_per_m=2.0,
+        thermocline_gradient_degc_per_m=0.0,
         **PLACE,
     )["result"]
 

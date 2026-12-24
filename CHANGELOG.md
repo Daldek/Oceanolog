@@ -6,6 +6,42 @@ All notable changes to Oceanolog. The format follows
 
 ## [Unreleased]
 
+### Names of options: one convention (Nogat AGI §3, DEV-8.2)
+
+| Old | New | Commands |
+|---|---|---|
+| `--series-file` | `--input-file` | every command of an hourly series |
+| `--profile-file` | `--input-file` | `profile monthly`, `stratification`, `inflow major`; in `current` it stays, beside the series |
+| `--first-year`, `--last-year` | `--years`: `1991-2020`, `1991-`, `-2020`, `2024` | `sealevel datum`, `heatwave events` |
+| `--layer` | `--depth-mean` | `current vector` |
+| `--bounds`, `--calm` | `--class-bounds-m-per-s`, `--calm-m-per-s` | `current rose` |
+| `--bounds`, `--calm` | `--class-bounds-m`, `--calm-m` | `wave rose` |
+| `--threshold` | `--threshold-m-per-s` | `current vector` |
+| `--threshold` | `--threshold-m` | `wave storms`, `sealevel surge` |
+| `--depths`, `--depth-step` | `--depths-m`, `--depth-step-m` | `profile`, `current`; the step also `inflow major` |
+| `--min-duration`, `--max-gap` | `--min-duration-h`, `--max-gap-h` | `current vector`, `wave storms`, `sealevel surge`; the gap also `inflow major` |
+| `--speeds`, `--directions` | `--speeds-m-per-s`, `--directions-deg` | `current`, `wave` |
+| `--axis` | `--axis-deg` | `current vector` |
+| `--heights`, `--max-heights`, `--height-bounds` | `--heights-m`, `--max-heights-m`, `--height-bounds-m` | `wave` |
+| `--peak-periods`, `--mean-periods`, `--energy-periods`, `--period-bounds` | the same with `-s` | `wave` |
+| `--return-periods` | `--return-periods-years` | `wave return-values` |
+| `--density`, `--depth` | `--density-kg-per-m3`, `--depth-m` | `wave parameters` |
+| `--temperature`, `--depth`, `--pressure` | `--temperature-degc`, `--depth-m`, `--pressure-dbar` | `seawater properties` |
+| `--surface-depth`, `--bottom-depth` | `--surface-depth-m`, `--bottom-depth-m` | `inflow major` |
+| `--halocline-gradient`, `--thermocline-gradient` | `--halocline-gradient-per-m`, `--thermocline-gradient-degc-per-m` | `profile stratification` |
+| `--levels`, `--reference-level`, `--shift` | `--levels-m`, `--reference-level-m`, `--shift-m` | `sealevel`, `tide harmonics` |
+
+- The old names work until 0.5.0 in the command line, `run_command`, MCP and REST; each
+  use says so (`deprecated`). `inputs` of a result has the new names.
+- `min_hours` is a count and has no unit.
+- `details.reason` of a wrong call is one the tools share: `missing_option`,
+  `out_of_range` (years in the wrong order were `before_first_year`), and `path_missing`
+  of a missing file (was `file_not_found`).
+- `--attribution` takes a line per flag and never splits it at commas.
+- A person at the command line reads the notices and the errors in Polish or English
+  (`--lang`); the notices go to stderr.
+- No result changes; a notice about values given inline names their option by its new name.
+
 ### Added
 
 - The settings `port`, `hosts` and `job_limit` of `oceanolog server`, and the keys of its
