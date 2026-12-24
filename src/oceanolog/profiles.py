@@ -35,8 +35,8 @@ A mean profile of the Darss Sill during an inflow: fresh water over salt water.
 >>> round(found.salinity_gradient_per_m, 2)
 1.06
 >>> layer = thermocline(depths, np.array([4.0, 4.0, 5.1, 7.2, 7.4]),
-...                     minimum_gradient_c_per_m=0.05)
->>> layer.depth_m, round(layer.temperature_gradient_c_per_m, 2)
+...                     minimum_gradient_degc_per_m=0.05)
+>>> layer.depth_m, round(layer.temperature_gradient_degc_per_m, 2)
 (14.5, 0.42)
 
 References
@@ -101,11 +101,11 @@ TEMPERATURE: Final = "T"
 """Obserwator's variable of the in-situ temperature (CMEMS's ``TEMP``) [°C]."""
 SALINITY: Final = "salinity"
 """Obserwator's variable of the practical salinity (CMEMS's ``PSAL``)."""
-MEASURED: Final[tuple[str, ...]] = ("temperature_c", "practical_salinity")
+MEASURED: Final[tuple[str, ...]] = ("temperature_degc", "practical_salinity")
 """The quantities a platform measures, by their names in the results."""
 DERIVED: Final[tuple[str, ...]] = (
     "absolute_salinity_g_per_kg",
-    "conservative_temperature_c",
+    "conservative_temperature_degc",
     "sigma0_kg_per_m3",
     "density_kg_per_m3",
 )
@@ -189,8 +189,8 @@ class ProfileRecords:
 def profile_records(
     profiles: Profiles,
     *,
-    longitude_deg: float,
-    latitude_deg: float,
+    longitude: float,
+    latitude: float,
     option: str,
 ) -> ProfileRecords:
     """Return the quantities of each record: measured, and TEOS-10's where it can.
@@ -199,7 +199,7 @@ def profile_records(
     ----------
     profiles : Profiles
         The records of the platform (:func:`oceanolog.catalog.inputs.load_profiles`).
-    longitude_deg, latitude_deg : float
+    longitude, latitude : float
         The place of the platform [degrees east, degrees north].
     option : str
         The option the records came from, for an error.
@@ -220,7 +220,7 @@ def profile_records(
     salinity = joined.values[SALINITY]
     for name, checked in (
         ("depth_m", joined.depths),
-        ("temperature_c", temperature),
+        ("temperature_degc", temperature),
         ("practical_salinity", salinity),
     ):
         low, high = PHYSICAL_RANGES[name]
@@ -234,7 +234,7 @@ def profile_records(
             depths=joined.depths,
         )
     values: dict[str, NDArray[np.float64]] = {
-        "temperature_c": temperature,
+        "temperature_degc": temperature,
         "practical_salinity": salinity,
     }
     for name in DERIVED:
@@ -245,8 +245,8 @@ def profile_records(
             salinity[both],
             temperature[both],
             depth_m=joined.depths[both],
-            longitude_deg=longitude_deg,
-            latitude_deg=latitude_deg,
+            longitude=longitude,
+            latitude=latitude,
         )
         for name in DERIVED:
             values[name][both] = getattr(found, name)
@@ -281,10 +281,10 @@ class ProfileLevel(JsonResultMixin):
     """The statistics of every quantity at one depth in one period."""
 
     depth_m: float
-    temperature_c: QuantityStatistics
+    temperature_degc: QuantityStatistics
     practical_salinity: QuantityStatistics
     absolute_salinity_g_per_kg: QuantityStatistics
-    conservative_temperature_c: QuantityStatistics
+    conservative_temperature_degc: QuantityStatistics
     sigma0_kg_per_m3: QuantityStatistics
     density_kg_per_m3: QuantityStatistics
 
@@ -410,7 +410,7 @@ class Thermocline(JsonResultMixin):
         The middle of the layer [m]: the thermocline depth.
     upper_depth_m, lower_depth_m : float
         The neighbouring depths that bound the layer [m].
-    temperature_gradient_c_per_m : float
+    temperature_gradient_degc_per_m : float
         The change of temperature per metre down the layer [°C/m]: negative when the
         water is warmer above (a summer thermocline), positive when it is colder above
         (an inverse, winter one).
@@ -421,7 +421,7 @@ class Thermocline(JsonResultMixin):
     depth_m: float
     upper_depth_m: float
     lower_depth_m: float
-    temperature_gradient_c_per_m: float
+    temperature_gradient_degc_per_m: float
     present: bool
 
 
@@ -514,7 +514,7 @@ def thermocline(
     depths: NDArray[np.float64],
     temperature: NDArray[np.float64],
     *,
-    minimum_gradient_c_per_m: float,
+    minimum_gradient_degc_per_m: float,
 ) -> Thermocline | None:
     """Return the thermocline of a mean profile: its largest temperature change.
 
@@ -524,7 +524,7 @@ def thermocline(
         The distinct depths of the profile [m, positive down].
     temperature : ndarray of float64
         The mean in-situ temperature at each [°C]; NaN where none.
-    minimum_gradient_c_per_m : float
+    minimum_gradient_degc_per_m : float
         The least size of the gradient [°C/m] of a thermocline.
 
     Returns
@@ -545,8 +545,8 @@ def thermocline(
         depth_m=middle,
         upper_depth_m=upper,
         lower_depth_m=lower,
-        temperature_gradient_c_per_m=gradient,
-        present=abs(gradient) >= minimum_gradient_c_per_m,
+        temperature_gradient_degc_per_m=gradient,
+        present=abs(gradient) >= minimum_gradient_degc_per_m,
     )
 
 
@@ -555,7 +555,7 @@ def buoyancy_frequency(
     absolute_salinity: NDArray[np.float64],
     conservative_temperature: NDArray[np.float64],
     *,
-    latitude_deg: float,
+    latitude: float,
 ) -> NDArray[np.float64]:
     """Return N² of each layer between neighbouring depths, by TEOS-10.
 
@@ -567,7 +567,7 @@ def buoyancy_frequency(
         Absolute salinity at each [g/kg].
     conservative_temperature : ndarray of float64
         Conservative temperature at each [°C].
-    latitude_deg : float
+    latitude : float
         The latitude [degrees north], for gravity and the pressure of a depth.
 
     Returns
@@ -576,9 +576,9 @@ def buoyancy_frequency(
         The squared buoyancy frequency of each layer [1/s²] (``gsw.Nsquared`` at the
         sea pressures of the depths, ``gsw.p_from_z``).
     """
-    pressure = np.asarray(gsw.p_from_z(-depths, latitude_deg), dtype=np.float64)
+    pressure = np.asarray(gsw.p_from_z(-depths, latitude), dtype=np.float64)
     n2, _ = gsw.Nsquared(
-        absolute_salinity, conservative_temperature, pressure, lat=latitude_deg
+        absolute_salinity, conservative_temperature, pressure, lat=latitude
     )
     return np.asarray(n2, dtype=np.float64)
 
@@ -588,7 +588,7 @@ def pycnocline(
     absolute_salinity: NDArray[np.float64],
     conservative_temperature: NDArray[np.float64],
     *,
-    latitude_deg: float,
+    latitude: float,
 ) -> Pycnocline | None:
     """Return the layer of a mean profile with the largest N².
 
@@ -599,7 +599,7 @@ def pycnocline(
     absolute_salinity, conservative_temperature : ndarray of float64
         The mean absolute salinity [g/kg] and conservative temperature [°C] at each;
         NaN where none.
-    latitude_deg : float
+    latitude : float
         The latitude [degrees north].
 
     Returns
@@ -616,7 +616,7 @@ def pycnocline(
     z, sa, ct = z[keep][order], sa[keep][order], ct[keep][order]
     if z.size < 2:
         return None
-    n2 = buoyancy_frequency(z, sa, ct, latitude_deg=latitude_deg)
+    n2 = buoyancy_frequency(z, sa, ct, latitude=latitude)
     index = int(np.argmax(n2))
     middle, upper, lower = _layer(z, index)
     return Pycnocline(
@@ -637,7 +637,7 @@ class Layer(JsonResultMixin):
         Its top and bottom [m].
     salinity_gradient_per_m : float
         The change of practical salinity per metre down [1/m].
-    temperature_gradient_c_per_m : float
+    temperature_gradient_degc_per_m : float
         The change of in-situ temperature per metre down [°C/m].
     sigma0_gradient_kg_per_m4 : float
         The change of σ₀ per metre down [kg/m³ per m].
@@ -648,7 +648,7 @@ class Layer(JsonResultMixin):
     upper_depth_m: float
     lower_depth_m: float
     salinity_gradient_per_m: float
-    temperature_gradient_c_per_m: float
+    temperature_gradient_degc_per_m: float
     sigma0_gradient_kg_per_m4: float
     n2_per_s2: float
 
@@ -690,9 +690,9 @@ class Stratification:
 def stratification(
     profile: MeanProfile,
     *,
-    latitude_deg: float,
+    latitude: float,
     halocline_gradient_per_m: float,
-    thermocline_gradient_c_per_m: float,
+    thermocline_gradient_degc_per_m: float,
 ) -> Stratification:
     """Return the stratification of a mean profile at its depths with T and S.
 
@@ -700,11 +700,11 @@ def stratification(
     ----------
     profile : MeanProfile
         The mean profile of a period (:func:`mean_profile`).
-    latitude_deg : float
+    latitude : float
         The latitude of the platform [degrees north].
     halocline_gradient_per_m : float
         The least salinity gradient of a halocline [1/m].
-    thermocline_gradient_c_per_m : float
+    thermocline_gradient_degc_per_m : float
         The least size of the temperature gradient of a thermocline [°C/m].
 
     Returns
@@ -714,7 +714,7 @@ def stratification(
         exist, so every layer has every gradient.
     """
     means = profile.means
-    keep = np.isfinite(means["temperature_c"]) & np.isfinite(
+    keep = np.isfinite(means["temperature_degc"]) & np.isfinite(
         means["practical_salinity"]
     )
     z = profile.depths[keep]
@@ -732,20 +732,20 @@ def stratification(
             pycnocline=None,
         )
     salinity = column["practical_salinity"]
-    temperature = column["temperature_c"]
+    temperature = column["temperature_degc"]
     sigma0 = column["sigma0_kg_per_m3"]
     n2 = buoyancy_frequency(
         z,
         column["absolute_salinity_g_per_kg"],
-        column["conservative_temperature_c"],
-        latitude_deg=latitude_deg,
+        column["conservative_temperature_degc"],
+        latitude=latitude,
     )
     layers = [
         Layer(
             upper_depth_m=float(z[index]),
             lower_depth_m=float(z[index + 1]),
             salinity_gradient_per_m=float(value_s),
-            temperature_gradient_c_per_m=float(value_t),
+            temperature_gradient_degc_per_m=float(value_t),
             sigma0_gradient_kg_per_m4=float(value_d),
             n2_per_s2=float(value_n),
         )
@@ -770,13 +770,13 @@ def stratification(
             z, salinity, minimum_gradient_per_m=halocline_gradient_per_m
         ),
         thermocline=thermocline(
-            z, temperature, minimum_gradient_c_per_m=thermocline_gradient_c_per_m
+            z, temperature, minimum_gradient_degc_per_m=thermocline_gradient_degc_per_m
         ),
         pycnocline=pycnocline(
             z,
             column["absolute_salinity_g_per_kg"],
-            column["conservative_temperature_c"],
-            latitude_deg=latitude_deg,
+            column["conservative_temperature_degc"],
+            latitude=latitude,
         ),
     )
 

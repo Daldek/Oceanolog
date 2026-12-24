@@ -36,13 +36,13 @@ COPERNICUS = (
 )
 METRICS = {
     "duration": "duration_days",
-    "intensity_max": "intensity_max_c",
-    "intensity_mean": "intensity_mean_c",
-    "intensity_var": "intensity_var_c",
+    "intensity_max": "intensity_max_degc",
+    "intensity_mean": "intensity_mean_degc",
+    "intensity_var": "intensity_var_degc",
     "intensity_cumulative": "intensity_cumulative_c_days",
-    "intensity_max_abs": "peak_temperature_c",
-    "rate_onset": "rate_onset_c_per_day",
-    "rate_decline": "rate_decline_c_per_day",
+    "intensity_max_abs": "peak_temperature_degc",
+    "rate_onset": "rate_onset_degc_per_d",
+    "rate_decline": "rate_decline_degc_per_d",
 }
 """The oracle's metrics and the fields of a heatwave that hold them."""
 LAST_BITS = 1e-12
@@ -138,7 +138,7 @@ def test_a_category_counts_the_largest_multiple_of_its_days():
     summer = next(event for event in full if event["start"] == "2018-07-22")
 
     assert (summer["peak"], summer["category"]) == ("2018-08-04", "strong")
-    assert round(summer["intensity_max_c"], 3) == 5.728
+    assert round(summer["intensity_max_degc"], 3) == 5.728
     assert [event["category"] for event in full].count("strong") == 3
 
 
@@ -256,10 +256,10 @@ def test_an_event_at_the_ends_of_the_series_is_open():
     first, last = find_heatwaves(_days(13), temperatures, _flat(0.0, 1.0))
 
     assert (first.open_start, first.open_end, first.peak) == (True, False, "2021-07-02")
-    assert first.rate_onset_c_per_day == pytest.approx(1.0, rel=0, abs=1e-12)
+    assert first.rate_onset_degc_per_d == pytest.approx(1.0, rel=0, abs=1e-12)
     assert (last.open_start, last.open_end, last.peak) == (False, True, "2021-07-13")
-    assert last.rate_decline_c_per_day == 0.0
-    assert last.rate_onset_c_per_day == pytest.approx(
+    assert last.rate_decline_degc_per_d == 0.0
+    assert last.rate_onset_degc_per_d == pytest.approx(
         (4.0 - 0.5 * (2.0 + 0.0)) / 4.5, rel=0, abs=1e-12
     )
 

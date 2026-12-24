@@ -1,6 +1,6 @@
 {
   "command": "current vector",
-  "computation_version": 2,
+  "computation_version": 3,
   "cases": [
     {
       "name": "example-1",
@@ -11,7 +11,8 @@
         "status": "ok",
         "result": {
           "schema": "oceanolog-current-vector/1",
-          "station": "CMEMS-DrogdenCU",
+          "provider": null,
+          "station_code": "CMEMS-DrogdenCU",
           "dataset": "xx.cmems.mooring_profiles",
           "convention": "to",
           "periods": "record",
@@ -101,7 +102,7 @@
         },
         "notices": []
       },
-      "sha256": "16923612ed5ab237cd59c72860e9e80817e9691b48473b45fbdcb9fc8ac4c6f2"
+      "sha256": "b1d3e954dfa8e13cb0786efc683c3452a9c20fa4b69c76ce50f1b929daa23f94"
     },
     {
       "name": "example-2",
@@ -117,7 +118,8 @@
         "status": "ok",
         "result": {
           "schema": "oceanolog-current-vector/1",
-          "station": "CMEMS-DrogdenCU",
+          "provider": null,
+          "station_code": "CMEMS-DrogdenCU",
           "dataset": "xx.cmems.mooring_profiles",
           "convention": "to",
           "periods": "record",
@@ -195,7 +197,7 @@
         },
         "notices": []
       },
-      "sha256": "bbdcbdd8fc0b939fcab07669ffbfec31ed5d5241a5725cc92247c9544e428079"
+      "sha256": "77f25c2af415cc0aac98ae3046d93b5cbaf0f9218e40f39e1a9c4cf7b346aac5"
     },
     {
       "name": "example-3",
@@ -208,7 +210,8 @@
         "status": "ok",
         "result": {
           "schema": "oceanolog-current-vector/1",
-          "station": null,
+          "provider": null,
+          "station_code": null,
           "dataset": null,
           "convention": "to",
           "periods": "year_month",
@@ -350,7 +353,7 @@
           }
         ]
       },
-      "sha256": "d58c272fd673777e4b1487bd577840e8a937e705f152fb8ffc340c7a8f706f70"
+      "sha256": "72032ce4c9e40b6e87aa7c0d7c2e1139bfeaf94d2ea7d4c9a6972835c431ba9f"
     },
     {
       "name": "axis-threshold-gap",
@@ -390,7 +393,8 @@
         "status": "ok",
         "result": {
           "schema": "oceanolog-current-vector/1",
-          "station": null,
+          "provider": null,
+          "station_code": null,
           "dataset": null,
           "convention": "to",
           "periods": "record",
@@ -453,7 +457,7 @@
         },
         "notices": []
       },
-      "sha256": "273681b8e6b1b55da91963b43e0a1ed8be18f1055e14bbc0f409e5fceb70d471"
+      "sha256": "8d1271e0241cdac8deb9dacbc8e752da9adf46fb78610a94587430ca6de5c03c"
     },
     {
       "name": "profile-month-depths-axis",
@@ -471,7 +475,8 @@
         "status": "ok",
         "result": {
           "schema": "oceanolog-current-vector/1",
-          "station": "CMEMS-DrogdenCU",
+          "provider": null,
+          "station_code": "CMEMS-DrogdenCU",
           "dataset": "xx.cmems.mooring_profiles",
           "convention": "to",
           "periods": "month",
@@ -653,7 +658,7 @@
         },
         "notices": []
       },
-      "sha256": "cd9657c22aad3fa3e8fb43120f08193bbe107210720bc6ca55a9cb1703b885c1"
+      "sha256": "93d945d9aa695e1c26b6e702257efde7ec7f8a48e51e95b067022d449415829f"
     },
     {
       "name": "opposite",
@@ -675,7 +680,8 @@
         "status": "ok",
         "result": {
           "schema": "oceanolog-current-vector/1",
-          "station": null,
+          "provider": null,
+          "station_code": null,
           "dataset": null,
           "convention": "to",
           "periods": "record",
@@ -715,7 +721,7 @@
         },
         "notices": []
       },
-      "sha256": "099d374322b8016ba95175f6d37aa54142a5a45607b7248755ea116921d361b9"
+      "sha256": "105d5583232a8249812bca42c4b2c5dbab990b9f5a144db58371fa83e03af3ea"
     },
     {
       "name": "error-off-the-hour",
@@ -821,7 +827,8 @@
         "status": "ok",
         "result": {
           "schema": "oceanolog-current-vector/1",
-          "station": null,
+          "provider": null,
+          "station_code": null,
           "dataset": null,
           "convention": "to",
           "periods": "record",
@@ -884,7 +891,7 @@
         },
         "notices": []
       },
-      "sha256": "012caa109457d621674d9230708c382a28cf794affe79ebf13b958ccfb0d307f"
+      "sha256": "aee36a48bda413586343181cec4f3e2cf6ab62fe1b6f166c66ef0aa62914cefd"
     }
   ]
 }

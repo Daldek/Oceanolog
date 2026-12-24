@@ -26,8 +26,8 @@ symmetries = []
 name = "temperatures_in_another_unit"
 
 [properties.scalings.inputs]
-anomaly_c = 1.0
-threshold_anomaly_c = 1.0
+anomaly_degc = 1.0
+threshold_anomaly_degc = 1.0
 
 [properties.scalings.outputs]
 
@@ -56,7 +56,7 @@ locator = "function detect: day of year of a 2012 calendar, Feb 29 left out and 
 url = "https://github.com/ecjoliver/marineHeatWaves/blob/d7292bf08ade0af213fa760b0d7e4adfe5f52894/marineHeatWaves.py"
 
 [[variables]]
-name = "anomaly_c"
+name = "anomaly_degc"
 symbol = "I"
 unit = "degC"
 kind = "real"
@@ -81,7 +81,7 @@ locator = "with the climatology of 2007-2025 (this module, equal to the referenc
 url = "https://doi.org/10.48670/moi-00032"
 
 [[variables]]
-name = "threshold_anomaly_c"
+name = "threshold_anomaly_degc"
 symbol = "D"
 unit = "degC"
 kind = "real"
@@ -169,7 +169,7 @@ test = "reference cases hobday-2018-*: each multiple and just below it on exactl
 [[traps]]
 name = "gap_propagation"
 description = "A gap (NaN) that propagates through a sum, a convolution or a moving window."
-test = "type case anomaly_c-nan: NaN is refused; a day without a temperature is the climatological mean"
+test = "type case anomaly_degc-nan: NaN is refused; a day without a temperature is the climatological mean"
 
 [[oracles]]
 kind = "frozen"

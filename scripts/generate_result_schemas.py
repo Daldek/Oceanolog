@@ -16,9 +16,6 @@ document id; a new field of an existing document goes there. The documents of
 Szkarpawa's own commands (``config show`` and the group ``commands``) are the
 framework's, not generated here.
 
-A field that is being renamed (Nogat DAT-10) stands under its present name and, marked
-``deprecated``, under the old one it is still written with; a document has either.
-
 Usage::
 
     uv run scripts/generate_result_schemas.py            # write the schemas
@@ -34,7 +31,6 @@ from pathlib import Path
 from typing import Any
 
 from szkarpawa import Command
-from szkarpawa.testing.schemas import with_both_names
 
 from oceanolog.tool import TOOL
 
@@ -47,11 +43,9 @@ _TYPE_ORDER = ["null", "boolean", "integer", "number", "string", "array", "objec
 _ADDED_FIELDS: dict[str, tuple[str, ...]] = {}
 """Fields added to a document after its first version, by id: never ``required``."""
 
-_BESIDE: dict[str, dict[str, Any]] = {
-    "station_code": {"provider": {"type": ["null", "string"]}},
-    "vertical_crs": {"vertical_epoch": {"type": ["null", "number", "string"]}},
-}
-"""Fields that come with a present name (DAT-2.1, DAT-5.2), which the old one lacked."""
+
+_ORIGIN = ("provider", "station_code", "dataset")
+"""What a result says of its input: always null too, for values given inline."""
 
 
 def commands() -> tuple[Command, ...]:
@@ -89,6 +83,8 @@ def infer(schema_id: str, documents: list[dict[str, Any]]) -> dict[str, Any]:
     for document in documents:
         for key, value in document.items():
             types.setdefault(key, set()).add(_json_type(value))
+            if key in _ORIGIN:
+                types[key].add("null")
     added = _ADDED_FIELDS.get(schema_id, ())
     required = [
         key
@@ -106,7 +102,7 @@ def infer(schema_id: str, documents: list[dict[str, Any]]) -> dict[str, Any]:
         else:
             properties[key] = {"type": _merge_types(found)}
     stem = schema_id.replace("/", "-")
-    written = {
+    return {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "$id": f"{BASE}/{stem}.schema.json",
         "title": schema_id,
@@ -119,13 +115,6 @@ def infer(schema_id: str, documents: list[dict[str, Any]]) -> dict[str, Any]:
         "required": required,
         "properties": properties,
     }
-    both = with_both_names(written, "Oceanolog")
-    both["properties"] = {
-        name: form
-        for present, declared in both["properties"].items()
-        for name, form in ((present, declared), *_BESIDE.get(present, {}).items())
-    }
-    return both
 
 
 def _example_options(command: Command, number: int, scratch: Path) -> dict[str, Any]:

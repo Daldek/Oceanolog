@@ -6,10 +6,14 @@
   "type": "object",
   "required": [
     "schema",
+    "provider",
+    "station_code",
     "dataset",
     "first_time",
     "last_time",
-    "series_datum",
+    "series_vertical_crs",
+    "vertical_crs",
+    "vertical_epoch",
     "datum_rule",
     "first_year",
     "last_year",
@@ -26,22 +30,23 @@
     "schema": {
       "const": "oceanolog-sealevel-datum/1"
     },
-    "station_code": {
-      "type": "string"
-    },
     "provider": {
       "type": [
         "null",
         "string"
       ]
     },
-    "station": {
-      "type": "string",
-      "deprecated": true,
-      "description": "The old name of `station_code`"
+    "station_code": {
+      "type": [
+        "null",
+        "string"
+      ]
     },
     "dataset": {
-      "type": "string"
+      "type": [
+        "null",
+        "string"
+      ]
     },
     "first_time": {
       "type": "string"
@@ -49,7 +54,7 @@
     "last_time": {
       "type": "string"
     },
-    "series_datum": {
+    "series_vertical_crs": {
       "type": [
         "null",
         "string"
@@ -61,14 +66,8 @@
     "vertical_epoch": {
       "type": [
         "null",
-        "number",
         "string"
       ]
-    },
-    "datum": {
-      "type": "string",
-      "deprecated": true,
-      "description": "The old name of `vertical_crs`"
     },
     "datum_rule": {
       "type": "string"
@@ -112,35 +111,5 @@
     "years": {
       "type": "array"
     }
-  },
-  "allOf": [
-    {
-      "anyOf": [
-        {
-          "required": [
-            "station_code"
-          ]
-        },
-        {
-          "required": [
-            "station"
-          ]
-        }
-      ]
-    },
-    {
-      "anyOf": [
-        {
-          "required": [
-            "vertical_crs"
-          ]
-        },
-        {
-          "required": [
-            "datum"
-          ]
-        }
-      ]
-    }
-  ]
+  }
 }

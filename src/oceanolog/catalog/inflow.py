@@ -23,7 +23,6 @@ from oceanolog.inflows import MAX_GAP_H
 _SURFACE_DEPTH = Option(
     name="surface_depth_m",
     type="number",
-    deprecated_names=("surface_depth",),
     unit="m",
     minimum=0,
     required=True,
@@ -41,7 +40,6 @@ _SURFACE_DEPTH = Option(
 _BOTTOM_DEPTH = Option(
     name="bottom_depth_m",
     type="number",
-    deprecated_names=("bottom_depth",),
     unit="m",
     exclusive_minimum=0,
     required=True,
@@ -57,7 +55,6 @@ _BOTTOM_DEPTH = Option(
 _MAX_GAP = Option(
     name="max_gap_h",
     type="integer",
-    deprecated_names=("max_gap",),
     unit="h",
     minimum=0,
     default=MAX_GAP_H,
@@ -112,7 +109,7 @@ COMMANDS: tuple[Command, ...] = (
             ATTRIBUTION,
         ),
         one_of=PROFILE_ONE_OF,
-        computation_version=2,
+        computation_version=3,
         result_schema="oceanolog-inflow-major/1",
         cardinality="bounded",
         errors=("validation_error", "not_found", "data_error", "forbidden"),
@@ -141,7 +138,7 @@ COMMANDS: tuple[Command, ...] = (
         ),
         example_results=(
             {
-                "station": "CMEMS-6600024",
+                "station_code": "CMEMS-6600024",
                 "surface_depth_m": 7.0,
                 "bottom_depth_m": 19.0,
                 "inflows": [

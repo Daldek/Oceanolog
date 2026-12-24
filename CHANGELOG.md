@@ -6,6 +6,28 @@ All notable changes to Oceanolog. The format follows
 
 ## [Unreleased]
 
+### The data model: the new names are written (Nogat DAT-4.1, DAT-5.2, AGI-4.1)
+
+The numbers of every result are the same. The `computation_version` of every command
+rises by one, since each result names its station or its place anew; a consumer that keeps
+results by it computes them once more.
+
+| Before | Now | Results |
+|---|---|---|
+| `station` | `provider`, `station_code` | every command but `seawater properties` |
+| `latitude_deg`, `longitude_deg` | `latitude`, `longitude` | `profile`, `seawater`, `tide` |
+| `datum` | `vertical_crs`, `vertical_epoch` | `sealevel datum`: `MSL` with the reference years in place of `mean sea level 2023` |
+| `series_datum` | `series_vertical_crs`: `BSCD2000` for `BSCD2000(DHHN2016)` | `sealevel datum`, `tide harmonics` |
+| `…_c`, `…_c_per_m`, `…_c_per_day` | `…_degc`, `…_degc_per_m`, `…_degc_per_d` | `profile`, `seawater`, `heatwave events` |
+| `frequency_cph` | `frequency_per_h` | `tide harmonics` |
+
+- The options replaced by the convention of the command line are gone: use the names of
+  the table below. `--datum-name` and `--series-datum` stay.
+- A time in `times` or `records` without a zone is refused (`time_without_zone`, DAT-3.2);
+  write `Z` or an offset. In a person's file it is still read as UTC, with a notice.
+- A written CSV ends its lines with CRLF (DAT-6.2) and has `PROVENANCE.json` beside it.
+  The envelope has `provenance.inputs` (DAT-7.1).
+
 ### The data model: both names are read (Nogat DAT)
 
 - `obserwator-profile/1` and `obserwator-series-export/1` are read with `station_code` or

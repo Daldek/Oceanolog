@@ -78,7 +78,8 @@ CURRENT_VARIABLES: tuple[str, ...] = (
 class _Currents:
     """The currents of the input: per record its time, depth, speed and direction."""
 
-    station: str | None
+    provider: str | None
+    station_code: str | None
     dataset: str | None
     times: NDArray[np.datetime64]
     depths: NDArray[np.float64] | None
@@ -157,7 +158,8 @@ def _from_profile(
         else select_depths(joined.depths, depths, option="depths_m")
     )
     found = _Currents(
-        station=profiles.station,
+        provider=profiles.provider,
+        station_code=profiles.station_code,
         dataset=profiles.dataset,
         times=joined.times[keep],
         depths=joined.depths[keep],
@@ -233,7 +235,8 @@ def _from_series(
         direction, "direction_deg", "current_direction", hourly.times
     )
     found = _Currents(
-        station=hourly.station,
+        provider=hourly.provider,
+        station_code=hourly.station_code,
         dataset=hourly.dataset,
         times=hourly.times,
         depths=None,
@@ -367,7 +370,7 @@ class CurrentRoses(JsonResultMixin):
 
     Attributes
     ----------
-    station, dataset : str or None
+    provider, station_code, dataset : str or None
         The platform and its dataset, when the input names them.
     convention : str
         ``"to"``: a direction is where the water flows to.
@@ -391,7 +394,8 @@ class CurrentRoses(JsonResultMixin):
         One per depth and period, depth by depth.
     """
 
-    station: str | None
+    provider: str | None
+    station_code: str | None
     dataset: str | None
     convention: str
     periods: str
@@ -577,7 +581,8 @@ def current_rose(
         )
     first, last = first_and_last(currents.times)
     result = CurrentRoses(
-        station=currents.station,
+        provider=currents.provider,
+        station_code=currents.station_code,
         dataset=currents.dataset,
         convention="to",
         periods=periods,
@@ -605,7 +610,7 @@ def current_rose(
             )
             for item in roses
         ]
-        name = currents.station or "Currents"
+        name = currents.station_code or "Currents"
         svg = rose_svg(
             panels,
             title=f"Current rose, {name}",
@@ -682,7 +687,7 @@ class CurrentVectors(JsonResultMixin):
 
     Attributes
     ----------
-    station, dataset : str or None
+    provider, station_code, dataset : str or None
         The platform and its dataset, when the input names them.
     convention : str
         ``"to"``: a direction is where the water flows to.
@@ -703,7 +708,8 @@ class CurrentVectors(JsonResultMixin):
         layer) over the whole input, in time order per depth.
     """
 
-    station: str | None
+    provider: str | None
+    station_code: str | None
     dataset: str | None
     convention: str
     periods: str
@@ -729,7 +735,8 @@ def _layer(currents: _Currents) -> _Currents:
     )
     speed, direction = speed_and_direction(mean_east, mean_north)
     return _Currents(
-        station=currents.station,
+        provider=currents.provider,
+        station_code=currents.station_code,
         dataset=currents.dataset,
         times=times,
         depths=None,
@@ -961,7 +968,8 @@ def current_vector(
         )
     first, last = first_and_last(currents.times)
     result = CurrentVectors(
-        station=currents.station,
+        provider=currents.provider,
+        station_code=currents.station_code,
         dataset=currents.dataset,
         convention="to",
         periods=periods,

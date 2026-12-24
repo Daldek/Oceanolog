@@ -91,6 +91,7 @@ from szkarpawa import (
     InvalidParameterError,
     NotFoundError,
     cite,
+    describe_input,
     notify,
     read_field,
 )
@@ -227,6 +228,41 @@ def _cite_document(path: Path | None, document: Mapping[str, Any]) -> None:
     cite(_lines(path, document, "attribution"), _lines(path, document, "terms_notice"))
 
 
+@dataclass(frozen=True)
+class _Origin:
+    """The provider, the station and the dataset a document names (DAT-2.1)."""
+
+    provider: str | None = None
+    station_code: str | None = None
+    dataset: str | None = None
+    version: str | None = None
+
+    def describe(self, path: Path) -> None:
+        """Say it of the input file of the running command (DAT-7.1)."""
+        describe_input(
+            path,
+            provider=self.provider,
+            station_code=self.station_code,
+            dataset=self.dataset,
+            version=self.version,
+        )
+
+
+def _origin(document: Mapping[str, Any]) -> _Origin:
+    """Return what a document of Obserwator says of its origin, by either name."""
+
+    def text(name: str) -> str | None:
+        value = read_field(document, name)
+        return value if isinstance(value, str) else None
+
+    return _Origin(
+        provider=text("provider"),
+        station_code=text("station_code"),
+        dataset=text("dataset"),
+        version=text("series_version"),
+    )
+
+
 def parse_times(
     cells: Sequence[object],
     *,
@@ -237,7 +273,7 @@ def parse_times(
     """Parse ISO 8601 times into ``datetime64[s]`` in UTC.
 
     A time without a zone is read as UTC, with the notice ``assumed_utc``; in a document
-    of another program it is an error (Nogat DAT-3.2).
+    of another program or in an option it is an error (Nogat DAT-3.2).
 
     Parameters
     ----------
@@ -288,11 +324,12 @@ def parse_times(
         day, clock, rest, zone, sign, hours, minutes = match.groups()
         texts.append(f"{day}T{clock}{(rest or ':00')[:3]}")
         if zone is None:
-            if exchanged:
+            if exchanged or path is None:
                 _data_error(
                     path,
                     f"row {row} of {column!r}: the time {_shown(cell)} has no zone",
                     "time_without_zone",
+                    **({"option": column} if column == "times" else {}),
                     column=column,
                     row=row,
                     value=_shown(cell),
@@ -417,7 +454,7 @@ class Profiles:
 
     Attributes
     ----------
-    station : str or None
+    provider, station_code : str or None
         The station of the document (``CMEMS-6600024``); ``None`` inline.
     dataset : str or None
         Its dataset (``xx.cmems.mooring_profiles``); ``None`` inline.
@@ -438,7 +475,8 @@ class Profiles:
         left out.
     """
 
-    station: str | None
+    provider: str | None
+    station_code: str | None
     dataset: str | None
     units: dict[str, str]
     times: NDArray[np.datetime64]
@@ -530,8 +568,7 @@ def _profiles_of_rows(
     path: Path | None,
     rows: Sequence[Mapping[str, Any]],
     *,
-    station: str | None,
-    dataset: str | None,
+    origin: _Origin,
     units: dict[str, str],
     depth_step: float | None,
     exchanged: bool = False,
@@ -588,8 +625,9 @@ def _profiles_of_rows(
             "duplicate_record",
         )
     return Profiles(
-        station=station,
-        dataset=dataset,
+        provider=origin.provider,
+        station_code=origin.station_code,
+        dataset=origin.dataset,
         units=units,
         times=times[valued],
         depths=depths[valued],
@@ -648,7 +686,7 @@ def load_profiles(
                 "records is empty", details={"option": "records", "reason": "empty"}
             )
         return _profiles_of_rows(
-            None, rows, station=None, dataset=None, units={}, depth_step=depth_step
+            None, rows, origin=_Origin(), units={}, depth_step=depth_step
         )
     assert profile_file is not None
     path = _file_path(profile_file)
@@ -668,14 +706,13 @@ def load_profiles(
         if isinstance(units_field, Mapping)
         else {}
     )
-    station = read_field(document, "station_code")
-    dataset = document.get("dataset")
+    origin = _origin(document)
+    origin.describe(path)
     _cite_document(path, document)
     return _profiles_of_rows(
         path,
         rows,
-        station=station if isinstance(station, str) else None,
-        dataset=dataset if isinstance(dataset, str) else None,
+        origin=origin,
         units=units,
         depth_step=depth_step,
         exchanged=True,
@@ -719,7 +756,7 @@ class Hourly:
 
     Attributes
     ----------
-    station : str or None
+    provider, station_code : str or None
         The station of an export; ``None`` otherwise.
     dataset : str or None
         Its dataset (``xx.cmems.mooring_hourly``); ``None`` otherwise.
@@ -735,7 +772,8 @@ class Hourly:
         known.
     """
 
-    station: str | None
+    provider: str | None
+    station_code: str | None
     dataset: str | None
     times: NDArray[np.datetime64]
     columns: dict[str, NDArray[np.float64]]
@@ -754,8 +792,7 @@ class _Table:
 
     columns: dict[str, list[Any]]
     units: dict[str, str | None]
-    station: str | None = None
-    dataset: str | None = None
+    origin: _Origin = _Origin()
     exchanged: bool = False
 
 
@@ -823,15 +860,14 @@ def _table_from_json(path: Path, document: Any) -> _Table:
             for name, spec in variables.items():
                 unit = spec.get("unit") if isinstance(spec, Mapping) else None
                 units[str(name)] = unit if isinstance(unit, str) else None
-        station = read_field(document, "station_code")
-        dataset = document.get("dataset")
+        origin = _origin(document)
+        origin.describe(path)
         body = {str(key): value for key, value in found.items()}
         result = _columns_of(path, body)
         return _Table(
             columns=result,
             units={name: units.get(name) for name in result},
-            station=station if isinstance(station, str) else None,
-            dataset=dataset if isinstance(dataset, str) else None,
+            origin=origin,
             exchanged=True,
         )
     body = {
@@ -943,6 +979,7 @@ def load_hourly(
     values: dict[str, NDArray[np.float64]] = {}
     present: dict[str, bool] = {}
     units: dict[str, str | None] = {}
+    read: list[str] = []
     for key, spec in columns.items():
         name = spec.name or spec.default
         resolved = _resolve(path, table, name, spec.option)
@@ -964,9 +1001,17 @@ def load_hourly(
         values[key] = _numbers(table.columns[resolved], path=path, column=resolved)
         present[key] = True
         units[key] = table.units.get(resolved)
+        read.append(resolved)
+    if len(read) == 1:
+        describe_input(
+            path,
+            variable=_UNIT_SUFFIX.sub("", read[0]),
+            unit=table.units.get(read[0]),
+        )
     return Hourly(
-        station=table.station,
-        dataset=table.dataset,
+        provider=table.origin.provider,
+        station_code=table.origin.station_code,
+        dataset=table.origin.dataset,
         times=parsed,
         columns=values,
         present=present,
@@ -1009,7 +1054,8 @@ def _hourly_inline(times: list[str], columns: Mapping[str, HourlyColumn]) -> Hou
         values[key] = _numbers(items, path=None, column=spec.inline_option)
         present[key] = True
     return Hourly(
-        station=None,
+        provider=None,
+        station_code=None,
         dataset=None,
         times=parsed,
         columns=values,

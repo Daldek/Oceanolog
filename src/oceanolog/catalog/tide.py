@@ -127,7 +127,7 @@ COMMANDS: tuple[Command, ...] = (
             ATTRIBUTION,
         ),
         one_of=(("input_file",), ("times",)),
-        computation_version=2,
+        computation_version=3,
         result_schema="oceanolog-tide-harmonics/1",
         cardinality="bounded",
         errors=(
@@ -165,8 +165,8 @@ COMMANDS: tuple[Command, ...] = (
         ),
         example_results=(
             {
-                "station": "CMEMS-WarnemuendeTG",
-                "series_datum": _GERMAN_DATUM,
+                "station_code": "CMEMS-WarnemuendeTG",
+                "series_vertical_crs": "BSCD2000",
                 "periods": "record",
                 "hours_with_value": 1464,
                 "analyses": [
@@ -186,7 +186,7 @@ COMMANDS: tuple[Command, ...] = (
                 ],
             },
             {
-                "station": None,
+                "station_code": None,
                 "hours": 25,
                 "analyses": [
                     {

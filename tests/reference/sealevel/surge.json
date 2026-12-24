@@ -1,6 +1,6 @@
 {
   "command": "sealevel surge",
-  "computation_version": 2,
+  "computation_version": 3,
   "cases": [
     {
       "name": "example-1",
@@ -12,7 +12,8 @@
         "status": "ok",
         "result": {
           "schema": "oceanolog-sealevel-surge/1",
-          "station": "CMEMS-WarnemuendeTG",
+          "provider": "CMEMS",
+          "station_code": "CMEMS-WarnemuendeTG",
           "dataset": "xx.cmems.tide_gauge_hourly",
           "first_time": "2023-10-01T00:00:00Z",
           "last_time": "2023-11-30T23:00:00Z",
@@ -74,7 +75,7 @@
         },
         "notices": []
       },
-      "sha256": "c304dcc770f8162d036715532015d85e0a502259481421e9e9f9037e13c138ab"
+      "sha256": "24f744609728b0fc8c7b2d99e3504f4a76c1393ba1f69ad36781bce0133bbd2f"
     },
     {
       "name": "example-2",
@@ -86,7 +87,8 @@
         "status": "ok",
         "result": {
           "schema": "oceanolog-sealevel-surge/1",
-          "station": "CMEMS-WarnemuendeTG",
+          "provider": "CMEMS",
+          "station_code": "CMEMS-WarnemuendeTG",
           "dataset": "xx.cmems.tide_gauge_hourly",
           "first_time": "2023-10-01T00:00:00Z",
           "last_time": "2023-11-30T23:00:00Z",
@@ -134,7 +136,7 @@
         },
         "notices": []
       },
-      "sha256": "fd0e57cf745912de9de4f806ab98026ae92f6234ffb03049365004528dd1e342"
+      "sha256": "1222f912fe195860e9fe9a30463ef51c90c402b7fea5f15638213d487abd7cdc"
     },
     {
       "name": "example-3",
@@ -157,7 +159,8 @@
         "status": "ok",
         "result": {
           "schema": "oceanolog-sealevel-surge/1",
-          "station": null,
+          "provider": null,
+          "station_code": null,
           "dataset": null,
           "first_time": "2023-10-20T20:00:00Z",
           "last_time": "2023-10-20T23:00:00Z",
@@ -205,7 +208,7 @@
         },
         "notices": []
       },
-      "sha256": "b861ba11c4222e49afff50ade64ba1d447496e09ae54b4d1f8d3864ec22e5bad"
+      "sha256": "e0c1bb7b00278be384704ec9345ba9bf36a0d5694019c04cce7a951551377ca4"
     },
     {
       "name": "bridged-monthly",
@@ -220,7 +223,8 @@
         "status": "ok",
         "result": {
           "schema": "oceanolog-sealevel-surge/1",
-          "station": "CMEMS-WarnemuendeTG",
+          "provider": "CMEMS",
+          "station_code": "CMEMS-WarnemuendeTG",
           "dataset": "xx.cmems.tide_gauge_hourly",
           "first_time": "2023-10-01T00:00:00Z",
           "last_time": "2023-11-30T23:00:00Z",
@@ -296,7 +300,7 @@
         },
         "notices": []
       },
-      "sha256": "265cf940594e7065a3ca82bf289fa59696a91532a0996bd07463ceeb6da78b41"
+      "sha256": "57ac88e68a3d0cbcd9423057afa32422f4edbfa33a3024af830ced66cb6ca843"
     },
     {
       "name": "low-water-below-msl",
@@ -310,7 +314,8 @@
         "status": "ok",
         "result": {
           "schema": "oceanolog-sealevel-surge/1",
-          "station": "CMEMS-WarnemuendeTG",
+          "provider": "CMEMS",
+          "station_code": "CMEMS-WarnemuendeTG",
           "dataset": "xx.cmems.tide_gauge_hourly",
           "first_time": "2023-10-01T00:00:00Z",
           "last_time": "2023-11-30T23:00:00Z",
@@ -358,7 +363,7 @@
         },
         "notices": []
       },
-      "sha256": "f2dd8754d01df10bafb1cafe98d73531c2049ed0a4dda17663952c29a4dc8dbb"
+      "sha256": "44215929e965b54bf6b8283b9b7ac6944567dbb8ae65c1c21f72c4670383b28f"
     },
     {
       "name": "error-missing-column",
@@ -450,7 +455,8 @@
         "status": "ok",
         "result": {
           "schema": "oceanolog-sealevel-surge/1",
-          "station": null,
+          "provider": null,
+          "station_code": null,
           "dataset": null,
           "first_time": "2023-01-01T00:00:00Z",
           "last_time": "2023-01-01T03:00:00Z",
@@ -524,7 +530,7 @@
           }
         ]
       },
-      "sha256": "b1a46a6b099326897c6f1210f614882689462b776fcfc2e4b2253408c375baac"
+      "sha256": "4625b1b7261ae3a741bc4a4df83af19ab51365f366776c0c557b1853839db7aa"
     }
   ]
 }

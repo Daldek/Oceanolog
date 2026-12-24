@@ -31,6 +31,7 @@ from szkarpawa import (
     current_attribution,
     plan_output,
     plan_outputs,
+    vertical_crs,
 )
 
 from oceanolog._physical import repeated_gap_code
@@ -41,6 +42,7 @@ __all__ = [
     "first_and_last",
     "footer_lines",
     "forbid_options",
+    "given_system",
     "iso",
     "option_error",
     "plan_drawing",
@@ -299,6 +301,11 @@ def footer_lines() -> tuple[str, ...]:
     return (*lines.lines, *lines.terms_notice)
 
 
+def given_system(name: str | None) -> str | None:
+    """Return the key of a system of heights the call names (DAT-5.2)."""
+    return None if name is None else vertical_crs(name)
+
+
 def series_csv(
     times: NDArray[np.datetime64], columns: Mapping[str, NDArray[np.float64]]
 ) -> str:
@@ -324,7 +331,7 @@ def series_csv(
     attribution = "\n".join(lines.lines)
     terms = "\n".join(lines.terms_notice)
     buffer = io.StringIO()
-    writer = csv.writer(buffer, lineterminator="\n")
+    writer = csv.writer(buffer)  # CRLF and quotes only where needed (DAT-6.2)
     writer.writerow(["time", *columns, "attribution", "terms_notice"])
     values = list(columns.values())
     for index, time in enumerate(times):

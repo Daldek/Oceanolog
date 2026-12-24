@@ -6,36 +6,28 @@
   "type": "object",
   "required": [
     "schema",
+    "provider",
+    "station_code",
     "dataset",
+    "longitude",
+    "latitude",
     "periods",
     "first_time",
     "last_time",
     "halocline_gradient_per_m",
+    "thermocline_gradient_degc_per_m",
     "profiles"
   ],
   "properties": {
     "schema": {
       "const": "oceanolog-profile-stratification/1"
     },
+    "provider": {},
     "station_code": {
       "type": [
         "null",
         "string"
       ]
-    },
-    "provider": {
-      "type": [
-        "null",
-        "string"
-      ]
-    },
-    "station": {
-      "type": [
-        "null",
-        "string"
-      ],
-      "deprecated": true,
-      "description": "The old name of `station_code`"
     },
     "dataset": {
       "type": [
@@ -46,18 +38,8 @@
     "longitude": {
       "type": "number"
     },
-    "longitude_deg": {
-      "type": "number",
-      "deprecated": true,
-      "description": "The old name of `longitude`"
-    },
     "latitude": {
       "type": "number"
-    },
-    "latitude_deg": {
-      "type": "number",
-      "deprecated": true,
-      "description": "The old name of `latitude`"
     },
     "periods": {
       "type": "string"
@@ -74,71 +56,8 @@
     "thermocline_gradient_degc_per_m": {
       "type": "number"
     },
-    "thermocline_gradient_c_per_m": {
-      "type": "number",
-      "deprecated": true,
-      "description": "The old name of `thermocline_gradient_degc_per_m`"
-    },
     "profiles": {
       "type": "array"
     }
-  },
-  "allOf": [
-    {
-      "anyOf": [
-        {
-          "required": [
-            "station_code"
-          ]
-        },
-        {
-          "required": [
-            "station"
-          ]
-        }
-      ]
-    },
-    {
-      "anyOf": [
-        {
-          "required": [
-            "longitude"
-          ]
-        },
-        {
-          "required": [
-            "longitude_deg"
-          ]
-        }
-      ]
-    },
-    {
-      "anyOf": [
-        {
-          "required": [
-            "latitude"
-          ]
-        },
-        {
-          "required": [
-            "latitude_deg"
-          ]
-        }
-      ]
-    },
-    {
-      "anyOf": [
-        {
-          "required": [
-            "thermocline_gradient_degc_per_m"
-          ]
-        },
-        {
-          "required": [
-            "thermocline_gradient_c_per_m"
-          ]
-        }
-      ]
-    }
-  ]
+  }
 }

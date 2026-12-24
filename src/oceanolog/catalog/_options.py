@@ -19,7 +19,7 @@ from __future__ import annotations
 from dataclasses import replace
 from typing import Final
 
-from szkarpawa import MergedOptions, Option, year_range
+from szkarpawa import Option
 
 from oceanolog._periods import PERIOD_KINDS
 
@@ -82,7 +82,6 @@ LEVEL_COLUMN: Final = Option(
 LEVELS: Final = Option(
     name="levels_m",
     type="number_list",
-    deprecated_names=("levels",),
     unit="m",
     description=(
         "The sea level of each of `times` [m above the gauge's datum] inline; leave "
@@ -123,16 +122,13 @@ RECORDS: Final = Option(
         "current_north) i `value` (null bez wartości)."
     ),
 )
-PLATFORM_FILE: Final = replace(
-    PROFILE_FILE, name="input_file", deprecated_names=("profile_file",)
-)
+PLATFORM_FILE: Final = replace(PROFILE_FILE, name="input_file")
 """The file of a command that reads nothing but a platform's records."""
 PROFILE_ONE_OF: Final[tuple[tuple[str, ...], ...]] = (("input_file",), ("records",))
 """The two forms of a profile platform's records."""
 DEPTH_STEP: Final = Option(
     name="depth_step_m",
     type="number",
-    deprecated_names=("depth_step",),
     unit="m",
     exclusive_minimum=0,
     description=(
@@ -149,7 +145,6 @@ DEPTH_STEP: Final = Option(
 DEPTHS: Final = Option(
     name="depths_m",
     type="number_list",
-    deprecated_names=("depths",),
     unit="m",
     minimum=0,
     description=(
@@ -164,7 +159,6 @@ DEPTHS: Final = Option(
 SERIES_FILE: Final = Option(
     name="input_file",
     type="path",
-    deprecated_names=("series_file",),
     path_role="input",
     description=(
         "CSV or JSON file of an hourly series: Obserwator's `series export` of an "
@@ -345,28 +339,10 @@ ATTRIBUTION: Final = Option(
 
 
 def years(description: str, description_pl: str) -> Option:
-    """Declare ``years``, the period of a climatology or a mean, one range of years.
-
-    Its old options, ``first_year`` and ``last_year``, are its ends.
-    """
-    ends = tuple(
-        Option(
-            name=name,
-            type="integer",
-            minimum=1800,
-            maximum=2200,
-            description=f"The {word} year of the period.",
-            description_pl=f"{word_pl} rok okresu.",
-        )
-        for name, word, word_pl in (
-            ("first_year", "first", "Pierwszy"),
-            ("last_year", "last", "Ostatni"),
-        )
-    )
+    """Declare ``years``, the period of a climatology or a mean, one range of years."""
     return Option(
         name="years",
         type="years",
         description=description,
         description_pl=description_pl,
-        merges=MergedOptions(ends, year_range),
     )
