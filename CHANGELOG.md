@@ -104,7 +104,7 @@ All notable changes to Oceanolog. The format follows
   `~/.config/nogat/keys/oceanolog-api.key`, mode `0600`, or to the file
   `OCEANOLOG_API_KEY_FILE` names, and unset `OCEANOLOG_API_KEY`, which now stops the
   server and `config show`; a blank `OCEANOLOG_API_KEY_FILE` stops them too.
-- The server is that of Szkarpawa's release after 0.6.0, whose CHANGELOG lists each
+- The server is that of Szkarpawa 0.7.0, whose CHANGELOG lists each
   change: it answers `403` for a host that is not `localhost`, a loopback address,
   `--host` or in `hosts`, `429` above 300 requests of a client in 60 s, and `api` of
   `nogat-server/1` is relative (`../v1`). To do: name a public name, a container's name
@@ -118,12 +118,12 @@ All notable changes to Oceanolog. The format follows
 - The contract suite compares the release that the install commands of the README, USAGE
   and the agent guides name with the one that runs.
 - Oceanolog imports only Szkarpawa's and Statystyk's public names (Nogat AGI-7.1); it needs
-  the release of Szkarpawa after 0.6.0 and Statystyk 0.3.0. A page of `commands schema`
+  Szkarpawa 0.7.0 and Statystyk 0.4.0. A page of `commands schema`
   ends before 20,000 characters.
 - The working documents (progress note, plans) are kept outside the repository and the
   documentation is neutral (Nogat ECO-116, DOC-1.9).
-- Szkarpawa `v0.4.0` → `v0.6.0` in the dependencies and the extras `mcp`, `server` and
-  `all`, Statystyk `v0.2.1` → `v0.3.0`; `uv.lock` updated (Nogat REL-5.1).
+- Szkarpawa `v0.4.0` → `v0.7.0` in the dependencies and the extras `mcp`, `server` and
+  `all`, Statystyk `v0.2.1` → `v0.4.0`; `uv.lock` updated (Nogat REL-5.1).
 
 ### Fixed
 
