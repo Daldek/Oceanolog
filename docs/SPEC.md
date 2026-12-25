@@ -108,7 +108,7 @@ Major Baltic Inflows (§ 4.11), sea level on one datum and storm surges (§ 4.12
 
 ## 4. Commands
 
-Every command has a `computation_version` (1 for `seawater properties`, 2 for the others;
+Every command has a `computation_version` (`oceanolog commands schema` gives it;
 [ADR-003](decisions/003-gaps-calms-and-limits.md)), a route `/api/v1/<group>/<verb>` (`POST`),
 the errors `validation_error`, `not_found`, `data_error`, `calculation_error` and
 `forbidden`, and takes the providers' lines of inline data as `attribution`. A result
