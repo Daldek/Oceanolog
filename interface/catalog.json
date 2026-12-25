@@ -2,7 +2,7 @@
   "commands": [
     {
       "check": "commands batch",
-      "computation_version": 2,
+      "computation_version": 3,
       "description": "Runs each call, {\"command\": ..., \"options\": {...}}, of `input_file` or `calls` in one process; result i is the envelope of call i or its error document, as `--json` prints them: line i of `output`, or item i of `results` without `output`. A failed call does not stop the rest.",
       "effects": {
         "destructive": true,
@@ -216,7 +216,7 @@
       "function": "szkarpawa.catalog.meta.commands_guide",
       "i18n": {
         "pl": {
-          "description": "Generuje z katalogu angielski przewodnik dla agentów: `agents` to AGENTS.md, `llms` to llms.txt, `agents-md-block` to zwarty blok, który `inject` wstawia do AGENTS.md projektu korzystającego. `output` lub `inject` zapisują plik; opcje jednej komendy daje `commands schema`.",
+          "description": "Generuje z katalogu angielski przewodnik dla agentów: `agents` to AGENTS.md, `llms` to llms.txt, `agents-md-block` to zwarty blok, który `inject` wstawia do AGENTS.md projektu korzystającego. `output` lub `inject` zapisują plik; opcje jednego polecenia daje `commands schema`.",
           "rules": [
             "Pobierz przewodnik raz na sesję; `agents` jest duży.",
             "Dla krótkiego przeglądu użyj `format=llms`.",
@@ -373,13 +373,13 @@
       "function": "szkarpawa.catalog.meta.commands_list",
       "i18n": {
         "pl": {
-          "description": "Wylicza komendy narzędzia: nazwę, `operation_id`, opis, rodziny narzędzi MCP, informację, czy komenda tylko czyta, i jej wersję obliczeń. Użyj jej najpierw, by znaleźć komendę; opcje jednej komendy daje `commands schema`, cały przewodnik `commands guide`.",
+          "description": "Wymienia polecenia narzędzia: nazwę, `operation_id`, opis, rodziny narzędzi MCP, informację, czy polecenie tylko czyta, i jego wersję obliczeń. Użyj go najpierw, by znaleźć polecenie; opcje jednego polecenia daje `commands schema`, cały przewodnik `commands guide`.",
           "rules": [
-            "Wywołaj ją najpierw, by wybrać komendę.",
+            "Wywołaj je najpierw, by wybrać polecenie.",
             "Potem wywołaj `commands schema` z `command`, by poznać opcje.",
             "Idź za `page.next_cursor`, dopóki `page.truncated` jest prawdą."
           ],
-          "summary": "Wylistuj komendy katalogu: nazwa, operation_id i opis."
+          "summary": "Wymień polecenia katalogu: nazwa, operation_id i opis."
         }
       },
       "name": "commands list",
@@ -393,7 +393,7 @@
           ],
           "i18n": {
             "pl": {
-              "description": "Liczba komend na jednej stronie.",
+              "description": "Liczba poleceń na jednej stronie.",
               "label": "Liczba pozycji na stronie"
             }
           },
@@ -436,7 +436,7 @@
     },
     {
       "check": null,
-      "computation_version": 3,
+      "computation_version": 4,
       "description": "Returns the `oceanolog-commands/1` document: options with types, units, bounds and enum meanings, result schema, computation version, effects, rules, examples and errors. Give `command` for one command, with the typical ranges it checks (`typical_ranges`); without it the catalog is paged (`limit`, `cursor`). Not for choosing a command: use `commands list`.",
       "effects": {
         "destructive": false,
@@ -469,12 +469,12 @@
       "function": "szkarpawa.catalog.meta.commands_schema",
       "i18n": {
         "pl": {
-          "description": "Zwraca dokument `oceanolog-commands/1`: opcje z typami, jednostkami, zakresami i znaczeniami wartości, schemat wyniku, wersję obliczeń, skutki, zasady, przykłady i błędy. Z `command` dotyczy jednej komendy i podaje sprawdzane przez nią zakresy typowe (`typical_ranges`); bez niego katalog jest podzielony na strony (`limit`, `cursor`). Do wyboru komendy służy `commands list`.",
+          "description": "Zwraca dokument `oceanolog-commands/1`: opcje z typami, jednostkami, zakresami i znaczeniami wartości, schemat wyniku, wersję obliczeń, skutki, zasady, przykłady i błędy. Z `command` dotyczy jednego polecenia i podaje sprawdzane przez nie zakresy typowe (`typical_ranges`); bez `command` katalog jest podzielony na strony (`limit`, `cursor`). Do wyboru polecenia służy `commands list`.",
           "rules": [
-            "Podaj `command`, by dostać jedną komendę zamiast strony katalogu.",
+            "Podaj `command`, by dostać jedno polecenie zamiast strony katalogu.",
             "Nazwy opcji, jednostki, zakresy i znaczenia wartości czytaj z `options`."
           ],
-          "summary": "Zwróć opcje, wynik i zasady jednej komendy albo strony katalogu."
+          "summary": "Zwróć opcje, wynik i zasady jednego polecenia albo strony katalogu."
         }
       },
       "name": "commands schema",
@@ -488,7 +488,7 @@
           ],
           "i18n": {
             "pl": {
-              "description": "Nazwa komendy (`commands list`) albo jej operation_id (`oceanolog_commands_list`); pominięta: strona całego katalogu.",
+              "description": "Nazwa polecenia (`commands list`) albo jego operation_id (`oceanolog_commands_list`); pominięta: strona całego katalogu.",
               "label": "Polecenie"
             }
           },
@@ -502,7 +502,7 @@
           "description": "Most commands on one page; a page also ends before 20,000 characters.",
           "i18n": {
             "pl": {
-              "description": "Najwięcej komend na jednej stronie; strona kończy się też przed 20 tys. znaków.",
+              "description": "Najwięcej poleceń na jednej stronie; strona kończy się też przed 20 tys. znaków.",
               "label": "Liczba pozycji na stronie"
             }
           },
@@ -5648,5 +5648,5 @@
   ],
   "schema": "oceanolog-commands/1",
   "tool": "oceanolog",
-  "version": "0.2.0"
+  "version": "0.3.0.dev0"
 }
