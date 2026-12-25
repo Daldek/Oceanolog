@@ -75,11 +75,27 @@ and a wave power that said nothing of a shallow site.
 6. **No null inline.** A list of values inline takes numbers only; an hour without a
    value is left out. The texts promised a null.
 
+7. **The declared unit (added on 2026-12-25).** The unit a header or a document states was
+   read and ignored: `sea_level [cm]` counted as metres, `current_speed [cm/s]` as
+   metres per second, `T [degF]` as °C. Now another unit of the same quantity is
+   converted and any other text is refused (`unit_mismatch`), absolute salinity [g/kg]
+   included. A header that names another zone than UTC is refused (`not_utc`).
+   - A column without a unit is taken in the command's, as before; the options state it.
+   - In a converted column a code of three nines or more is looked for in the file's own
+     numbers: 999 of a wave in cm would otherwise be 9.99 m, below the limit of 30 m.
+8. **`sealevel surge`: a reference level metres away (added on 2026-12-25).** Levels above
+   a gauge's own zero lie about 5 m, and every hour was a very heavy surge. The notice
+   `reference_level_far` tells it when their median lies more than 2.5 m from the
+   reference level. The result does not change.
+   - Alternative rejected: the mean level of the input as the default reference level. A
+     short series of a storm would lose its surge.
+
 ## Consequences
 
 - `computation_version` 2 for `tide harmonics`, `inflow major`, `current rose`, `current
   vector`, `sealevel datum`, `sealevel surge` and the five `wave` commands. The numbers of
-  a complete record do not change.
+  a complete record do not change. With the declared unit also `heatwave events`,
+  `profile monthly` and `profile stratification`: every command that reads a file.
 - A year with long gaps gives fewer constituents than its neighbours: compare years by
   the constituents they share.
 - `current vector` of a record with calms without a direction has more hours and lower

@@ -26,6 +26,20 @@ ERROR_TEXTS_PL: Final[Mapping[str, Sequence[tuple[str, str]]]] = {
             "Sprawdź jednostkę i kody braku danych",
         ),
     ),
+    "unit_mismatch": (
+        (
+            "Kolumna {column} pliku {path} jest w jednostce {unit}, a komenda "
+            "potrzebuje {expected}",
+            "Podaj wartości w {expected} albo w jednostce, którą da się na nią "
+            "przeliczyć",
+        ),
+    ),
+    "not_utc": (
+        (
+            "Kolumna czasu {column} w pliku {path} podaje inną strefę niż UTC",
+            "Przelicz czasy na UTC i popraw nagłówek",
+        ),
+    ),
     "depth_not_found": (
         (
             "Opcja {flag}: żaden rekord nie leży na głębokości {value} m",

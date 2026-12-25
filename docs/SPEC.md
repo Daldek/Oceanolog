@@ -362,7 +362,8 @@ a value of a variable), `gap_code_repeated`.
   `heavy_surge` 1.50, `very_heavy_surge` 2.00; `light_low_water`, `medium_low_water`,
   `heavy_low_water` below −1.00, −1.25, −1.50). The BSH counts from its
   Normalmittelwasser, the gauge zero + 5.00 m (0.021 m above NHN at Warnemünde).
-  **Notices:** `missing_values`.
+  **Notices:** `missing_values`; `reference_level_far` when the median level of the input
+  lies more than 2.5 m from `reference_level_m`, as levels above a gauge's own zero do.
 
 ### 4.14 `tide harmonics` (since 0.2.0)
 
@@ -447,6 +448,16 @@ batch` are Szkarpawa's, the same in every tool on it (AGI-2.4, AGI-3.8, DEV-18.6
 | Hourly JSON | `input_file` | `obserwator-series-export/1`, a list of records or an object of columns |
 | `times` and lists | hourly commands | ISO 8601 UTC, strictly increasing; numbers only, no null: an hour without a value is left out of every list |
 
+The unit a column's header states (`sea_level [cm]`, `(cm)`, `sea_level_cm`) or a
+document gives for a variable is read. m, cm, mm, ft and in convert into one another, and
+so do the speeds of these lengths per second, s, min and h, and °C, K and °F. Another
+unit, or a text that is none of them, is `validation_error` with the reason
+`unit_mismatch`: absolute salinity [g/kg] is not the practical salinity the commands
+take. In a converted column the codes 999, 9999 and 99999 of a missing value are refused
+where they would be 5 m, 5 m/s or more (`gap_code`). A length may name its level (`m
+above NHN`); nothing is subtracted. A column without a unit is taken in the command's. A
+time column whose header names another zone (`time [CET]`) is `data_error`, `not_utc`.
+
 Malformed input is `data_error` with `details.path` and `details.reason`; a missing file
 `not_found`; a path outside the MCP server's `--allow-dir` is `forbidden`; the REST
 server refuses every path option.
@@ -459,7 +470,7 @@ oceanolog/
 ├── catalog/        # seawater.py, profile.py, current.py, wave.py, inflow.py, sealevel.py, tide.py, heatwave.py (Command, Option); _options.py; inputs.py; notices.py
 ├── operations/     # one function per command (seawater.py, profile.py, current.py, wave.py, inflow.py, sealevel.py, tide.py, heatwave.py, _common.py)
 ├── seawater.py, profiles.py, currents.py, waves.py, inflows.py, sealevels.py, tides.py, heatwaves.py   # the computations and their specs
-├── _periods.py, _statistics.py, _physical.py, _svg.py
+├── _periods.py, _statistics.py, _physical.py, _units.py, _svg.py
 ├── _formulas.py, _ranges.py, _attribution.py
 ├── guide.py, _data/agents/                         # the guide's texts and templates
 ├── schemas/        # the JSON Schemas of the result documents (generated)

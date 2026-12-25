@@ -56,6 +56,11 @@ commands find their columns by Obserwator's names (`wave_height`, `wave_height_m
 `wave_period_peak`, `wave_period_mean`, `wave_direction`); `--height-column` and the
 other `*_column` options name others. Any CSV or JSON table with a time column works.
 
+The unit in a header counts: `sea_level [cm]`, `current_speed [cm/s]` or `T [K]` is
+converted, and a unit of another quantity, or one Oceanolog does not know, stops the
+command (`unit_mismatch`). Without a unit a column is taken in metres, seconds, metres
+per second, degrees or °C.
+
 ```bash
 obserwator series export --dataset xx.cmems.mooring_hourly --station CMEMS-6600379 \
   --start 2023-04-10 --end 2023-10-01 --format csv --output fino2-waves.csv
@@ -69,6 +74,11 @@ A number that a provider writes for a missing value (99.0, 999.0, 9999.0) is ref
 where no such wave or current exists (`gap_code`, with how many and the first time):
 empty those cells. Where it may be a measurement, a direction of 99 degrees or a sea
 level of 9.99 m, it is used, and the notice `gap_code_repeated` tells that it repeats.
+
+An hourly value counts from the start of its hour, and `tide harmonics` takes it as the
+level at that moment, which it is in Obserwator's export (the record nearest the full
+hour). Give the mean of an hour the time of its middle, 00:30: at the time of its start it
+shifts the phase of M2 by 14.5 degrees.
 
 ### Periods
 
