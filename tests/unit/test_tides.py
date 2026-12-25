@@ -25,9 +25,15 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-from szkarpawa.exceptions import CalculationError, InvalidParameterError
+from szkarpawa import CalculationError, InvalidParameterError
 
-from oceanolog.tides import analyse, separate
+from oceanolog.tides import (
+    TideFitError,
+    _largest_variances,
+    analyse,
+    separable,
+    separate,
+)
 from oceanolog.tool import TOOL
 
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures"
@@ -111,6 +117,54 @@ def test_the_analysis_is_matlab_utides(run):
         np.testing.assert_allclose(phase_ci, matlab["phase_ci_deg"], rtol=0.015, atol=0)
 
 
+def _honolulu(keep):
+    """The levels [m] of Honolulu's year with only the hours of a mask."""
+    levels = np.array(HONOLULU["levels_mm"], dtype=np.float64) / 1000.0
+    levels[~keep(np.arange(levels.size))] = np.nan
+    return levels
+
+
+def _fit(levels):
+    return analyse(
+        _hours(levels.size, "2010-01-01T00"),
+        levels,
+        latitude_deg=HONOLULU["latitude_deg"],
+    )
+
+
+@pytest.mark.parametrize("ends", [240, 440, 660])
+def test_a_long_gap_gives_no_impossible_tide(ends):
+    # The first and last hours of the year alone; the Rayleigh criterion on the span
+    # would fit 59 constituents, K1 of 2592 m to the twice ten days.
+    fit = _fit(_honolulu(lambda hour: (hour < ends) | (hour >= 8760 - ends)))
+    whole = {
+        c.name: c.amplitude_m
+        for c in _fit(_honolulu(lambda hour: hour >= 0)).constituents
+    }
+
+    assert fit.left_out
+    found = {c.name: c.amplitude_m for c in fit.constituents}
+    assert not set(found) & set(fit.left_out)
+    assert max(found.values()) < 0.25  # the year's largest is M2, 0.177 m
+    for name in ("M2", "K1"):
+        assert found[name] == pytest.approx(whole[name], rel=0, abs=0.07), name
+
+
+def test_gaps_that_separate_nothing_less_change_nothing():
+    # A month missing: every constituent of the span stays, UTide's own choice.
+    fit = _fit(_honolulu(lambda hour: (hour < 3000) | (hour >= 3720)))
+
+    assert (fit.left_out, len(fit.constituents)) == ((), 59)
+
+
+def test_a_record_that_cannot_tell_m2_is_refused():
+    # Three hours in the middle of each lunar day for a year: M2 stands still.
+    with pytest.raises(TideFitError) as caught:
+        _fit(_honolulu(lambda hour: hour % 24.8412 < 2.0))
+
+    assert caught.value.reason == "too_gappy"
+
+
 def test_the_prediction_is_the_record_of_known_constituents():
     hours = np.arange(60 * 24)
     times = _hours(hours.size)
@@ -131,7 +185,7 @@ def test_the_prediction_is_the_record_of_known_constituents():
 
 
 def test_a_year_at_warnemuende_is_ticon4s_tide():
-    result = _run("tide harmonics", series_file=YEAR, latitude=WARNEMUENDE)["result"]
+    result = _run("tide harmonics", input_file=YEAR, latitude=WARNEMUENDE)["result"]
 
     [year] = result["analyses"]
     assert (year["hours"], year["hours_with_value"]) == (8760, 8760)
@@ -155,7 +209,7 @@ def test_a_year_at_warnemuende_is_ticon4s_tide():
 def test_the_written_series_is_what_sealevel_surge_reads(tmp_path):
     output = tmp_path / "tide.csv"
     tide = _run(
-        "tide harmonics", series_file=YEAR, latitude=WARNEMUENDE, output=str(output)
+        "tide harmonics", input_file=YEAR, latitude=WARNEMUENDE, output=str(output)
     )
 
     with output.open(encoding="utf-8", newline="") as handle:
@@ -166,12 +220,12 @@ def test_the_written_series_is_what_sealevel_surge_reads(tmp_path):
     residual = np.array([float(row["residual [m]"]) for row in rows])
     np.testing.assert_allclose(residual, observed - predicted, rtol=0, atol=1e-12)
     # The observed levels pass unchanged: their surges are those of the export.
-    on_levels = _run("sealevel surge", series_file=str(output))["result"]["surges"]
-    assert on_levels == _run("sealevel surge", series_file=YEAR)["result"]["surges"]
+    on_levels = _run("sealevel surge", input_file=str(output))["result"]["surges"]
+    assert on_levels == _run("sealevel surge", input_file=YEAR)["result"]["surges"]
     # The non-tidal residual of the storm surge of 20 October 2023 (Pugh 1987, eq.
     # 6:1): the level of 1.501 m at 22:00 stood on a predicted 0.22 m, so the
     # residual peaks later and lower.
-    surges = _run("sealevel surge", series_file=str(output), level_column="residual")
+    surges = _run("sealevel surge", input_file=str(output), level_column="residual")
     assert surges["attribution"] == tide["attribution"]
     [october] = [s for s in surges["result"]["surges"] if s["start"][:7] == "2023-10"]
     assert october["peak_time"] == "2023-10-21T02:00:00Z"
@@ -182,7 +236,7 @@ def test_a_record_longer_than_four_years_is_refused_and_each_year_analysed():
     times = np.concatenate([_hours(48, "2015-03-01T00"), _hours(48, "2019-03-01T00")])
     hours = np.arange(48)
     day = 0.1 * np.cos(2 * np.pi * hours / 12.4206012)
-    options = {"times": _iso(times), "levels": [*day, *day], "latitude": WARNEMUENDE}
+    options = {"times": _iso(times), "levels_m": [*day, *day], "latitude": WARNEMUENDE}
 
     with pytest.raises(InvalidParameterError) as caught:
         TOOL.run_command("tide harmonics", options)
@@ -203,7 +257,7 @@ def test_a_year_that_cannot_be_analysed_is_named_in_a_notice():
     document = _run(
         "tide harmonics",
         times=_iso(times),
-        levels=levels,
+        levels_m=levels,
         latitude=WARNEMUENDE,
         periods="year",
     )
@@ -222,9 +276,39 @@ def test_a_record_too_short_for_a_constituent_is_a_calculation_error():
             "tide harmonics",
             {
                 "times": _iso(_hours(12)),
-                "levels": [0.1] * 12,
+                "levels_m": [0.1] * 12,
                 "latitude": WARNEMUENDE,
             },
         )
 
     assert caught.value.details["reason"] == "too_short"
+
+
+def test_readings_every_six_hours_lose_s2_and_not_the_constituent_beside_it():
+    """Half a period apart, the readings give S2's sine or cosine only (Codiga 2011,
+    sect. II.D.1.d: the terms of a pair compete, S2 here fails without any other)."""
+    hours = np.arange(120) * 6.0
+    assert separable(hours, ["M2", "S2", "N2"]) == (["M2", "N2"], ["S2"])
+
+
+def test_the_constituents_kept_do_not_depend_on_the_hours_the_gap_is_at():
+    """Phases of 45 +- 12 and 225 +- 12 degrees: 1 / (2 sin2 12 deg) = 11.6 times the
+    variance of the amplitude, where the cosine and the sine alone have 6.0."""
+    turn = 2.0 * np.pi
+    for origin in (0.0, turn / 8.0):
+        phases = np.radians([33.0, 57.0, 213.0, 237.0]) + origin
+        block = 2.0 * np.array(
+            [
+                [
+                    np.mean(np.cos(phases) ** 2),
+                    np.mean(np.cos(phases) * np.sin(phases)),
+                ],
+                [
+                    np.mean(np.cos(phases) * np.sin(phases)),
+                    np.mean(np.sin(phases) ** 2),
+                ],
+            ]
+        )
+        inverse = np.eye(4)
+        inverse[2:, 2:] = np.linalg.inv(block)
+        assert _largest_variances(inverse) == pytest.approx([11.567], abs=1e-3)

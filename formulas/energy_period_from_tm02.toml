@@ -5,10 +5,10 @@ function = "oceanolog.waves.energy_period"
 family = "empirical"
 formula_version = 1
 status = "oracle only"
-equation = "Te = alpha Tm02, alpha the ratio Te / Tm02 of the sea's spectral shape (1.206 for the Bretschneider spectrum, 1.18 for JONSWAP with gamma 3.3)"
+equation = "Te = alpha Tm02, alpha the ratio Te / Tm02 of the sea's spectral shape (1.206 for the Bretschneider spectrum, 1.16 to 1.18 for JONSWAP with gamma 3.3)"
 latex = "T_e = \\alpha \\, T_{m02}"
 validation = "Cahill and Lewis (2014, Tables 2 to 5): the annual means of Te / T02 of buoys measuring spectra are 1.205 to 1.378, the Bretschneider value 1.206 at the US East Coast, more for broad and bimodal spectra"
-conventions = ["Te = m-1 / m0 (EPRI 2011, eq. A-5) and Tm02 = sqrt(m0 / m2) (Holthuijsen 2007, eq. 4.2.4); Te >= Tm02 for every spectrum (the energy-weighted harmonic mean of the frequencies is at most their quadratic mean), so the ratio is at least 1", "the ratio is an assumption on the spectral shape, one value for every sea state of a call; the commands state it in their results"]
+conventions = ["Te = m-1 / m0 (EPRI 2011, eq. A-5) and Tm02 = sqrt(m0 / m2) (Holthuijsen 2007, eq. 4.2.4); Te >= Tm02 for every spectrum (the energy-weighted harmonic mean of the frequencies is at most their quadratic mean), so the ratio is at least 1", "the ratio is an assumption on the spectral shape, one value for every sea state of a call; the commands state it in their results", "Cahill and Lewis's Table 1 takes the moments of the JONSWAP spectrum from approximate expressions (eqs. 11 to 14): 1.18 for gamma 3.3, where the spectrum integrated gives 1.162 (1.207 for gamma 1, 1.106 for gamma 10); the default 1.2 makes the power of such a sea about 3 % too large"]
 assumptions = ["every sea state of the call has the spectral shape whose ratio is given"]
 notices = []
 reference_cases = []

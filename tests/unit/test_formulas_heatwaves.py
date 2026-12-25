@@ -23,10 +23,9 @@ from szkarpawa.nogat_formulas import (
     load_cases,
     range_cases,
     run_case,
-    strategies,
     type_cases,
 )
-from szkarpawa.testing.formulas import ERRORS, as_standard
+from szkarpawa.testing.formulas import ERRORS, as_standard, strategies
 
 from oceanolog.heatwaves import HEATWAVE_CATEGORY, heatwave_category
 

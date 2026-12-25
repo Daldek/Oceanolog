@@ -11,6 +11,8 @@ holds what Oceanolog computes from them:
 * the energy period estimated from Tm02 by a ratio of the spectral shape (spec
   :data:`ENERGY_PERIOD`), when the buoy gives no Te (the moment period Tm-1,0, CMEMS's
   ``VTM10``);
+* the ratio of the energy flux in water of a given depth to that of deep water (spec
+  :data:`FINITE_DEPTH_RATIO`), which tells where the wave power's assumption fails;
 * the Tier B conventions of the wave commands (:data:`TIER_B`): the default classes of
   a table, the hourly calendar, storms as runs of hours at or above a threshold with
   their counts per period, and the annual maxima of the years a record covers.
@@ -19,7 +21,7 @@ holds what Oceanolog computes from them:
 outside 0 to 360 degrees and a value that is not finite (CMP-3.1). The direction rose,
 the joint table, the mean vector, the runs and the frequency analysis are Statystyk's
 formulas (:mod:`statystyk.directions`, :mod:`statystyk.joint`, :mod:`statystyk.events`,
-``statystyk.operations.series_frequency``).
+``statystyk.series_frequency``).
 
 Examples
 --------
@@ -67,8 +69,7 @@ from typing import Final
 
 import numpy as np
 from numpy.typing import NDArray
-from statystyk.directions import mean_vector
-from statystyk.events import threshold_runs
+from statystyk import mean_vector, threshold_runs
 from szkarpawa import JsonResultMixin, checked_inputs, checked_outputs
 from szkarpawa.nogat_formulas import (
     Constant,
@@ -93,6 +94,8 @@ from oceanolog._physical import refuse_outside
 
 __all__ = [
     "ENERGY_PERIOD",
+    "FINITE_DEPTH_RATIO",
+    "FINITE_DEPTH_SHARE",
     "HEIGHT_CLASS_STEP",
     "MIN_COVERAGE",
     "PERIOD_CLASS_STEP",
@@ -113,18 +116,22 @@ __all__ = [
     "class_bounds",
     "energy_period",
     "find_storms",
+    "finite_depth_ratio",
     "hourly_calendar",
     "wave_power",
 ]
 
 HEIGHT_CLASS_STEP: Final = 0.5
-"""The width of the default Hm0 classes of a rose or a table [m] (Design W4)."""
+"""The width of the default Hm0 classes of a rose or a table [m] (ADR-001)."""
 PERIOD_CLASS_STEP: Final = 1.0
 """The width of the default period classes of a table [s]."""
 PERIOD_RATIO: Final = 1.2
-"""The default ratio Te / Tm02 of the wave power (Design W4: Te about 1.2 Tm02)."""
+"""The default ratio Te / Tm02 of the wave power (ADR-001: Te about 1.2 Tm02)."""
 SEAWATER_DENSITY: Final = 1025.0
 """The default density of the sea water of the wave power [kg/m3], EPRI's (2011)."""
+FINITE_DEPTH_SHARE: Final = 0.05
+"""The difference of the energy flux in the depth of a site from that of deep water, as
+a share of the latter, beyond which an hour counts in the notice ``finite_depth``."""
 STORM_FACTOR: Final = 1.5
 """Boccotti's threshold of a sea storm over the mean Hm0 of the series."""
 STORM_GAP_H: Final = 12
@@ -208,6 +215,12 @@ _TEOS10_DENSITY: Final = Source(
     "(practical salinity 7, 10 degC)",
     url="https://www.teos-10.org/pubs/TEOS-10_Manual.pdf",
 )
+_BALTIC_DEPTHS: Final = Source(
+    citation="Leppäranta, M. and Myrberg, K. (2009). Physical Oceanography of the "
+    "Baltic Sea. Springer, Berlin and Heidelberg",
+    locator="the greatest depth of the Baltic Sea, 459 m in the Landsort Deep",
+    url="https://doi.org/10.1007/978-3-540-79703-6",
+)
 _FEDELE_ARENA: Final = Source(
     citation="Fedele, F. and Arena, F. (2010). Long-term statistics and extreme waves "
     "of sea storms. Journal of Physical Oceanography 40, 1106-1117",
@@ -216,11 +229,10 @@ _FEDELE_ARENA: Final = Source(
     "and does not fall below that level during an interval of time longer than 12 h",
     url="https://doi.org/10.1175/2009JPO4335.1",
 )
-_PLAN_W4: Final = Source(
-    citation="Nogat plan 2026-12-06-computation-tools, Design W4 (the author, "
-    "2026-12-07)",
-    locator="the wave rose by Hm0 class, 0.5 m steps by default; the joint table of "
-    "Hm0 and Tp (the scatter diagram)",
+_DEFAULT_CLASSES: Final = Source(
+    citation="Oceanolog, ADR-001: names, conventions and defaults (2026-12-07)",
+    locator="decision 9: the wave rose by Hm0 class, 0.5 m steps by default; the joint "
+    "table of Hm0 and Tp (the scatter diagram)",
     access="author-provided",
 )
 _ISO_8601_HOURS: Final = Source(
@@ -549,7 +561,7 @@ ENERGY_PERIOD: Final = FormulaSpec(
     function="oceanolog.waves.energy_period",
     family="empirical",
     equation="Te = alpha Tm02, alpha the ratio Te / Tm02 of the sea's spectral shape "
-    "(1.206 for the Bretschneider spectrum, 1.18 for JONSWAP with gamma 3.3)",
+    "(1.206 for the Bretschneider spectrum, 1.16 to 1.18 for JONSWAP with gamma 3.3)",
     latex=r"T_e = \alpha \, T_{m02}",
     variables=(
         _period(
@@ -626,6 +638,10 @@ ENERGY_PERIOD: Final = FormulaSpec(
         "ratio is at least 1",
         "the ratio is an assumption on the spectral shape, one value for every sea "
         "state of a call; the commands state it in their results",
+        "Cahill and Lewis's Table 1 takes the moments of the JONSWAP spectrum from "
+        "approximate expressions (eqs. 11 to 14): 1.18 for gamma 3.3, where the "
+        "spectrum integrated gives 1.162 (1.207 for gamma 1, 1.106 for gamma 10); the "
+        "default 1.2 makes the power of such a sea about 3 % too large",
     ),
     assumptions=(
         "every sea state of the call has the spectral shape whose ratio is given",
@@ -680,7 +696,215 @@ def energy_period(
     return checked_outputs(ENERGY_PERIOD, {"te_s": te}).array("te_s")
 
 
-SPECS: Final[tuple[FormulaSpec, ...]] = (WAVE_POWER, ENERGY_PERIOD)
+# --- the energy flux in water of finite depth (Tier A) --------------------------------
+
+_LINEAR_THEORY: Final = Source(
+    citation="Holthuijsen, L. H. (2007). Waves in Oceanic and Coastal Waters. "
+    "Cambridge University Press, Cambridge",
+    locator="sect. 5.4, linear wave theory for arbitrary depth: the dispersion "
+    "relationship omega^2 = g k tanh(k d); the group velocity c_g = n c with n = "
+    "(1 + 2 k d / sinh(2 k d)) / 2, 1/2 in deep water (eqs. 5.4.31 and 5.4.32)",
+    url="https://doi.org/10.1017/CBO9780511618536",
+)
+_SPM: Final = Source(
+    citation="USACE, Coastal Engineering Research Center (1984). Shore Protection "
+    "Manual, fourth edition, Volume II. US Army Corps of Engineers, Waterways "
+    "Experiment Station, Vicksburg, MS",
+    locator="Appendix C, Table C-1: functions of d/L for even increments of d/L0, the "
+    "column C_G/C_0, the group velocity over the phase velocity of deep water",
+    url="https://luk.staff.ugm.ac.id/USACE/USACE-ShoreProtectionManual2.pdf",
+)
+_DEEP: Final = 40.0
+"""The omega^2 d / g from which tanh(k d) is 1 and 2 k d / sinh(2 k d) nothing in
+binary double precision."""
+_NEWTON_STEPS: Final = 12
+"""The fixed number of Newton's steps of the dispersion relationship: it settles in
+under eight from its start for every argument."""
+
+
+def _dispersion_oracle(run: Callable[..., Values]) -> None:
+    """Check the ratio against a bracketing root of the dispersion relationship."""
+    from scipy import optimize
+
+    g = float(_G.value)
+    periods = [2.0, 4.0, 6.0, 8.0, 10.0, 14.0, 20.0]
+    for depth in (0.5, 5.0, 12.0, 20.0, 24.0, 60.0):
+        found = np.asarray(run(te_s=periods, depth_m=depth)["flux_ratio"])
+        expected = []
+        for period in periods:
+            omega = 2.0 * math.pi / period
+            deep = omega**2 / g
+
+            def residual(k: float, deep: float = deep, depth: float = depth) -> float:
+                return k * math.tanh(k * depth) - deep
+
+            k = optimize.brentq(
+                residual, deep, 1.0 + 10.0 * deep + 10.0 / depth, xtol=1e-15, rtol=1e-14
+            )
+            twice = 2.0 * k * depth
+            n = 0.5 * (1.0 + (twice / math.sinh(twice) if twice < 700.0 else 0.0))
+            expected.append((n * omega / k) / (g / (2.0 * omega)))
+        assert_within(
+            found,
+            np.asarray(expected),
+            rel=1e-10,
+            reason="brentq's wave number to a relative 1e-14, a few 1e-13 of the "
+            "group velocity",
+        )
+
+
+def _shallow_limit(run: Callable[..., Values]) -> None:
+    """Check that long waves in shallow water travel with sqrt(g d)."""
+    g = float(_G.value)
+    for depth, period in ((0.01, 20.0), (0.1, 60.0)):
+        found = float(np.asarray(run(te_s=[period], depth_m=depth)["flux_ratio"])[0])
+        shallow = math.sqrt(g * depth) * 4.0 * math.pi / (g * period)
+        assert_within(
+            found,
+            shallow,
+            rel=1e-3,
+            reason="c_g = sqrt(g d) (1 - (k d)^2 / 2) with k d under 0.02: at most "
+            "2e-4 of the ratio",
+        )
+
+
+FINITE_DEPTH_RATIO: Final = FormulaSpec(
+    name="finite_depth_flux_ratio",
+    title="Energy flux of waves in water of a given depth over that of deep water",
+    function="oceanolog.waves.finite_depth_ratio",
+    family="empirical",
+    equation="R = c_g(Te, d) / (g Te / (4 pi)) = tanh(k d) (1 + 2 k d / sinh(2 k d)) "
+    "with (2 pi / Te)^2 = g k tanh(k d)",
+    latex=r"R = \tanh(kd) \left( 1 + \frac{2kd}{\sinh 2kd} \right), \quad "
+    r"\left(\frac{2\pi}{T_e}\right)^2 = g k \tanh(kd)",
+    variables=(
+        _period("te_s", "T_e", "Energy period of each sea state."),
+        Variable(
+            name="depth_m",
+            symbol="d",
+            unit="m",
+            kind="real",
+            description="Depth of the water at the site.",
+            physical=Range(low=0.0, low_inclusive=False, high=11000.0),
+            applicability="unstated",
+            typical=Range(low=5.0, high=459.0, source=_BALTIC_DEPTHS),
+        ),
+    ),
+    outputs=(
+        Output(
+            name="flux_ratio",
+            unit="-",
+            symbol="R",
+            kind="real_array",
+            description="The energy flux in the depth over that of deep water, of each "
+            "sea state: 1 in deep water, 1.2 at most, below 1 in shallow water.",
+            physical=Range(low=0.0, high=1.2),
+        ),
+    ),
+    sources=(_LINEAR_THEORY, _SPM, _EPRI),
+    constants=(_G,),
+    properties=Properties(
+        units="unit_specific",
+        limits=(
+            Limit(
+                name="deep_water",
+                text="in water deeper than the waves are long the flux is that of "
+                "deep water",
+                inputs={"te_s": [2.0, 5.0], "depth_m": 400.0},
+                expected={"flux_ratio": [1.0, 1.0]},
+                tolerance=Tolerance(
+                    abs=0.0, reason="tanh and the sinh term are 1 and 0 in float64"
+                ),
+            ),
+            Limit(
+                name="shallow_water",
+                text="long waves in shallow water carry their energy with sqrt(g d)",
+                check=_shallow_limit,
+            ),
+            Limit(
+                name="dispersion_root",
+                text="the ratio equals c_g of a wave number found by bracketing",
+                check=_dispersion_oracle,
+            ),
+        ),
+    ),
+    validation="none: a deduction of linear wave theory",
+    formula_version=1,
+    status="referenced",
+    conventions=(
+        "the whole sea state travels with the group velocity of its energy period, a "
+        "monochromatic stand-in for EPRI's (2011) integral over the spectrum (eq. "
+        "A-6): for a JONSWAP spectrum of peak period 8 s in 20 m the ratio is 1.15 "
+        "over the spectrum",
+        "the height of the waves is the one measured at the site, so only the group "
+        "velocity differs from deep water",
+    ),
+    assumptions=("linear waves without a current over an even bottom",),
+    traps={
+        "singular_at_bound": "limit shallow_water; the start of Newton's steps is "
+        "sqrt(x) near x = 0",
+        "exp_overflow": "limit deep_water: sinh is not computed from x = 40",
+    },
+    reference_cases=("tests/fixtures/formulas/wave-cases.json",),
+    oracles=(
+        Oracle(
+            kind="algorithm",
+            description="the wave number of the dispersion relationship by "
+            "scipy.optimize.brentq (SciPy 1.18) and c_g = n omega / k",
+            test="tests/unit/test_formulas_waves.py (limit dispersion_root)",
+        ),
+    ),
+    base={"te_s": list(_BASE_PERIODS), "depth_m": 20.0},
+)
+
+
+def finite_depth_ratio(
+    te_s: NDArray[np.float64] | Sequence[float], depth_m: float
+) -> NDArray[np.float64]:
+    """Return the energy flux in a depth over that of deep water.
+
+    Spec finite_depth_flux_ratio: the group velocity of linear waves of the energy
+    period in water of the depth, over their group velocity in deep water. The wave
+    number comes from the dispersion relationship by a fixed number of Newton's steps.
+
+    Parameters
+    ----------
+    te_s : array_like of float
+        Energy period of each sea state [s].
+    depth_m : float
+        Depth of the water [m].
+
+    Returns
+    -------
+    numpy.ndarray
+        The ratio of each sea state.
+
+    Raises
+    ------
+    InvalidParameterError
+        If the spec refuses an input: empty, not finite or outside its physical range.
+    """
+    x = checked_inputs(FINITE_DEPTH_RATIO, te_s=te_s, depth_m=depth_m)
+    with np.errstate(over="ignore", divide="ignore", under="ignore"):
+        omega = 2.0 * math.pi / x.array("te_s")
+        deep = omega / FINITE_DEPTH_RATIO.constant("g") * omega * x.real("depth_m")
+    ratio = np.ones_like(deep)
+    ratio[deep == 0.0] = 0.0
+    rows = np.flatnonzero((deep > 0.0) & (deep < _DEEP))
+    if rows.size:
+        target = deep[rows]
+        kd = target / np.sqrt(np.tanh(target))
+        for _ in range(_NEWTON_STEPS):
+            tanh = np.tanh(kd)
+            kd -= (kd * tanh - target) / (tanh + kd * (1.0 - tanh * tanh))
+        twice = 2.0 * kd
+        ratio[rows] = np.tanh(kd) * (1.0 + twice / np.sinh(twice))
+    return checked_outputs(FINITE_DEPTH_RATIO, {"flux_ratio": ratio}).array(
+        "flux_ratio"
+    )
+
+
+SPECS: Final[tuple[FormulaSpec, ...]] = (WAVE_POWER, ENERGY_PERIOD, FINITE_DEPTH_RATIO)
 """The Tier A formulas of the module, in the order of ``docs/FORMULAS.md``."""
 
 
@@ -1158,7 +1382,7 @@ TIER_B: Final[tuple[TierBSpec, ...]] = (
         convention="s = 0.5 m for Hm0 and 1 s for the periods unless the call gives "
         "its bounds; a class is closed below and open above (Statystyk's "
         "class_indices)",
-        source=_PLAN_W4,
+        source=_DEFAULT_CLASSES,
     ),
     TierBSpec(
         name="hourly_calendar",

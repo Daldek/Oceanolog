@@ -14,47 +14,50 @@ from szkarpawa import Command, Option
 from oceanolog.catalog._options import (
     ATTRIBUTION,
     DEPTH_STEP,
-    PROFILE_FILE,
+    PLATFORM_FILE,
     PROFILE_ONE_OF,
     RECORDS,
 )
 from oceanolog.inflows import MAX_GAP_H
 
 _SURFACE_DEPTH = Option(
-    name="surface_depth",
+    name="surface_depth_m",
     type="number",
+    deprecated_names=("surface_depth",),
     unit="m",
     minimum=0,
     required=True,
     description=(
         "The level of the surface salinity S_s [m], a depth of the records (after "
-        "`depth_step`): 7 at the Darss Sill, the surface layer of the Leibniz "
+        "`depth_step_m`): 7 at the Darss Sill, the surface layer of the Leibniz "
         "Institute for Baltic Sea Research."
     ),
     description_pl=(
         "Poziom zasolenia powierzchniowego S_s [m], głębokość z rekordów (po "
-        "`depth_step`): 7 na Progu Darsser, warstwa powierzchniowa Instytutu "
+        "`depth_step_m`): 7 na Progu Darsser, warstwa powierzchniowa Instytutu "
         "Badań Bałtyku w Warnemünde."
     ),
 )
 _BOTTOM_DEPTH = Option(
-    name="bottom_depth",
+    name="bottom_depth_m",
     type="number",
+    deprecated_names=("bottom_depth",),
     unit="m",
     exclusive_minimum=0,
     required=True,
     description=(
-        "The level of the bottom salinity S_b [m], deeper than `surface_depth`: 19 at "
-        "the Darss Sill."
+        "The level of the bottom salinity S_b [m], deeper than `surface_depth_m`: 19 "
+        "at the Darss Sill."
     ),
     description_pl=(
-        "Poziom zasolenia przy dnie S_b [m], głębiej niż `surface_depth`: 19 na Progu "
-        "Darsser."
+        "Poziom zasolenia przy dnie S_b [m], głębiej niż `surface_depth_m`: 19 na "
+        "Progu Darsser."
     ),
 )
 _MAX_GAP = Option(
-    name="max_gap",
+    name="max_gap_h",
     type="integer",
+    deprecated_names=("max_gap",),
     unit="h",
     minimum=0,
     default=MAX_GAP_H,
@@ -72,7 +75,7 @@ _MAX_GAP = Option(
 )
 _DECEMBER_2014 = "tests/fixtures/inflow_darss_2014.json"
 _JANUARY_2003 = "tests/fixtures/inflow_darss_2003.json"
-_DARSS_LEVELS = {"surface_depth": 7.0, "bottom_depth": 19.0}
+_DARSS_LEVELS = {"surface_depth_m": 7.0, "bottom_depth_m": 19.0}
 
 COMMANDS: tuple[Command, ...] = (
     Command(
@@ -85,20 +88,22 @@ COMMANDS: tuple[Command, ...] = (
         description=(
             "Hours of a sill's mooring whose bottom salinity is at least 17 and whose "
             "G = 1 - S_s/S_b is at most 0.2 (Franck et al. 1987), runs merged across "
-            "`max_gap` hours, make an inflow once they add up to five days: its "
+            "`max_gap_h` hours, make an inflow once they add up to five days and last "
+            "five days in a row, by the hours or by the daily means: its "
             "duration k, mean salinity S and intensity index "
             "Q = 50 ((k - 5)/25 + (S - 17)/7) with its class."
         ),
         description_pl=(
             "Godziny boi na progu z zasoleniem przy dnie co najmniej 17 i "
             "G = 1 - S_s/S_b co najwyżej 0,2 (Franck i in. 1987), ciągi scalone przez "
-            "`max_gap` godzin, tworzą wlew, gdy łącznie dają pięć dni: jego czas "
+            "`max_gap_h` godzin, tworzą wlew, gdy łącznie dają pięć dni i trwają pięć "
+            "dni z rzędu, według godzin albo średnich dobowych: jego czas "
             "trwania k, średnie zasolenie S i indeks intensywności "
             "Q = 50 ((k - 5)/25 + (S - 17)/7) z klasą."
         ),
         function="oceanolog.operations.inflow.inflow_major",
         options=(
-            PROFILE_FILE,
+            PLATFORM_FILE,
             RECORDS,
             _SURFACE_DEPTH,
             _BOTTOM_DEPTH,
@@ -107,30 +112,31 @@ COMMANDS: tuple[Command, ...] = (
             ATTRIBUTION,
         ),
         one_of=PROFILE_ONE_OF,
+        computation_version=2,
         result_schema="oceanolog-inflow-major/1",
         cardinality="bounded",
         errors=("validation_error", "not_found", "data_error", "forbidden"),
         rules=(
             (
-                "Give both levels: `surface_depth` 7 and `bottom_depth` 19 at the "
+                "Give both levels: `surface_depth_m` 7 and `bottom_depth_m` 19 at the "
                 "Darss Sill."
             ),
             "Check `open_start` and `open_end`: an inflow may run past the records.",
         ),
         rules_pl=(
             (
-                "Podaj oba poziomy: `surface_depth` 7 i `bottom_depth` 19 na Progu "
+                "Podaj oba poziomy: `surface_depth_m` 7 i `bottom_depth_m` 19 na Progu "
                 "Darsser."
             ),
             "Sprawdź `open_start` i `open_end`: wlew może wykraczać poza rekordy.",
         ),
         examples=(
-            {"profile_file": _DECEMBER_2014, **_DARSS_LEVELS},
-            {"profile_file": _JANUARY_2003, **_DARSS_LEVELS},
+            {"input_file": _DECEMBER_2014, **_DARSS_LEVELS},
+            {"input_file": _JANUARY_2003, **_DARSS_LEVELS},
             {
-                "profile_file": _DECEMBER_2014,
-                "surface_depth": 2.0,
-                "bottom_depth": 19.0,
+                "input_file": _DECEMBER_2014,
+                "surface_depth_m": 2.0,
+                "bottom_depth_m": 19.0,
             },
         ),
         example_results=(

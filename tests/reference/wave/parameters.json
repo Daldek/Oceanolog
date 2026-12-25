@@ -1,11 +1,11 @@
 {
   "command": "wave parameters",
-  "computation_version": 1,
+  "computation_version": 2,
   "cases": [
     {
       "name": "example-1",
       "options": {
-        "series_file": "tests/fixtures/wave_fino2.csv"
+        "input_file": "tests/fixtures/wave_fino2.csv"
       },
       "canonical": {
         "status": "ok",
@@ -150,14 +150,14 @@
     {
       "name": "example-2",
       "options": {
-        "series_file": "tests/fixtures/wave_fino2.csv",
+        "input_file": "tests/fixtures/wave_fino2.csv",
         "periods": "year_month",
         "percentiles": [
           50.0,
           90.0
         ],
         "period_ratio": 1.206,
-        "density": 1005.0
+        "density_kg_per_m3": 1005.0
       },
       "canonical": {
         "status": "ok",
@@ -273,13 +273,13 @@
           "2023-05-05T20:00:00Z",
           "2023-05-05T21:00:00Z"
         ],
-        "heights": [
+        "heights_m": [
           3.061,
           3.2235,
           3.4755,
           3.5253
         ],
-        "energy_periods": [
+        "energy_periods_s": [
           7.06,
           7.27,
           7.43,
@@ -372,31 +372,31 @@
             "level": "info",
             "code": "quantity_absent",
             "details": {
-              "variable": "max_heights"
+              "variable": "max_heights_m"
             }
           },
           {
             "level": "info",
             "code": "quantity_absent",
             "details": {
-              "variable": "peak_periods"
+              "variable": "peak_periods_s"
             }
           },
           {
             "level": "info",
             "code": "quantity_absent",
             "details": {
-              "variable": "mean_periods"
+              "variable": "mean_periods_s"
             }
           }
         ]
       },
-      "sha256": "330e2d88506347b2017d2a313c90fc760e9a10819954c9df3119616bb8feb94b"
+      "sha256": "9fd7a5260a7cb281d36cebaeb6b673701c7bbb390df18cbbe55c6baa2d4a193f"
     },
     {
       "name": "periods-month",
       "options": {
-        "series_file": "tests/fixtures/wave_fino2.csv",
+        "input_file": "tests/fixtures/wave_fino2.csv",
         "periods": "month"
       },
       "canonical": {
@@ -542,7 +542,7 @@
     {
       "name": "season-percentiles",
       "options": {
-        "series_file": "tests/fixtures/wave_fino2.csv",
+        "input_file": "tests/fixtures/wave_fino2.csv",
         "periods": "year_season",
         "percentiles": [
           5.0,
@@ -670,22 +670,22 @@
           "2023-05-05T19:00:00Z",
           "2023-05-05T21:00:00Z"
         ],
-        "heights": [
+        "heights_m": [
           3.061,
           3.2235,
           3.5253
         ],
-        "max_heights": [
+        "max_heights_m": [
           5.1452,
           5.0552,
           5.438
         ],
-        "peak_periods": [
+        "peak_periods_s": [
           7.692,
           7.143,
           7.692
         ],
-        "mean_periods": [
+        "mean_periods_s": [
           5.85,
           6.03,
           6.07
@@ -828,10 +828,10 @@
         "times": [
           "2023-05-05T18:00:00Z"
         ],
-        "heights": [
+        "heights_m": [
           3.061
         ],
-        "energy_periods": [
+        "energy_periods_s": [
           7.06
         ],
         "period_ratio": 1.2
@@ -850,7 +850,7 @@
     {
       "name": "error-missing-height-column",
       "options": {
-        "series_file": "tests/fixtures/wave_fino2.csv",
+        "input_file": "tests/fixtures/wave_fino2.csv",
         "height_column": "Hs"
       },
       "canonical": {
@@ -892,7 +892,7 @@
           "2023-05-01T00:00:00Z",
           "2023-05-01T00:20:00Z"
         ],
-        "heights": [
+        "heights_m": [
           0.3,
           0.4
         ]
@@ -907,6 +907,200 @@
         }
       },
       "sha256": "78186816e020aaa04c85790740febf297c1f8e9a38fca4a7144b55389dcd2637"
+    },
+    {
+      "name": "depth",
+      "options": {
+        "input_file": "tests/fixtures/wave_fino2.csv",
+        "depth_m": 24.0
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "oceanolog-wave-parameters/1",
+          "station": null,
+          "dataset": null,
+          "periods": "record",
+          "first_time": "2023-05-01T00:00:00Z",
+          "last_time": "2023-05-10T23:00:00Z",
+          "percentiles": [
+            10.0,
+            25.0,
+            50.0,
+            75.0,
+            90.0,
+            95.0,
+            99.0
+          ],
+          "te_source": "tm02",
+          "period_ratio": 1.2,
+          "density_kg_per_m3": 1025.0,
+          "parameters": [
+            {
+              "period": {
+                "kind": "record",
+                "label": "record",
+                "year": null,
+                "season": null,
+                "month": null
+              },
+              "first_time": "2023-05-01T00:00:00Z",
+              "last_time": "2023-05-10T23:00:00Z",
+              "calendar_hours": 240,
+              "hm0_m": {
+                "hours": 240,
+                "mean": 0.9593070833333334,
+                "percentiles": [
+                  0.21107,
+                  0.37455,
+                  0.65605,
+                  1.18265,
+                  2.40509,
+                  2.9826399999999995,
+                  3.3605689999999995
+                ],
+                "maximum": 3.5253,
+                "maximum_time": "2023-05-05T21:00:00Z"
+              },
+              "hmax_m": {
+                "hours": 240,
+                "mean": 1.5523225,
+                "percentiles": [
+                  0.41167000000000004,
+                  0.647625,
+                  1.09145,
+                  1.89385,
+                  3.735,
+                  4.4422,
+                  5.213824999999998
+                ],
+                "maximum": 5.4835,
+                "maximum_time": "2023-05-05T20:00:00Z"
+              },
+              "tp_s": {
+                "hours": 228,
+                "mean": 4.560399122807017,
+                "percentiles": [
+                  2.857,
+                  3.571,
+                  4.348,
+                  5.263,
+                  6.809800000000005,
+                  7.143,
+                  7.692
+                ],
+                "maximum": 7.692,
+                "maximum_time": "2023-05-05T11:00:00Z"
+              },
+              "tm02_s": {
+                "hours": 240,
+                "mean": 3.809125,
+                "percentiles": [
+                  2.898,
+                  3.1575,
+                  3.57,
+                  4.13,
+                  5.23,
+                  5.7805,
+                  6.0622
+                ],
+                "maximum": 6.16,
+                "maximum_time": "2023-05-05T20:00:00Z"
+              },
+              "te_s": {
+                "hours": 240,
+                "mean": 4.570949999999999,
+                "percentiles": [
+                  3.4776000000000002,
+                  3.7889999999999997,
+                  4.284,
+                  4.9559999999999995,
+                  6.276000000000001,
+                  6.936599999999999,
+                  7.27464
+                ],
+                "maximum": 7.3919999999999995,
+                "maximum_time": "2023-05-05T20:00:00Z"
+              },
+              "power_kw_per_m": {
+                "hours": 240,
+                "mean": 4.985037446989122,
+                "percentiles": [
+                  0.08362582141889331,
+                  0.24383913330139298,
+                  0.8963337423908029,
+                  3.323044570830058,
+                  17.854115474226237,
+                  29.611942712958133,
+                  40.172681375509136
+                ],
+                "maximum": 44.38103938081612,
+                "maximum_time": "2023-05-05T21:00:00Z"
+              }
+            }
+          ]
+        },
+        "notices": [
+          {
+            "level": "info",
+            "code": "missing_values",
+            "details": {
+              "variable": "wave_period_peak",
+              "missing": 12,
+              "total": 240
+            }
+          },
+          {
+            "level": "warning",
+            "code": "finite_depth",
+            "details": {
+              "depth_m": 24.0,
+              "limit_percent": 5,
+              "hours": 28,
+              "total": 240,
+              "mean_ratio": 1.07
+            }
+          }
+        ]
+      },
+      "sha256": "108957aa63778c6665c0e4f9ac0146a41a78e6b25219ea827f6c5cd0053ceb1c"
+    },
+    {
+      "name": "error-gap-code",
+      "options": {
+        "times": [
+          "2023-01-01T00:00:00Z",
+          "2023-01-01T01:00:00Z",
+          "2023-01-01T02:00:00Z"
+        ],
+        "heights_m": [
+          1.0,
+          1.2,
+          1.1
+        ],
+        "mean_periods_s": [
+          4.0,
+          99.0,
+          4.2
+        ]
+      },
+      "canonical": {
+        "error": {
+          "code": "validation_error",
+          "details": {
+            "option": "mean_periods_s",
+            "reason": "gap_code",
+            "variable": "tm02_s",
+            "value": 99.0,
+            "index": 1,
+            "minimum": 0.0,
+            "maximum": null,
+            "time": "2023-01-01T01:00:00Z",
+            "count": 1
+          }
+        }
+      },
+      "sha256": "b44d6434a501ba0be5508377b9cad7ba54493ff02152d52778ab5d434ac29bec"
     }
   ]
 }

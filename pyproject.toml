@@ -48,21 +48,21 @@ dependencies = [
     "scipy>=1.10",
     "gsw>=3.6",
     "utide>=0.4.0,<0.5",
-    "szkarpawa @ git+https://github.com/Daldek/Szkarpawa@v0.4.0",
-    "statystyk @ git+https://github.com/Daldek/Statystyk@v0.2.1",
+    "szkarpawa @ git+https://github.com/Daldek/Szkarpawa@v0.8.0",
+    "statystyk @ git+https://github.com/Daldek/Statystyk@v0.5.0",
 ]
 
 [project.optional-dependencies]
 # The MCP server (`oceanolog mcp`, MCP SDK v2) and the REST server (`oceanolog server`)
 # are Szkarpawa's extras; "all" repeats both.
 mcp = [
-    "szkarpawa[mcp] @ git+https://github.com/Daldek/Szkarpawa@v0.4.0",
+    "szkarpawa[mcp] @ git+https://github.com/Daldek/Szkarpawa@v0.8.0",
 ]
 server = [
-    "szkarpawa[server] @ git+https://github.com/Daldek/Szkarpawa@v0.4.0",
+    "szkarpawa[server] @ git+https://github.com/Daldek/Szkarpawa@v0.8.0",
 ]
 all = [
-    "szkarpawa[mcp,server] @ git+https://github.com/Daldek/Szkarpawa@v0.4.0",
+    "szkarpawa[mcp,server] @ git+https://github.com/Daldek/Szkarpawa@v0.8.0",
 ]
 
 [project.scripts]
@@ -92,14 +92,23 @@ dev = [
     "pytest>=8.0",
     "pytest-cov>=5.0",
     "jsonschema>=4.18",
+    # The whole OpenAPI document (Szkarpawa's contract suite, Nogat AGI-6.6).
+    "openapi-spec-validator>=0.7",
     # Starlette's TestClient (the REST tests), which uses httpx2.
     "httpx2>=2.16,<3",
+    # Tuga's conformance suite of a server, which Szkarpawa's contract suite runs
+    # (Nogat AGI-6.13), asks with it.
+    "httpx>=0.27",
     # The generated range, type and property tests of the formulas (Hypothesis, Nogat
     # CMP-6.5, CMP-6.9), at the version of Nogat's release set (CMP-8.3).
     "hypothesis>=6.170.15",
     # Exact oracles of the formulas, evaluated at 50 digits (Nogat CMP-6.2).
     "mpmath>=1.4.1",
 ]
+
+[tool.uv]
+# The build backends' versions of Nogat's current release set candidate (DEV-6.3).
+build-constraint-dependencies = ["hatchling==1.33.0", "setuptools==84.2.1"]
 
 [tool.ruff]
 target-version = "py312"

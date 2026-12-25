@@ -28,16 +28,16 @@ from oceanolog.catalog._options import (
     TIMES,
 )
 
-_ONE_OF = (("profile_file",), ("records",), ("series_file",), ("times",))
+_ONE_OF = (("profile_file",), ("records",), ("input_file",), ("times",))
 _SPEED_COLUMN = Option(
     name="speed_column",
     type="string",
     description=(
-        "The current speed column of `series_file` [m/s]; `current_speed` "
+        "The current speed column of `input_file` [m/s]; `current_speed` "
         "(Obserwator's export) by default."
     ),
     description_pl=(
-        "Kolumna prędkości prądu w `series_file` [m/s]; domyślnie `current_speed` "
+        "Kolumna prędkości prądu w `input_file` [m/s]; domyślnie `current_speed` "
         "(eksport Obserwatora)."
     ),
 )
@@ -45,25 +45,27 @@ _DIRECTION_COLUMN = Option(
     name="direction_column",
     type="string",
     description=(
-        "The current direction column of `series_file` [degrees, where the water "
+        "The current direction column of `input_file` [degrees, where the water "
         "flows to]; `current_direction` by default."
     ),
     description_pl=(
-        "Kolumna kierunku prądu w `series_file` [stopnie, dokąd płynie woda]; "
+        "Kolumna kierunku prądu w `input_file` [stopnie, dokąd płynie woda]; "
         "domyślnie `current_direction`."
     ),
 )
 _SPEEDS = Option(
-    name="speeds",
+    name="speeds_m_per_s",
     type="number_list",
+    deprecated_names=("speeds",),
     unit="m/s",
     minimum=0,
     description="The current speed of each of `times` [m/s] inline.",
     description_pl="Prędkość prądu w każdej z chwil `times` [m/s] podana wprost.",
 )
 _DIRECTIONS = Option(
-    name="directions",
+    name="directions_deg",
     type="number_list",
+    deprecated_names=("directions",),
     unit="deg",
     minimum=0,
     maximum=360,
@@ -77,8 +79,9 @@ _DIRECTIONS = Option(
     ),
 )
 _BOUNDS = Option(
-    name="bounds",
+    name="class_bounds_m_per_s",
     type="number_list",
+    deprecated_names=("bounds",),
     unit="m/s",
     minimum=0,
     description=(
@@ -91,8 +94,9 @@ _BOUNDS = Option(
     ),
 )
 _CALM = Option(
-    name="calm",
+    name="calm_m_per_s",
     type="number",
+    deprecated_names=("calm",),
     unit="m/s",
     minimum=0,
     description=(
@@ -105,22 +109,24 @@ _CALM = Option(
     ),
 )
 _LAYER = Option(
-    name="layer",
+    name="depth_mean",
     type="boolean",
+    deprecated_names=("layer",),
     default=False,
     description=(
-        "Average the east and north components of the depths (all, or `depths`) hour "
+        "Average the east and north components of the depths (all, or `depths_m`) hour "
         "by hour into one layer current; an hour counts when every depth has one."
     ),
     description_pl=(
-        "Uśrednij składowe wschodnią i północną głębokości (wszystkich lub `depths`) "
+        "Uśrednij składowe wschodnią i północną głębokości (wszystkich lub `depths_m`) "
         "godzina po godzinie w jeden prąd warstwy; godzina liczy się, gdy każda "
         "głębokość ma prąd."
     ),
 )
 _AXIS = Option(
-    name="axis",
+    name="axis_deg",
     type="number",
+    deprecated_names=("axis",),
     unit="deg",
     minimum=0,
     maximum=360,
@@ -134,44 +140,48 @@ _AXIS = Option(
     ),
 )
 _THRESHOLD = Option(
-    name="threshold",
+    name="threshold_m_per_s",
     type="number",
+    deprecated_names=("threshold",),
     unit="m/s",
     minimum=0,
     description=(
-        "With `axis`: an hour flows in when its component along the axis exceeds "
+        "With `axis_deg`: an hour flows in when its component along the axis exceeds "
         "this speed, out when it is below its negative [m/s]; 0 by default."
     ),
     description_pl=(
-        "Z `axis`: godzina to wlew, gdy składowa wzdłuż osi przekracza tę prędkość, "
-        "a wypływ, gdy jest mniejsza od jej przeciwieństwa [m/s]; domyślnie 0."
+        "Z `axis_deg`: godzina to wlew, gdy składowa wzdłuż osi przekracza tę "
+        "prędkość, a wypływ, gdy jest mniejsza od jej przeciwieństwa [m/s]; domyślnie "
+        "0."
     ),
 )
 _MIN_DURATION = Option(
-    name="min_duration",
+    name="min_duration_h",
     type="integer",
+    deprecated_names=("min_duration",),
     unit="h",
     minimum=1,
     description=(
-        "With `axis`: the shortest period of inflow or outflow kept [h], merged "
+        "With `axis_deg`: the shortest period of inflow or outflow kept [h], merged "
         "hours included; 1 by default."
     ),
     description_pl=(
-        "Z `axis`: najkrótszy zachowany okres wlewu lub wypływu [h], z godzinami "
+        "Z `axis_deg`: najkrótszy zachowany okres wlewu lub wypływu [h], z godzinami "
         "scalonymi; domyślnie 1."
     ),
 )
 _MAX_GAP = Option(
-    name="max_gap",
+    name="max_gap_h",
     type="integer",
+    deprecated_names=("max_gap",),
     unit="h",
     minimum=0,
     description=(
-        "With `axis`: periods of one side parted by at most this many hours merge "
+        "With `axis_deg`: periods of one side parted by at most this many hours merge "
         "[h]; 0 by default."
     ),
     description_pl=(
-        "Z `axis`: okresy jednej strony rozdzielone co najwyżej tyloma godzinami "
+        "Z `axis_deg`: okresy jednej strony rozdzielone co najwyżej tyloma godzinami "
         "łączą się [h]; domyślnie 0."
     ),
 )
@@ -195,8 +205,8 @@ _INLINE = {
         "2009-07-29T02:00:00Z",
         "2009-07-29T03:00:00Z",
     ],
-    "speeds": [0.15, 0.09, 0.42, 0.65],
-    "directions": [48.2, 54.1, 190.0, 200.0],
+    "speeds_m_per_s": [0.15, 0.09, 0.42, 0.65],
+    "directions_deg": [48.2, 54.1, 190.0, 200.0],
 }
 _ERRORS = (
     "validation_error",
@@ -241,6 +251,7 @@ COMMANDS: tuple[Command, ...] = (
             ATTRIBUTION,
         ),
         one_of=_ONE_OF,
+        computation_version=2,
         result_schema="oceanolog-current-rose/1",
         cardinality="bounded",
         errors=(*_ERRORS, "conflict", "io_error"),
@@ -260,8 +271,17 @@ COMMANDS: tuple[Command, ...] = (
         ),
         examples=(
             {"profile_file": _PROFILE},
-            {"series_file": _SERIES, "sectors": 8, "bounds": [0.0, 0.2, 0.4]},
-            {**_INLINE, "sectors": 4, "bounds": [0.0, 0.5], "calm": 0.1},
+            {
+                "input_file": _SERIES,
+                "sectors": 8,
+                "class_bounds_m_per_s": [0.0, 0.2, 0.4],
+            },
+            {
+                **_INLINE,
+                "sectors": 4,
+                "class_bounds_m_per_s": [0.0, 0.5],
+                "calm_m_per_s": 0.1,
+            },
         ),
         example_results=(
             {
@@ -295,15 +315,16 @@ COMMANDS: tuple[Command, ...] = (
             "Per depth (or a layer of depths, or a series) and period: the mean "
             "vector of the currents, its direction (where the water flows to) and "
             "speed, the mean speed and the persistence, their ratio (EPA 2000). With "
-            "`axis`, the inflow along a strait: the mean along-axis component, the "
-            "hours beyond `threshold` each way and the runs of inflow and outflow."
+            "`axis_deg`, the inflow along a strait: the mean along-axis component, the "
+            "hours beyond `threshold_m_per_s` each way and the runs of inflow and "
+            "outflow."
         ),
         description_pl=(
             "Dla każdej głębokości (lub warstwy, lub szeregu) i okresu: wektor średni "
             "prądów, jego kierunek (dokąd płynie woda) i prędkość, prędkość średnia "
-            "i trwałość, ich iloraz (EPA 2000). Z `axis` wlew wzdłuż cieśniny: "
-            "średnia składowa wzdłuż osi, godziny powyżej `threshold` w obie strony "
-            "i ciągi wlewów i wypływów."
+            "i trwałość, ich iloraz (EPA 2000). Z `axis_deg` wlew wzdłuż cieśniny: "
+            "średnia składowa wzdłuż osi, godziny powyżej `threshold_m_per_s` w obie "
+            "strony i ciągi wlewów i wypływów."
         ),
         function="oceanolog.operations.current.current_vector",
         options=(
@@ -319,24 +340,26 @@ COMMANDS: tuple[Command, ...] = (
             ATTRIBUTION,
         ),
         one_of=_ONE_OF,
+        computation_version=2,
         result_schema="oceanolog-current-vector/1",
         cardinality="bounded",
         errors=_ERRORS,
         rules=(
-            "Give `axis` (the bearing of the inflow) for the flows through a strait.",
+            "Give `axis_deg` (the bearing of the inflow) for the flows through a "
+            "strait.",
         ),
-        rules_pl=("Podaj `axis` (kierunek wlewu) dla przepływów przez cieśninę.",),
+        rules_pl=("Podaj `axis_deg` (kierunek wlewu) dla przepływów przez cieśninę.",),
         examples=(
             {"profile_file": _PROFILE},
             {
                 "profile_file": _PROFILE,
-                "layer": True,
-                "axis": 180.0,
-                "threshold": 0.1,
-                "min_duration": 3,
-                "max_gap": 1,
+                "depth_mean": True,
+                "axis_deg": 180.0,
+                "threshold_m_per_s": 0.1,
+                "min_duration_h": 3,
+                "max_gap_h": 1,
             },
-            {"series_file": _SERIES, "periods": "year_month", "axis": 180.0},
+            {"input_file": _SERIES, "periods": "year_month", "axis_deg": 180.0},
         ),
         example_results=(
             {"convention": "to", "vectors": [{"depth_m": 1.0, "hours": 96}]},

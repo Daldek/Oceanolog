@@ -4,8 +4,7 @@ The analyses of a sea's platforms that Obserwator serves (Copernicus Marine's Ba
 situ product): TEOS-10 seawater properties, monthly depth profiles of temperature,
 salinity and density and their stratification, the current rose by depth and the
 vector statistics of currents, the wave rose, the scatter diagram, the wave parameters,
-storms and return values (Nogat plan 2026-12-06-computation-tools, step X1;
-docs/decisions/001-oceanolog.md).
+storms and return values (docs/decisions/001-oceanolog.md).
 
 The public API is exactly :data:`__all__` (AGI-7.1): the error classes, the error
 registry, the five functions that drive any command of the catalog (AGI-2.1) --
@@ -26,7 +25,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 from typing import TYPE_CHECKING, Any
 
-from szkarpawa.exceptions import (
+from szkarpawa import (
     ERROR_CODES,
     CalculationError,
     ConflictError,
@@ -42,7 +41,7 @@ from szkarpawa.exceptions import (
 if TYPE_CHECKING:
     from szkarpawa import CommandResult, Document, ParsedCommand
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"
 __author__ = "Piotr de Bever"
 
 __all__ = [
@@ -156,9 +155,9 @@ def validate_command(command: str, /, **options: Any) -> dict[str, Any]:
     --------
     >>> import oceanolog
     >>> oceanolog.validate_command(
-    ...     "seawater properties", practical_salinity=[7.5], temperature=[4.0],
-    ...     depth=[2.0], longitude=12.7, latitude=54.7,
-    ... )["depth"]
+    ...     "seawater properties", practical_salinity=[7.5], temperature_degc=[4.0],
+    ...     depth_m=[2.0], longitude=12.7, latitude=54.7,
+    ... )["depth_m"]
     [2.0]
     """
     from oceanolog.tool import TOOL
@@ -218,8 +217,8 @@ def run_command(command: str, /, **options: Any) -> CommandResult:
     --------
     >>> import oceanolog
     >>> envelope = oceanolog.run_command(
-    ...     "seawater properties", practical_salinity=[7.5], temperature=[4.0],
-    ...     depth=[2.0], longitude=12.7, latitude=54.7,
+    ...     "seawater properties", practical_salinity=[7.5], temperature_degc=[4.0],
+    ...     depth_m=[2.0], longitude=12.7, latitude=54.7,
     ... )
     >>> envelope.to_dict()["status"]
     'ok'
@@ -255,8 +254,8 @@ def format_command(
     Examples
     --------
     >>> import oceanolog
-    >>> oceanolog.format_command("seawater properties", {"depth": [2, 5]})
-    'oceanolog seawater properties --depth 2,5'
+    >>> oceanolog.format_command("seawater properties", {"depth_m": [2, 5]})
+    'oceanolog seawater properties --depth-m 2,5'
     """
     from oceanolog.tool import TOOL
 
@@ -279,7 +278,7 @@ def parse_command(line: str) -> ParsedCommand:
     Examples
     --------
     >>> import oceanolog
-    >>> line = "oceanolog seawater properties --depth 2,5"
+    >>> line = "oceanolog seawater properties --depth-m 2,5"
     >>> oceanolog.parse_command(line).command
     'seawater properties'
     """

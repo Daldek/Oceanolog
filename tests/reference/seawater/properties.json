@@ -9,11 +9,11 @@
           8.2,
           17.5
         ],
-        "temperature": [
+        "temperature_degc": [
           4.1,
           7.0
         ],
-        "depth": [
+        "depth_m": [
           2.0,
           19.0
         ],
@@ -61,10 +61,10 @@
         "practical_salinity": [
           35.0
         ],
-        "temperature": [
+        "temperature_degc": [
           10.0
         ],
-        "pressure": [
+        "pressure_dbar": [
           1000.0
         ],
         "longitude": -20.0,
@@ -102,12 +102,12 @@
           7.262911,
           10.279548
         ],
-        "temperature": [
+        "temperature_degc": [
           10.046,
           6.0,
           4.0
         ],
-        "depth": [
+        "depth_m": [
           5.0
         ],
         "longitude": 20.0,
@@ -167,12 +167,12 @@
           34.6,
           34.9
         ],
-        "temperature": [
+        "temperature_degc": [
           27.9,
           12.0,
           2.1
         ],
-        "pressure": [
+        "pressure_dbar": [
           0.0,
           500.0,
           4000.0
@@ -233,12 +233,12 @@
           7.0,
           8.0
         ],
-        "temperature": [
+        "temperature_degc": [
           5.0,
           5.0,
           5.0
         ],
-        "depth": [
+        "depth_m": [
           1.0
         ],
         "longitude": 12.7,
@@ -263,10 +263,10 @@
         "practical_salinity": [
           7.0
         ],
-        "temperature": [
+        "temperature_degc": [
           5.0
         ],
-        "pressure": [
+        "pressure_dbar": [
           -2.0
         ],
         "longitude": 12.7,
@@ -276,15 +276,15 @@
         "error": {
           "code": "validation_error",
           "details": {
-            "option": "pressure",
-            "reason": "minimum",
+            "option": "pressure_dbar",
+            "reason": "out_of_range",
             "index": 0,
             "minimum": 0,
             "value": -2.0
           }
         }
       },
-      "sha256": "309edef1067a921675db8cefd6fbc07d347deec8404805b7375730e5d7e97776"
+      "sha256": "2c463f76e33a394031efad8c47f150f631573eb06d5621f594d45f6e1906e0aa"
     }
   ]
 }

@@ -20,7 +20,7 @@ declared in :data:`TIER_B`:
 * :func:`speed_classes` gives the default speed classes of a rose;
 * :func:`flow_runs` finds the periods of inflow and outflow, runs of hours beyond the
   threshold on the hourly calendar (Statystyk's
-  :func:`~statystyk.events.threshold_runs`), with their duration, mean and largest
+  :func:`~statystyk.threshold_runs`), with their duration, mean and largest
   speed along the axis and the distance the water travels along it.
 
 :func:`check_physical` refuses a speed below 0, a direction outside 0 to 360 degrees
@@ -60,7 +60,7 @@ from typing import Final
 
 import numpy as np
 from numpy.typing import NDArray
-from statystyk.events import threshold_runs
+from statystyk import threshold_runs
 from szkarpawa import JsonResultMixin
 from szkarpawa.nogat_formulas import Constant, FormulaSpec, Source, TierBSpec
 
@@ -154,10 +154,9 @@ _SI: Final = Source(
     locator="Table 7: the prefix kilo, 10^3; Table 8: the hour, 1 h = 3600 s",
     url="https://www.bipm.org/en/publications/si-brochure",
 )
-_PLAN: Final = Source(
-    citation="Nogat, plan of the computation tools of 2026-12-06, Design W2 (the "
-    "author, 2026-12-07)",
-    locator="W2, the current rose: 'speed classes in m/s (default 0.1 m/s steps)', "
+_DEFAULT_CLASSES: Final = Source(
+    citation="Oceanolog, ADR-001: names, conventions and defaults (2026-12-07)",
+    locator="decision 8: speed classes of the current rose 0.1 m/s from 0 by default, "
     "per depth of a profile platform",
     access="author-provided",
 )
@@ -244,10 +243,13 @@ def east_and_north(
     Returns
     -------
     (ndarray, ndarray)
-        The east and north components [m/s]; NaN where either input is missing.
+        The east and north components [m/s]; both 0 for a still current, with or
+        without a direction; NaN where the speed, or the direction of a current that
+        is not still, is missing.
     """
     speed = np.asarray(speed_m_per_s, dtype=np.float64)
-    angle = np.radians(np.asarray(direction_deg, dtype=np.float64))
+    bearing = np.asarray(direction_deg, dtype=np.float64)
+    angle = np.radians(np.where((speed == 0.0) & np.isnan(bearing), 0.0, bearing))
     return speed * np.sin(angle), speed * np.cos(angle)
 
 
@@ -607,7 +609,8 @@ TIER_B: Final[tuple[TierBSpec, ...]] = (
         "s cos(theta) of a current of speed s flowing to theta.",
         convention="Bearings clockwise from north where the water flows to; u "
         "positive eastward, v northward (CF eastward_ and northward_sea_water_"
-        "velocity).",
+        "velocity); a still current (s = 0) has the components 0 without a direction "
+        "too, a calm as Statystyk's mean vector counts it.",
         source=_CF,
     ),
     TierBSpec(
@@ -640,7 +643,9 @@ TIER_B: Final[tuple[TierBSpec, ...]] = (
         "threshold T, out when it is below -T; the shares of hours of a period are "
         "their counts over the hours with a current.",
         convention="Strict inequalities: an hour at or within the threshold (a = 0 "
-        "with T = 0) is neither; an hour without a value is neither.",
+        "with T = 0) is neither; an hour without a value is neither, a calm without "
+        "a direction is an hour with a = 0. The component is compared as computed: "
+        "one that equals T but for its last binary digits may fall on either side.",
         source=_NOAA_AXES,
     ),
     TierBSpec(
@@ -687,13 +692,13 @@ TIER_B: Final[tuple[TierBSpec, ...]] = (
         convention="The same classes for every table of a result; the last class is "
         "open; a bound is the float nearest to k / 10, so a speed of 0.3 lies in the "
         "class from 0.3.",
-        source=_PLAN,
+        source=_DEFAULT_CLASSES,
         constants=(
             Constant(
                 name="speed_class_step",
                 value=SPEED_CLASS_STEP,
                 unit="m/s",
-                source=_PLAN,
+                source=_DEFAULT_CLASSES,
             ),
         ),
     ),

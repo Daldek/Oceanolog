@@ -1,0 +1,2852 @@
+{
+  "programs": [
+    {
+      "commands": [
+        {
+          "name": "commands batch",
+          "options": [
+            {
+              "name": "--calls",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--check",
+              "negative": "--no-check",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--force",
+              "negative": "--no-force",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--input-file",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--json",
+              "negative": null,
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--lang",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--output",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--quiet",
+              "negative": null,
+              "required": false,
+              "short": "-q",
+              "type": "boolean"
+            },
+            {
+              "name": "--schema",
+              "negative": null,
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--verbose",
+              "negative": null,
+              "required": false,
+              "short": "-v",
+              "type": "boolean"
+            },
+            {
+              "name": "--version",
+              "negative": null,
+              "required": false,
+              "short": "-V",
+              "type": "boolean"
+            }
+          ]
+        },
+        {
+          "name": "commands guide",
+          "options": [
+            {
+              "name": "--check",
+              "negative": "--no-check",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--force",
+              "negative": "--no-force",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--format",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--inject",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--json",
+              "negative": null,
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--lang",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--output",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--quiet",
+              "negative": null,
+              "required": false,
+              "short": "-q",
+              "type": "boolean"
+            },
+            {
+              "name": "--schema",
+              "negative": null,
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--verbose",
+              "negative": null,
+              "required": false,
+              "short": "-v",
+              "type": "boolean"
+            },
+            {
+              "name": "--version",
+              "negative": null,
+              "required": false,
+              "short": "-V",
+              "type": "boolean"
+            }
+          ]
+        },
+        {
+          "name": "commands list",
+          "options": [
+            {
+              "name": "--cursor",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--json",
+              "negative": null,
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--lang",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--limit",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--quiet",
+              "negative": null,
+              "required": false,
+              "short": "-q",
+              "type": "boolean"
+            },
+            {
+              "name": "--schema",
+              "negative": null,
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--verbose",
+              "negative": null,
+              "required": false,
+              "short": "-v",
+              "type": "boolean"
+            },
+            {
+              "name": "--version",
+              "negative": null,
+              "required": false,
+              "short": "-V",
+              "type": "boolean"
+            }
+          ]
+        },
+        {
+          "name": "commands schema",
+          "options": [
+            {
+              "name": "--command",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--cursor",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--json",
+              "negative": null,
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--lang",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--limit",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--quiet",
+              "negative": null,
+              "required": false,
+              "short": "-q",
+              "type": "boolean"
+            },
+            {
+              "name": "--schema",
+              "negative": null,
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--verbose",
+              "negative": null,
+              "required": false,
+              "short": "-v",
+              "type": "boolean"
+            },
+            {
+              "name": "--version",
+              "negative": null,
+              "required": false,
+              "short": "-V",
+              "type": "boolean"
+            }
+          ]
+        },
+        {
+          "name": "config show",
+          "options": [
+            {
+              "name": "--json",
+              "negative": null,
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--lang",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--quiet",
+              "negative": null,
+              "required": false,
+              "short": "-q",
+              "type": "boolean"
+            },
+            {
+              "name": "--schema",
+              "negative": null,
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--verbose",
+              "negative": null,
+              "required": false,
+              "short": "-v",
+              "type": "boolean"
+            },
+            {
+              "name": "--version",
+              "negative": null,
+              "required": false,
+              "short": "-V",
+              "type": "boolean"
+            }
+          ]
+        },
+        {
+          "name": "current rose",
+          "options": [
+            {
+              "name": "--attribution",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "deprecated": true,
+              "name": "--bounds",
+              "removed_in": "0.5.0",
+              "replaced_by": "--class-bounds-m-per-s",
+              "required": false,
+              "type": "string",
+              "unit": "m/s"
+            },
+            {
+              "deprecated": true,
+              "name": "--calm",
+              "removed_in": "0.5.0",
+              "replaced_by": "--calm-m-per-s",
+              "required": false,
+              "type": "string",
+              "unit": "m/s"
+            },
+            {
+              "name": "--calm-m-per-s",
+              "required": false,
+              "type": "string",
+              "unit": "m/s"
+            },
+            {
+              "name": "--check",
+              "negative": "--no-check",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--class-bounds-m-per-s",
+              "required": false,
+              "type": "string",
+              "unit": "m/s"
+            },
+            {
+              "deprecated": true,
+              "name": "--depth-step",
+              "removed_in": "0.5.0",
+              "replaced_by": "--depth-step-m",
+              "required": false,
+              "type": "string",
+              "unit": "m"
+            },
+            {
+              "name": "--depth-step-m",
+              "required": false,
+              "type": "string",
+              "unit": "m"
+            },
+            {
+              "deprecated": true,
+              "name": "--depths",
+              "removed_in": "0.5.0",
+              "replaced_by": "--depths-m",
+              "required": false,
+              "type": "string",
+              "unit": "m"
+            },
+            {
+              "name": "--depths-m",
+              "required": false,
+              "type": "string",
+              "unit": "m"
+            },
+            {
+              "name": "--direction-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "deprecated": true,
+              "name": "--directions",
+              "removed_in": "0.5.0",
+              "replaced_by": "--directions-deg",
+              "required": false,
+              "type": "string",
+              "unit": "deg"
+            },
+            {
+              "name": "--directions-deg",
+              "required": false,
+              "type": "string",
+              "unit": "deg"
+            },
+            {
+              "name": "--force",
+              "negative": "--no-force",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--input-file",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--json",
+              "negative": null,
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--lang",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--output",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--periods",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--profile-file",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--quiet",
+              "negative": null,
+              "required": false,
+              "short": "-q",
+              "type": "boolean"
+            },
+            {
+              "name": "--records",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--schema",
+              "negative": null,
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--sectors",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "deprecated": true,
+              "name": "--series-file",
+              "removed_in": "0.5.0",
+              "replaced_by": "--input-file",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--speed-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "deprecated": true,
+              "name": "--speeds",
+              "removed_in": "0.5.0",
+              "replaced_by": "--speeds-m-per-s",
+              "required": false,
+              "type": "string",
+              "unit": "m/s"
+            },
+            {
+              "name": "--speeds-m-per-s",
+              "required": false,
+              "type": "string",
+              "unit": "m/s"
+            },
+            {
+              "name": "--time-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--times",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--verbose",
+              "negative": null,
+              "required": false,
+              "short": "-v",
+              "type": "boolean"
+            },
+            {
+              "name": "--version",
+              "negative": null,
+              "required": false,
+              "short": "-V",
+              "type": "boolean"
+            }
+          ]
+        },
+        {
+          "name": "current vector",
+          "options": [
+            {
+              "name": "--attribution",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "deprecated": true,
+              "name": "--axis",
+              "removed_in": "0.5.0",
+              "replaced_by": "--axis-deg",
+              "required": false,
+              "type": "string",
+              "unit": "deg"
+            },
+            {
+              "name": "--axis-deg",
+              "required": false,
+              "type": "string",
+              "unit": "deg"
+            },
+            {
+              "name": "--depth-mean",
+              "negative": "--no-depth-mean",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "deprecated": true,
+              "name": "--depth-step",
+              "removed_in": "0.5.0",
+              "replaced_by": "--depth-step-m",
+              "required": false,
+              "type": "string",
+              "unit": "m"
+            },
+            {
+              "name": "--depth-step-m",
+              "required": false,
+              "type": "string",
+              "unit": "m"
+            },
+            {
+              "deprecated": true,
+              "name": "--depths",
+              "removed_in": "0.5.0",
+              "replaced_by": "--depths-m",
+              "required": false,
+              "type": "string",
+              "unit": "m"
+            },
+            {
+              "name": "--depths-m",
+              "required": false,
+              "type": "string",
+              "unit": "m"
+            },
+            {
+              "name": "--direction-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "deprecated": true,
+              "name": "--directions",
+              "removed_in": "0.5.0",
+              "replaced_by": "--directions-deg",
+              "required": false,
+              "type": "string",
+              "unit": "deg"
+            },
+            {
+              "name": "--directions-deg",
+              "required": false,
+              "type": "string",
+              "unit": "deg"
+            },
+            {
+              "name": "--input-file",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--json",
+              "negative": null,
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--lang",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "deprecated": true,
+              "name": "--layer",
+              "removed_in": "0.5.0",
+              "replaced_by": "--depth-mean",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "deprecated": true,
+              "name": "--max-gap",
+              "removed_in": "0.5.0",
+              "replaced_by": "--max-gap-h",
+              "required": false,
+              "type": "string",
+              "unit": "h"
+            },
+            {
+              "name": "--max-gap-h",
+              "required": false,
+              "type": "string",
+              "unit": "h"
+            },
+            {
+              "deprecated": true,
+              "name": "--min-duration",
+              "removed_in": "0.5.0",
+              "replaced_by": "--min-duration-h",
+              "required": false,
+              "type": "string",
+              "unit": "h"
+            },
+            {
+              "name": "--min-duration-h",
+              "required": false,
+              "type": "string",
+              "unit": "h"
+            },
+            {
+              "name": "--periods",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--profile-file",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--quiet",
+              "negative": null,
+              "required": false,
+              "short": "-q",
+              "type": "boolean"
+            },
+            {
+              "name": "--records",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--schema",
+              "negative": null,
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "deprecated": true,
+              "name": "--series-file",
+              "removed_in": "0.5.0",
+              "replaced_by": "--input-file",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--speed-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "deprecated": true,
+              "name": "--speeds",
+              "removed_in": "0.5.0",
+              "replaced_by": "--speeds-m-per-s",
+              "required": false,
+              "type": "string",
+              "unit": "m/s"
+            },
+            {
+              "name": "--speeds-m-per-s",
+              "required": false,
+              "type": "string",
+              "unit": "m/s"
+            },
+            {
+              "deprecated": true,
+              "name": "--threshold",
+              "removed_in": "0.5.0",
+              "replaced_by": "--threshold-m-per-s",
+              "required": false,
+              "type": "string",
+              "unit": "m/s"
+            },
+            {
+              "name": "--threshold-m-per-s",
+              "required": false,
+              "type": "string",
+              "unit": "m/s"
+            },
+            {
+              "name": "--time-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--times",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--verbose",
+              "negative": null,
+              "required": false,
+              "short": "-v",
+              "type": "boolean"
+            },
+            {
+              "name": "--version",
+              "negative": null,
+              "required": false,
+              "short": "-V",
+              "type": "boolean"
+            }
+          ]
+        },
+        {
+          "name": "heatwave events",
+          "options": [
+            {
+              "name": "--attribution",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "deprecated": true,
+              "name": "--first-year",
+              "removed_in": "0.5.0",
+              "replaced_by": "--years",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--input-file",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--json",
+              "negative": null,
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--lang",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "deprecated": true,
+              "name": "--last-year",
+              "removed_in": "0.5.0",
+              "replaced_by": "--years",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--min-hours",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--quiet",
+              "negative": null,
+              "required": false,
+              "short": "-q",
+              "type": "boolean"
+            },
+            {
+              "name": "--schema",
+              "negative": null,
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "deprecated": true,
+              "name": "--series-file",
+              "removed_in": "0.5.0",
+              "replaced_by": "--input-file",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--temperature-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "deprecated": true,
+              "name": "--temperatures",
+              "removed_in": "0.5.0",
+              "replaced_by": "--temperatures-degc",
+              "required": false,
+              "type": "string",
+              "unit": "degC"
+            },
+            {
+              "name": "--temperatures-degc",
+              "required": false,
+              "type": "string",
+              "unit": "degC"
+            },
+            {
+              "name": "--time-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--times",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--verbose",
+              "negative": null,
+              "required": false,
+              "short": "-v",
+              "type": "boolean"
+            },
+            {
+              "name": "--version",
+              "negative": null,
+              "required": false,
+              "short": "-V",
+              "type": "boolean"
+            },
+            {
+              "name": "--years",
+              "required": false,
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "name": "inflow major",
+          "options": [
+            {
+              "name": "--attribution",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "deprecated": true,
+              "name": "--bottom-depth",
+              "removed_in": "0.5.0",
+              "replaced_by": "--bottom-depth-m",
+              "required": false,
+              "type": "string",
+              "unit": "m"
+            },
+            {
+              "name": "--bottom-depth-m",
+              "required": false,
+              "type": "string",
+              "unit": "m"
+            },
+            {
+              "deprecated": true,
+              "name": "--depth-step",
+              "removed_in": "0.5.0",
+              "replaced_by": "--depth-step-m",
+              "required": false,
+              "type": "string",
+              "unit": "m"
+            },
+            {
+              "name": "--depth-step-m",
+              "required": false,
+              "type": "string",
+              "unit": "m"
+            },
+            {
+              "name": "--input-file",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--json",
+              "negative": null,
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--lang",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "deprecated": true,
+              "name": "--max-gap",
+              "removed_in": "0.5.0",
+              "replaced_by": "--max-gap-h",
+              "required": false,
+              "type": "string",
+              "unit": "h"
+            },
+            {
+              "name": "--max-gap-h",
+              "required": false,
+              "type": "string",
+              "unit": "h"
+            },
+            {
+              "deprecated": true,
+              "name": "--profile-file",
+              "removed_in": "0.5.0",
+              "replaced_by": "--input-file",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--quiet",
+              "negative": null,
+              "required": false,
+              "short": "-q",
+              "type": "boolean"
+            },
+            {
+              "name": "--records",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--schema",
+              "negative": null,
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "deprecated": true,
+              "name": "--surface-depth",
+              "removed_in": "0.5.0",
+              "replaced_by": "--surface-depth-m",
+              "required": false,
+              "type": "string",
+              "unit": "m"
+            },
+            {
+              "name": "--surface-depth-m",
+              "required": false,
+              "type": "string",
+              "unit": "m"
+            },
+            {
+              "name": "--verbose",
+              "negative": null,
+              "required": false,
+              "short": "-v",
+              "type": "boolean"
+            },
+            {
+              "name": "--version",
+              "negative": null,
+              "required": false,
+              "short": "-V",
+              "type": "boolean"
+            }
+          ]
+        },
+        {
+          "name": "mcp",
+          "options": [
+            {
+              "name": "--allow-dir",
+              "required": false,
+              "type": "array"
+            },
+            {
+              "name": "--allow-writes",
+              "negative": "--no-allow-writes",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--json",
+              "negative": null,
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--lang",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--quiet",
+              "negative": null,
+              "required": false,
+              "short": "-q",
+              "type": "boolean"
+            },
+            {
+              "name": "--schema",
+              "negative": null,
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--tools",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--verbose",
+              "negative": null,
+              "required": false,
+              "short": "-v",
+              "type": "boolean"
+            },
+            {
+              "name": "--version",
+              "negative": null,
+              "required": false,
+              "short": "-V",
+              "type": "boolean"
+            }
+          ]
+        },
+        {
+          "name": "oceanolog",
+          "options": [
+            {
+              "name": "--json",
+              "negative": null,
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--lang",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--quiet",
+              "negative": null,
+              "required": false,
+              "short": "-q",
+              "type": "boolean"
+            },
+            {
+              "name": "--schema",
+              "negative": null,
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--verbose",
+              "negative": null,
+              "required": false,
+              "short": "-v",
+              "type": "boolean"
+            },
+            {
+              "name": "--version",
+              "negative": null,
+              "required": false,
+              "short": "-V",
+              "type": "boolean"
+            }
+          ]
+        },
+        {
+          "name": "profile monthly",
+          "options": [
+            {
+              "name": "--attribution",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--check",
+              "negative": "--no-check",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "deprecated": true,
+              "name": "--depth-step",
+              "removed_in": "0.5.0",
+              "replaced_by": "--depth-step-m",
+              "required": false,
+              "type": "string",
+              "unit": "m"
+            },
+            {
+              "name": "--depth-step-m",
+              "required": false,
+              "type": "string",
+              "unit": "m"
+            },
+            {
+              "deprecated": true,
+              "name": "--depths",
+              "removed_in": "0.5.0",
+              "replaced_by": "--depths-m",
+              "required": false,
+              "type": "string",
+              "unit": "m"
+            },
+            {
+              "name": "--depths-m",
+              "required": false,
+              "type": "string",
+              "unit": "m"
+            },
+            {
+              "name": "--force",
+              "negative": "--no-force",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--input-file",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--json",
+              "negative": null,
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--lang",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--latitude",
+              "required": false,
+              "type": "string",
+              "unit": "deg"
+            },
+            {
+              "name": "--longitude",
+              "required": false,
+              "type": "string",
+              "unit": "deg"
+            },
+            {
+              "name": "--output",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--periods",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "deprecated": true,
+              "name": "--profile-file",
+              "removed_in": "0.5.0",
+              "replaced_by": "--input-file",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--quiet",
+              "negative": null,
+              "required": false,
+              "short": "-q",
+              "type": "boolean"
+            },
+            {
+              "name": "--records",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--schema",
+              "negative": null,
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--verbose",
+              "negative": null,
+              "required": false,
+              "short": "-v",
+              "type": "boolean"
+            },
+            {
+              "name": "--version",
+              "negative": null,
+              "required": false,
+              "short": "-V",
+              "type": "boolean"
+            }
+          ]
+        },
+        {
+          "name": "profile stratification",
+          "options": [
+            {
+              "name": "--attribution",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "deprecated": true,
+              "name": "--depth-step",
+              "removed_in": "0.5.0",
+              "replaced_by": "--depth-step-m",
+              "required": false,
+              "type": "string",
+              "unit": "m"
+            },
+            {
+              "name": "--depth-step-m",
+              "required": false,
+              "type": "string",
+              "unit": "m"
+            },
+            {
+              "deprecated": true,
+              "name": "--depths",
+              "removed_in": "0.5.0",
+              "replaced_by": "--depths-m",
+              "required": false,
+              "type": "string",
+              "unit": "m"
+            },
+            {
+              "name": "--depths-m",
+              "required": false,
+              "type": "string",
+              "unit": "m"
+            },
+            {
+              "deprecated": true,
+              "name": "--halocline-gradient",
+              "removed_in": "0.5.0",
+              "replaced_by": "--halocline-gradient-per-m",
+              "required": false,
+              "type": "string",
+              "unit": "1/m"
+            },
+            {
+              "name": "--halocline-gradient-per-m",
+              "required": false,
+              "type": "string",
+              "unit": "1/m"
+            },
+            {
+              "name": "--input-file",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--json",
+              "negative": null,
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--lang",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--latitude",
+              "required": false,
+              "type": "string",
+              "unit": "deg"
+            },
+            {
+              "name": "--longitude",
+              "required": false,
+              "type": "string",
+              "unit": "deg"
+            },
+            {
+              "name": "--periods",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "deprecated": true,
+              "name": "--profile-file",
+              "removed_in": "0.5.0",
+              "replaced_by": "--input-file",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--quiet",
+              "negative": null,
+              "required": false,
+              "short": "-q",
+              "type": "boolean"
+            },
+            {
+              "name": "--records",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--schema",
+              "negative": null,
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "deprecated": true,
+              "name": "--thermocline-gradient",
+              "removed_in": "0.5.0",
+              "replaced_by": "--thermocline-gradient-degc-per-m",
+              "required": false,
+              "type": "string",
+              "unit": "degC/m"
+            },
+            {
+              "name": "--thermocline-gradient-degc-per-m",
+              "required": false,
+              "type": "string",
+              "unit": "degC/m"
+            },
+            {
+              "name": "--verbose",
+              "negative": null,
+              "required": false,
+              "short": "-v",
+              "type": "boolean"
+            },
+            {
+              "name": "--version",
+              "negative": null,
+              "required": false,
+              "short": "-V",
+              "type": "boolean"
+            }
+          ]
+        },
+        {
+          "name": "sealevel datum",
+          "options": [
+            {
+              "name": "--attribution",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--check",
+              "negative": "--no-check",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--datum-name",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "deprecated": true,
+              "name": "--first-year",
+              "removed_in": "0.5.0",
+              "replaced_by": "--years",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--force",
+              "negative": "--no-force",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--input-file",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--json",
+              "negative": null,
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--lang",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "deprecated": true,
+              "name": "--last-year",
+              "removed_in": "0.5.0",
+              "replaced_by": "--years",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--level-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "deprecated": true,
+              "name": "--levels",
+              "removed_in": "0.5.0",
+              "replaced_by": "--levels-m",
+              "required": false,
+              "type": "string",
+              "unit": "m"
+            },
+            {
+              "name": "--levels-m",
+              "required": false,
+              "type": "string",
+              "unit": "m"
+            },
+            {
+              "name": "--output",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--quiet",
+              "negative": null,
+              "required": false,
+              "short": "-q",
+              "type": "boolean"
+            },
+            {
+              "name": "--schema",
+              "negative": null,
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--series-datum",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "deprecated": true,
+              "name": "--series-file",
+              "removed_in": "0.5.0",
+              "replaced_by": "--input-file",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "deprecated": true,
+              "name": "--shift",
+              "removed_in": "0.5.0",
+              "replaced_by": "--shift-m",
+              "required": false,
+              "type": "string",
+              "unit": "m"
+            },
+            {
+              "name": "--shift-m",
+              "required": false,
+              "type": "string",
+              "unit": "m"
+            },
+            {
+              "name": "--time-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--times",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--verbose",
+              "negative": null,
+              "required": false,
+              "short": "-v",
+              "type": "boolean"
+            },
+            {
+              "name": "--version",
+              "negative": null,
+              "required": false,
+              "short": "-V",
+              "type": "boolean"
+            },
+            {
+              "name": "--years",
+              "required": false,
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "name": "sealevel surge",
+          "options": [
+            {
+              "name": "--attribution",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--input-file",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--json",
+              "negative": null,
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--kind",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--lang",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--level-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "deprecated": true,
+              "name": "--levels",
+              "removed_in": "0.5.0",
+              "replaced_by": "--levels-m",
+              "required": false,
+              "type": "string",
+              "unit": "m"
+            },
+            {
+              "name": "--levels-m",
+              "required": false,
+              "type": "string",
+              "unit": "m"
+            },
+            {
+              "deprecated": true,
+              "name": "--max-gap",
+              "removed_in": "0.5.0",
+              "replaced_by": "--max-gap-h",
+              "required": false,
+              "type": "string",
+              "unit": "h"
+            },
+            {
+              "name": "--max-gap-h",
+              "required": false,
+              "type": "string",
+              "unit": "h"
+            },
+            {
+              "deprecated": true,
+              "name": "--min-duration",
+              "removed_in": "0.5.0",
+              "replaced_by": "--min-duration-h",
+              "required": false,
+              "type": "string",
+              "unit": "h"
+            },
+            {
+              "name": "--min-duration-h",
+              "required": false,
+              "type": "string",
+              "unit": "h"
+            },
+            {
+              "name": "--periods",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--quiet",
+              "negative": null,
+              "required": false,
+              "short": "-q",
+              "type": "boolean"
+            },
+            {
+              "deprecated": true,
+              "name": "--reference-level",
+              "removed_in": "0.5.0",
+              "replaced_by": "--reference-level-m",
+              "required": false,
+              "type": "string",
+              "unit": "m"
+            },
+            {
+              "name": "--reference-level-m",
+              "required": false,
+              "type": "string",
+              "unit": "m"
+            },
+            {
+              "name": "--schema",
+              "negative": null,
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "deprecated": true,
+              "name": "--series-file",
+              "removed_in": "0.5.0",
+              "replaced_by": "--input-file",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "deprecated": true,
+              "name": "--threshold",
+              "removed_in": "0.5.0",
+              "replaced_by": "--threshold-m",
+              "required": false,
+              "type": "string",
+              "unit": "m"
+            },
+            {
+              "name": "--threshold-m",
+              "required": false,
+              "type": "string",
+              "unit": "m"
+            },
+            {
+              "name": "--time-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--times",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--verbose",
+              "negative": null,
+              "required": false,
+              "short": "-v",
+              "type": "boolean"
+            },
+            {
+              "name": "--version",
+              "negative": null,
+              "required": false,
+              "short": "-V",
+              "type": "boolean"
+            }
+          ]
+        },
+        {
+          "name": "seawater properties",
+          "options": [
+            {
+              "name": "--attribution",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "deprecated": true,
+              "name": "--depth",
+              "removed_in": "0.5.0",
+              "replaced_by": "--depth-m",
+              "required": false,
+              "type": "string",
+              "unit": "m"
+            },
+            {
+              "name": "--depth-m",
+              "required": false,
+              "type": "string",
+              "unit": "m"
+            },
+            {
+              "name": "--json",
+              "negative": null,
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--lang",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--latitude",
+              "required": false,
+              "type": "string",
+              "unit": "deg"
+            },
+            {
+              "name": "--longitude",
+              "required": false,
+              "type": "string",
+              "unit": "deg"
+            },
+            {
+              "name": "--practical-salinity",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "deprecated": true,
+              "name": "--pressure",
+              "removed_in": "0.5.0",
+              "replaced_by": "--pressure-dbar",
+              "required": false,
+              "type": "string",
+              "unit": "dbar"
+            },
+            {
+              "name": "--pressure-dbar",
+              "required": false,
+              "type": "string",
+              "unit": "dbar"
+            },
+            {
+              "name": "--quiet",
+              "negative": null,
+              "required": false,
+              "short": "-q",
+              "type": "boolean"
+            },
+            {
+              "name": "--schema",
+              "negative": null,
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "deprecated": true,
+              "name": "--temperature",
+              "removed_in": "0.5.0",
+              "replaced_by": "--temperature-degc",
+              "required": false,
+              "type": "string",
+              "unit": "degC"
+            },
+            {
+              "name": "--temperature-degc",
+              "required": false,
+              "type": "string",
+              "unit": "degC"
+            },
+            {
+              "name": "--verbose",
+              "negative": null,
+              "required": false,
+              "short": "-v",
+              "type": "boolean"
+            },
+            {
+              "name": "--version",
+              "negative": null,
+              "required": false,
+              "short": "-V",
+              "type": "boolean"
+            }
+          ]
+        },
+        {
+          "name": "server",
+          "options": [
+            {
+              "default": "127.0.0.1",
+              "name": "--host",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--json",
+              "negative": null,
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--lang",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "default": "8073",
+              "name": "--port",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--quiet",
+              "negative": null,
+              "required": false,
+              "short": "-q",
+              "type": "boolean"
+            },
+            {
+              "name": "--schema",
+              "negative": null,
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--verbose",
+              "negative": null,
+              "required": false,
+              "short": "-v",
+              "type": "boolean"
+            },
+            {
+              "name": "--version",
+              "negative": null,
+              "required": false,
+              "short": "-V",
+              "type": "boolean"
+            }
+          ]
+        },
+        {
+          "name": "tide harmonics",
+          "options": [
+            {
+              "name": "--attribution",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--check",
+              "negative": "--no-check",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--force",
+              "negative": "--no-force",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--input-file",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--json",
+              "negative": null,
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--lang",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--latitude",
+              "required": false,
+              "type": "string",
+              "unit": "deg"
+            },
+            {
+              "name": "--level-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "deprecated": true,
+              "name": "--levels",
+              "removed_in": "0.5.0",
+              "replaced_by": "--levels-m",
+              "required": false,
+              "type": "string",
+              "unit": "m"
+            },
+            {
+              "name": "--levels-m",
+              "required": false,
+              "type": "string",
+              "unit": "m"
+            },
+            {
+              "name": "--output",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--periods",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--quiet",
+              "negative": null,
+              "required": false,
+              "short": "-q",
+              "type": "boolean"
+            },
+            {
+              "name": "--schema",
+              "negative": null,
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--series-datum",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "deprecated": true,
+              "name": "--series-file",
+              "removed_in": "0.5.0",
+              "replaced_by": "--input-file",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--time-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--times",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--verbose",
+              "negative": null,
+              "required": false,
+              "short": "-v",
+              "type": "boolean"
+            },
+            {
+              "name": "--version",
+              "negative": null,
+              "required": false,
+              "short": "-V",
+              "type": "boolean"
+            }
+          ]
+        },
+        {
+          "name": "wave joint-frequency",
+          "options": [
+            {
+              "name": "--against",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--attribution",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--direction-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "deprecated": true,
+              "name": "--directions",
+              "removed_in": "0.5.0",
+              "replaced_by": "--directions-deg",
+              "required": false,
+              "type": "string",
+              "unit": "deg"
+            },
+            {
+              "name": "--directions-deg",
+              "required": false,
+              "type": "string",
+              "unit": "deg"
+            },
+            {
+              "deprecated": true,
+              "name": "--height-bounds",
+              "removed_in": "0.5.0",
+              "replaced_by": "--height-bounds-m",
+              "required": false,
+              "type": "string",
+              "unit": "m"
+            },
+            {
+              "name": "--height-bounds-m",
+              "required": false,
+              "type": "string",
+              "unit": "m"
+            },
+            {
+              "name": "--height-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "deprecated": true,
+              "name": "--heights",
+              "removed_in": "0.5.0",
+              "replaced_by": "--heights-m",
+              "required": false,
+              "type": "string",
+              "unit": "m"
+            },
+            {
+              "name": "--heights-m",
+              "required": false,
+              "type": "string",
+              "unit": "m"
+            },
+            {
+              "name": "--input-file",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--json",
+              "negative": null,
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--lang",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--mean-period-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "deprecated": true,
+              "name": "--mean-periods",
+              "removed_in": "0.5.0",
+              "replaced_by": "--mean-periods-s",
+              "required": false,
+              "type": "string",
+              "unit": "s"
+            },
+            {
+              "name": "--mean-periods-s",
+              "required": false,
+              "type": "string",
+              "unit": "s"
+            },
+            {
+              "name": "--peak-period-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "deprecated": true,
+              "name": "--peak-periods",
+              "removed_in": "0.5.0",
+              "replaced_by": "--peak-periods-s",
+              "required": false,
+              "type": "string",
+              "unit": "s"
+            },
+            {
+              "name": "--peak-periods-s",
+              "required": false,
+              "type": "string",
+              "unit": "s"
+            },
+            {
+              "deprecated": true,
+              "name": "--period-bounds",
+              "removed_in": "0.5.0",
+              "replaced_by": "--period-bounds-s",
+              "required": false,
+              "type": "string",
+              "unit": "s"
+            },
+            {
+              "name": "--period-bounds-s",
+              "required": false,
+              "type": "string",
+              "unit": "s"
+            },
+            {
+              "name": "--periods",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--quiet",
+              "negative": null,
+              "required": false,
+              "short": "-q",
+              "type": "boolean"
+            },
+            {
+              "name": "--schema",
+              "negative": null,
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--sectors",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "deprecated": true,
+              "name": "--series-file",
+              "removed_in": "0.5.0",
+              "replaced_by": "--input-file",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--time-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--times",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--verbose",
+              "negative": null,
+              "required": false,
+              "short": "-v",
+              "type": "boolean"
+            },
+            {
+              "name": "--version",
+              "negative": null,
+              "required": false,
+              "short": "-V",
+              "type": "boolean"
+            }
+          ]
+        },
+        {
+          "name": "wave parameters",
+          "options": [
+            {
+              "name": "--attribution",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "deprecated": true,
+              "name": "--density",
+              "removed_in": "0.5.0",
+              "replaced_by": "--density-kg-per-m3",
+              "required": false,
+              "type": "string",
+              "unit": "kg/m3"
+            },
+            {
+              "name": "--density-kg-per-m3",
+              "required": false,
+              "type": "string",
+              "unit": "kg/m3"
+            },
+            {
+              "deprecated": true,
+              "name": "--depth",
+              "removed_in": "0.5.0",
+              "replaced_by": "--depth-m",
+              "required": false,
+              "type": "string",
+              "unit": "m"
+            },
+            {
+              "name": "--depth-m",
+              "required": false,
+              "type": "string",
+              "unit": "m"
+            },
+            {
+              "name": "--energy-period-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "deprecated": true,
+              "name": "--energy-periods",
+              "removed_in": "0.5.0",
+              "replaced_by": "--energy-periods-s",
+              "required": false,
+              "type": "string",
+              "unit": "s"
+            },
+            {
+              "name": "--energy-periods-s",
+              "required": false,
+              "type": "string",
+              "unit": "s"
+            },
+            {
+              "name": "--height-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "deprecated": true,
+              "name": "--heights",
+              "removed_in": "0.5.0",
+              "replaced_by": "--heights-m",
+              "required": false,
+              "type": "string",
+              "unit": "m"
+            },
+            {
+              "name": "--heights-m",
+              "required": false,
+              "type": "string",
+              "unit": "m"
+            },
+            {
+              "name": "--input-file",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--json",
+              "negative": null,
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--lang",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--max-height-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "deprecated": true,
+              "name": "--max-heights",
+              "removed_in": "0.5.0",
+              "replaced_by": "--max-heights-m",
+              "required": false,
+              "type": "string",
+              "unit": "m"
+            },
+            {
+              "name": "--max-heights-m",
+              "required": false,
+              "type": "string",
+              "unit": "m"
+            },
+            {
+              "name": "--mean-period-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "deprecated": true,
+              "name": "--mean-periods",
+              "removed_in": "0.5.0",
+              "replaced_by": "--mean-periods-s",
+              "required": false,
+              "type": "string",
+              "unit": "s"
+            },
+            {
+              "name": "--mean-periods-s",
+              "required": false,
+              "type": "string",
+              "unit": "s"
+            },
+            {
+              "name": "--peak-period-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "deprecated": true,
+              "name": "--peak-periods",
+              "removed_in": "0.5.0",
+              "replaced_by": "--peak-periods-s",
+              "required": false,
+              "type": "string",
+              "unit": "s"
+            },
+            {
+              "name": "--peak-periods-s",
+              "required": false,
+              "type": "string",
+              "unit": "s"
+            },
+            {
+              "name": "--percentiles",
+              "required": false,
+              "type": "string",
+              "unit": "%"
+            },
+            {
+              "name": "--period-ratio",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--periods",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--quiet",
+              "negative": null,
+              "required": false,
+              "short": "-q",
+              "type": "boolean"
+            },
+            {
+              "name": "--schema",
+              "negative": null,
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "deprecated": true,
+              "name": "--series-file",
+              "removed_in": "0.5.0",
+              "replaced_by": "--input-file",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--time-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--times",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--verbose",
+              "negative": null,
+              "required": false,
+              "short": "-v",
+              "type": "boolean"
+            },
+            {
+              "name": "--version",
+              "negative": null,
+              "required": false,
+              "short": "-V",
+              "type": "boolean"
+            }
+          ]
+        },
+        {
+          "name": "wave return-values",
+          "options": [
+            {
+              "name": "--attribution",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--confidence-level",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--distribution",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--fit-method",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--height-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "deprecated": true,
+              "name": "--heights",
+              "removed_in": "0.5.0",
+              "replaced_by": "--heights-m",
+              "required": false,
+              "type": "string",
+              "unit": "m"
+            },
+            {
+              "name": "--heights-m",
+              "required": false,
+              "type": "string",
+              "unit": "m"
+            },
+            {
+              "name": "--input-file",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--json",
+              "negative": null,
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--lang",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--min-coverage",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--quiet",
+              "negative": null,
+              "required": false,
+              "short": "-q",
+              "type": "boolean"
+            },
+            {
+              "deprecated": true,
+              "name": "--return-periods",
+              "removed_in": "0.5.0",
+              "replaced_by": "--return-periods-years",
+              "required": false,
+              "type": "string",
+              "unit": "a"
+            },
+            {
+              "name": "--return-periods-years",
+              "required": false,
+              "type": "string",
+              "unit": "a"
+            },
+            {
+              "name": "--schema",
+              "negative": null,
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "deprecated": true,
+              "name": "--series-file",
+              "removed_in": "0.5.0",
+              "replaced_by": "--input-file",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--time-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--times",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--verbose",
+              "negative": null,
+              "required": false,
+              "short": "-v",
+              "type": "boolean"
+            },
+            {
+              "name": "--version",
+              "negative": null,
+              "required": false,
+              "short": "-V",
+              "type": "boolean"
+            }
+          ]
+        },
+        {
+          "name": "wave rose",
+          "options": [
+            {
+              "name": "--attribution",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "deprecated": true,
+              "name": "--bounds",
+              "removed_in": "0.5.0",
+              "replaced_by": "--class-bounds-m",
+              "required": false,
+              "type": "string",
+              "unit": "m"
+            },
+            {
+              "deprecated": true,
+              "name": "--calm",
+              "removed_in": "0.5.0",
+              "replaced_by": "--calm-m",
+              "required": false,
+              "type": "string",
+              "unit": "m"
+            },
+            {
+              "name": "--calm-m",
+              "required": false,
+              "type": "string",
+              "unit": "m"
+            },
+            {
+              "name": "--check",
+              "negative": "--no-check",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--class-bounds-m",
+              "required": false,
+              "type": "string",
+              "unit": "m"
+            },
+            {
+              "name": "--direction-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "deprecated": true,
+              "name": "--directions",
+              "removed_in": "0.5.0",
+              "replaced_by": "--directions-deg",
+              "required": false,
+              "type": "string",
+              "unit": "deg"
+            },
+            {
+              "name": "--directions-deg",
+              "required": false,
+              "type": "string",
+              "unit": "deg"
+            },
+            {
+              "name": "--force",
+              "negative": "--no-force",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--height-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "deprecated": true,
+              "name": "--heights",
+              "removed_in": "0.5.0",
+              "replaced_by": "--heights-m",
+              "required": false,
+              "type": "string",
+              "unit": "m"
+            },
+            {
+              "name": "--heights-m",
+              "required": false,
+              "type": "string",
+              "unit": "m"
+            },
+            {
+              "name": "--input-file",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--json",
+              "negative": null,
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--lang",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--output",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--periods",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--quiet",
+              "negative": null,
+              "required": false,
+              "short": "-q",
+              "type": "boolean"
+            },
+            {
+              "name": "--schema",
+              "negative": null,
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--sectors",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "deprecated": true,
+              "name": "--series-file",
+              "removed_in": "0.5.0",
+              "replaced_by": "--input-file",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--time-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--times",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--verbose",
+              "negative": null,
+              "required": false,
+              "short": "-v",
+              "type": "boolean"
+            },
+            {
+              "name": "--version",
+              "negative": null,
+              "required": false,
+              "short": "-V",
+              "type": "boolean"
+            }
+          ]
+        },
+        {
+          "name": "wave storms",
+          "options": [
+            {
+              "name": "--attribution",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--direction-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "deprecated": true,
+              "name": "--directions",
+              "removed_in": "0.5.0",
+              "replaced_by": "--directions-deg",
+              "required": false,
+              "type": "string",
+              "unit": "deg"
+            },
+            {
+              "name": "--directions-deg",
+              "required": false,
+              "type": "string",
+              "unit": "deg"
+            },
+            {
+              "name": "--height-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "deprecated": true,
+              "name": "--heights",
+              "removed_in": "0.5.0",
+              "replaced_by": "--heights-m",
+              "required": false,
+              "type": "string",
+              "unit": "m"
+            },
+            {
+              "name": "--heights-m",
+              "required": false,
+              "type": "string",
+              "unit": "m"
+            },
+            {
+              "name": "--input-file",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--json",
+              "negative": null,
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--lang",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "deprecated": true,
+              "name": "--max-gap",
+              "removed_in": "0.5.0",
+              "replaced_by": "--max-gap-h",
+              "required": false,
+              "type": "string",
+              "unit": "h"
+            },
+            {
+              "name": "--max-gap-h",
+              "required": false,
+              "type": "string",
+              "unit": "h"
+            },
+            {
+              "name": "--max-height-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "deprecated": true,
+              "name": "--max-heights",
+              "removed_in": "0.5.0",
+              "replaced_by": "--max-heights-m",
+              "required": false,
+              "type": "string",
+              "unit": "m"
+            },
+            {
+              "name": "--max-heights-m",
+              "required": false,
+              "type": "string",
+              "unit": "m"
+            },
+            {
+              "deprecated": true,
+              "name": "--min-duration",
+              "removed_in": "0.5.0",
+              "replaced_by": "--min-duration-h",
+              "required": false,
+              "type": "string",
+              "unit": "h"
+            },
+            {
+              "name": "--min-duration-h",
+              "required": false,
+              "type": "string",
+              "unit": "h"
+            },
+            {
+              "name": "--periods",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--quiet",
+              "negative": null,
+              "required": false,
+              "short": "-q",
+              "type": "boolean"
+            },
+            {
+              "name": "--schema",
+              "negative": null,
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "deprecated": true,
+              "name": "--series-file",
+              "removed_in": "0.5.0",
+              "replaced_by": "--input-file",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "deprecated": true,
+              "name": "--threshold",
+              "removed_in": "0.5.0",
+              "replaced_by": "--threshold-m",
+              "required": false,
+              "type": "string",
+              "unit": "m"
+            },
+            {
+              "name": "--threshold-m",
+              "required": false,
+              "type": "string",
+              "unit": "m"
+            },
+            {
+              "name": "--time-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--times",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--verbose",
+              "negative": null,
+              "required": false,
+              "short": "-v",
+              "type": "boolean"
+            },
+            {
+              "name": "--version",
+              "negative": null,
+              "required": false,
+              "short": "-V",
+              "type": "boolean"
+            }
+          ]
+        }
+      ],
+      "name": "oceanolog"
+    }
+  ],
+  "schema": "oceanolog-cli/1"
+}

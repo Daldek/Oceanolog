@@ -14,7 +14,7 @@ from pathlib import Path
 import gsw
 import numpy as np
 import pytest
-from szkarpawa.exceptions import InvalidParameterError
+from szkarpawa import InvalidParameterError
 
 from oceanolog.seawater import seawater_properties
 from oceanolog.tool import TOOL
@@ -104,9 +104,9 @@ def test_the_surface_has_no_negative_pressure():
     [
         ([-0.1], [5.0], [1.0], "practical_salinity"),
         ([42.5], [5.0], [1.0], "practical_salinity"),
-        ([7.0], [-3.0], [1.0], "temperature"),
-        ([7.0], [41.0], [1.0], "temperature"),
-        ([7.0], [5.0], [-1.0], "depth"),
+        ([7.0], [-3.0], [1.0], "temperature_degc"),
+        ([7.0], [41.0], [1.0], "temperature_degc"),
+        ([7.0], [5.0], [-1.0], "depth_m"),
     ],
 )
 def test_an_input_outside_its_physical_range_is_refused(
@@ -134,8 +134,8 @@ def test_a_gap_stays_a_gap():
 def test_the_command_broadcasts_one_depth_and_names_a_bad_length():
     options = {
         "practical_salinity": [7.0, 8.0, 9.0],
-        "temperature": [5.0, 5.0, 5.0],
-        "depth": [2.0],
+        "temperature_degc": [5.0, 5.0, 5.0],
+        "depth_m": [2.0],
         "longitude": 12.7,
         "latitude": 54.7,
     }
@@ -147,9 +147,11 @@ def test_the_command_broadcasts_one_depth_and_names_a_bad_length():
     assert samples[0]["sigma0_kg_per_m3"] < samples[2]["sigma0_kg_per_m3"]
 
     with pytest.raises(InvalidParameterError) as caught:
-        TOOL.run_command("seawater properties", {**options, "temperature": [5.0, 5.0]})
+        TOOL.run_command(
+            "seawater properties", {**options, "temperature_degc": [5.0, 5.0]}
+        )
     assert caught.value.details == {
-        "option": "temperature",
+        "option": "temperature_degc",
         "reason": "length",
         "expected": 3,
         "found": 2,

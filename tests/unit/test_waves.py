@@ -13,7 +13,7 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-from szkarpawa.exceptions import CalculationError, InvalidParameterError
+from szkarpawa import CalculationError, InvalidParameterError
 
 from oceanolog.operations.wave import wave_rose
 from oceanolog.tool import TOOL
@@ -51,11 +51,11 @@ def test_the_rose_counts_where_the_waves_come_from_by_hand():
     result = _run(
         "wave rose",
         times=_hours(5),
-        heights=[0.6, 1.4, 0.1, 2.2, 0.7],
-        directions=[359.0, 44.9, 200.0, 45.0, 225.0],
+        heights_m=[0.6, 1.4, 0.1, 2.2, 0.7],
+        directions_deg=[359.0, 44.9, 200.0, 45.0, 225.0],
         sectors=4,
-        bounds=[0.0, 1.0, 2.0],
-        calm=0.5,
+        class_bounds_m=[0.0, 1.0, 2.0],
+        calm_m=0.5,
     )["result"]
 
     [rose] = result["roses"]
@@ -65,7 +65,7 @@ def test_the_rose_counts_where_the_waves_come_from_by_hand():
 
 
 def test_the_default_classes_reach_the_largest_height():
-    result = _run("wave rose", series_file=SERIES)["result"]
+    result = _run("wave rose", input_file=SERIES)["result"]
 
     # 0.5 m steps from 0; the largest Hm0, 3.5253 m, falls in the last, open class.
     assert result["class_bounds_m"] == [0.0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5]
@@ -77,20 +77,23 @@ def test_a_height_below_the_first_bound_names_the_bounds():
     details = _refused(
         "wave rose",
         times=_hours(2),
-        heights=[0.3, 1.2],
-        directions=[90.0, 90.0],
-        bounds=[0.5, 1.0],
+        heights_m=[0.3, 1.2],
+        directions_deg=[90.0, 90.0],
+        class_bounds_m=[0.5, 1.0],
     )
 
-    assert (details["option"], details["reason"]) == ("bounds", "below_first_bound")
+    assert (details["option"], details["reason"]) == (
+        "class_bounds_m",
+        "below_first_bound",
+    )
 
 
 def test_a_period_without_a_pair_is_left_out_with_a_notice():
     # The Python API takes missing values (None); April's only hour has no direction.
     output = wave_rose(
         times=_hours(3, start="2023-04-30T23"),
-        heights=[0.5, 0.6, 0.7],
-        directions=[None, 90.0, 95.0],
+        heights_m=[0.5, 0.6, 0.7],
+        directions_deg=[None, 90.0, 95.0],
         periods="year_month",
     )
 
@@ -104,7 +107,7 @@ def test_a_period_without_a_pair_is_left_out_with_a_notice():
 def test_the_drawing_states_where_the_waves_come_from(tmp_path):
     output = tmp_path / "fino2.svg"
 
-    _run("wave rose", series_file=SERIES, periods="year_month", output=str(output))
+    _run("wave rose", input_file=SERIES, periods="year_month", output=str(output))
 
     svg = output.read_text(encoding="utf-8")
     assert "where it comes from" in svg
@@ -116,7 +119,7 @@ def test_the_drawing_states_where_the_waves_come_from(tmp_path):
 
 
 def test_the_scatter_diagram_leaves_out_hours_without_a_period():
-    result = _run("wave joint-frequency", series_file=SERIES)["result"]
+    result = _run("wave joint-frequency", input_file=SERIES)["result"]
 
     [table] = result["tables"]
     assert (table["hours"], table["missing"]) == (228, 12)
@@ -128,11 +131,11 @@ def test_the_direction_table_wraps_north_into_one_sector():
     result = _run(
         "wave joint-frequency",
         times=_hours(4),
-        heights=[0.4, 0.6, 1.1, 1.3],
-        directions=[355.0, 5.0, 175.0, 185.0],
+        heights_m=[0.4, 0.6, 1.1, 1.3],
+        directions_deg=[355.0, 5.0, 175.0, 185.0],
         against="direction",
         sectors=4,
-        height_bounds=[0.0, 1.0],
+        height_bounds_m=[0.0, 1.0],
     )["result"]
 
     # Rows Hm0 [0, 1) and [1, inf); columns the sectors N, E, S, W.
@@ -145,12 +148,12 @@ def test_the_direction_table_wraps_north_into_one_sector():
     ("options", "option"),
     [
         ({"against": "peak_period", "sectors": 8}, "sectors"),
-        ({"against": "direction", "period_bounds": [0.0, 5.0]}, "period_bounds"),
+        ({"against": "direction", "period_bounds_s": [0.0, 5.0]}, "period_bounds_s"),
         ({"against": "direction", "peak_period_column": "Tp"}, "peak_period_column"),
     ],
 )
 def test_options_of_another_column_are_refused(options, option):
-    details = _refused("wave joint-frequency", series_file=SERIES, **options)
+    details = _refused("wave joint-frequency", input_file=SERIES, **options)
 
     assert (details["option"], details["reason"]) == (option, "not_applicable")
 
@@ -164,8 +167,8 @@ def test_the_mean_power_is_the_mean_of_the_hours_powers():
     result = _run(
         "wave parameters",
         times=_hours(2),
-        heights=[1.0, 3.0],
-        mean_periods=[5.0, 5.0],
+        heights_m=[1.0, 3.0],
+        mean_periods_s=[5.0, 5.0],
     )["result"]
 
     unit = float(wave_power([1.0], [1.0], 1025.0)[0])
@@ -181,9 +184,9 @@ def test_given_energy_periods_replace_the_estimate_and_its_ratio():
     result = _run(
         "wave parameters",
         times=_hours(2),
-        heights=[1.0, 2.0],
-        mean_periods=[4.0, 5.0],
-        energy_periods=[6.5, 7.5],
+        heights_m=[1.0, 2.0],
+        mean_periods_s=[4.0, 5.0],
+        energy_periods_s=[6.5, 7.5],
     )["result"]
 
     [item] = result["parameters"]
@@ -192,18 +195,55 @@ def test_given_energy_periods_replace_the_estimate_and_its_ratio():
     details = _refused(
         "wave parameters",
         times=_hours(1),
-        heights=[1.0],
-        energy_periods=[6.5],
+        heights_m=[1.0],
+        energy_periods_s=[6.5],
         period_ratio=1.18,
     )
     assert (details["option"], details["reason"]) == ("period_ratio", "not_applicable")
+
+
+def test_a_depth_adds_a_notice_and_changes_no_number():
+    deep = _run("wave parameters", input_file=SERIES)
+    shallow = _run("wave parameters", input_file=SERIES, depth_m=24.0)
+
+    assert shallow["result"] == deep["result"]
+    [told] = [n for n in shallow["notices"] if n["code"] == "finite_depth"]
+    details = told["details"]
+    assert details["limit_percent"] == 5
+    assert 0 < details["hours"] < details["total"] == 240
+    assert 1.0 < details["mean_ratio"] < 1.2
+    in_deep_water = _run("wave parameters", input_file=SERIES, depth_m=300.0)
+    assert in_deep_water["notices"] == deep["notices"]
+
+
+@pytest.mark.parametrize("code", [99.0, 99.99, 999.0, 9999.0])
+def test_a_providers_code_of_a_gap_is_no_wave(tmp_path, code):
+    path = tmp_path / "waves.csv"
+    rows = [(stamp, 1.0) for stamp in _hours(5)]
+    rows[2], rows[4] = (rows[2][0], code), (rows[4][0], code)
+    path.write_text(
+        "time,wave_height [m]\n" + "".join(f"{t},{h}\n" for t, h in rows),
+        encoding="utf-8",
+    )
+
+    details = _refused("wave storms", input_file=str(path))
+
+    assert (details["reason"], details["variable"]) == ("gap_code", "hm0_m")
+    assert (details["value"], details["count"], details["index"]) == (code, 2, 2)
+    assert details["time"] == rows[2][0]
+
+
+def test_a_high_sea_is_no_code():
+    result = _run("wave storms", times=_hours(2), heights_m=[9.99, 9.99])["result"]
+
+    assert result["mean_hm0_m"] == 9.99
 
 
 def test_the_coverage_counts_the_hours_of_the_span():
     times = ["2023-05-01T00:00:00Z", "2023-05-01T01:00:00Z", "2023-05-01T04:00:00Z"]
 
     result = _run(
-        "wave parameters", times=times, heights=[0.5, 0.7, 0.9], percentiles=[50.0]
+        "wave parameters", times=times, heights_m=[0.5, 0.7, 0.9], percentiles=[50.0]
     )
     [item] = result["result"]["parameters"]
     assert (item["calendar_hours"], item["hm0_m"]["hours"]) == (5, 3)
@@ -225,7 +265,7 @@ def test_monthly_parameters_split_at_the_month():
     result = _run(
         "wave parameters",
         times=times,
-        heights=[0.5, 0.7, 0.9],
+        heights_m=[0.5, 0.7, 0.9],
         periods="year_month",
     )["result"]
 
@@ -243,7 +283,7 @@ def test_two_values_in_one_hour_are_refused():
     details = _refused(
         "wave parameters",
         times=["2023-05-01T00:00:00Z", "2023-05-01T00:30:00Z"],
-        heights=[0.5, 0.6],
+        heights_m=[0.5, 0.6],
     )
 
     assert (details["option"], details["reason"]) == ("times", "not_hourly")
@@ -258,10 +298,10 @@ def test_a_file_value_outside_the_physical_range_is_refused(tmp_path):
         encoding="utf-8",
     )
 
-    details = _refused("wave rose", series_file=str(path))
+    details = _refused("wave rose", input_file=str(path))
 
     assert (details["option"], details["reason"]) == (
-        "series_file",
+        "input_file",
         "outside_physical_range",
     )
     assert (details["variable"], details["time"]) == (
@@ -273,9 +313,9 @@ def test_a_file_value_outside_the_physical_range_is_refused(tmp_path):
 @pytest.mark.parametrize(
     ("options", "option"),
     [
-        ({"series_file": SERIES, "heights": [0.5]}, "heights"),
+        ({"input_file": SERIES, "heights_m": [0.5]}, "heights_m"),
         (
-            {"times": _hours(1), "heights": [0.5], "height_column": "Hs"},
+            {"times": _hours(1), "heights_m": [0.5], "height_column": "Hs"},
             "height_column",
         ),
     ],
@@ -295,7 +335,7 @@ def test_boccottis_storm_bridges_dips_of_up_to_twelve_hours():
     heights = [2.0, 2.0] + [0.5] * 12 + [1.6] + [0.4] * 13 + [1.5, 0.6]
     mean = sum(heights) / len(heights)
 
-    result = _run("wave storms", times=_hours(30), heights=heights)["result"]
+    result = _run("wave storms", times=_hours(30), heights_m=heights)["result"]
 
     assert result["threshold_m"] == pytest.approx(1.5 * mean, rel=1e-15, abs=0.0)
     assert (result["threshold_rule"], result["max_gap_h"]) == ("boccotti", 12)
@@ -310,8 +350,8 @@ def test_storms_count_in_the_period_they_start_in():
     result = _run(
         "wave storms",
         times=times,
-        heights=heights,
-        threshold=2.0,
+        heights_m=heights,
+        threshold_m=2.0,
         periods="year_month",
     )["result"]
 
@@ -372,7 +412,7 @@ def test_years_below_the_coverage_are_left_out_of_the_fit():
     heights = [2.1, 3.4, 2.2, 2.8, 2.6, 4.1, 3.0, 2.5, 3.6, 3.9, 1.7]
 
     envelope = _run(
-        "wave return-values", times=times, heights=heights, min_coverage=3 / 8784
+        "wave return-values", times=times, heights_m=heights, min_coverage=3 / 8784
     )
 
     result = envelope["result"]
@@ -383,7 +423,7 @@ def test_years_below_the_coverage_are_left_out_of_the_fit():
     ]
     assert left["details"]["years"] == [2022]
     with pytest.raises(CalculationError) as caught:
-        TOOL.run_command("wave return-values", {"times": times, "heights": heights})
+        TOOL.run_command("wave return-values", {"times": times, "heights_m": heights})
     assert caught.value.details["count"] == 0
     assert caught.value.details["years_left_out"] == [2019, 2020, 2021, 2022]
 
@@ -395,10 +435,10 @@ def test_the_fit_takes_the_kept_maxima_in_time_order():
     result = _run(
         "wave return-values",
         times=times,
-        heights=heights,
+        heights_m=heights,
         min_coverage=0.0,
         distribution="gev",
-        return_periods=[10.0],
+        return_periods_years=[10.0],
     )["result"]
 
     assert result["frequency"]["annual_maxima"] == heights

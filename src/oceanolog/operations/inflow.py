@@ -16,8 +16,14 @@ from typing import Any, NoReturn
 
 import numpy as np
 from numpy.typing import NDArray
-from szkarpawa import JsonResultMixin, Notice, OperationOutput, cite
-from szkarpawa.exceptions import InputDataError, InvalidParameterError
+from szkarpawa import (
+    InputDataError,
+    InvalidParameterError,
+    JsonResultMixin,
+    Notice,
+    OperationOutput,
+    cite,
+)
 
 from oceanolog._physical import refuse_outside
 from oceanolog.catalog.inputs import load_profiles
@@ -116,12 +122,12 @@ def _level(
 
 def inflow_major(
     *,
-    profile_file: str | os.PathLike[str] | None = None,
+    input_file: str | os.PathLike[str] | None = None,
     records: Sequence[Mapping[str, Any]] | None = None,
-    surface_depth: float,
-    bottom_depth: float,
-    depth_step: float | None = None,
-    max_gap: int = MAX_GAP_H,
+    surface_depth_m: float,
+    bottom_depth_m: float,
+    depth_step_m: float | None = None,
+    max_gap_h: int = MAX_GAP_H,
     attribution: list[str] | None = None,
 ) -> OperationOutput:
     """Find the Major Baltic Inflows in a sill's salinity (``inflow major``).
@@ -129,21 +135,22 @@ def inflow_major(
     The salinity of the two levels, hour by hour, gives the hours meeting the
     criteria of a major inflow: a bottom salinity of at least 17 and a stratification
     coefficient of at most 0.2; their runs merge across interruptions of at most
-    ``max_gap`` hours, and a merged run whose hours meeting the criteria add up to
-    five days is an inflow (:func:`oceanolog.inflows.find_inflows`), with its
-    duration, mean salinity and intensity index.
+    ``max_gap_h`` hours, and a merged run whose hours meeting the criteria add up to
+    five days, and last five days in a row by the hours or by the daily means, is an
+    inflow (:func:`oceanolog.inflows.find_inflows`), with its duration, mean salinity
+    and intensity index.
 
     Parameters
     ----------
-    profile_file : str or os.PathLike, optional
+    input_file : str or os.PathLike, optional
         The mooring's records (``obserwator profiles read``).
     records : sequence of mapping, optional
         The records inline.
-    surface_depth, bottom_depth : float
+    surface_depth_m, bottom_depth_m : float
         The levels of the surface and the bottom salinity [m], the bottom deeper.
-    depth_step : float, optional
+    depth_step_m : float, optional
         Round every depth to a multiple of this step [m] first.
-    max_gap : int, optional
+    max_gap_h : int, optional
         The longest interruption inside one inflow [h], 47 by default.
     attribution : list of str, optional
         Lines of the providers of inline data.
@@ -162,24 +169,24 @@ def inflow_major(
         The file is missing or malformed, or has no salinity.
     """
     cite(attribution)
-    if bottom_depth <= surface_depth:
+    if bottom_depth_m <= surface_depth_m:
         raise option_error(
-            "bottom_depth",
+            "bottom_depth_m",
             "not_below_surface",
-            f"Option 'bottom_depth': {bottom_depth:g} m does not lie below "
-            f"`surface_depth` {surface_depth:g} m",
-            hint="Give the deeper level as bottom_depth (19 at the Darss Sill).",
-            value=float(bottom_depth),
+            f"Option 'bottom_depth_m': {bottom_depth_m:g} m does not lie below "
+            f"`surface_depth_m` {surface_depth_m:g} m",
+            hint="Give the deeper level as bottom_depth_m (19 at the Darss Sill).",
+            value=float(bottom_depth_m),
         )
     profiles = load_profiles(
-        profile_file=profile_file, records=records, depth_step=depth_step
+        profile_file=input_file, records=records, depth_step=depth_step_m
     )
     notices: list[Notice] = []
     if profiles.missing:
         notices.append(notice("missing_records", missing=profiles.missing))
     if not profiles.has(SALINITY):
-        _refuse_absent(profile_file)
-    source = "records" if profile_file is None else "profile_file"
+        _refuse_absent(input_file)
+    source = "records" if input_file is None else "input_file"
     samples = profiles.of(SALINITY)
     low, high = PHYSICAL_RANGES["practical_salinity"]
     refuse_outside(
@@ -191,8 +198,10 @@ def inflow_major(
         times=samples.times,
         depths=samples.depths,
     )
-    at_surface = select_depths(samples.depths, [surface_depth], option="surface_depth")
-    at_bottom = select_depths(samples.depths, [bottom_depth], option="bottom_depth")
+    at_surface = select_depths(
+        samples.depths, [surface_depth_m], option="surface_depth_m"
+    )
+    at_bottom = select_depths(samples.depths, [bottom_depth_m], option="bottom_depth_m")
     times = np.union1d(samples.times[at_surface], samples.times[at_bottom])
     try:
         calendar, _ = hourly_calendar(times)
@@ -205,7 +214,7 @@ def inflow_major(
         ) from None
     surface = _level(samples.times, at_surface, samples.values, times)
     bottom = _level(samples.times, at_bottom, samples.values, times)
-    for depth, values in ((surface_depth, surface), (bottom_depth, bottom)):
+    for depth, values in ((surface_depth_m, surface), (bottom_depth_m, bottom)):
         missing = calendar.size - int(np.isfinite(values).sum())
         if missing:
             notices.append(
@@ -216,19 +225,29 @@ def inflow_major(
                     total=int(calendar.size),
                 )
             )
-    found = find_inflows(times, surface, bottom, max_gap_h=int(max_gap))
+    found = find_inflows(times, surface, bottom, max_gap_h=int(max_gap_h))
+    notices += [
+        notice(
+            "run_not_five_days",
+            start=run.start,
+            end=run.end,
+            hours_meeting=run.hours_meeting,
+            days_in_a_row=run.days_in_a_row,
+        )
+        for run in found.left_out
+    ]
     first, last = first_and_last(times)
     result = MajorInflows(
         station=profiles.station,
         dataset=profiles.dataset,
         first_time=first,
         last_time=last,
-        surface_depth_m=float(surface_depth),
-        bottom_depth_m=float(bottom_depth),
+        surface_depth_m=float(surface_depth_m),
+        bottom_depth_m=float(bottom_depth_m),
         bottom_salinity_threshold=SALINITY_THRESHOLD,
         stratification_threshold=STRATIFICATION_THRESHOLD,
         min_duration_days=MIN_DURATION_DAYS,
-        max_gap_h=int(max_gap),
+        max_gap_h=int(max_gap_h),
         hours=found.hours,
         hours_with_both=found.hours_with_both,
         hours_meeting=found.hours_meeting,

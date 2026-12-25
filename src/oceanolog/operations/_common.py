@@ -22,14 +22,19 @@ from typing import Any
 import numpy as np
 from numpy.typing import NDArray
 from szkarpawa import (
+    InvalidParameterError,
+    Notice,
     OperationOutput,
+    OutputError,
     OutputPlan,
     conflict_error,
     current_attribution,
     plan_output,
     plan_outputs,
 )
-from szkarpawa.exceptions import InvalidParameterError, OutputError
+
+from oceanolog._physical import repeated_gap_code
+from oceanolog.catalog.notices import notice
 
 __all__ = [
     "Drawing",
@@ -39,6 +44,7 @@ __all__ = [
     "iso",
     "option_error",
     "plan_drawing",
+    "repeated_code_notice",
     "select_depths",
     "series_csv",
     "write_drawing",
@@ -77,6 +83,45 @@ def option_error(
     return InvalidParameterError(
         message, details={"option": option, "reason": reason, **details}, hint=hint
     )
+
+
+def repeated_code_notice(
+    values: NDArray[np.float64],
+    quantity: str,
+    variable: str,
+    times: NDArray[np.datetime64],
+) -> list[Notice]:
+    """Return the notice of a gap's code that repeats among values it may measure.
+
+    Parameters
+    ----------
+    values : ndarray of float64
+        The values of the input; NaN without one.
+    quantity : str
+        The quantity with its unit (:func:`oceanolog._physical.repeated_gap_code`).
+    variable : str
+        The column or option they came from, for the notice.
+    times : ndarray of datetime64
+        The time of each value.
+
+    Returns
+    -------
+    list of Notice
+        One ``gap_code_repeated``, or none.
+    """
+    found = repeated_gap_code(values, quantity)
+    if found is None:
+        return []
+    return [
+        notice(
+            "gap_code_repeated",
+            variable=variable,
+            value=found.value,
+            count=found.count,
+            total=int(values.size),
+            first_time=iso(times[found.index]),
+        )
+    ]
 
 
 def forbid_options(
@@ -151,7 +196,7 @@ def select_depths(
         The depth of each record [m].
     requested : sequence of float
         The depths asked [m]; a depth matches to a nanometre, so a depth rounded by
-        ``depth_step`` matches the number written.
+        ``depth_step_m`` matches the number written.
     option : str
         The option of the request, for an error.
 
@@ -175,7 +220,7 @@ def select_depths(
                 option,
                 "depth_not_found",
                 f"Option {option!r}: no record lies at {depth:g} m (depths: {shown})",
-                hint="Give depths the data has, after `depth_step`.",
+                hint="Give depths the data has, after `depth_step_m`.",
                 value=float(depth),
                 available=[float(value) for value in available],
             )

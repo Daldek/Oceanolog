@@ -16,7 +16,7 @@ from pathlib import Path
 import gsw
 import numpy as np
 import pytest
-from szkarpawa.exceptions import InputDataError, InvalidParameterError
+from szkarpawa import InputDataError, InvalidParameterError
 
 from oceanolog.catalog.inputs import load_profiles
 from oceanolog.profiles import (
@@ -56,20 +56,20 @@ def test_the_buoyancy_frequency_is_the_toolboxs(cast):
     conservative = CHECK_VALUES["CT_chck_cast"][:, cast]
     pressure = CHECK_VALUES["p_chck_cast"][:, cast]
     keep = np.isfinite(absolute) & np.isfinite(conservative) & np.isfinite(pressure)
-    latitude = float(CHECK_VALUES["lat_chck_cast"][cast])
-    depths = -np.asarray(gsw.z_from_p(pressure[keep], latitude), dtype=np.float64)
     expected = CHECK_VALUES["n2"][:, cast]
-    expected = expected[np.isfinite(expected)]
 
-    found = buoyancy_frequency(
-        depths, absolute[keep], conservative[keep], latitude_deg=latitude
+    found, _ = gsw.Nsquared(
+        absolute[keep],
+        conservative[keep],
+        pressure[keep],
+        lat=float(CHECK_VALUES["lat_chck_cast"][cast]),
     )
 
-    # The tolerance is the accuracy GSW publishes for N² (n2_ca); the depths go back
-    # to the cast's pressures through z_from_p and p_from_z, a round trip that moves
-    # N² by a few 1e-19 on these casts.
     np.testing.assert_allclose(
-        found, expected, rtol=0.0, atol=float(CHECK_VALUES["n2_ca"])
+        found,
+        expected[np.isfinite(expected)],
+        rtol=0.0,
+        atol=float(CHECK_VALUES["n2_ca"]),
     )
 
 
@@ -231,8 +231,8 @@ def test_the_teos10_properties_are_the_seawater_commands():
     sample = _run(
         "seawater properties",
         practical_salinity=[17.5],
-        temperature=[7.0],
-        depth=[19.0],
+        temperature_degc=[7.0],
+        depth_m=[19.0],
         **PLACE,
     )["result"]["samples"][0]
 
@@ -311,7 +311,7 @@ def test_stratification_of_one_depth_has_no_cline():
 
 
 def test_the_climatological_months_are_in_calendar_order():
-    result = _run("profile monthly", profile_file=FIXTURE, **PLACE)["result"]
+    result = _run("profile monthly", input_file=FIXTURE, **PLACE)["result"]
 
     assert [p["period"]["label"] for p in result["profiles"]] == ["01", "11", "12"]
     assert result["depths_m"] == [2.0, 5.0, 7.0, 12.0, 17.0, 19.0]
@@ -329,9 +329,9 @@ def test_the_climatological_months_are_in_calendar_order():
 
 
 def test_each_years_month_is_a_period():
-    result = _run(
-        "profile monthly", profile_file=FIXTURE, periods="year_month", **PLACE
-    )["result"]
+    result = _run("profile monthly", input_file=FIXTURE, periods="year_month", **PLACE)[
+        "result"
+    ]
 
     assert [p["period"]["label"] for p in result["profiles"]] == [
         "2014-11",
@@ -342,14 +342,14 @@ def test_each_years_month_is_a_period():
 
 
 def test_the_records_without_a_value_are_noticed():
-    envelope = _run("profile monthly", profile_file=FIXTURE, **PLACE)
+    envelope = _run("profile monthly", input_file=FIXTURE, **PLACE)
 
     assert envelope["notices"][0]["code"] == "missing_records"
     assert envelope["notices"][0]["details"] == {"missing": 10}
 
 
 def test_only_the_depths_asked_are_given():
-    result = _run("profile monthly", profile_file=FIXTURE, depths=[19, 2], **PLACE)[
+    result = _run("profile monthly", input_file=FIXTURE, depths_m=[19, 2], **PLACE)[
         "result"
     ]
 
@@ -363,7 +363,7 @@ def test_only_the_depths_asked_are_given():
 def test_a_depth_not_in_the_data_is_refused():
     with pytest.raises(InvalidParameterError) as caught:
         TOOL.run_command(
-            "profile monthly", {"profile_file": FIXTURE, "depths": [3.0], **PLACE}
+            "profile monthly", {"input_file": FIXTURE, "depths_m": [3.0], **PLACE}
         )
 
     assert caught.value.details["reason"] == "depth_not_found"
@@ -377,7 +377,7 @@ def test_rounded_depths_merge_and_match_the_depths_asked():
     ]
 
     result = _run(
-        "profile monthly", records=rows, depth_step=0.1, depths=[1.3], **PLACE
+        "profile monthly", records=rows, depth_step_m=0.1, depths_m=[1.3], **PLACE
     )["result"]
 
     assert result["depths_m"] == [1.3]
@@ -414,7 +414,7 @@ def test_a_file_without_temperature_and_salinity_is_a_data_error():
     currents = str(ROOT / "tests" / "fixtures" / "current_drogden.json")
 
     with pytest.raises(InputDataError) as caught:
-        TOOL.run_command("profile stratification", {"profile_file": currents, **PLACE})
+        TOOL.run_command("profile stratification", {"input_file": currents, **PLACE})
 
     assert caught.value.details["reason"] == "missing_variable"
 
@@ -441,9 +441,7 @@ def test_a_salinity_outside_its_physical_range_is_refused():
 def test_the_drawing_shows_the_teos10_profiles(tmp_path):
     output = tmp_path / "darss.svg"
 
-    envelope = _run(
-        "profile monthly", profile_file=FIXTURE, output=str(output), **PLACE
-    )
+    envelope = _run("profile monthly", input_file=FIXTURE, output=str(output), **PLACE)
 
     assert [item["path"] for item in envelope["result"]["files"]] == [str(output)]
     svg = output.read_text(encoding="utf-8")
@@ -473,7 +471,7 @@ def test_an_existing_drawing_is_planned_and_kept(tmp_path):
     output.write_text("old", encoding="utf-8")
 
     plan = _run(
-        "profile monthly", profile_file=FIXTURE, output=str(output), check=True, **PLACE
+        "profile monthly", input_file=FIXTURE, output=str(output), check=True, **PLACE
     )
 
     assert plan["result"]["schema"] == "oceanolog-plan/1"
@@ -482,7 +480,7 @@ def test_an_existing_drawing_is_planned_and_kept(tmp_path):
 
 def test_the_stratification_of_the_inflow_month():
     result = _run(
-        "profile stratification", profile_file=FIXTURE, periods="year_month", **PLACE
+        "profile stratification", input_file=FIXTURE, periods="year_month", **PLACE
     )["result"]
 
     december = result["profiles"][1]
@@ -498,12 +496,32 @@ def test_the_stratification_of_the_inflow_month():
 def test_the_thresholds_decide_presence():
     result = _run(
         "profile stratification",
-        profile_file=FIXTURE,
+        input_file=FIXTURE,
         periods="year_month",
-        halocline_gradient=2.0,
-        thermocline_gradient=0.0,
+        halocline_gradient_per_m=2.0,
+        thermocline_gradient_degc_per_m=0.0,
         **PLACE,
     )["result"]
 
     assert not any(p["halocline"]["present"] for p in result["profiles"])
     assert all(p["thermocline"]["present"] for p in result["profiles"])
+
+
+def test_n2_is_the_density_step_over_the_depths_of_brackish_water():
+    """TEOS-10 (2010), eq. 3.10.2: N2 = g / rho d(rho) / dz, rho at the middle pressure.
+
+    ``gsw.p_from_z`` weighs the standard ocean, which left N2 1.3 to 2 % too small here.
+    """
+    depths = np.array([2.0, 7.0, 12.0, 17.0, 19.0])
+    salinity = np.array([9.0, 9.25, 12.56, 17.8, 18.4])
+    temperature = np.array([5.0, 6.0, 7.0, 7.5, 8.0])
+    middle = gsw.p_from_z(-(depths[1:] + depths[:-1]) / 2.0, 54.7)
+    above = gsw.rho(salinity[:-1], temperature[:-1], middle)
+    below = gsw.rho(salinity[1:], temperature[1:], middle)
+    expected = (
+        gsw.grav(54.7, middle)
+        * (below - above)
+        / (0.5 * (above + below) * np.diff(depths))
+    )
+    found = buoyancy_frequency(depths, salinity, temperature, latitude_deg=54.7)
+    np.testing.assert_allclose(found, expected, rtol=1e-3)

@@ -3,7 +3,8 @@
 Range, type and property tests are generated from the specs (CMP-6.5); the limits
 hold the oracles: the energy flux and the moments of Bretschneider spectra integrated
 by SciPy's ``quad`` (CMP-6.3). The reference cases of the wave power are the printed
-coefficients of EPRI (2011, eq. A-7) and WMO-No. 702 (sect. 1.3.8) in
+coefficients of EPRI (2011, eq. A-7) and WMO-No. 702 (sect. 1.3.8), those of the flux in
+finite depth rows of the Shore Protection Manual's Table C-1, both in
 ``tests/fixtures/formulas/wave-cases.json`` (CMP-6.1). The functions are given to the
 assertions through :func:`~szkarpawa.testing.formulas.as_standard`.
 """
@@ -23,12 +24,18 @@ from szkarpawa.nogat_formulas import (
     load_cases,
     range_cases,
     run_case,
-    strategies,
     type_cases,
 )
-from szkarpawa.testing.formulas import ERRORS, as_standard
+from szkarpawa.testing.formulas import ERRORS, as_standard, strategies
 
-from oceanolog.waves import ENERGY_PERIOD, WAVE_POWER, energy_period, wave_power
+from oceanolog.waves import (
+    ENERGY_PERIOD,
+    FINITE_DEPTH_RATIO,
+    WAVE_POWER,
+    energy_period,
+    finite_depth_ratio,
+    wave_power,
+)
 
 pytestmark = pytest.mark.formula
 
@@ -37,6 +44,7 @@ CASES = FIXTURES / "formulas" / "wave-cases.json"
 FAMILY: tuple[tuple[FormulaSpec, object], ...] = (
     (WAVE_POWER, wave_power),
     (ENERGY_PERIOD, energy_period),
+    (FINITE_DEPTH_RATIO, finite_depth_ratio),
 )
 NAMES = [spec.name for spec, _ in FAMILY]
 
@@ -73,6 +81,13 @@ def test_energy_period_properties(inputs):
     assert_properties(ENERGY_PERIOD, function, inputs, ERRORS)
 
 
+@given(inputs=strategies(FINITE_DEPTH_RATIO))
+def test_finite_depth_ratio_properties(inputs):
+    function = as_standard(finite_depth_ratio)
+    assert_property_contract(FINITE_DEPTH_RATIO, function, inputs, ERRORS)
+    assert_properties(FINITE_DEPTH_RATIO, function, inputs, ERRORS)
+
+
 @pytest.mark.parametrize(
     "case",
     load_cases(CASES, WAVE_POWER.name),
@@ -80,3 +95,12 @@ def test_energy_period_properties(inputs):
 )
 def test_wave_power_reference_cases(case: ReferenceCase):
     assert_case(WAVE_POWER, as_standard(wave_power), case, ERRORS)
+
+
+@pytest.mark.parametrize(
+    "case",
+    load_cases(CASES, FINITE_DEPTH_RATIO.name),
+    ids=lambda case: case.case_id,
+)
+def test_finite_depth_ratio_reference_cases(case: ReferenceCase):
+    assert_case(FINITE_DEPTH_RATIO, as_standard(finite_depth_ratio), case, ERRORS)

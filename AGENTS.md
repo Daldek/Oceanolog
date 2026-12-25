@@ -14,12 +14,12 @@ Use it on numbers or local files that Obserwator exports (Copernicus Marine's Ba
 
 ## Install
 
-Python >= 3.12: `pip install "oceanolog @ git+https://github.com/Daldek/Oceanolog.git@v0.2.0"`. Extras: `mcp` (the MCP server), `server` (the REST server), `all`.
+Python >= 3.12: `pip install "oceanolog @ git+https://github.com/Daldek/Oceanolog.git@v0.3.0"`. Extras: `mcp` (the MCP server), `server` (the REST server), `all`.
 
 ## Interfaces
 
-- Python: `oceanolog.run_command("seawater properties", practical_salinity=[8.2, 17.5], temperature=[4.1, 7.0], depth=[2.0, 19.0], longitude=12.7, latitude=54.7)` (keyword arguments are the options). Also `check_command`, `validate_command`, `list_commands`, `command_schema`, `format_command` and `parse_command` of `oceanolog`. `run_command` returns the envelope (`to_dict()`, `to_json()`); errors raise `oceanolog.SzkarpawaError` subclasses (`code`, `hint`, `details`).
-- CLI: `oceanolog <group> <verb> --option value --json`, e.g. `oceanolog seawater properties --practical-salinity 8.2,17.5 --temperature 4.1,7 --depth 2,19 --longitude 12.7 --latitude 54.7 --json`. A flag is `--` and the option name with `-` for `_`; lists are comma-separated (`--depths 2,19`), objects JSON text. `--json` prints the envelope on one line of stdout; `--lang pl|en` only changes human output.
+- Python: `oceanolog.run_command("seawater properties", practical_salinity=[8.2, 17.5], temperature_degc=[4.1, 7.0], depth_m=[2.0, 19.0], longitude=12.7, latitude=54.7)` (keyword arguments are the options). Also `check_command`, `validate_command`, `list_commands`, `command_schema`, `format_command` and `parse_command` of `oceanolog`. `run_command` returns the envelope (`to_dict()`, `to_json()`); errors raise `oceanolog.SzkarpawaError` subclasses (`code`, `hint`, `details`).
+- CLI: `oceanolog <group> <verb> --option value --json`, e.g. `oceanolog seawater properties --practical-salinity 8.2,17.5 --temperature-degc 4.1,7 --depth-m 2,19 --longitude 12.7 --latitude 54.7 --json`. A flag is `--` and the option name with `-` for `_`; lists are comma-separated (`--depths 2,19`), objects JSON text. `--json` prints the envelope on one line of stdout; `--lang pl|en` only changes human output.
 - MCP: `oceanolog mcp --allow-dir DIR [--allow-writes] [--tools FAMILIES]`. `--allow-dir` can be repeated; `--tools` selects families (a command group or `core`). A tool is named like the `operation_id`, its arguments are the options.
 - REST: `oceanolog server [--host HOST] [--port PORT]`: `POST /api/v1/<group>/<verb>` with the options as a JSON object, `GET /api/v1/server` (`nogat-server/1`) and `GET /api/v1/openapi.json`. The server takes no file path: give `records` or `times` with values in the request.
 - Settings: `oceanolog config show` prints each setting with its source.
@@ -55,7 +55,7 @@ Errors are `oceanolog-error/1` documents (`schema`, `code`, `title`, `message`, 
 |---|---|---|
 | `internal_error` | 1 | bug in Oceanolog: report command, options, version |
 | `validation_error` | 2 | wrong or missing option: fix `details.option` (`hint`) |
-| `not_found` | 3 | unknown command (`details.suggestions`) or input file |
+| `not_found` | 3 | a missing input file (`path_missing`) |
 | `conflict` | 4 | output file exists: another `output` or `force` |
 | `missing_dependency` | 6 | optional extra missing: install it (`hint`) |
 | `data_error` | 7 | malformed input file: see `details.path`, `details.reason` |
@@ -106,31 +106,31 @@ CLI lines; in MCP call the tool `operation_id` with the same options as argument
 
 ### 1. TEOS-10 properties of samples at the Darss Sill
 Practical salinity and temperature at two depths of a platform give its absolute salinity and densities.
-1. `oceanolog seawater properties --practical-salinity 8.2,17.5 --temperature 4.1,7 --depth 2,19 --longitude 12.7 --latitude 54.7` - absolute salinity, conservative temperature and density of each sample (`absolute_salinity_g_per_kg`, `sigma0_kg_per_m3`).
+1. `oceanolog seawater properties --practical-salinity 8.2,17.5 --temperature-degc 4.1,7 --depth-m 2,19 --longitude 12.7 --latitude 54.7` - absolute salinity, conservative temperature and density of each sample (`absolute_salinity_g_per_kg`, `sigma0_kg_per_m3`).
 ### 2. Monthly depth profiles and the halocline of a platform
 Obserwator reads a profile platform's hourly records by depth; its position is in `obserwator stations`.
 1. `obserwator profiles read --dataset xx.cmems.mooring_profiles --station CMEMS-6600024 --variables T,salinity --start 2014-11-01 --end 2015-01-31 --json > /data/oceanolog/darss-profiles.json` - Obserwator: the temperature and salinity of the Darss Sill.
-2. `oceanolog profile monthly --profile-file /data/oceanolog/darss-profiles.json --longitude 12.7 --latitude 54.7` - per month and depth the hours, mean, median and percentiles of each quantity (`levels`, `sigma0_kg_per_m3`); the option output draws the mean profiles as SVG.
-3. `oceanolog profile stratification --profile-file /data/oceanolog/darss-profiles.json --longitude 12.7 --latitude 54.7` - per month the `halocline`, `thermocline` and `pycnocline` of the mean profile and its `salinity_difference`.
+2. `oceanolog profile monthly --input-file /data/oceanolog/darss-profiles.json --longitude 12.7 --latitude 54.7` - per month and depth the hours, mean, median and percentiles of each quantity (`levels`, `sigma0_kg_per_m3`); the option output draws the mean profiles as SVG.
+3. `oceanolog profile stratification --input-file /data/oceanolog/darss-profiles.json --longitude 12.7 --latitude 54.7` - per month the `halocline`, `thermocline` and `pycnocline` of the mean profile and its `salinity_difference`.
 ### 3. The current rose and the inflows through the Drogden strait
 Obserwator reads the currents of a profile platform by depth; a direction is where the water flows to.
 1. `obserwator profiles read --dataset xx.cmems.mooring_profiles --station CMEMS-DrogdenCU --variables current_speed,current_direction --start 2009-07-29 --end 2009-08-01 --json > /data/oceanolog/drogden-currents.json` - Obserwator: the currents of DrogdenCU by depth.
 2. `oceanolog current rose --profile-file /data/oceanolog/drogden-currents.json` - per depth the hours by direction and speed class (`roses`, `prevailing_direction_deg`); the option output draws them as SVG.
-3. `oceanolog current vector --profile-file /data/oceanolog/drogden-currents.json --layer --axis 180` - the mean current of the layer (`vectors`, `persistence`) and the periods of inflow and outflow along the strait (`flows`).
+3. `oceanolog current vector --profile-file /data/oceanolog/drogden-currents.json --depth-mean --axis-deg 180` - the mean current of the layer (`vectors`, `persistence`) and the periods of inflow and outflow along the strait (`flows`).
 ### 4. The wave climate of a wave buoy
 Obserwator exports a buoy's hourly series; a wave direction is where the waves come from.
 1. `obserwator series export --dataset xx.cmems.mooring_hourly --station CMEMS-6600379 --start 2023-05-01 --end 2023-05-10 --format csv --output /data/oceanolog/fino2-waves.csv` - Obserwator: the hourly waves of FINO2.
-2. `oceanolog wave rose --series-file /data/oceanolog/fino2-waves.csv` - the hours by direction and Hm0 class (`roses`, `class_bounds_m`); the option output draws them as SVG.
-3. `oceanolog wave parameters --series-file /data/oceanolog/fino2-waves.csv --periods year_month` - per month the statistics of Hm0, Hmax, Tp and Tm02 and the wave power (`hm0_m`, `power_kw_per_m`, `te_source`).
-4. `oceanolog wave storms --series-file /data/oceanolog/fino2-waves.csv` - the storms over 1.5 times the mean Hm0 (`storms`, `threshold_m`).
+2. `oceanolog wave rose --input-file /data/oceanolog/fino2-waves.csv` - the hours by direction and Hm0 class (`roses`, `class_bounds_m`); the option output draws them as SVG.
+3. `oceanolog wave parameters --input-file /data/oceanolog/fino2-waves.csv --periods year_month` - per month the statistics of Hm0, Hmax, Tp and Tm02 and the wave power (`hm0_m`, `power_kw_per_m`, `te_source`).
+4. `oceanolog wave storms --input-file /data/oceanolog/fino2-waves.csv` - the storms over 1.5 times the mean Hm0 (`storms`, `threshold_m`).
 ### 5. Sea level on one datum and the storm surges of a tide gauge
 Obserwator exports a tide gauge's hourly sea level, metres above its national realization of BSCD2000; never compare two datums.
 1. `obserwator series export --dataset xx.cmems.tide_gauge_hourly --station CMEMS-WarnemuendeTG --start 2023-01-01 --end 2023-12-31 --format json --output /data/oceanolog/warnemuende-sea-level.json` - Obserwator: the hourly sea level of Warnemünde.
-2. `oceanolog sealevel datum --series-file /data/oceanolog/warnemuende-sea-level.json --series-datum 'BSCD2000(DHHN2016)'` - the monthly and annual means (`months`, `years`) on the mean sea level of the years (`mean_sea_level_m`, `shift_m`); the option output writes the series on it.
-3. `oceanolog sealevel surge --series-file /data/oceanolog/warnemuende-sea-level.json --reference-level 0.021` - the storm surges above the BSH's Normalmittelwasser, 0.021 m above NHN at Warnemünde, with their class (`surges`, `surge_class`).
+2. `oceanolog sealevel datum --input-file /data/oceanolog/warnemuende-sea-level.json --series-datum 'BSCD2000(DHHN2016)'` - the monthly and annual means (`months`, `years`) on the mean sea level of the years (`mean_sea_level_m`, `shift_m`); the option output writes the series on it.
+3. `oceanolog sealevel surge --input-file /data/oceanolog/warnemuende-sea-level.json --reference-level-m 0.021` - the storm surges above the BSH's Normalmittelwasser, 0.021 m above NHN at Warnemünde, with their class (`surges`, `surge_class`).
 ### 6. The tide of a tide gauge and its non-tidal residual
 Obserwator's hourly export of a tide gauge, as above; phases are Greenwich lags (UTC).
-1. `oceanolog tide harmonics --series-file /data/oceanolog/warnemuende-sea-level.json --latitude 54.17` - the constituents by energy with their amplitude, phase and SNR (`constituents`, `amplitude_m`, `phase_deg`, `significant`); the option output writes the predicted level and the residual, which sealevel surge reads with level_column residual.
+1. `oceanolog tide harmonics --input-file /data/oceanolog/warnemuende-sea-level.json --latitude 54.17` - the constituents by energy with their amplitude, phase and SNR (`constituents`, `amplitude_m`, `phase_deg`, `significant`); the option output writes the predicted level and the residual, which sealevel surge reads with level_column residual.
 
 ## Things not to do
 

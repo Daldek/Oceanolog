@@ -4,14 +4,176 @@ All notable changes to Oceanolog. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow
 [Semantic Versioning](https://semver.org/) (Nogat REL-1.1).
 
+## [0.3.0] - 2026-12-26
+
+### Documentation
+
+- USAGE: the REST example uses the new names `temperature_degc` and `depth_m`; the return
+  values of the Darss Sill are those of the record to November 2026 (4.58 m for 100 years,
+  4.40 m for 50).
+
+### Names of options: one convention (Nogat AGI §3, DEV-8.2)
+
+| Old | New | Commands |
+|---|---|---|
+| `--series-file` | `--input-file` | every command of an hourly series |
+| `--profile-file` | `--input-file` | `profile monthly`, `stratification`, `inflow major`; in `current` it stays, beside the series |
+| `--first-year`, `--last-year` | `--years`: `1991-2020`, `1991-`, `-2020`, `2024` | `sealevel datum`, `heatwave events` |
+| `--layer` | `--depth-mean` | `current vector` |
+| `--bounds`, `--calm` | `--class-bounds-m-per-s`, `--calm-m-per-s` | `current rose` |
+| `--bounds`, `--calm` | `--class-bounds-m`, `--calm-m` | `wave rose` |
+| `--threshold` | `--threshold-m-per-s` | `current vector` |
+| `--threshold` | `--threshold-m` | `wave storms`, `sealevel surge` |
+| `--depths`, `--depth-step` | `--depths-m`, `--depth-step-m` | `profile`, `current`; the step also `inflow major` |
+| `--min-duration`, `--max-gap` | `--min-duration-h`, `--max-gap-h` | `current vector`, `wave storms`, `sealevel surge`; the gap also `inflow major` |
+| `--speeds`, `--directions` | `--speeds-m-per-s`, `--directions-deg` | `current`, `wave` |
+| `--axis` | `--axis-deg` | `current vector` |
+| `--heights`, `--max-heights`, `--height-bounds` | `--heights-m`, `--max-heights-m`, `--height-bounds-m` | `wave` |
+| `--peak-periods`, `--mean-periods`, `--energy-periods`, `--period-bounds` | the same with `-s` | `wave` |
+| `--return-periods` | `--return-periods-years` | `wave return-values` |
+| `--temperatures` | `--temperatures-degc` | `heatwave events` |
+| `--density`, `--depth` | `--density-kg-per-m3`, `--depth-m` | `wave parameters` |
+| `--temperature`, `--depth`, `--pressure` | `--temperature-degc`, `--depth-m`, `--pressure-dbar` | `seawater properties` |
+| `--surface-depth`, `--bottom-depth` | `--surface-depth-m`, `--bottom-depth-m` | `inflow major` |
+| `--halocline-gradient`, `--thermocline-gradient` | `--halocline-gradient-per-m`, `--thermocline-gradient-degc-per-m` | `profile stratification` |
+| `--levels`, `--reference-level`, `--shift` | `--levels-m`, `--reference-level-m`, `--shift-m` | `sealevel`, `tide harmonics` |
+
+- The old names work until 0.5.0 in the command line, `run_command`, MCP and REST; each
+  use says so (`deprecated`). `inputs` of a result has the new names.
+- `min_hours` is a count and has no unit.
+- `details.reason` of a wrong call is one the tools share: `missing_option`,
+  `out_of_range` (years in the wrong order were `before_first_year`), and `path_missing`
+  of a missing file (was `file_not_found`).
+- `--attribution` takes a line per flag and never splits it at commas.
+- A person at the command line reads the notices and the errors in Polish or English
+  (`--lang`); the notices go to stderr.
+- No result changes; a notice about values given inline names their option by its new name.
+- **From the framework, Szkarpawa 0.8, in every interface:**
+  - an option of one value given twice is refused (`repeated_option`, exit 2); the last value won
+    without a word. Give it once;
+  - `config show --json`: a setting has `name` in place of `detail`, its source is `env` in place of
+    `environment`, and a credential has no `present`. Read `name` and the credential's `state`;
+  - an unknown group or command is `validation_error`, `unknown_command`, exit 2; it was `not_found`,
+    exit 3. Branch on the reason, not on the exit code.
+
+### Added
+
+- The settings `port`, `hosts` and `job_limit` of `oceanolog server`, and the keys of its
+  clients (Nogat AGI-6.13): `keys/oceanolog-front.key` or the file
+  `OCEANOLOG_FRONT_KEY_FILE` names. `config show` gives each credential's `state`,
+  `files`, `source` and `hidden`.
+- `interface/`, the snapshot of Oceanolog's public interfaces (Nogat AGI-4.5): its
+  catalog, command line, MCP tools, OpenAPI and routes, library, configuration
+  defaults and error codes, written by Szkarpawa (`uv run python -m
+  szkarpawa.testing.interface write --tool oceanolog.tool:TOOL --directory
+  interface`); the gate fails while it is stale
+  (`tests/contract/test_interface_snapshot.py`).
+- Szkarpawa's contract suite runs on Oceanolog (`tests/contract/test_tool_contract.py`):
+  the error of every command on the command line (Nogat ERR-3), the MCP server and the
+  OpenAPI document against the catalog (AGI-5.13, AGI-6.6), the library (AGI-7.1)
+  and the server against Tuga's conformance suite (AGI-6.13).
+- `wave parameters` takes `depth`, the depth of the water at the buoy: the notice
+  `finite_depth` tells in how many hours the energy flux differs from that of deep water
+  by more than 5 %, and the ratio of the mean power. No number changes.
+- `tide harmonics` gives `left_out`, the constituents that the hours with a level cannot
+  separate, with the notice `constituents_left_out`
+  ([ADR-003](docs/decisions/003-gaps-calms-and-limits.md)).
+- The notices `gap_code_repeated` (a direction of 99 degrees or a sea level such as
+  9.99 m that repeats) and `run_not_five_days` (`inflow major`).
+
+### Changed
+
+- **`tide harmonics` of a record with long gaps** leaves out the constituents its hours
+  cannot separate; it gave them amplitudes of up to kilometres, marked significant. A
+  record that cannot tell M2 is refused (`too_gappy`). Records whose gaps do no harm, and
+  those without one, keep their numbers.
+  Which ones are left out does not depend on the origin of the hours, and a constituent
+  that the hours do not give even alone (S2 every 6 hours) does not take another with it.
+  `computation_version` 3.
+- **`inflow major` asks five days in a row** of a run merged across interruptions: by the
+  hours, or by the daily means of the two salinities. The inflows of the Darss Sill's
+  record of 1995 to 2026 stay the same.
+- **`current vector` counts a speed of 0 without a direction as a calm** in the hours, both
+  mean speeds, the resultant, the mean along the axis and the shares, as Statystyk's mean
+  vector does; it was left out as missing.
+- **Codes of a missing value are refused** (reason `gap_code`, with their count and first
+  time) in wave heights and periods and in current speeds: 99.0, 999.0, 9999.0 and the
+  like. To do: empty those cells of the file.
+- `computation_version` 2 for every command but `seawater properties`: compute stored
+  results again. The numbers of a complete record in the commands' own units, without
+  calms, are the same.
+- **`oceanolog server` listens on `127.0.0.1:8073`**, the port Nogat's registry gives
+  Oceanolog (HUB-2.10), instead of 8070, which is Hydrolog's. To do: open the new address,
+  or keep the old one with `--port`, `OCEANOLOG_PORT` or `port` in `[oceanolog]`.
+- **The run key of the server comes from a file only** (Nogat DEV-13.1). To do: move it to
+  `~/.config/nogat/keys/oceanolog-api.key`, mode `0600`, or to the file
+  `OCEANOLOG_API_KEY_FILE` names, and unset `OCEANOLOG_API_KEY`, which now stops the
+  server and `config show`; a blank `OCEANOLOG_API_KEY_FILE` stops them too.
+- The server is that of Szkarpawa 0.7.0, whose CHANGELOG lists each
+  change: it answers `403` for a host that is not `localhost`, a loopback address,
+  `--host` or in `hosts`, `429` above 300 requests of a client in 60 s, and `api` of
+  `nogat-server/1` is relative (`../v1`). To do: name a public name, a container's name
+  or the address behind `--host 0.0.0.0` in `hosts`; raise `request_limit` for a client
+  that sends more.
+- `wave return-values` passes on two more notices of Statystyk's frequency analysis:
+  `narrow_intervals`, for a record too short for its intervals, and
+  `ad_critical_values_inflated`, with `ad_inconclusive_levels` in the result, for a test
+  that decides nothing at some levels. `incomplete_years`, which it never gave, is gone
+  from the registry of notices.
+- The contract suite compares the release that the install commands of the README, USAGE
+  and the agent guides name with the one that runs.
+- Oceanolog imports only Szkarpawa's and Statystyk's public names (Nogat AGI-7.1); it needs
+  Szkarpawa 0.7.0 and Statystyk 0.4.0. A page of `commands schema`
+  ends before 20,000 characters.
+- The working documents (progress note, plans) are kept outside the repository and the
+  documentation is neutral (Nogat ECO-116, DOC-1.9).
+- Szkarpawa `v0.4.0` → `v0.7.0` in the dependencies and the extras `mcp`, `server` and
+  `all`, Statystyk `v0.2.1` → `v0.4.0`; `uv.lock` updated (Nogat REL-5.1).
+- The code between two releases carries the development version `0.3.0.dev0` (Nogat REL-1.1); it
+  called itself 0.2.0, a release it is not. The install commands of the documents name the
+  last release until the next one.
+
+### Fixed
+
+- **`profile stratification`: N² is 1.3 to 2 % larger.** TEOS-10's pressure of a depth
+  weighs the water of the standard ocean (35 g/kg), so the pressure step of a layer of
+  the Baltic was too large and N² too small by the ratio of the densities: at the Darss
+  Sill 0.00497 instead of 0.00507 s⁻² from 7 to 12 m. N² now takes the layer's own
+  density over its depths. The layer of the pycnocline can change only where two layers
+  differ by less than 1 %. Releases up to 0.2.0 are affected. `computation_version` 3.
+- **The unit in the header of a column is read.** Up to 0.2.0 it was ignored: `sea_level
+  [cm]` counted as metres, `wave_height [cm]` and `current_speed [cm/s]` were 100 times
+  too large, `T [degF]` was taken in °C. Now cm, mm, ft, in, the speeds of these per
+  second, min, h, K and °F are converted; another unit or an unknown one is refused
+  (`unit_mismatch`), and so is a `salinity` in g/kg of a profile document, which is not
+  practical salinity. To do: compute again what came from a file in other units, and
+  write the unit of a refused column in its header.
+- A time column whose header names another zone than UTC (`time [CET]`) is refused
+  (`not_utc`); it was read as UTC.
+- A column of a file with decimal points and a `1,234` is refused
+  (`thousands_separator`); it was read as 1.234.
+- `current rose` and `current vector` tell that records lie at a negative depth, above the
+  surface (`depth_above_surface`): in a file that counts depths upwards the deepest level
+  came first without a word. The result does not change.
+- `sealevel surge` tells that the median level of the input lies metres from the reference
+  level (`reference_level_far`): of levels above a gauge's own zero every hour was a very
+  heavy surge without a word.
+- `inflow major`: an hour whose stratification coefficient is exactly 0.2 meets the
+  criterion; for two in five such pairs of salinities the last binary digit decided
+  against it (13.6 over 17.0).
+- The texts of inline values no longer promise a null: leave an hour without a value out.
+- The documentation says what `seawater properties` does on land and at the ends of its
+  ranges, that the ratio Te / Tm02 of a JONSWAP spectrum is 1.16 when integrated (1.18 in
+  the source's table), and why the list of the IOW holds other inflows.
+
 ## [0.2.0] - 2026-12-10
 
-The rest of the Oceanolog row of Nogat's plan `2026-12-06-computation-tools`: Major
-Baltic Inflows, sea level on one datum and storm surges, the tides and marine
+The rest of Oceanolog's scope: Major Baltic Inflows, sea level on one datum and storm
+surges, the tides and marine
 heatwaves ([ADR-002](docs/decisions/002-inflows-sea-level-tides-heatwaves.md)), on
 Szkarpawa `v0.4.0`, Statystyk `v0.2.1`, gsw and UTide. A tool depends on it by this
 tag, `oceanolog @ git+https://github.com/Daldek/Oceanolog@v0.2.0` (Nogat REL-5.1). An
-individual release by Nogat REL-2.1, approved by the author on 2026-12-10.
+individual release by Nogat REL-2.1.
 
 ### Added
 
@@ -69,9 +231,8 @@ A patch that only re-pins Szkarpawa to `v0.4.0` (a command replaced by another
 program's command, for Hydrolog `0.14.0`'s aliases) and Statystyk to `v0.2.1` (the
 same re-pin), so that Oceanolog installs beside the tools on Szkarpawa `0.4.0`: one
 environment holds one Szkarpawa. Oceanolog declares no `replaced_by`; its catalog,
-interfaces and results are unchanged. A hotfix from `v0.1.0` by Nogat REL-2.4,
-approved by the author on 2026-12-08. A tool pins
-`oceanolog @ git+https://github.com/Daldek/Oceanolog@v0.1.1` (Nogat REL-5.1).
+interfaces and results are unchanged. A hotfix from `v0.1.0` by Nogat REL-2.4. A tool
+pins `oceanolog @ git+https://github.com/Daldek/Oceanolog@v0.1.1` (Nogat REL-5.1).
 
 ### Changed
 
@@ -80,11 +241,11 @@ approved by the author on 2026-12-08. A tool pins
 
 ## [0.1.0] - 2026-12-08
 
-The first release of Oceanolog: the sea from in situ observations, step X1 of Nogat's
-plan `2026-12-06-computation-tools`, on Szkarpawa `v0.3.0` and Statystyk `v0.2.0`
-([ADR-001](docs/decisions/001-oceanolog.md)). A tool depends on it by this tag,
+The first release of Oceanolog: the sea from in situ observations, on Szkarpawa
+`v0.3.0` and Statystyk `v0.2.0` ([ADR-001](docs/decisions/001-oceanolog.md)). A tool
+depends on it by this tag,
 `oceanolog @ git+https://github.com/Daldek/Oceanolog@v0.1.0` (Nogat REL-5.1). An
-individual release by Nogat REL-2.1, approved by the author on 2026-12-08.
+individual release by Nogat REL-2.1.
 
 ### Added
 

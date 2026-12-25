@@ -7,8 +7,14 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any, Literal, NoReturn
 
-from szkarpawa import JsonResultMixin, Notice, OperationOutput, cite
-from szkarpawa.exceptions import InputDataError, InvalidParameterError
+from szkarpawa import (
+    InputDataError,
+    InvalidParameterError,
+    JsonResultMixin,
+    Notice,
+    OperationOutput,
+    cite,
+)
 
 from oceanolog._periods import Period, group_periods
 from oceanolog._svg import ProfileLine, ProfilePanel, profile_svg
@@ -229,10 +235,10 @@ def _records(
         profiles,
         longitude_deg=longitude,
         latitude_deg=latitude,
-        option="records" if profile_file is None else "profile_file",
+        option="records" if profile_file is None else "input_file",
     )
     if depths is not None:
-        keep = select_depths(found.depths, depths, option="depths")
+        keep = select_depths(found.depths, depths, option="depths_m")
         found = ProfileRecords(
             found.times[keep],
             found.depths[keep],
@@ -268,13 +274,13 @@ def _drawing_panels(items: Sequence[PeriodProfile]) -> list[ProfilePanel]:
 
 def profile_monthly(
     *,
-    profile_file: str | os.PathLike[str] | None = None,
+    input_file: str | os.PathLike[str] | None = None,
     records: Sequence[Mapping[str, Any]] | None = None,
     longitude: float,
     latitude: float,
     periods: ProfilePeriods = "month",
-    depth_step: float | None = None,
-    depths: Sequence[float] | None = None,
+    depth_step_m: float | None = None,
+    depths_m: Sequence[float] | None = None,
     output: str | os.PathLike[str] | None = None,
     force: bool = False,
     check: bool = False,
@@ -291,7 +297,7 @@ def profile_monthly(
 
     Parameters
     ----------
-    profile_file : str or os.PathLike, optional
+    input_file : str or os.PathLike, optional
         The platform's ``obserwator-profile/1`` document (or its envelope).
     records : sequence of mapping, optional
         Its records inline instead.
@@ -299,9 +305,9 @@ def profile_monthly(
         The place of the platform [degrees].
     periods : {"month", "year_month"}, optional
         The kind of period, by default the calendar month over all years.
-    depth_step : float, optional
+    depth_step_m : float, optional
         Round each depth to a multiple of this step [m] first.
-    depths : sequence of float, optional
+    depths_m : sequence of float, optional
         Only these depths [m], each present in the data.
     output : str or os.PathLike, optional
         SVG file of the mean profiles.
@@ -333,12 +339,12 @@ def profile_monthly(
         return planned
     cite(attribution)
     profiles, found, notices = _records(
-        profile_file=profile_file,
+        profile_file=input_file,
         records=records,
         longitude=longitude,
         latitude=latitude,
-        depth_step=depth_step,
-        depths=depths,
+        depth_step=depth_step_m,
+        depths=depths_m,
     )
     levels = sorted(set(found.depths.tolist()))
     items: list[PeriodProfile] = []
@@ -380,15 +386,15 @@ def profile_monthly(
 
 def profile_stratification(
     *,
-    profile_file: str | os.PathLike[str] | None = None,
+    input_file: str | os.PathLike[str] | None = None,
     records: Sequence[Mapping[str, Any]] | None = None,
     longitude: float,
     latitude: float,
     periods: ProfilePeriods = "month",
-    depth_step: float | None = None,
-    depths: Sequence[float] | None = None,
-    halocline_gradient: float = 0.07,
-    thermocline_gradient: float = 0.05,
+    depth_step_m: float | None = None,
+    depths_m: Sequence[float] | None = None,
+    halocline_gradient_per_m: float = 0.07,
+    thermocline_gradient_degc_per_m: float = 0.05,
     attribution: list[str] | None = None,
 ) -> OperationOutput:
     """Stratification of each period's mean profile (``profile stratification``).
@@ -401,7 +407,7 @@ def profile_stratification(
 
     Parameters
     ----------
-    profile_file : str or os.PathLike, optional
+    input_file : str or os.PathLike, optional
         The platform's ``obserwator-profile/1`` document (or its envelope).
     records : sequence of mapping, optional
         Its records inline instead.
@@ -409,13 +415,13 @@ def profile_stratification(
         The place of the platform [degrees].
     periods : {"month", "year_month"}, optional
         The kind of period, by default the calendar month over all years.
-    depth_step : float, optional
+    depth_step_m : float, optional
         Round each depth to a multiple of this step [m] first.
-    depths : sequence of float, optional
+    depths_m : sequence of float, optional
         Only these depths [m], each present in the data.
-    halocline_gradient : float, optional
+    halocline_gradient_per_m : float, optional
         The least salinity gradient of a halocline [1/m], by default 0.07.
-    thermocline_gradient : float, optional
+    thermocline_gradient_degc_per_m : float, optional
         The least size of the temperature gradient of a thermocline [°C/m], by
         default 0.05.
     attribution : list of str, optional
@@ -437,12 +443,12 @@ def profile_stratification(
     """
     cite(attribution)
     profiles, found, notices = _records(
-        profile_file=profile_file,
+        profile_file=input_file,
         records=records,
         longitude=longitude,
         latitude=latitude,
-        depth_step=depth_step,
-        depths=depths,
+        depth_step=depth_step_m,
+        depths=depths_m,
     )
     items: list[PeriodStratification] = []
     for period, rows in group_periods(found.times, periods):
@@ -450,8 +456,8 @@ def profile_stratification(
         layered = stratification(
             mean_profile(found, rows),
             latitude_deg=latitude,
-            halocline_gradient_per_m=halocline_gradient,
-            thermocline_gradient_c_per_m=thermocline_gradient,
+            halocline_gradient_per_m=halocline_gradient_per_m,
+            thermocline_gradient_c_per_m=thermocline_gradient_degc_per_m,
         )
         items.append(
             PeriodStratification(
@@ -467,8 +473,8 @@ def profile_stratification(
         periods=periods,
         first_time=first,
         last_time=last,
-        halocline_gradient_per_m=float(halocline_gradient),
-        thermocline_gradient_c_per_m=float(thermocline_gradient),
+        halocline_gradient_per_m=float(halocline_gradient_per_m),
+        thermocline_gradient_c_per_m=float(thermocline_gradient_degc_per_m),
         profiles=items,
     )
     return OperationOutput(result, notices)

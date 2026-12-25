@@ -126,7 +126,8 @@ COMMANDS: tuple[Command, ...] = (
             CHECK,
             ATTRIBUTION,
         ),
-        one_of=(("series_file",), ("times",)),
+        one_of=(("input_file",), ("times",)),
+        computation_version=3,
         result_schema="oceanolog-tide-harmonics/1",
         cardinality="bounded",
         errors=(
@@ -141,25 +142,26 @@ COMMANDS: tuple[Command, ...] = (
         rules=(
             (
                 "Give Obserwator's hourly export of a tide gauge or `times` with "
-                "`levels`; one analysis takes four years at most, else `periods` year."
+                "`levels_m`; one analysis takes four years at most, else `periods` "
+                "year."
             ),
-            "A constituent without `significant` (SNR below 2) is noise.",
+            "Not `significant` (SNR below 2): noise. `left_out`: gaps.",
         ),
         rules_pl=(
             (
                 "Podaj godzinowy eksport mareografu z Obserwatora albo `times` z "
-                "`levels`; jedna analiza bierze najwyżej cztery lata, inaczej "
+                "`levels_m`; jedna analiza bierze najwyżej cztery lata, inaczej "
                 "`periods` year."
             ),
-            "Składowa bez `significant` (SNR poniżej 2) to szum.",
+            "Bez `significant` (SNR poniżej 2): szum. `left_out`: przerwy.",
         ),
         examples=(
             {
-                "series_file": _AUTUMN,
+                "input_file": _AUTUMN,
                 "latitude": _WARNEMUENDE,
                 "series_datum": _GERMAN_DATUM,
             },
-            {"times": _HOURS, "levels": _INLINE_LEVELS, "latitude": _WARNEMUENDE},
+            {"times": _HOURS, "levels_m": _INLINE_LEVELS, "latitude": _WARNEMUENDE},
         ),
         example_results=(
             {

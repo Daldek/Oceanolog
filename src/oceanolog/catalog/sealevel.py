@@ -29,35 +29,21 @@ from oceanolog.catalog._options import (
     SERIES_FILE,
     TIME_COLUMN,
     TIMES,
+    years,
 )
 from oceanolog.sealevels import SURGE_THRESHOLD_M
 
-_ONE_OF = (("series_file",), ("times",))
-_FIRST_YEAR = Option(
-    name="first_year",
-    type="integer",
-    minimum=1800,
-    maximum=2200,
-    description=(
-        "The first reference year: the datum is the mean of the annual mean sea "
-        "levels of the reference years; the series' first year by default."
-    ),
-    description_pl=(
-        "Pierwszy rok odniesienia: poziomem odniesienia jest średnia ze średnich "
-        "rocznych poziomów morza lat odniesienia; domyślnie pierwszy rok szeregu."
-    ),
-)
-_LAST_YEAR = Option(
-    name="last_year",
-    type="integer",
-    minimum=1800,
-    maximum=2200,
-    description="The last reference year; the series' last year by default.",
-    description_pl="Ostatni rok odniesienia; domyślnie ostatni rok szeregu.",
+_ONE_OF = (("input_file",), ("times",))
+_YEARS = years(
+    "The reference years of the mean sea level: `1991-2020`, `1991-`, `-2020` or "
+    "`2024`; by default from the series' first year to its last.",
+    "Lata odniesienia średniego poziomu morza: `1991-2020`, `1991-`, `-2020` albo "
+    "`2024`; domyślnie od pierwszego do ostatniego roku szeregu.",
 )
 _SHIFT = Option(
-    name="shift",
+    name="shift_m",
     type="number",
+    deprecated_names=("shift",),
     unit="m",
     minimum=-100,
     maximum=100,
@@ -76,11 +62,11 @@ _DATUM_NAME = Option(
     name="datum_name",
     type="string",
     description=(
-        "The name of the datum of the result; required with `shift`; by default "
+        "The name of the datum of the result; required with `shift_m`; by default "
         "'mean sea level <first_year>-<last_year>'."
     ),
     description_pl=(
-        "Nazwa poziomu odniesienia wyniku; wymagana z `shift`; domyślnie 'mean sea "
+        "Nazwa poziomu odniesienia wyniku; wymagana z `shift_m`; domyślnie 'mean sea "
         "level <first_year>-<last_year>'."
     ),
 )
@@ -98,8 +84,9 @@ _SERIES_OUTPUT = replace(
     ),
 )
 _REFERENCE_LEVEL = Option(
-    name="reference_level",
+    name="reference_level_m",
     type="number",
+    deprecated_names=("reference_level",),
     unit="m",
     minimum=-10,
     maximum=10,
@@ -120,8 +107,9 @@ _REFERENCE_LEVEL = Option(
     ),
 )
 _THRESHOLD = Option(
-    name="threshold",
+    name="threshold_m",
     type="number",
+    deprecated_names=("threshold",),
     unit="m",
     exclusive_minimum=0,
     maximum=10,
@@ -155,8 +143,9 @@ _KIND = Option(
     ),
 )
 _MIN_DURATION = Option(
-    name="min_duration",
+    name="min_duration_h",
     type="integer",
+    deprecated_names=("min_duration",),
     unit="h",
     minimum=1,
     default=1,
@@ -166,8 +155,9 @@ _MIN_DURATION = Option(
     ),
 )
 _MAX_GAP = Option(
-    name="max_gap",
+    name="max_gap_h",
     type="integer",
+    deprecated_names=("max_gap",),
     unit="h",
     minimum=0,
     default=0,
@@ -200,10 +190,10 @@ _HOURS = [
 _INLINE_LEVELS = [1.441, 1.481, 1.501, 1.451]
 _ERRORS = ("validation_error", "not_found", "data_error", "calculation_error")
 _SERIES_RULE = (
-    "Give Obserwator's hourly export of a tide gauge, or `times` with `levels`."
+    "Give Obserwator's hourly export of a tide gauge, or `times` with `levels_m`."
 )
 _SERIES_RULE_PL = (
-    "Podaj godzinowy eksport mareografu z Obserwatora albo `times` z `levels`."
+    "Podaj godzinowy eksport mareografu z Obserwatora albo `times` z `levels_m`."
 )
 
 COMMANDS: tuple[Command, ...] = (
@@ -217,14 +207,14 @@ COMMANDS: tuple[Command, ...] = (
             "Monthly means of a tide gauge's daily means (all 24 hours), none with "
             "over 15 days missing; annual means of 11 or more monthly means weighted "
             "by their days (PSMSL). The datum: the mean of the annual means of "
-            "reference years, or a given `shift`; `output` writes the series on it."
+            "reference years, or a given `shift_m`; `output` writes the series on it."
         ),
         description_pl=(
             "Średnie miesięczne ze średnich dobowych mareografu (wszystkie 24 "
             "godziny), bez średniej przy ponad 15 brakujących dniach; średnie roczne "
             "z co najmniej 11 średnich miesięcznych ważonych dniami (PSMSL). Poziom "
             "odniesienia: średnia ze średnich rocznych lat odniesienia albo podane "
-            "`shift`; `output` zapisuje na nim szereg."
+            "`shift_m`; `output` zapisuje na nim szereg."
         ),
         function="oceanolog.operations.sealevel.sealevel_datum",
         options=(
@@ -234,8 +224,7 @@ COMMANDS: tuple[Command, ...] = (
             LEVEL_COLUMN,
             LEVELS,
             SERIES_DATUM,
-            _FIRST_YEAR,
-            _LAST_YEAR,
+            _YEARS,
             _SHIFT,
             _DATUM_NAME,
             _SERIES_OUTPUT,
@@ -244,6 +233,7 @@ COMMANDS: tuple[Command, ...] = (
             ATTRIBUTION,
         ),
         one_of=_ONE_OF,
+        computation_version=2,
         result_schema="oceanolog-sealevel-datum/1",
         cardinality="bounded",
         errors=(*_ERRORS, "conflict", "io_error", "forbidden"),
@@ -262,10 +252,10 @@ COMMANDS: tuple[Command, ...] = (
             ),
         ),
         examples=(
-            {"series_file": _YEAR, "series_datum": _GERMAN_DATUM},
+            {"input_file": _YEAR, "series_datum": _GERMAN_DATUM},
             {
-                "series_file": _AUTUMN,
-                "shift": 4.979,
+                "input_file": _AUTUMN,
+                "shift_m": 4.979,
                 "datum_name": _WARNEMUENDE_ZERO,
             },
         ),
@@ -299,16 +289,16 @@ COMMANDS: tuple[Command, ...] = (
         summary_pl="Spiętrzenia sztormowe lub sztormowe niżówki ponad progiem, z "
         "klasą BSH",
         description=(
-            "Runs of hours at least `threshold` above (or below) `reference_level` "
-            "on a tide gauge's hourly series, parted by up to `max_gap` hours "
+            "Runs of hours at least `threshold_m` above (or below) `reference_level_m` "
+            "on a tide gauge's hourly series, parted by up to `max_gap_h` hours "
             "(Statystyk's threshold runs); per surge its hours, peak and class (BSH: "
             "light from 1.00 m, medium 1.25, heavy 1.50, very heavy 2.00); per "
             "period the surges."
         ),
         description_pl=(
-            "Ciągi godzin co najmniej `threshold` ponad (lub poniżej) "
-            "`reference_level` w godzinowym szeregu mareografu, rozdzielone "
-            "najwyżej `max_gap` godzinami (ciągi progowe Statystyka); dla każdego "
+            "Ciągi godzin co najmniej `threshold_m` ponad (lub poniżej) "
+            "`reference_level_m` w godzinowym szeregu mareografu, rozdzielone "
+            "najwyżej `max_gap_h` godzinami (ciągi progowe Statystyka); dla każdego "
             "spiętrzenia godziny, szczyt i klasa (BSH: lekkie od 1,00 m, średnie "
             "1,25, silne 1,50, bardzo silne 2,00); dla okresów liczba spiętrzeń."
         ),
@@ -328,13 +318,14 @@ COMMANDS: tuple[Command, ...] = (
             ATTRIBUTION,
         ),
         one_of=_ONE_OF,
+        computation_version=2,
         result_schema="oceanolog-sealevel-surge/1",
         cardinality="bounded",
         errors=(*_ERRORS, "forbidden"),
         rules=(
             _SERIES_RULE,
             (
-                "Measure from the right level: `reference_level` the BSH's NMW at a "
+                "Measure from the right level: `reference_level_m` the BSH's NMW at a "
                 "German gauge (0.021 at Warnemünde), else the mean sea level of "
                 "`sealevel datum`."
             ),
@@ -342,15 +333,15 @@ COMMANDS: tuple[Command, ...] = (
         rules_pl=(
             _SERIES_RULE_PL,
             (
-                "Licz od właściwego poziomu: `reference_level` to NMW BSH na "
+                "Licz od właściwego poziomu: `reference_level_m` to NMW BSH na "
                 "niemieckim mareografie (0,021 w Warnemünde), gdzie indziej średni "
                 "poziom morza z `sealevel datum`."
             ),
         ),
         examples=(
-            {"series_file": _AUTUMN, "reference_level": _WARNEMUENDE_NMW},
-            {"series_file": _AUTUMN, "kind": "low"},
-            {"times": _HOURS, "levels": _INLINE_LEVELS, "reference_level": 0.147},
+            {"input_file": _AUTUMN, "reference_level_m": _WARNEMUENDE_NMW},
+            {"input_file": _AUTUMN, "kind": "low"},
+            {"times": _HOURS, "levels_m": _INLINE_LEVELS, "reference_level_m": 0.147},
         ),
         example_results=(
             {

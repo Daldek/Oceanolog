@@ -2,17 +2,14 @@
 
 - Status: accepted (decisions 1 to 4)
 - Date: 2026-12-10
-- Deciders: Oceanolog's developers under Nogat's plan approved by Fable on 2026-12-06
-  (delegated by the author: „Plany zatwierdza Fable”), and the author's request of
-  2026-12-10 („wróć do pracy nad Oceanologiem”)
+- Deciders: the maintainer
 - Builds on: [ADR-001](001-oceanolog.md), decision 12 (the names of the 0.2.0
-  commands); Nogat's plan
-  [`2026-12-06-computation-tools`](https://github.com/Daldek/Nogat/blob/main/docs/plans/2026-12-06-computation-tools.md),
-  step X1 („MBI against published events (e.g. December 2014)”)
+  commands); the requirement to check the Major Baltic Inflows against published
+  events (e.g. December 2014)
 
 ## Context
 
-ADR-001 left the rest of the plan's Oceanolog row to 0.2.0: `inflow major`, `sealevel
+[ADR-001](001-oceanolog.md) left the rest of Oceanolog's scope to 0.2.0: `inflow major`, `sealevel
 datum`, `sealevel surge`, `tide harmonics` and `heatwave events`, each a new group. The
 formulas and functions of all four were drafted on `feature/0.2.0` (`147dc9e`); this
 record decides the commands as they land.
@@ -57,7 +54,7 @@ record decides the commands as they land.
      barotropic MBI of December 2024. Fischer and Matthäus's (1996) own criterion at the
      Drogden Sill (surface salinity at least 17 while the current flows into the
      Baltic, on the days of an event found at the Darss Sill) is not implemented, and
-     the scale of Q is the Darss Sill's; the author kept it so for 0.2.0 on 2026-12-10.
+     the scale of Q is the Darss Sill's; it stays so for 0.2.0 (decided 2026-12-10).
 2. **`sealevel datum`, `sealevel surge`** (group `sealevel`, results
    `oceanolog-sealevel-datum/1` and `oceanolog-sealevel-surge/1`, `computation_version`
    1 each). Input: a tide gauge's hourly sea level, Obserwator's `series export` of
@@ -100,8 +97,8 @@ record decides the commands as they land.
      cases, the limits and Holfort's four peaks of October 2023 with the BSH's report
      as second source). A deviation is rounded to the nanometre, so a level whole
      centimetres above the reference level lands on its limit.
-   - **Reference level.** `reference_level` is 0, the datum's zero, by default (kept
-     by the author on 2026-12-10). The BSH counts from its Normalmittelwasser, the
+   - **Reference level.** `reference_level` is 0, the datum's zero, by default
+     (decided 2026-12-10). The BSH counts from its Normalmittelwasser, the
      gauge zero + 500 cm (Holfort 2024; the BSH's report of 20 October 2023); since
      1 November 2019 the German gauges' zeros lie 4.966 to 5.025 m below NHN, so NMW
      lies −2.5 to +3.4 cm from NHN, the
