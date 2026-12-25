@@ -508,12 +508,12 @@ Every published name carries the prefix `oceanolog` (`oceanolog-result/1`,
   version of each spec a run used.
 - **Generated tests.** `szkarpawa.testing.formulas` runs Nogat's range, type and
   property tests on each spec (CMP-6.5, CMP-6.9).
-- **Computation versions.** `computation_version` per command (C1). It is
+- **Computation versions.** `computation_version` per command (C1; section 4). It is
   raised whenever the result or error for the same input and options can change.
-- **Reference corpus.** `tests/reference/<group>/<verb>.json`: 117 cases (C2,
-  `szkarpawa.testing.corpus`), seven of them `iterative` and compared within 1e-6
+- **Reference corpus.** `tests/reference/<group>/<verb>.json`: 125 cases (C2,
+  `szkarpawa.testing.corpus`), eight of them `iterative` and compared within 1e-6
   instead of 1e-12 (`wave return-values` 3, fits by Statystyk's optimizers; `tide
-  harmonics` 4, UTide's least squares); recorded and checked on Linux, the priority
+  harmonics` 5, UTide's least squares); recorded and checked on Linux, the priority
   platform (ECO-097), since the path separators in the results differ elsewhere.
 
 ## 8. Settings
