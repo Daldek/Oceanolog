@@ -219,8 +219,9 @@ def speed_and_direction(
         north, 0 to under 360]; NaN where a component is missing, direction 0 for a
         still current.
     """
-    east = np.asarray(east_m_per_s, dtype=np.float64)
-    north = np.asarray(north_m_per_s, dtype=np.float64)
+    # + 0.0: a component of -0.0, a still current given with a direction, is 0
+    east = np.asarray(east_m_per_s, dtype=np.float64) + 0.0
+    north = np.asarray(north_m_per_s, dtype=np.float64) + 0.0
     speed = np.hypot(east, north)
     direction = np.degrees(np.arctan2(east, north)) % 360.0
     # A tiny negative angle rounds up to the full circle: north is 0, never 360.

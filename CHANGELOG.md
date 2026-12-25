@@ -40,6 +40,31 @@ results by it computes them once more.
   `latitude`, `longitude`, `vertical_crs` with `vertical_epoch`,
   `series_vertical_crs`, `thermocline_gradient_degc_per_m`.
 
+### Fixed
+
+- **`profile stratification`: N² is 1.3 to 2 % larger.** TEOS-10's pressure of a depth
+  weighs the water of the standard ocean (35 g/kg), so the pressure step of a layer of
+  the Baltic was too large and N² too small by the ratio of the densities: at the Darss
+  Sill 0.00497 instead of 0.00507 s⁻² from 7 to 12 m. N² now takes the layer's own
+  density over its depths. The layer of the pycnocline can change only where two layers
+  differ by less than 1 %. Releases up to 0.2.0 are affected.
+- `profile stratification` leaves out a depth whose temperature and salinity never come
+  in the same hour: its layers had no density gradient and no N², and the pycnocline was
+  a layer that the list did not have.
+- **`tide harmonics` of a record with gaps keeps the constituent that its hours give.**
+  Readings every 6 hours cannot give S2, and N2 was left out with it. The variance
+  inflation of a constituent no longer depends on the origin of the hours: it is the
+  largest over the phases, up to twice the former number, so a constituent near the
+  limit may be left out now.
+- `wave return-values` dates an annual maximum by the start of its hour (`01:25` was
+  given as it is).
+- `oceanolog.waves.class_bounds(0.3, 0.1)` ends at 0.3, not at 0.2. The commands' own
+  classes, 0.5 m and 1 s, were right.
+- A still current given with a direction has the direction 0 in
+  `oceanolog.currents.speed_and_direction`.
+- `computation_version` 4 of `profile stratification`, `tide harmonics` and
+  `wave return-values`.
+
 ### Documentation
 
 - USAGE: the REST example uses the new names `temperature_degc` and `depth_m`; the return
