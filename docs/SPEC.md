@@ -416,7 +416,7 @@ a value of a variable), `gap_code_repeated`.
   `percentile` (90), `min_duration_days` (5), `max_gap_days` (2), `days`,
   `days_with_mean`, `heatwaves[]`: `start`, `end`, `peak` (dates), `duration_days`,
   `days_above`, `missing_days`, `intensity_max_degc`, `intensity_mean_degc`,
-  `intensity_var_degc` (a standard deviation), `intensity_cumulative_c_days`,
+  `intensity_var_degc` (a standard deviation), `intensity_cumulative_degc_days`,
   `peak_temperature_degc`, `rate_onset_degc_per_d`, `rate_decline_degc_per_d`, `category`
   (`moderate`, `strong`, `severe`, `extreme`; `none`), `open_start`, `open_end`.
 - **Computation:** the mean of each UTC day with at least `min_hours` hours (Tier B

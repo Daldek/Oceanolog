@@ -39,7 +39,7 @@ METRICS = {
     "intensity_max": "intensity_max_degc",
     "intensity_mean": "intensity_mean_degc",
     "intensity_var": "intensity_var_degc",
-    "intensity_cumulative": "intensity_cumulative_c_days",
+    "intensity_cumulative": "intensity_cumulative_degc_days",
     "intensity_max_abs": "peak_temperature_degc",
     "rate_onset": "rate_onset_degc_per_d",
     "rate_decline": "rate_decline_degc_per_d",
