@@ -187,7 +187,8 @@ a value of a variable), `gap_code_repeated`.
   × class), `sector_counts`, `sector_shares`, `class_counts`, `class_shares`,
   `prevailing_sector`, `prevailing_direction_deg`; `files` with `output`.
 - **Computation:** Statystyk's `rose` (its ADR-002). **Notices:** `components_used`,
-  `period_without_current`.
+  `period_without_current`, `depth_above_surface` (records at a negative depth, as of a
+  sensor above the surface or of a file that counts depths upwards; they are used).
 
 ### 4.5 `current vector`
 
@@ -211,7 +212,7 @@ a value of a variable), `gap_code_repeated`.
   Statystyk's `threshold_runs` on the hourly calendar; distance = Σ |a| · 3.6 km per
   m/s-hour. `depth_mean`: the components of the depths averaged hour by hour, an hour only
   when every depth has one. Runs need hourly records (else `data_error`).
-  **Notices:** `components_used`, `period_without_current`.
+  **Notices:** `components_used`, `period_without_current`, `depth_above_surface`.
 
 ### 4.6 `wave rose`
 
@@ -457,7 +458,9 @@ take. In a converted column the codes 999, 9999 and 99999 of a missing value are
 where they would be 5 m, 5 m/s or more (`gap_code`). A length may name its level (`m
 above NHN`); nothing is subtracted. A column without a unit is taken in the command's. A
 time column whose header names another zone (`time [CET]`) is `data_error`, `not_utc`,
-unless every time carries its offset (`+01:00`).
+unless every time carries its offset (`+01:00`). A
+column with both points and commas and a number such as `1,234` is `data_error`,
+`thousands_separator`.
 
 Malformed input is `data_error` with `details.path` and `details.reason`; a missing file
 `not_found`; a path outside the MCP server's `--allow-dir` is `forbidden`; the REST

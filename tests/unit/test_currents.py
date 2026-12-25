@@ -246,3 +246,25 @@ def test_the_drawing_has_a_rose_per_depth(tmp_path):
     svg = output.read_text(encoding="utf-8")
     assert svg.count(">1 m<") == 1 and svg.count(">4 m<") == 1
     assert "where it flows to" in svg
+
+
+def test_records_above_the_surface_are_used_and_told():
+    def codes(depths):
+        records = [
+            {
+                "time": f"2020-01-01T0{hour}:00:00Z",
+                "depth": depth,
+                "variable": name,
+                "value": value,
+            }
+            for hour in range(3)
+            for depth in depths
+            for name, value in (("current_speed", 0.2), ("current_direction", 90.0))
+        ]
+        found = TOOL.run_command("current vector", {"records": records}).to_dict()
+        levels = [vector["depth_m"] for vector in found["result"]["vectors"]]
+        return levels, [(n["code"], n["details"]) for n in found["notices"]]
+
+    details = {"count": 3, "depths_m": [-0.5]}
+    assert codes([-0.5, 2.0]) == ([-0.5, 2.0], [("depth_above_surface", details)])
+    assert codes([0.0, 2.0]) == ([0.0, 2.0], [])

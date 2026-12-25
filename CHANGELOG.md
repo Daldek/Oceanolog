@@ -165,6 +165,11 @@ results by it computes them once more.
   write the unit of a refused column in its header.
 - A time column whose header names another zone than UTC (`time [CET]`) is refused
   (`not_utc`) unless every time carries its offset; it was read as UTC.
+- A column of a file with decimal points and a `1,234` is refused
+  (`thousands_separator`); it was read as 1.234.
+- `current rose` and `current vector` tell that records lie at a negative depth, above the
+  surface (`depth_above_surface`): in a file that counts depths upwards the deepest level
+  came first without a word. The result does not change.
 - `sealevel surge` tells that the median level of the input lies metres from the reference
   level (`reference_level_far`): of levels above a gauge's own zero every hour was a very
   heavy surge without a word.
