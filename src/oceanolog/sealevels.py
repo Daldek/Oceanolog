@@ -66,6 +66,7 @@ from oceanolog._periods import Period, PeriodKind, group_periods
 from oceanolog._statistics import HOURS_PER_DAY, daily_means
 
 __all__ = [
+    "FAR_REFERENCE_M",
     "MAX_MISSING_DAYS",
     "MIN_MONTHS",
     "PHYSICAL_RANGE",
@@ -96,6 +97,11 @@ MIN_MONTHS: Final = 11
 SURGE_THRESHOLD_M: Final = 1.0
 """The height above (or below) the reference level of an hour of a storm surge (or a
 storm low water) by default: BSH's lightest class [m]."""
+FAR_REFERENCE_M: Final = 2.5
+"""The distance of a series' median level from the reference level [m] beyond which the
+reference level is not the mean level of that sea: half the 5 m by which the zeros of
+the German Baltic gauges lie below it (:data:`_GAUGE_ZEROS`). A surge reaches it for
+hours, not in most of a record."""
 SURGE_CLASSES: Final[tuple[str, ...]] = (
     "heavy_low_water",
     "medium_low_water",

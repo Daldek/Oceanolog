@@ -1,6 +1,6 @@
 {
   "command": "profile stratification",
-  "computation_version": 1,
+  "computation_version": 2,
   "cases": [
     {
       "name": "example-1",

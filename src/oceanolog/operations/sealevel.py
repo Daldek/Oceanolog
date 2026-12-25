@@ -42,6 +42,7 @@ from oceanolog.operations._common import (
     write_drawing,
 )
 from oceanolog.sealevels import (
+    FAR_REFERENCE_M,
     PHYSICAL_RANGE,
     SURGE_THRESHOLD_M,
     AnnualMean,
@@ -148,7 +149,7 @@ def load_sea_level(
         time_column=time_column,
         columns={
             "level": HourlyColumn(
-                "level_column", level_column, LEVEL_COLUMN, "levels_m", levels
+                "level_column", level_column, LEVEL_COLUMN, "levels_m", levels, unit="m"
             )
         },
     )
@@ -555,7 +556,9 @@ def sealevel_surge(
     Returns
     -------
     OperationOutput
-        ``result`` is :class:`SeaLevelSurges`.
+        ``result`` is :class:`SeaLevelSurges`; the notice ``reference_level_far`` tells
+        that the levels lie metres from the reference level, as those above a gauge's
+        own zero do.
 
     Raises
     ------
@@ -575,6 +578,15 @@ def sealevel_surge(
         level_column=level_column,
         levels=levels_m,
     )
+    median = float(np.nanmedian(series.levels))
+    if abs(median - reference_level_m) > FAR_REFERENCE_M:
+        notices.append(
+            notice(
+                "reference_level_far",
+                median_level_m=round(median, 3),
+                reference_level_m=float(reference_level_m),
+            )
+        )
     found = find_surges(
         series.times,
         series.levels,

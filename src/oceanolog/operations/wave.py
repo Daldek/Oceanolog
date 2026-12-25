@@ -121,6 +121,11 @@ class _Quantity:
     physical: str
     label: str
 
+    @property
+    def unit(self) -> str:
+        """The unit the commands compute in, the end of :attr:`physical`."""
+        return self.physical.rpartition("_")[2]
+
 
 _HM0: Final = _Quantity(
     "hm0", "height_column", "wave_height", "heights_m", "hm0_m", "Hm0"
@@ -204,6 +209,7 @@ def _load(
                 r.quantity.inline_option,
                 r.inline,
                 r.required,
+                unit=r.quantity.unit,
             )
             for r in requests
         },
