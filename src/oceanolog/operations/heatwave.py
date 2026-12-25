@@ -93,6 +93,7 @@ def _load(
                 TEMPERATURE,
                 "temperatures_degc",
                 temperatures,
+                unit="degC",
             )
         },
     )

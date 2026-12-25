@@ -163,13 +163,16 @@ SERIES_FILE: Final = Option(
     description=(
         "CSV or JSON file of an hourly series: Obserwator's `series export` of an "
         "hourly dataset (e.g. xx.cmems.mooring_hourly; `time` in UTC and a column "
-        "per variable, `wave_height [m]`), or any table with a time column. Its "
+        "per variable, `wave_height [m]`), or any table with a time column. A unit in "
+        "a header is read: cm becomes m, one of another quantity is refused. Its "
         "`attribution` and `terms_notice` are carried."
     ),
     description_pl=(
         "Plik CSV albo JSON szeregu godzinowego: `series export` Obserwatora ze zbioru "
         "godzinowego (np. xx.cmems.mooring_hourly; `time` w UTC i kolumna dla każdej "
-        "zmiennej, `wave_height [m]`) albo dowolna tabela z kolumną czasu. Jego "
+        "zmiennej, `wave_height [m]`) albo dowolna tabela z kolumną czasu. Jednostka "
+        "z nagłówka jest odczytywana: cm zamienia się na m, jednostka innej wielkości "
+        "jest odrzucana. Jego "
         "`attribution` i `terms_notice` są przenoszone."
     ),
 )

@@ -108,7 +108,7 @@ COMMANDS: tuple[Command, ...] = (
             ATTRIBUTION,
         ),
         one_of=(("input_file",), ("times",)),
-        computation_version=2,
+        computation_version=3,
         result_schema="oceanolog-heatwave-events/1",
         cardinality="bounded",
         errors=(

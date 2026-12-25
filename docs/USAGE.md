@@ -56,6 +56,11 @@ commands find their columns by Obserwator's names (`wave_height`, `wave_height_m
 `wave_period_peak`, `wave_period_mean`, `wave_direction`); `--height-column` and the
 other `*_column` options name others. Any CSV or JSON table with a time column works.
 
+The unit in a header counts: `sea_level [cm]`, `current_speed [cm/s]` or `T [K]` is
+converted, and a unit of another quantity, or one Oceanolog does not know, stops the
+command (`unit_mismatch`). Without a unit a column is taken in metres, seconds, metres
+per second, degrees or °C.
+
 ```bash
 obserwator series export --dataset xx.cmems.mooring_hourly --station CMEMS-6600379 \
   --start 2023-04-10 --end 2023-10-01 --format csv --output fino2-waves.csv
@@ -69,6 +74,11 @@ A number that a provider writes for a missing value (99.0, 999.0, 9999.0) is ref
 where no such wave or current exists (`gap_code`, with how many and the first time):
 empty those cells. Where it may be a measurement, a direction of 99 degrees or a sea
 level of 9.99 m, it is used, and the notice `gap_code_repeated` tells that it repeats.
+
+An hourly value counts from the start of its hour, and `tide harmonics` takes it as the
+level at that moment, which it is in Obserwator's export (the record nearest the full
+hour). Give the mean of an hour the time of its middle, 00:30: at the time of its start it
+shifts the phase of M2 by 14.5 degrees.
 
 ### Periods
 
@@ -101,8 +111,9 @@ oceanolog seawater properties --practical-salinity 8.2,17.5 --temperature-degc 4
 
 ```text
     practical_salinity  temperature_degc  depth_m  pressure_dbar  absolute_salinity_g_per_kg  conservative_temperature_degc  potential_temperature_degc  sigma0_kg_per_m3  density_kg_per_m3
-                   8.2            4.1        2        2.01815                     8.30528                     4.30228                  4.09996           6.56522            1006.58
-                  17.5              7       19        19.1732                      17.626                     7.21632                  6.99878           13.6989            1013.79
+    ------------------  ----------------  -------  -------------  --------------------------  -----------------------------  --------------------------  ----------------  -----------------
+                   8.2               4.1        2        2.01815                     8.30528                        4.30228                     4.09996           6.56522            1006.58
+                  17.5                 7       19        19.1732                      17.626                        7.21632                     6.99878           13.6989            1013.79
 ```
 
 `--pressure-dbar` [dbar] replaces `--depth-m` for a CTD's samples. The place is not checked
@@ -238,9 +249,9 @@ fitted by Statystyk's frequency analysis:
 oceanolog wave return-values --input-file darss-waves-hourly.csv --json
 ```
 
-On the Darss Sill wave buoy `CMEMS-6600367`, 1991 to 2026: 8 years have enough hours
-(23 are named in `years_left_out`), log-normal fits best, Hm0 of the 100-year return
-period 4.60 m (50 years 4.42 m). FINO2's wave record (2023-04 to 2026-11) is too short:
+On the Darss Sill wave buoy `CMEMS-6600367`, 1991 to November 2026: 8 years have enough
+hours (23 are named in `years_left_out`), log-normal fits best, Hm0 of the 100-year return
+period 4.58 m (50 years 4.40 m). FINO2's wave record (2023-04 to 2026-11) is too short:
 only 2025 reaches 0.8 (0.83), and a fit needs 3 years. `--min-coverage` lowers the share, `--distribution gev`,
 `--fit-method mle` and `--confidence-level 0.95,0.68` are Statystyk's options.
 
@@ -411,7 +422,7 @@ The REST server takes the values in the request:
 
 ```bash
 curl -s -X POST http://127.0.0.1:8073/api/v1/seawater/properties -H 'Content-Type: application/json' \
-  -d '{"practical_salinity": [7.5], "temperature": [10.0], "depth": [5.0], "longitude": 18.0, "latitude": 55.0}'
+  -d '{"practical_salinity": [7.5], "temperature_degc": [10.0], "depth_m": [5.0], "longitude": 18.0, "latitude": 55.0}'
 ```
 
 ## Installation options

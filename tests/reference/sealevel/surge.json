@@ -527,10 +527,18 @@
               "total": 4,
               "first_time": "2023-01-01T01:00:00Z"
             }
+          },
+          {
+            "level": "warning",
+            "code": "reference_level_far",
+            "details": {
+              "median_level_m": 5.095,
+              "reference_level_m": 0.0
+            }
           }
         ]
       },
-      "sha256": "4625b1b7261ae3a741bc4a4df83af19ab51365f366776c0c557b1853839db7aa"
+      "sha256": "41e74bdfa87a6c64bb7b4257ed4e084d33b3b5cd2b75935a8f3d5995e8e0cad2"
     }
   ]
 }
