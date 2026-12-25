@@ -34,6 +34,13 @@ ERROR_TEXTS_PL: Final[Mapping[str, Sequence[tuple[str, str]]]] = {
             "przeliczyć",
         ),
     ),
+    "thousands_separator": (
+        (
+            "Plik {path}, kolumna {column}: liczby mają i kropki, i przecinki, więc "
+            "{value} w wierszu {row} może mieć separator tysięcy",
+            "Zapisz liczby bez separatora tysięcy",
+        ),
+    ),
     "not_utc": (
         (
             "Kolumna czasu {column} w pliku {path} podaje inną strefę niż UTC",

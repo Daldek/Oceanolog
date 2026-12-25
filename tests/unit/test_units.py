@@ -242,3 +242,28 @@ def test_a_time_column_of_utc_is_read(tmp_path, name):
 )
 def test_where_a_column_states_its_unit(column, unit):
     assert declared_unit(column) == unit
+
+
+def _levels(tmp_path, cells):
+    rows = [f"{at}Z;{cell}" for at, cell in zip(TIMES, cells, strict=False)]
+    path = tmp_path / "f.csv"
+    path.write_text("\n".join(["time;sea_level [mm]", *rows]) + "\n", encoding="utf-8")
+    return _result("sealevel surge", input_file=str(path))
+
+
+def test_a_separator_of_thousands_is_not_a_decimal_comma(tmp_path):
+    with pytest.raises(InputDataError) as caught:
+        _levels(tmp_path, ["987.5", "1,234", "990.1"])
+
+    details = caught.value.details
+    assert (details["reason"], details["row"], details["value"]) == (
+        "thousands_separator",
+        2,
+        "1,234",
+    )
+
+
+def test_decimal_commas_alone_are_read(tmp_path):
+    surges = _levels(tmp_path, ["987,5", "1234,0", "990,1"])["surges"]
+
+    assert [surge["peak_level_m"] for surge in surges] == [1.234]
