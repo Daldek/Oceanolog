@@ -89,9 +89,9 @@ All notable changes to Oceanolog. The format follows
 - **Codes of a missing value are refused** (reason `gap_code`, with their count and first
   time) in wave heights and periods and in current speeds: 99.0, 999.0, 9999.0 and the
   like. To do: empty those cells of the file.
-- `computation_version` 2 for `current rose`, `current vector`, `inflow major`, `sealevel
-  datum`, `sealevel surge`, `tide harmonics` and the `wave` commands: compute stored
-  results again. The numbers of a complete record without calms are the same.
+- `computation_version` 2 for every command but `seawater properties`: compute stored
+  results again. The numbers of a complete record in the commands' own units, without
+  calms, are the same.
 - **`oceanolog server` listens on `127.0.0.1:8073`**, the port Nogat's registry gives
   Oceanolog (HUB-2.10), instead of 8070, which is Hydrolog's. To do: open the new address,
   or keep the old one with `--port`, `OCEANOLOG_PORT` or `port` in `[oceanolog]`.
@@ -122,6 +122,18 @@ All notable changes to Oceanolog. The format follows
 
 ### Fixed
 
+- **The unit in the header of a column is read.** Up to 0.2.0 it was ignored: `sea_level
+  [cm]` counted as metres, `wave_height [cm]` and `current_speed [cm/s]` were 100 times
+  too large, `T [degF]` was taken in °C. Now cm, mm, ft, in, the speeds of these per
+  second, min, h, K and °F are converted; another unit or an unknown one is refused
+  (`unit_mismatch`), and so is a `salinity` in g/kg of a profile document, which is not
+  practical salinity. To do: compute again what came from a file in other units, and
+  write the unit of a refused column in its header.
+- A time column whose header names another zone than UTC (`time [CET]`) is refused
+  (`not_utc`); it was read as UTC.
+- `sealevel surge` tells that the median level of the input lies metres from the reference
+  level (`reference_level_far`): of levels above a gauge's own zero every hour was a very
+  heavy surge without a word.
 - `inflow major`: an hour whose stratification coefficient is exactly 0.2 meets the
   criterion; for two in five such pairs of salinities the last binary digit decided
   against it (13.6 over 17.0).

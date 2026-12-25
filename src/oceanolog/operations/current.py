@@ -126,7 +126,10 @@ def _from_profile(
 ) -> tuple[_Currents, list[Notice]]:
     """Load the currents of a profile platform, the provider's pairs first."""
     profiles = load_profiles(
-        profile_file=profile_file, records=records, depth_step=depth_step
+        profile_file=profile_file,
+        records=records,
+        depth_step=depth_step,
+        option="profile_file",
     )
     source = "records" if profile_file is None else "profile_file"
     notices: list[Notice] = []
@@ -189,7 +192,12 @@ def _from_series(
         time_column=time_column,
         columns={
             "speed": HourlyColumn(
-                "speed_column", speed_column, "current_speed", "speeds_m_per_s", speeds
+                "speed_column",
+                speed_column,
+                "current_speed",
+                "speeds_m_per_s",
+                speeds,
+                unit="m/s",
             ),
             "direction": HourlyColumn(
                 "direction_column",
@@ -197,6 +205,7 @@ def _from_series(
                 "current_direction",
                 "directions_deg",
                 directions,
+                unit="deg",
             ),
         },
     )

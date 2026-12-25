@@ -24,7 +24,11 @@ An hourly CSV has a header row, a comma or semicolon delimiter (detected from th
 header), UTF-8 with or without BOM, CRLF or LF rows and quoted fields; Obserwator's
 export (``time,year,<V> [<unit>],<V>_flag,<V>_tier,...,attribution,terms_notice``) loads
 as it is. A column is named exactly or, when unique, by its name without the ``[unit]``
-suffix (``wave_height`` finds ``wave_height [m]``). Numbers are read from ``1.25`` or
+suffix (``wave_height`` finds ``wave_height [m]``). The unit a column or a document
+declares is read (:mod:`oceanolog._units`): another unit of the same quantity is
+converted into the command's, any other text is refused (``unit_mismatch``), and a
+column without one is taken in the command's unit. A time column that names another zone
+(``time [CET]``) is refused (``not_utc``). Numbers are read from ``1.25`` or
 ``1,25``; an empty cell, ``NaN``, ``NA``, ``N/A``, ``null`` and ``none`` are missing
 values. A JSON table is a list of records, an object of equal-length columns, or the
 export document, whose ``columns`` hold the data and whose value columns are named by
@@ -58,7 +62,7 @@ Examples
 >>> hourly = load_hourly(
 ...     times=["2020-01-01T00:00Z", "2020-01-01T01:00Z"],
 ...     columns={"height": HourlyColumn("height_column", None, "wave_height",
-...                                      "heights", [0.5, None])},
+...                                      "heights", [0.5, None], unit="m")},
 ... )
 >>> [str(time) for time in hourly.times], hourly.columns["height"].tolist()
 (['2020-01-01T00:00:00', '2020-01-01T01:00:00'], [0.5, nan])
@@ -76,17 +80,21 @@ import re
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
+from types import MappingProxyType
 from typing import Any, Final, NoReturn
 
 import numpy as np
 from numpy.typing import NDArray
 from szkarpawa import InputDataError, InvalidParameterError, NotFoundError, cite
 
+from oceanolog._units import declared_unit, names_another_zone, to_unit
+
 __all__ = [
     "ATTRIBUTION_COLUMNS",
     "ENVELOPE_SCHEMA",
     "EXPORT_SCHEMA",
     "PROFILE_SCHEMA",
+    "PROFILE_UNITS",
     "Hourly",
     "HourlyColumn",
     "Joined",
@@ -111,6 +119,19 @@ ATTRIBUTION_COLUMNS: Final[tuple[str, ...]] = (
 )
 """CSV columns that hold the providers' lines, never data (``terms_notice`` holds the
 terms lines)."""
+
+PROFILE_UNITS: Final[Mapping[str, str]] = MappingProxyType(
+    {
+        "T": "degC",
+        "salinity": "PSU",
+        "current_speed": "m/s",
+        "current_direction": "deg",
+        "current_east": "m/s",
+        "current_north": "m/s",
+    }
+)
+"""The unit the commands compute in of each variable of a profile platform; ``PSU`` is
+practical salinity, a ratio."""
 
 _TIME: Final = re.compile(
     r"(\d{4}-\d{2}-\d{2})[T ](\d{2}:\d{2})(:\d{2}(?:\.\d+)?)?(Z|[+-]00:?00)?"
@@ -377,7 +398,7 @@ class Profiles:
     dataset : str or None
         Its dataset (``xx.cmems.mooring_profiles``); ``None`` inline.
     units : dict of str to str
-        The unit of each variable the document names.
+        The unit of each variable the document names; :meth:`of` converts from it.
     times : ndarray of datetime64[s]
         The time of each record (the start of its hour, UTC).
     depths : ndarray of float64
@@ -391,6 +412,10 @@ class Profiles:
     missing : int
         The records of the input without a value (QC flag neither 1 nor 2, or null),
         left out.
+    path : pathlib.Path or None
+        The document's file; ``None`` inline.
+    option : str
+        The option the records came from, for an error.
     """
 
     station: str | None
@@ -402,7 +427,9 @@ class Profiles:
     codes: NDArray[np.int64]
     values: NDArray[np.float64]
     missing: int = 0
-    _by_variable: dict[str, NDArray[np.intp]] = field(
+    path: Path | None = None
+    option: str = "records"
+    _by_variable: dict[str, Samples] = field(
         default_factory=dict, init=False, repr=False, compare=False
     )
 
@@ -421,18 +448,36 @@ class Profiles:
         Returns
         -------
         Samples
-            Its records with a value; empty when it has none.
+            Its records with a value, in the unit of :data:`PROFILE_UNITS`; empty when
+            it has none.
+
+        Raises
+        ------
+        InvalidParameterError
+            The document gives the variable in a unit that does not convert
+            (``unit_mismatch``).
         """
         if variable not in self._by_variable:
             if variable in self.variables:
                 code = self.variables.index(variable)
                 rows = np.flatnonzero(self.codes == code)
-                order = np.lexsort((self.depths[rows], self.times[rows]))
-                self._by_variable[variable] = rows[order]
+                rows = rows[np.lexsort((self.depths[rows], self.times[rows]))]
             else:
-                self._by_variable[variable] = np.empty(0, dtype=np.intp)
-        rows = self._by_variable[variable]
-        return Samples(self.times[rows], self.depths[rows], self.values[rows])
+                rows = np.empty(0, dtype=np.intp)
+            values = self.values[rows]
+            if variable in PROFILE_UNITS:
+                values = to_unit(
+                    values,
+                    self.units.get(variable) or None,
+                    PROFILE_UNITS[variable],
+                    option=self.option,
+                    path=self.path,
+                    column=variable,
+                )
+            self._by_variable[variable] = Samples(
+                self.times[rows], self.depths[rows], values
+            )
+        return self._by_variable[variable]
 
     def joined(self, variables: Sequence[str]) -> Joined:
         """Return the records of several variables aligned on time and depth.
@@ -489,6 +534,7 @@ def _profiles_of_rows(
     dataset: str | None,
     units: dict[str, str],
     depth_step: float | None,
+    option: str,
 ) -> Profiles:
     """Build :class:`Profiles` from the rows of a document or of ``records``."""
     times_text: list[object] = []
@@ -551,6 +597,8 @@ def _profiles_of_rows(
         codes=codes,
         values=values[valued],
         missing=int((~valued).sum()),
+        path=path,
+        option=option,
     )
 
 
@@ -559,6 +607,7 @@ def load_profiles(
     profile_file: str | os.PathLike[str] | None = None,
     records: Sequence[Mapping[str, Any]] | None = None,
     depth_step: float | None = None,
+    option: str = "input_file",
 ) -> Profiles:
     """Read the records of a profile platform from a file or inline.
 
@@ -574,6 +623,8 @@ def load_profiles(
     depth_step : float, optional
         Round each depth to the nearest multiple of this step [m] (half up), so that
         the levels of moorings redeployed a little deeper or shallower merge.
+    option : str, optional
+        The command's option that names the file, for an error.
 
     Returns
     -------
@@ -602,7 +653,13 @@ def load_profiles(
                 "records is empty", details={"option": "records", "reason": "empty"}
             )
         return _profiles_of_rows(
-            None, rows, station=None, dataset=None, units={}, depth_step=depth_step
+            None,
+            rows,
+            station=None,
+            dataset=None,
+            units={},
+            depth_step=depth_step,
+            option="records",
         )
     assert profile_file is not None
     path = _file_path(profile_file)
@@ -632,6 +689,7 @@ def load_profiles(
         dataset=dataset if isinstance(dataset, str) else None,
         units=units,
         depth_step=depth_step,
+        option=option,
     )
 
 
@@ -656,6 +714,8 @@ class HourlyColumn:
         The inline values, one per time, ``None`` (``null``) for a missing one.
     required : bool, optional
         Whether the column must exist; an optional one that is absent gives NaN.
+    unit : str
+        The unit the command computes in, into which a column of another converts.
     """
 
     option: str
@@ -664,6 +724,7 @@ class HourlyColumn:
     inline_option: str
     inline: Sequence[float | None] | None = None
     required: bool = True
+    unit: str = field(kw_only=True)
 
 
 @dataclass(frozen=True)
@@ -679,13 +740,10 @@ class Hourly:
     times : ndarray of datetime64[s]
         The times, strictly increasing (UTC).
     columns : dict of str to ndarray of float64
-        Per key of the requested columns its values, NaN where missing (all NaN for
-        an optional column that is absent).
+        Per key of the requested columns its values in the unit of the request, NaN
+        where missing (all NaN for an optional column that is absent).
     present : dict of str to bool
         Per key whether the column was found.
-    units : dict of str to str or None
-        Per key the unit of its column (its ``[unit]`` suffix or the export's), if
-        known.
     """
 
     station: str | None
@@ -693,7 +751,6 @@ class Hourly:
     times: NDArray[np.datetime64]
     columns: dict[str, NDArray[np.float64]]
     present: dict[str, bool]
-    units: dict[str, str | None]
 
 
 def _detect_delimiter(header: str) -> str:
@@ -740,14 +797,8 @@ def _table_from_csv(path: Path, text: str) -> _Table:
     ]
     terms = data.pop("terms_notice", [])
     cite(attribution, terms)
-    units = {name: _unit_of(name) for name in data}
+    units = {name: declared_unit(name) for name in data}
     return _Table(columns=data, units=units)
-
-
-def _unit_of(name: str) -> str | None:
-    """Return the unit of a column ``name [unit]``, or ``None``."""
-    match = re.search(r"\[([^\]]*)\]\s*$", name)
-    return match.group(1) if match else None
 
 
 def _table_from_json(path: Path, document: Any) -> _Table:
@@ -761,7 +812,9 @@ def _table_from_json(path: Path, document: Any) -> _Table:
             _data_error(path, f"unsupported JSON list; expected {shapes}", "shape")
         names = tuple(dict.fromkeys(key for item in document for key in item))
         columns = {name: [item.get(name) for item in document] for name in names}
-        return _Table(columns=columns, units={name: _unit_of(name) for name in names})
+        return _Table(
+            columns=columns, units={name: declared_unit(name) for name in names}
+        )
     if not isinstance(document, Mapping):
         _data_error(path, f"unsupported JSON; expected {shapes}", "shape")
     _cite_document(path, document)
@@ -774,7 +827,7 @@ def _table_from_json(path: Path, document: Any) -> _Table:
         if isinstance(variables, Mapping):
             for name, spec in variables.items():
                 unit = spec.get("unit") if isinstance(spec, Mapping) else None
-                units[str(name)] = unit if isinstance(unit, str) else None
+                units[str(name)] = (unit or None) if isinstance(unit, str) else None
         station, dataset = document.get("station"), document.get("dataset")
         body = {str(key): value for key, value in found.items()}
         result = _columns_of(path, body)
@@ -790,7 +843,7 @@ def _table_from_json(path: Path, document: Any) -> _Table:
         if key not in ("attribution", "terms_notice", "schema")
     }
     result = _columns_of(path, body)
-    return _Table(columns=result, units={name: _unit_of(name) for name in result})
+    return _Table(columns=result, units={name: declared_unit(name) for name in result})
 
 
 def _columns_of(path: Path, body: Mapping[str, Any]) -> dict[str, list[Any]]:
@@ -850,12 +903,14 @@ def load_hourly(
     Raises
     ------
     InvalidParameterError
-        Neither or both inputs, inline lists of other lengths, or a malformed inline
-        value or time.
+        Neither or both inputs, inline lists of other lengths, a malformed inline
+        value or time, or a column of a unit that does not convert into the command's
+        (``unit_mismatch``).
     NotFoundError
         The file does not exist.
     InputDataError
-        The file is malformed, lacks a required column or its times do not increase.
+        The file is malformed, lacks a required column, its times do not increase or
+        their column names another zone than UTC (``not_utc``).
     """
     if (series_file is None) == (times is None):
         raise InvalidParameterError(
@@ -883,11 +938,18 @@ def load_hourly(
             option="time_column",
             available=list(table.columns),
         )
+    if names_another_zone(resolved_time):
+        _data_error(
+            path,
+            f"the time column {resolved_time!r} names another zone than UTC",
+            "not_utc",
+            column=resolved_time,
+            option="time_column",
+        )
     parsed = parse_times(table.columns[resolved_time], path=path, column=resolved_time)
     _check_increasing(parsed, path=path, column=resolved_time)
     values: dict[str, NDArray[np.float64]] = {}
     present: dict[str, bool] = {}
-    units: dict[str, str | None] = {}
     for key, spec in columns.items():
         name = spec.name or spec.default
         resolved = _resolve(path, table, name, spec.option)
@@ -904,18 +966,22 @@ def load_hourly(
                 )
             values[key] = np.full(parsed.size, np.nan)
             present[key] = False
-            units[key] = None
             continue
-        values[key] = _numbers(table.columns[resolved], path=path, column=resolved)
+        values[key] = to_unit(
+            _numbers(table.columns[resolved], path=path, column=resolved),
+            table.units.get(resolved),
+            spec.unit,
+            option=spec.option,
+            path=path,
+            column=resolved,
+        )
         present[key] = True
-        units[key] = table.units.get(resolved)
     return Hourly(
         station=table.station,
         dataset=table.dataset,
         times=parsed,
         columns=values,
         present=present,
-        units=units,
     )
 
 
@@ -959,5 +1025,4 @@ def _hourly_inline(times: list[str], columns: Mapping[str, HourlyColumn]) -> Hou
         times=parsed,
         columns=values,
         present=present,
-        units=dict.fromkeys(columns),
     )
