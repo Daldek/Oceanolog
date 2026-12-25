@@ -80,6 +80,9 @@ All notable changes to Oceanolog. The format follows
   cannot separate; it gave them amplitudes of up to kilometres, marked significant. A
   record that cannot tell M2 is refused (`too_gappy`). Records whose gaps do no harm, and
   those without one, keep their numbers.
+  Which ones are left out does not depend on the origin of the hours, and a constituent
+  that the hours do not give even alone (S2 every 6 hours) does not take another with it.
+  `computation_version` 3.
 - **`inflow major` asks five days in a row** of a run merged across interruptions: by the
   hours, or by the daily means of the two salinities. The inflows of the Darss Sill's
   record of 1995 to 2026 stay the same.

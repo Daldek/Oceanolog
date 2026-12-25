@@ -98,7 +98,7 @@ FIRST_VERSION = {"seawater properties"}
 """The commands whose results are still those of their first release."""
 
 
-RAISED = {"profile stratification": 3}
+RAISED = {"profile stratification": 3, "tide harmonics": 3}
 """The versions raised since."""
 
 

@@ -3279,7 +3279,7 @@
     },
     {
       "check": "tide harmonics",
-      "computation_version": 2,
+      "computation_version": 3,
       "description": "UTide's harmonic analysis (Codiga 2011) of a tide gauge's hourly sea level, the record or each year: the constituents it resolves with frequency, amplitude, Greenwich phase lag (UTC), 95 % intervals and SNR, by least squares with a mean, a trend and nodal corrections. `output` writes the predicted level and the residual.",
       "effects": {
         "destructive": true,
