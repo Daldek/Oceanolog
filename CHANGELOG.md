@@ -4,7 +4,7 @@ All notable changes to Oceanolog. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow
 [Semantic Versioning](https://semver.org/) (Nogat REL-1.1).
 
-## [Unreleased]
+## [0.3.0] - 2026-12-26
 
 ### Documentation
 
@@ -48,6 +48,13 @@ All notable changes to Oceanolog. The format follows
 - A person at the command line reads the notices and the errors in Polish or English
   (`--lang`); the notices go to stderr.
 - No result changes; a notice about values given inline names their option by its new name.
+- **From the framework, Szkarpawa 0.8, in every interface:**
+  - an option of one value given twice is refused (`repeated_option`, exit 2); the last value won
+    without a word. Give it once;
+  - `config show --json`: a setting has `name` in place of `detail`, its source is `env` in place of
+    `environment`, and a credential has no `present`. Read `name` and the credential's `state`;
+  - an unknown group or command is `validation_error`, `unknown_command`, exit 2; it was `not_found`,
+    exit 3. Branch on the reason, not on the exit code.
 
 ### Added
 
