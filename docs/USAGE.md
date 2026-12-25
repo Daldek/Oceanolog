@@ -144,7 +144,7 @@ oceanolog profile stratification --input-file darss-ts.json --longitude 12.7 --l
 
 August (the mean profile of the Augusts 2010 to 2019): the halocline between 17 and
 19 m (`depth_m` 18, salinity gradient 1.03 per m, `present`), the thermocline in the
-same layer (−0.29 °C/m, warmer water above), the largest N² there too (0.0081 s⁻²);
+same layer (−0.29 °C/m, warmer water above), the largest N² there too (0.0082 s⁻²);
 bottom minus top salinity 5.9, σ₀ 5.2 kg/m³. `--halocline-gradient-per-m` and
 `--thermocline-gradient-degc-per-m` change the thresholds of `present` (0.07 per m and 0.05 °C/m).
 
@@ -453,8 +453,7 @@ under it; `--check` plans it, `--force` replaces an existing file.
 
 ## Computation versions and the reference corpus
 
-Each command publishes an integer `computation_version` (Nogat CMP-2.9), 1 for
-`seawater properties`, 2 for the others, in `commands list`,
+Each command publishes an integer `computation_version` (Nogat CMP-2.9) in `commands list`,
 `commands schema` and every envelope. It is raised
 whenever the command's result or error for the same input and options can change, so
 a consumer that stores results knows which ones to compute again. The reference corpus

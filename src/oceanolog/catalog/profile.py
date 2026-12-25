@@ -238,7 +238,7 @@ COMMANDS: tuple[Command, ...] = (
             ATTRIBUTION,
         ),
         one_of=PROFILE_ONE_OF,
-        computation_version=2,
+        computation_version=3,
         result_schema="oceanolog-profile-stratification/1",
         cardinality="bounded",
         errors=("validation_error", "not_found", "data_error", "forbidden"),

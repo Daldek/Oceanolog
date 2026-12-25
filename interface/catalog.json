@@ -2161,7 +2161,7 @@
     },
     {
       "check": null,
-      "computation_version": 2,
+      "computation_version": 3,
       "description": "From the mean profile of each month (or each year's month) of a profile platform: the layer of the largest salinity increase downwards (halocline, Väli et al. 2013), of the largest temperature change (thermocline, Hao et al. 2012), of the largest squared buoyancy frequency N² (TEOS-10), and the salinity and σ₀ of the deepest level minus the shallowest.",
       "effects": {
         "destructive": false,
@@ -3279,7 +3279,7 @@
     },
     {
       "check": "tide harmonics",
-      "computation_version": 2,
+      "computation_version": 3,
       "description": "UTide's harmonic analysis (Codiga 2011) of a tide gauge's hourly sea level, the record or each year: the constituents it resolves with frequency, amplitude, Greenwich phase lag (UTC), 95 % intervals and SNR, by least squares with a mean, a trend and nodal corrections. `output` writes the predicted level and the residual.",
       "effects": {
         "destructive": true,
@@ -5587,5 +5587,5 @@
   ],
   "schema": "oceanolog-commands/1",
   "tool": "oceanolog",
-  "version": "0.2.0"
+  "version": "0.3.0.dev0"
 }

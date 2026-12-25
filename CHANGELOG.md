@@ -92,6 +92,9 @@ All notable changes to Oceanolog. The format follows
   cannot separate; it gave them amplitudes of up to kilometres, marked significant. A
   record that cannot tell M2 is refused (`too_gappy`). Records whose gaps do no harm, and
   those without one, keep their numbers.
+  Which ones are left out does not depend on the origin of the hours, and a constituent
+  that the hours do not give even alone (S2 every 6 hours) does not take another with it.
+  `computation_version` 3.
 - **`inflow major` asks five days in a row** of a run merged across interruptions: by the
   hours, or by the daily means of the two salinities. The inflows of the Darss Sill's
   record of 1995 to 2026 stay the same.
@@ -131,9 +134,18 @@ All notable changes to Oceanolog. The format follows
   documentation is neutral (Nogat ECO-116, DOC-1.9).
 - Szkarpawa `v0.4.0` → `v0.7.0` in the dependencies and the extras `mcp`, `server` and
   `all`, Statystyk `v0.2.1` → `v0.4.0`; `uv.lock` updated (Nogat REL-5.1).
+- The code between two releases carries the development version `0.3.0.dev0` (Nogat REL-1.1); it
+  called itself 0.2.0, a release it is not. The install commands of the documents name the
+  last release until the next one.
 
 ### Fixed
 
+- **`profile stratification`: N² is 1.3 to 2 % larger.** TEOS-10's pressure of a depth
+  weighs the water of the standard ocean (35 g/kg), so the pressure step of a layer of
+  the Baltic was too large and N² too small by the ratio of the densities: at the Darss
+  Sill 0.00497 instead of 0.00507 s⁻² from 7 to 12 m. N² now takes the layer's own
+  density over its depths. The layer of the pycnocline can change only where two layers
+  differ by less than 1 %. Releases up to 0.2.0 are affected. `computation_version` 3.
 - **The unit in the header of a column is read.** Up to 0.2.0 it was ignored: `sea_level
   [cm]` counted as metres, `wave_height [cm]` and `current_speed [cm/s]` were 100 times
   too large, `T [degF]` was taken in °C. Now cm, mm, ft, in, the speeds of these per
