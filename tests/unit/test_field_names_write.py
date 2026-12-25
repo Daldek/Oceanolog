@@ -18,7 +18,7 @@ from oceanolog.tool import TOOL
 from tests.unit.test_field_names_read import CODE, EXPORT, TIMES, _file
 
 ROOT = Path(__file__).resolve().parents[2]
-OLD_ENDING = re.compile(r"_(c|cph|c_per_m|c_per_day)$")
+OLD_ENDING = re.compile(r"_(c|cph|c_per_m|c_per_day|c_days)$")
 OLD_NAMES = {old for item in vocabulary()["data_fields"] for old in item["old"]}
 
 

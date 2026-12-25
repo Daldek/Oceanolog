@@ -531,7 +531,7 @@ class Heatwave(JsonResultMixin):
         The mean anomaly [degC].
     intensity_var_degc : float
         The standard deviation of the anomalies [degC].
-    intensity_cumulative_c_days : float
+    intensity_cumulative_degc_days : float
         The sum of the anomalies [degC days].
     peak_temperature_degc : float
         The temperature of the day of the maximum intensity [degC].
@@ -554,7 +554,7 @@ class Heatwave(JsonResultMixin):
     intensity_max_degc: float
     intensity_mean_degc: float
     intensity_var_degc: float
-    intensity_cumulative_c_days: float
+    intensity_cumulative_degc_days: float
     peak_temperature_degc: float
     rate_onset_degc_per_d: float
     rate_decline_degc_per_d: float
@@ -653,7 +653,7 @@ def find_heatwaves(
                 intensity_max_degc=float(relative[at]),
                 intensity_mean_degc=float(np.mean(relative)),
                 intensity_var_degc=float(np.sqrt(np.var(relative))),
-                intensity_cumulative_c_days=float(np.sum(relative)),
+                intensity_cumulative_degc_days=float(np.sum(relative)),
                 peak_temperature_degc=float(filled[start + at]),
                 rate_onset_degc_per_d=float(onset),
                 rate_decline_degc_per_d=float(decline),

@@ -374,7 +374,7 @@ of the year is the 90th percentile and mean of the baseline years within five da
 it, smoothed over 31 days; a marine heatwave is five or more days above that
 percentile, gaps of up to two days joined. Each has its `peak`, its intensities above
 the climatological mean (`intensity_max_degc`, `intensity_mean_degc`, `intensity_var_degc`,
-`intensity_cumulative_c_days`), its rates of onset and decline and its `category`: the
+`intensity_cumulative_degc_days`), its rates of onset and decline and its `category`: the
 largest whole multiple of the threshold's excess over the mean that a day reaches,
 `moderate` (1×), `strong` (2×), `severe` (3×), `extreme` (4×) (Hobday et al. 2018).
 The numbers are those of Oliver's marineHeatWaves.

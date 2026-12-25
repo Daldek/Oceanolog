@@ -18,7 +18,7 @@ results by it computes them once more.
 | `latitude_deg`, `longitude_deg` | `latitude`, `longitude` | `profile`, `seawater`, `tide` |
 | `datum` | `vertical_crs`, `vertical_epoch` | `sealevel datum`: `MSL` with the reference years in place of `mean sea level 2023` |
 | `series_datum` | `series_vertical_crs`: `BSCD2000` for `BSCD2000(DHHN2016)` | `sealevel datum`, `tide harmonics` |
-| `…_c`, `…_c_per_m`, `…_c_per_day` | `…_degc`, `…_degc_per_m`, `…_degc_per_d` | `profile`, `seawater`, `heatwave events` |
+| `…_c`, `…_c_per_m`, `…_c_per_day`, `intensity_cumulative_c_days` | `…_degc`, `…_degc_per_m`, `…_degc_per_d`, `intensity_cumulative_degc_days` | `profile`, `seawater`, `heatwave events` |
 | `frequency_cph` | `frequency_per_h` | `tide harmonics` |
 
 - The options replaced by the convention of the command line are gone: use the names of
