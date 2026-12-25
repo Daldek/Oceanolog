@@ -6,6 +6,11 @@ All notable changes to Oceanolog. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- The Polish errors read more plainly: the grammar of two, „luki” for gaps, „polecenie” for a command, and the values and times an
+  option holds when their numbers differ.
+
 ### The data model: the new names are written (Nogat DAT-4.1, DAT-5.2, AGI-4.1)
 
 The numbers of every result are the same. The `computation_version` of every command
