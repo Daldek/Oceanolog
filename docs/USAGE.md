@@ -453,8 +453,8 @@ under it; `--check` plans it, `--force` replaces an existing file.
 
 ## Computation versions and the reference corpus
 
-Each command publishes an integer `computation_version` (Nogat CMP-2.9), 2 for the groups
-`current`, `wave`, `inflow`, `sealevel` and `tide`, 1 for the others, in `commands list`,
+Each command publishes an integer `computation_version` (Nogat CMP-2.9), 1 for
+`seawater properties`, 2 for the others, in `commands list`,
 `commands schema` and every envelope. It is raised
 whenever the command's result or error for the same input and options can change, so
 a consumer that stores results knows which ones to compute again. The reference corpus
