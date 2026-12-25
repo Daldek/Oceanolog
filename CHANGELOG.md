@@ -113,6 +113,9 @@ All notable changes to Oceanolog. The format follows
   documentation is neutral (Nogat ECO-116, DOC-1.9).
 - Szkarpawa `v0.4.0` → `v0.7.0` in the dependencies and the extras `mcp`, `server` and
   `all`, Statystyk `v0.2.1` → `v0.4.0`; `uv.lock` updated (Nogat REL-5.1).
+- The code between two releases carries the development version `0.3.0.dev0` (Nogat REL-1.1); it
+  called itself 0.2.0, a release it is not. The install commands of the documents name the
+  last release until the next one.
 
 ### Fixed
 
