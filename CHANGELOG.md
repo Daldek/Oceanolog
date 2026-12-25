@@ -6,6 +6,12 @@ All notable changes to Oceanolog. The format follows
 
 ## [Unreleased]
 
+### Documentation
+
+- USAGE: the REST example uses the new names `temperature_degc` and `depth_m`; the return
+  values of the Darss Sill are those of the record to November 2026 (4.58 m for 100 years,
+  4.40 m for 50).
+
 ### Names of options: one convention (Nogat AGI §3, DEV-8.2)
 
 | Old | New | Commands |
