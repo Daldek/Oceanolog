@@ -125,6 +125,12 @@ All notable changes to Oceanolog. The format follows
 
 ### Fixed
 
+- **`profile stratification`: N² is 1.3 to 2 % larger.** TEOS-10's pressure of a depth
+  weighs the water of the standard ocean (35 g/kg), so the pressure step of a layer of
+  the Baltic was too large and N² too small by the ratio of the densities: at the Darss
+  Sill 0.00497 instead of 0.00507 s⁻² from 7 to 12 m. N² now takes the layer's own
+  density over its depths. The layer of the pycnocline can change only where two layers
+  differ by less than 1 %. Releases up to 0.2.0 are affected. `computation_version` 3.
 - **The unit in the header of a column is read.** Up to 0.2.0 it was ignored: `sea_level
   [cm]` counted as metres, `wave_height [cm]` and `current_speed [cm/s]` were 100 times
   too large, `T [degF]` was taken in °C. Now cm, mm, ft, in, the speeds of these per

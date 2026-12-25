@@ -119,6 +119,9 @@ HALOCLINE_GRADIENT: Final = 0.07
 THERMOCLINE_GRADIENT: Final = 0.05
 """The least temperature gradient of a thermocline [°C/m] (Hao et al. 2012)."""
 
+_PA_PER_DBAR: Final = 10_000.0
+"""Pascals of a decibar, the unit of the pressures of TEOS-10."""
+
 SPECS: Final[tuple[FormulaSpec, ...]] = ()
 """No Tier A formula: TEOS-10 is delegated, the rest is convention (:data:`TIER_B`)."""
 
@@ -574,13 +577,23 @@ def buoyancy_frequency(
     -------
     ndarray of float64
         The squared buoyancy frequency of each layer [1/s²] (``gsw.Nsquared`` at the
-        sea pressures of the depths, ``gsw.p_from_z``).
+        sea pressures of the depths, ``gsw.p_from_z``), over the depths themselves:
+        ``p_from_z`` weighs the water of the standard ocean, 1 to 3 % more than the
+        Baltic's.
     """
     pressure = np.asarray(gsw.p_from_z(-depths, latitude_deg), dtype=np.float64)
-    n2, _ = gsw.Nsquared(
+    n2, middle = gsw.Nsquared(
         absolute_salinity, conservative_temperature, pressure, lat=latitude_deg
     )
-    return np.asarray(n2, dtype=np.float64)
+    density = gsw.rho(
+        0.5 * (absolute_salinity[1:] + absolute_salinity[:-1]),
+        0.5 * (conservative_temperature[1:] + conservative_temperature[:-1]),
+        middle,
+    )
+    weight_pa = density * gsw.grav(latitude_deg, middle) * np.diff(depths)
+    return np.asarray(
+        n2 * _PA_PER_DBAR * np.diff(pressure) / weight_pa, dtype=np.float64
+    )
 
 
 def pycnocline(
@@ -853,7 +866,9 @@ TIER_B: Final[tuple[TierBSpec, ...]] = (
         "the layer of the largest N^2 (the pycnocline)",
         convention="the bottom and top layers of Väli et al. (2013), paragraph 16, are "
         "a mooring's deepest and shallowest levels; N^2 of TEOS-10 (gsw.Nsquared) at "
-        "the sea pressures of the depths",
+        "the sea pressures of the depths (gsw.p_from_z), times the pressure step of "
+        "TEOS-10's standard ocean, which p_from_z takes, over that of the layer's own "
+        "density: g^2 rho (beta dSA - alpha dCT) / dP with dP = rho g dz",
         source=_VALI,
     ),
 )
