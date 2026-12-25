@@ -101,6 +101,7 @@ oceanolog seawater properties --practical-salinity 8.2,17.5 --temperature-degc 4
 
 ```text
     practical_salinity  temperature_c  depth_m  pressure_dbar  absolute_salinity_g_per_kg  conservative_temperature_c  potential_temperature_c  sigma0_kg_per_m3  density_kg_per_m3
+    ------------------  -------------  -------  -------------  --------------------------  --------------------------  -----------------------  ----------------  -----------------
                    8.2            4.1        2        2.01815                     8.30528                     4.30228                  4.09996           6.56522            1006.58
                   17.5              7       19        19.1732                      17.626                     7.21632                  6.99878           13.6989            1013.79
 ```
@@ -238,9 +239,9 @@ fitted by Statystyk's frequency analysis:
 oceanolog wave return-values --input-file darss-waves-hourly.csv --json
 ```
 
-On the Darss Sill wave buoy `CMEMS-6600367`, 1991 to 2026: 8 years have enough hours
-(23 are named in `years_left_out`), log-normal fits best, Hm0 of the 100-year return
-period 4.60 m (50 years 4.42 m). FINO2's wave record (2023-04 to 2026-11) is too short:
+On the Darss Sill wave buoy `CMEMS-6600367`, 1991 to November 2026: 8 years have enough
+hours (23 are named in `years_left_out`), log-normal fits best, Hm0 of the 100-year return
+period 4.58 m (50 years 4.40 m). FINO2's wave record (2023-04 to 2026-11) is too short:
 only 2025 reaches 0.8 (0.83), and a fit needs 3 years. `--min-coverage` lowers the share, `--distribution gev`,
 `--fit-method mle` and `--confidence-level 0.95,0.68` are Statystyk's options.
 
@@ -411,7 +412,7 @@ The REST server takes the values in the request:
 
 ```bash
 curl -s -X POST http://127.0.0.1:8073/api/v1/seawater/properties -H 'Content-Type: application/json' \
-  -d '{"practical_salinity": [7.5], "temperature": [10.0], "depth": [5.0], "longitude": 18.0, "latitude": 55.0}'
+  -d '{"practical_salinity": [7.5], "temperature_degc": [10.0], "depth_m": [5.0], "longitude": 18.0, "latitude": 55.0}'
 ```
 
 ## Installation options
