@@ -19,7 +19,7 @@
           "last_time": "2023-12-31T23:00:00Z",
           "series_vertical_crs": "BSCD2000",
           "vertical_crs": "MSL",
-          "vertical_epoch": "2023",
+          "vertical_epoch": 2023,
           "datum_rule": "reference_years",
           "first_year": 2023,
           "last_year": 2023,
@@ -132,7 +132,7 @@
         },
         "notices": []
       },
-      "sha256": "1ddd45e72c6e778cd69dbabdfb5b0de4d24e6f3c3f7c4df64ffafa2a162a7adc"
+      "sha256": "4f98b7ab96185611438695cdcad6b89681dcc8b59480cd43d574ee0be90d6a27"
     },
     {
       "name": "example-2",
@@ -449,7 +449,7 @@
           "last_time": "2023-12-31T23:00:00Z",
           "series_vertical_crs": null,
           "vertical_crs": "MSL",
-          "vertical_epoch": "2023",
+          "vertical_epoch": 2023,
           "datum_rule": "reference_years",
           "first_year": 2023,
           "last_year": 2023,
@@ -570,7 +570,7 @@
         },
         "notices": []
       },
-      "sha256": "ac6163034de2e6012c9a00463acc801d774ce826d72720aaa8220f1c9c7d12a4"
+      "sha256": "c04b246f2b078addb806243595a611c330810a1c2fa8f2d64ff24267822431d1"
     },
     {
       "name": "error-no-annual-mean",

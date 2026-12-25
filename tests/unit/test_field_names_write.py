@@ -75,7 +75,7 @@ class TestTheSystemOfALevel:
         result = TOOL.run_command("sealevel datum", {"input_file": file}).to_dict()
 
         document = result["result"]
-        assert (document["vertical_crs"], document["vertical_epoch"]) == ("MSL", "2023")
+        assert (document["vertical_crs"], document["vertical_epoch"]) == ("MSL", 2023)
         assert document["series_vertical_crs"] is None
 
 

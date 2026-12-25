@@ -46,6 +46,8 @@ _ADDED_FIELDS: dict[str, tuple[str, ...]] = {}
 
 _ORIGIN = ("provider", "station_code", "dataset")
 """What a result says of its input: always null too, for values given inline."""
+_SPANS = ("vertical_epoch",)
+"""Years that no example has as a span: a text then (``1991-2020``, Nogat DAT-5.2)."""
 
 
 def commands() -> tuple[Command, ...]:
@@ -85,6 +87,8 @@ def infer(schema_id: str, documents: list[dict[str, Any]]) -> dict[str, Any]:
             types.setdefault(key, set()).add(_json_type(value))
             if key in _ORIGIN:
                 types[key].add("null")
+            if key in _SPANS:
+                types[key].add("string")
     added = _ADDED_FIELDS.get(schema_id, ())
     required = [
         key

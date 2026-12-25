@@ -259,7 +259,7 @@ COMMANDS: tuple[Command, ...] = (
                 "station_code": "CMEMS-WarnemuendeTG",
                 "series_vertical_crs": "BSCD2000",
                 "vertical_crs": "MSL",
-                "vertical_epoch": "2023",
+                "vertical_epoch": 2023,
                 "datum_rule": "reference_years",
                 "years_used": [2023],
                 "mean_sea_level_m": 0.14678767123287673,

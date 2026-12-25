@@ -2474,7 +2474,7 @@
             "series_vertical_crs": "BSCD2000",
             "station_code": "CMEMS-WarnemuendeTG",
             "vertical_crs": "MSL",
-            "vertical_epoch": "2023",
+            "vertical_epoch": 2023,
             "years": [
               {
                 "max_m": 1.35421,

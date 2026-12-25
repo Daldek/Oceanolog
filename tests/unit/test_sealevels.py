@@ -58,7 +58,7 @@ def test_the_monthly_means_are_psmsls_on_another_datum():
 def test_the_datum_is_the_mean_sea_level_of_the_reference_years():
     result = _run("sealevel datum", input_file=YEAR)["result"]
 
-    assert (result["vertical_crs"], result["vertical_epoch"]) == ("MSL", "2023")
+    assert (result["vertical_crs"], result["vertical_epoch"]) == ("MSL", 2023)
     assert result["shift_m"] == -result["mean_sea_level_m"]
     [year] = result["years"]
     assert abs(year["mean_m"]) <= 1e-12
