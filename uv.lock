@@ -1029,7 +1029,7 @@ requires-dist = [
     { name = "gsw", specifier = ">=3.6" },
     { name = "numpy", specifier = ">=2" },
     { name = "scipy", specifier = ">=1.10" },
-    { name = "statystyk", git = "https://github.com/Daldek/Statystyk?rev=f82613a4b4023d3938a07a717adca8f0e96e244a" },
+    { name = "statystyk", git = "https://github.com/Daldek/Statystyk?rev=ad1e7af83fd34bb855e90607a6bddeca3b67bb20" },
     { name = "szkarpawa", git = "https://github.com/Daldek/Szkarpawa?rev=23a2eec70ca2d88092d506695e1d23740f0c0790" },
     { name = "szkarpawa", extras = ["mcp"], marker = "extra == 'mcp'", git = "https://github.com/Daldek/Szkarpawa?rev=23a2eec70ca2d88092d506695e1d23740f0c0790" },
     { name = "szkarpawa", extras = ["mcp", "server"], marker = "extra == 'all'", git = "https://github.com/Daldek/Szkarpawa?rev=23a2eec70ca2d88092d506695e1d23740f0c0790" },
@@ -1722,7 +1722,7 @@ wheels = [
 [[package]]
 name = "statystyk"
 version = "0.5.0.dev0"
-source = { git = "https://github.com/Daldek/Statystyk?rev=f82613a4b4023d3938a07a717adca8f0e96e244a#f82613a4b4023d3938a07a717adca8f0e96e244a" }
+source = { git = "https://github.com/Daldek/Statystyk?rev=ad1e7af83fd34bb855e90607a6bddeca3b67bb20#ad1e7af83fd34bb855e90607a6bddeca3b67bb20" }
 dependencies = [
     { name = "numpy" },
     { name = "scipy" },

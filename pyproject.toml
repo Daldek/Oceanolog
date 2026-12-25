@@ -51,7 +51,7 @@ dependencies = [
     "gsw>=3.6",
     "utide>=0.4.0,<0.5",
     "szkarpawa @ git+https://github.com/Daldek/Szkarpawa@23a2eec70ca2d88092d506695e1d23740f0c0790",
-    "statystyk @ git+https://github.com/Daldek/Statystyk@f82613a4b4023d3938a07a717adca8f0e96e244a",
+    "statystyk @ git+https://github.com/Daldek/Statystyk@ad1e7af83fd34bb855e90607a6bddeca3b67bb20",
 ]
 
 [project.optional-dependencies]
