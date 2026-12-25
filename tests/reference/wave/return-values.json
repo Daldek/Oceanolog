@@ -231,13 +231,7 @@
                 "ks_p_value": 0.8386354862101599,
                 "ks_valid": false,
                 "ad_statistic": 0.27839780949400694,
-                "ad_critical_values": {
-                  "15%": 2.0466752413010374,
-                  "10%": 5.5470840244796475,
-                  "5%": 5.815491097857476,
-                  "2.5%": 6.019984692998974,
-                  "1%": 6.382529209289432
-                },
+                "ad_critical_values": null,
                 "aic": 14.23434471269719,
                 "intervals": [
                   {
@@ -248,12 +242,7 @@
                     "ci_samples": null
                   }
                 ],
-                "ad_inconclusive_levels": [
-                  "10%",
-                  "5%",
-                  "2.5%",
-                  "1%"
-                ]
+                "ad_inconclusive_levels": null
               },
               {
                 "distribution_name": "gev",
@@ -365,20 +354,6 @@
           },
           {
             "level": "warning",
-            "code": "ad_critical_values_inflated",
-            "details": {
-              "distribution": "weibull",
-              "share": 0.14994363021420518,
-              "levels": [
-                "10%",
-                "5%",
-                "2.5%",
-                "1%"
-              ]
-            }
-          },
-          {
-            "level": "warning",
             "code": "interval_not_computed",
             "details": {
               "reason": "bootstrap_failures",
@@ -394,7 +369,7 @@
           }
         ]
       },
-      "sha256": "e4c1c603f8bf88c1db3cb08de177f1854c0c502f96594ff6b35d7ef6c9103e23",
+      "sha256": "0c80b548c0300aca6bcb71eb6c00e3c25599d72ad55d762460a90cd927a0c9d6",
       "iterative": "scipy.optimize.brentq of the GEV shape of the L-moments, also in the parametric bootstrap of the A² critical values"
     },
     {
@@ -810,12 +785,12 @@
                     "confidence_level": 0.95,
                     "ci_method": "delta",
                     "ci_lower": [
-                      2.1430017812222584,
+                      2.14300176503497,
                       null
                     ],
                     "ci_upper": [
-                      7.402082473851619,
-                      25.573702588539334
+                      7.402082490038907,
+                      25.573702100331605
                     ],
                     "ci_samples": null
                   }
@@ -910,7 +885,7 @@
           }
         ]
       },
-      "sha256": "ac769c233e126404a467cacf536bfc4a388441bf1bee6d945a639fc7c5165f12",
+      "sha256": "bd18fe2f8872b7b1a1b45f9ce79afcb4c18c6d975a46c2dd3f0abfaf8ce3f81e",
       "iterative": "scipy.optimize.minimize (Nelder-Mead) of the maximum likelihood; scipy.optimize.brentq of a GEV shape"
     },
     {

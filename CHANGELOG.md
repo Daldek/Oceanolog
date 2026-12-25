@@ -52,6 +52,9 @@ results by it computes them once more.
   a layer that the list did not have.
 - `wave return-values` dates an annual maximum by the start of its hour (`01:25` was
   given as it is).
+- `wave return-values` gives no critical values of A² (null, with the notice
+  `interval_not_computed`) when fewer than 990 of the 999 refits succeed, as Statystyk
+  does; a handful of refits gave numbers of no meaning.
 - `oceanolog.waves.class_bounds(0.3, 0.1)` ends at 0.3, not at 0.2. The commands' own
   classes, 0.5 m and 1 s, were right.
 - A still current given with a direction has the direction 0 in
