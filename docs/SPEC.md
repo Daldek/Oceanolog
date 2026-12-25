@@ -327,8 +327,8 @@ a value of a variable), `gap_code_repeated`.
   `shift_m` [m] with `datum_name`; `output` (CSV of the series on the datum), `force`,
   `check`.
 - **Result `oceanolog-sealevel-datum/1`:** `series_vertical_crs`, `vertical_crs`,
-  `vertical_epoch` (`MSL` with the reference years, or the key of `datum_name`,
-  Nogat DAT-5.2), `datum_rule`
+  `vertical_epoch` (`MSL` with the reference years, one as a number, `2023`, a span as
+  a text, `"1991-2020"`, or the key of `datum_name`, Nogat DAT-5.2), `datum_rule`
   (`reference_years`, `shift`), `first_year`, `last_year`, `years_used`,
   `years_left_out`, `mean_sea_level_m` (on the input's datum), `shift_m`, `hours`,
   `hours_with_value`, `months[]` (`year`, `month`, `days`, `days_with_mean`, `mean_m`)

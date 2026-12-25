@@ -228,8 +228,9 @@ class SeaLevelDatum(JsonResultMixin):
     vertical_crs : str
         The system of the result's levels (and of the written series), the same way;
         ``MSL`` for the mean sea level of the reference years.
-    vertical_epoch : str or None
-        The reference years (``1991-2020``, ``2023``); ``None`` with a shift.
+    vertical_epoch : int or str or None
+        The reference years: one as a number (``2023``), a span as a text
+        (``1991-2020``); ``None`` with a shift.
     datum_rule : str
         ``"reference_years"``: the mean sea level of the reference years;
         ``"shift"``: a given shift.
@@ -262,7 +263,7 @@ class SeaLevelDatum(JsonResultMixin):
     last_time: str
     series_vertical_crs: str | None
     vertical_crs: str
-    vertical_epoch: str | None
+    vertical_epoch: int | str | None
     datum_rule: str
     first_year: int | None
     last_year: int | None
@@ -384,7 +385,8 @@ def sealevel_datum(
         assert datum_name is not None
         added = float(shift_m)
         rule = "shift"
-        system, epoch = vertical_crs(datum_name), None
+        system = vertical_crs(datum_name)
+        epoch: int | str | None = None
         start: int | None = None
         end: int | None = None
         used: list[int] = []
@@ -426,9 +428,8 @@ def sealevel_datum(
             )
         added = -msl
         rule = "reference_years"
-        span = str(start) if start == end else f"{start}-{end}"
         system = "MSL" if datum_name is None else vertical_crs(datum_name)
-        epoch = span
+        epoch = start if start == end else f"{start}-{end}"
     on_datum = series.levels + added
     months, annual_means = mean_levels(series.times, on_datum)
     result = SeaLevelDatum(
