@@ -17,6 +17,7 @@ from szkarpawa import CONFIG_GROUP, META_GROUP, Tool
 from oceanolog import __version__
 from oceanolog._attribution import Attribution
 from oceanolog._formulas import FORMULA_MODULES
+from oceanolog._polish import ERROR_TEXTS_PL
 from oceanolog._ranges import TYPICAL_RANGES
 from oceanolog.catalog.notices import NOTICES
 from oceanolog.guide import GUIDE
@@ -60,6 +61,9 @@ TOOL: Final = Tool(
     formula_modules=FORMULA_MODULES,
     attribution=Attribution.from_lines,
     port=8073,
+    # the options renamed under Nogat AGI §3 keep their old names for one minor
+    removed_in="0.5.0",
+    error_texts_pl=ERROR_TEXTS_PL,
     guide=GUIDE,
     mcp_instructions=(
         "Oceanolog computes offline on numbers or local files exported by Obserwator: "

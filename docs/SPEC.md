@@ -88,7 +88,7 @@ Major Baltic Inflows (§ 4.11), sea level on one datum and storm surges (§ 4.12
   monthly` (climatological months, SVG) → `profile stratification` (halocline,
   thermocline, pycnocline per month).
 - **UC-03. Currents through a strait.** The profiles of DrogdenCU → `current rose` per
-  depth (SVG) → `current vector` with `axis` (net flow, hours and runs of inflow and
+  depth (SVG) → `current vector` with `axis_deg` (net flow, hours and runs of inflow and
   outflow).
 - **UC-04. Wave climate of a site.** A buoy's hourly series → `wave rose`, `wave
   joint-frequency`, `wave parameters` (power), `wave storms`, `wave return-values`.
@@ -108,9 +108,8 @@ Major Baltic Inflows (§ 4.11), sea level on one datum and storm surges (§ 4.12
 
 ## 4. Commands
 
-Every command has a `computation_version` (2 for the groups `current`, `wave`, `inflow`,
-`sealevel` and `tide` since [ADR-003](decisions/003-gaps-calms-and-limits.md), 1 for the
-others), a route `/api/v1/<group>/<verb>` (`POST`),
+Every command has a `computation_version` (`oceanolog commands schema` gives it;
+[ADR-003](decisions/003-gaps-calms-and-limits.md)), a route `/api/v1/<group>/<verb>` (`POST`),
 the errors `validation_error`, `not_found`, `data_error`, `calculation_error` and
 `forbidden`, and takes the providers' lines of inline data as `attribution`. A result
 carries `station` and `dataset` when the input names them, and `first_time` and
@@ -121,14 +120,14 @@ list is `oceanolog._physical.GAP_CODES`) is refused with the reason `gap_code`, 
 `count` and first `time`, where the variable cannot reach it (wave heights and periods,
 current speeds); where it can be real (a direction of 99 degrees, a sea level of
 9.99 m) and repeats, the notice `gap_code_repeated` tells. The profile inputs are
-`profile_file` or `records`; the hourly inputs `series_file` (with its `*_column`
+`input_file` (`profile_file` of `current`) or `records`; the hourly inputs `input_file` (with its `*_column`
 options) or `times` with value lists. Common notices: `missing_records` (records without a value), `missing_values` (hours without
 a value of a variable), `gap_code_repeated`.
 
 ### 4.1 `seawater properties`
 
-- **Input:** `practical_salinity`, `temperature` [°C] per sample; `depth` [m] or
-  `pressure` [dbar] (one value or one per sample); `longitude`, `latitude` (required).
+- **Input:** `practical_salinity`, `temperature_degc` [°C] per sample; `depth_m` [m] or
+  `pressure_dbar` [dbar] (one value or one per sample); `longitude`, `latitude` (required).
 - **Result `oceanolog-seawater-properties/1`:** `longitude_deg`, `latitude_deg`,
   `samples[]`: `practical_salinity`, `temperature_c`, `depth_m`, `pressure_dbar`,
   `absolute_salinity_g_per_kg`, `conservative_temperature_c`,
@@ -144,7 +143,7 @@ a value of a variable), `gap_code_repeated`.
 ### 4.2 `profile monthly`
 
 - **Input:** a profile platform with `T` and `salinity`; `longitude`, `latitude`.
-- **Options:** `periods` (`month` default, `year_month`), `depth_step`, `depths`,
+- **Options:** `periods` (`month` default, `year_month`), `depth_step_m`, `depths_m`,
   `output`, `force`, `check`.
 - **Result `oceanolog-profile-monthly/1`:** `depths_m`, `profiles[]` per period:
   `period`, `first_time`, `last_time`, `levels[]` per depth: `depth_m` and per
@@ -159,7 +158,7 @@ a value of a variable), `gap_code_repeated`.
 ### 4.3 `profile stratification`
 
 - **Input, options:** as `profile monthly` without the drawing, and
-  `halocline_gradient` (0.07 per m), `thermocline_gradient` (0.05 °C/m).
+  `halocline_gradient_per_m` (0.07 per m), `thermocline_gradient_degc_per_m` (0.05 °C/m).
 - **Result `oceanolog-profile-stratification/1`:** per period `depths_m`,
   `top_depth_m`, `bottom_depth_m`, `salinity_difference`,
   `sigma0_difference_kg_per_m3`, `layers[]` (`upper_depth_m`, `lower_depth_m`,
@@ -169,9 +168,9 @@ a value of a variable), `gap_code_repeated`.
   `n2_per_s2`).
 - **Computation:** the mean profile of the period; gradients between neighbouring
   depths; the halocline is the layer of the largest salinity increase downwards (Väli
-  et al. 2013), present from `halocline_gradient` (Liblik and Lips 2011); the
+  et al. 2013), present from `halocline_gradient_per_m` (Liblik and Lips 2011); the
   thermocline the layer of the largest |dT/dz| (Hao et al. 2012), present from
-  `thermocline_gradient`; the pycnocline the layer of the largest N² (`gsw.Nsquared`);
+  `thermocline_gradient_degc_per_m`; the pycnocline the layer of the largest N² (`gsw.Nsquared`);
   a cline's depth is the middle of its layer. A period needs two depths with both
   quantities.
 
@@ -179,9 +178,9 @@ a value of a variable), `gap_code_repeated`.
 
 - **Input:** a profile platform with `current_speed` and `current_direction` (or
   `current_east`, `current_north`), or an hourly series (`speed_column`,
-  `direction_column`; `speeds`, `directions`).
-- **Options:** `periods` (`record` default), `depth_step`, `depths`, `sectors` (16),
-  `bounds` (0.1 m/s steps), `calm` (none), `output`, `force`, `check`.
+  `direction_column`; `speeds_m_per_s`, `directions_deg`).
+- **Options:** `periods` (`record` default), `depth_step_m`, `depths_m`, `sectors` (16),
+  `class_bounds_m_per_s` (0.1 m/s steps), `calm_m_per_s` (none), `output`, `force`, `check`.
 - **Result `oceanolog-current-rose/1`:** `convention` (`to`), `sectors`,
   `sector_width_deg`, `sector_centres_deg`, `sector_edges_deg`,
   `class_bounds_m_per_s`, `calm_m_per_s`, `roses[]` per depth and period: `depth_m`,
@@ -189,19 +188,20 @@ a value of a variable), `gap_code_repeated`.
   × class), `sector_counts`, `sector_shares`, `class_counts`, `class_shares`,
   `prevailing_sector`, `prevailing_direction_deg`; `files` with `output`.
 - **Computation:** Statystyk's `rose` (its ADR-002). **Notices:** `components_used`,
-  `period_without_current`.
+  `period_without_current`, `depth_above_surface` (records at a negative depth, as of a
+  sensor above the surface or of a file that counts depths upwards; they are used).
 
 ### 4.5 `current vector`
 
 - **Input:** as `current rose`.
-- **Options:** `periods`, `depth_step`, `depths`, `layer`, `axis`, `threshold` (0 m/s),
-  `min_duration` (1 h), `max_gap` (0 h).
+- **Options:** `periods`, `depth_step_m`, `depths_m`, `depth_mean`, `axis_deg`, `threshold_m_per_s` (0 m/s),
+  `min_duration_h` (1 h), `max_gap_h` (0 h).
 - **Result `oceanolog-current-vector/1`:** `convention`, `layer_depths_m`, `axis_deg`,
   `threshold_m_per_s`, `vectors[]` per depth (or layer) and period: `hours`,
   `missing`, `mean_east_m_per_s`, `mean_north_m_per_s`, `resultant_direction_deg`,
-  `resultant_speed_m_per_s`, `mean_speed_m_per_s`, `persistence`, and with `axis`
+  `resultant_speed_m_per_s`, `mean_speed_m_per_s`, `persistence`, and with `axis_deg`
   `mean_along_axis_m_per_s`, `inflow_hours`, `outflow_hours`, `inflow_share`,
-  `outflow_share`; `flows[]` with `axis` over the whole input: `depth_m`, `kind`
+  `outflow_share`; `flows[]` with `axis_deg` over the whole input: `depth_m`, `kind`
   (`inflow`, `outflow`), `start`, `end`, `duration_h`, `missing_hours`,
   `mean_speed_m_per_s`, `max_speed_m_per_s`, `distance_km`.
 - **Computation:** Statystyk's `mean_vector` (Tier A `resultant_vector`); persistence
@@ -211,15 +211,15 @@ a value of a variable), `gap_code_repeated`.
   either side); every mean and share is over the same hours, those with a speed and a
   direction or with a speed of 0 (a calm needs no direction); runs by
   Statystyk's `threshold_runs` on the hourly calendar; distance = Σ |a| · 3.6 km per
-  m/s-hour. `layer`: the components of the depths averaged hour by hour, an hour only
+  m/s-hour. `depth_mean`: the components of the depths averaged hour by hour, an hour only
   when every depth has one. Runs need hourly records (else `data_error`).
-  **Notices:** `components_used`, `period_without_current`.
+  **Notices:** `components_used`, `period_without_current`, `depth_above_surface`.
 
 ### 4.6 `wave rose`
 
 - **Input:** an hourly series with Hm0 and the direction (`height_column`,
-  `direction_column`; `heights`, `directions`).
-- **Options:** `periods` (`record`), `sectors` (16), `bounds` (0.5 m steps), `calm`
+  `direction_column`; `heights_m`, `directions_deg`).
+- **Options:** `periods` (`record`), `sectors` (16), `class_bounds_m` (0.5 m steps), `calm_m`
   (none), `output`, `force`, `check`.
 - **Result `oceanolog-wave-rose/1`:** as `current rose` without `depth_m`, with
   `convention` `from`, `class_bounds_m`, `calm_m`. **Notices:**
@@ -229,7 +229,7 @@ a value of a variable), `gap_code_repeated`.
 
 - **Input:** Hm0 and the quantity of `against`: `peak_period` (default), `mean_period`
   or `direction`.
-- **Options:** `periods`, `height_bounds` (0.5 m), `period_bounds` (1 s), `sectors`
+- **Options:** `periods`, `height_bounds_m` (0.5 m), `period_bounds_s` (1 s), `sectors`
   (16, with `direction`).
 - **Result `oceanolog-wave-joint-frequency/1`:** `against`, `height_bounds_m`,
   `period_bounds_s`, `convention`, `sectors`, `sector_centres_deg` (with
@@ -242,9 +242,9 @@ a value of a variable), `gap_code_repeated`.
 ### 4.8 `wave parameters`
 
 - **Input:** Hm0, Hmax, Tp, Tm02 and optionally the energy period Tm-1,0
-  (`energy_period_column`, `energy_periods`).
+  (`energy_period_column`, `energy_periods_s`).
 - **Options:** `periods`, `percentiles` (10, 25, 50, 75, 90, 95, 99), `period_ratio`
-  (1.2), `density` (1025 kg/m³), `depth` [m] of the water at the buoy, for the notice
+  (1.2), `density_kg_per_m3` (1025 kg/m³), `depth_m` [m] of the water at the buoy, for the notice
   alone.
 - **Result `oceanolog-wave-parameters/1`:** `percentiles`, `te_source` (`given`,
   `tm02`), `period_ratio`, `density_kg_per_m3`, `parameters[]` per period:
@@ -253,7 +253,7 @@ a value of a variable), `gap_code_repeated`.
 - **Computation:** Te = Tm-1,0 when given, else `period_ratio` × Tm02 (Tier A
   `energy_period_from_tm02`; Cahill and Lewis 2014); P = ρ g² Hm0² Te / (64 π) per
   hour (Tier A `wave_power`; EPRI 2011 eq. A-7, WMO-No. 702 sect. 1.3.8), always that
-  of deep water. With `depth`, the ratio of the energy flux of linear waves in it to
+  of deep water. With `depth_m`, the ratio of the energy flux of linear waves in it to
   that of deep water (Tier A `finite_depth_flux_ratio`) decides the notice
   `finite_depth`: the hours in which it differs by more than 5 % and the ratio of the
   mean power. **Notices:** `quantity_absent`, `period_without_waves`, `finite_depth`.
@@ -261,8 +261,8 @@ a value of a variable), `gap_code_repeated`.
 ### 4.9 `wave storms`
 
 - **Input:** Hm0, optionally Hmax and the direction.
-- **Options:** `periods` (`year`), `threshold` (by default 1.5 × the mean Hm0),
-  `min_duration` (1 h), `max_gap` (12 h).
+- **Options:** `periods` (`year`), `threshold_m` (by default 1.5 × the mean Hm0),
+  `min_duration_h` (1 h), `max_gap_h` (12 h).
 - **Result `oceanolog-wave-storms/1`:** `threshold_m`, `threshold_rule` (`boccotti`,
   `given`), `mean_hm0_m`, `min_duration_h`, `max_gap_h`, `hours`,
   `hours_with_value`, `hours_above`, `storms[]`: `start`, `end`, `duration_h`,
@@ -271,7 +271,7 @@ a value of a variable), `gap_code_repeated`.
   `open_end`; `summary[]` per period: `storms`, `storm_hours`, `hours_above`,
   `hours_with_value`, `hours`.
 - **Computation:** runs of hours with Hm0 ≥ threshold on the hourly calendar,
-  bridged over up to `max_gap` hours below it or without a value (Statystyk's
+  bridged over up to `max_gap_h` hours below it or without a value (Statystyk's
   `threshold_runs`); Boccotti's sea storm (Fedele and Arena 2010) by default; a storm
   counts in the period of its start; `open_start`/`open_end` mark a storm cut by the
   record's edge. **Notices:** `quantity_absent`.
@@ -279,7 +279,7 @@ a value of a variable), `gap_code_repeated`.
 ### 4.10 `wave return-values`
 
 - **Input:** Hm0.
-- **Options:** `min_coverage` (0.8), `return_periods` (2 to 100 years),
+- **Options:** `min_coverage` (0.8), `return_periods_years` (2 to 100 years),
   `distribution` (`all`), `fit_method` (`l_moments`), `confidence_level` (0.95).
 - **Result `oceanolog-wave-return-values/1`:** `min_coverage`, `years[]` (`year`,
   `hm0_m`, `time`, `hours_with_value`, `hours`, `coverage`, `kept`),
@@ -293,10 +293,10 @@ a value of a variable), `gap_code_repeated`.
 
 ### 4.11 `inflow major` (since 0.2.0)
 
-- **Input:** a sill mooring's `salinity` records (`profile_file`, `records`);
-  `surface_depth` and `bottom_depth` [m], required (7 and 19 at the Darss Sill);
-  `depth_step`.
-- **Options:** `max_gap` (47 h).
+- **Input:** a sill mooring's `salinity` records (`input_file`, `records`);
+  `surface_depth_m` and `bottom_depth_m` [m], required (7 and 19 at the Darss Sill);
+  `depth_step_m`.
+- **Options:** `max_gap_h` (47 h).
 - **Result `oceanolog-inflow-major/1`:** `surface_depth_m`, `bottom_depth_m`,
   `bottom_salinity_threshold` (17), `stratification_threshold` (0.2),
   `min_duration_days` (5), `max_gap_h`, `hours`, `hours_with_both`, `hours_meeting`,
@@ -307,7 +307,7 @@ a value of a variable), `gap_code_repeated`.
   `open_start`, `open_end`.
 - **Computation:** an hour meets the criteria when its bottom salinity is at least 17
   and G = 1 − S_s/S_b at most 0.2 (Tier A `stratification_coefficient`; Franck et al.
-  1987, Matthäus 2006), G rounded to nine decimals; runs merge across at most `max_gap`
+  1987, Matthäus 2006), G rounded to nine decimals; runs merge across at most `max_gap_h`
   hours that fail or lack a salinity (Statystyk's `threshold_runs`); an inflow needs
   five days of hours meeting the criteria that last five days in a row, by the hours or
   by the daily means of both salinities (days with twelve hours of both at least); k
@@ -320,11 +320,11 @@ a value of a variable), `gap_code_repeated`.
 
 ### 4.12 `sealevel datum` (since 0.2.0)
 
-- **Input:** a tide gauge's hourly sea level (`series_file` with `level_column`,
-  `sea_level` by default, or `times` with `levels`) [m above the gauge's datum].
-- **Options:** `series_datum` (the input's datum, stated in the result), `first_year`
-  and `last_year` (the reference years; the series' first and last by default) or
-  `shift` [m] with `datum_name`; `output` (CSV of the series on the datum), `force`,
+- **Input:** a tide gauge's hourly sea level (`input_file` with `level_column`,
+  `sea_level` by default, or `times` with `levels_m`) [m above the gauge's datum].
+- **Options:** `series_datum` (the input's datum, stated in the result), `years`
+  (the reference years; the series' first and last by default) or
+  `shift_m` [m] with `datum_name`; `output` (CSV of the series on the datum), `force`,
   `check`.
 - **Result `oceanolog-sealevel-datum/1`:** `series_datum`, `datum`, `datum_rule`
   (`reference_years`, `shift`), `first_year`, `last_year`, `years_used`,
@@ -337,8 +337,8 @@ a value of a variable), `gap_code_repeated`.
   means weighted by their days (Tier B `monthly_and_annual_mean_sea_level`); the datum
   the mean of the reference years' annual means (Tier B
   `mean_sea_level_of_reference_years`) or the given shift; the levels on it are the
-  input's plus `shift_m`. **Errors:** `required` (`datum_name` with `shift`),
-  `conflict` (`shift` with reference years), `before_first_year`, `outside_series`,
+  input's plus `shift_m`. **Errors:** `missing_option` (`datum_name` with `shift_m`),
+  `conflict` (`shift_m` with `years`), `outside_series`,
   `not_hourly`, `no_annual_mean` (`calculation_error`). **Notices:**
   `missing_values`, `years_without_annual_mean`.
 
@@ -346,8 +346,8 @@ a value of a variable), `gap_code_repeated`.
 
 - **Input:** as `sealevel datum`; also the series `sealevel datum` and `tide
   harmonics` write (`level_column` residual for the non-tidal residual).
-- **Options:** `reference_level` [m, 0], `threshold` [m, 1.0], `kind` (`high`,
-  `low`), `min_duration` (1 h), `max_gap` (0 h), `periods` (`year`).
+- **Options:** `reference_level_m` [m, 0], `threshold_m` [m, 1.0], `kind` (`high`,
+  `low`), `min_duration_h` (1 h), `max_gap_h` (0 h), `periods` (`year`).
 - **Result `oceanolog-sealevel-surge/1`:** `reference_level_m`, `threshold_m`, `kind`,
   `min_duration_h`, `max_gap_h`, `periods`, `hours`, `hours_with_value`,
   `hours_beyond`, `surges[]`: `start`, `end`, `duration_h`, `hours_beyond`,
@@ -355,14 +355,15 @@ a value of a variable), `gap_code_repeated`.
   `surge_class`, `open_start`, `open_end`; `summary[]` per period: `surges`,
   `surge_hours`, `hours_beyond`, `hours_with_value`, `hours`.
 - **Computation:** an hour is beyond the threshold when its level, less the reference
-  level and rounded to the nanometre, is at least `threshold` (below `-threshold` for
-  `low`); runs merge across `max_gap` hours (Statystyk's `threshold_runs`); each surge
+  level and rounded to the nanometre, is at least `threshold_m` (below its negative for
+  `low`); runs merge across `max_gap_h` hours (Statystyk's `threshold_runs`); each surge
   is classed by its extreme (Tier A `storm_surge_class`, the BSH's classes of the
   German Baltic coast: `light_surge` from 1.00 m, `medium_surge` 1.25,
   `heavy_surge` 1.50, `very_heavy_surge` 2.00; `light_low_water`, `medium_low_water`,
   `heavy_low_water` below −1.00, −1.25, −1.50). The BSH counts from its
   Normalmittelwasser, the gauge zero + 5.00 m (0.021 m above NHN at Warnemünde).
-  **Notices:** `missing_values`.
+  **Notices:** `missing_values`; `reference_level_far` when the median level of the input
+  lies more than 2.5 m from `reference_level_m`, as levels above a gauge's own zero do.
 
 ### 4.14 `tide harmonics` (since 0.2.0)
 
@@ -404,11 +405,11 @@ a value of a variable), `gap_code_repeated`.
 
 ### 4.15 `heatwave events` (since 0.2.0)
 
-- **Input:** a station's water temperature (`series_file` with `temperature_column`,
-  `T` by default, or `times` with `temperatures`) [°C], hourly (Obserwator's export of a
-  tide gauge or mooring) or one value a day.
-- **Options:** `min_hours` (24; 1 for a series of daily means), `first_year` and
-  `last_year` (the baseline years; the first and last year with a daily mean by
+- **Input:** a station's water temperature (`input_file` with `temperature_column`,
+  `T` by default, or `times` with `temperatures_degc`) [°C], hourly (Obserwator's export
+  of a tide gauge or mooring) or one value a day.
+- **Options:** `min_hours` (24; 1 for a series of daily means), `years`
+  (the baseline years; the first and last year with a daily mean by
   default).
 - **Result `oceanolog-heatwave-events/1`:** `min_hours`, `first_year`, `last_year`,
   `percentile` (90), `min_duration_days` (5), `max_gap_days` (2), `days`,
@@ -428,7 +429,7 @@ a value of a variable), `gap_code_repeated`.
   `marine_heatwave_events`), as Oliver's marineHeatWaves computes them (equal to its
   frozen output on Gedser 2007–2025, 31 events); a day's category floor(I/D) of the
   ratio rounded to nine decimals, an event's the largest of its days' (Tier A
-  `marine_heatwave_category`, Hobday et al. 2018). **Errors:** `before_first_year`,
+  `marine_heatwave_category`, Hobday et al. 2018). **Errors:**
   `outside_series`, `not_hourly`, `no_daily_mean` (`calculation_error`). **Notices:**
   `days_without_mean`, `short_climatology`, `days_of_year_without_climatology`.
 
@@ -441,11 +442,23 @@ batch` are Szkarpawa's, the same in every tool on it (AGI-2.4, AGI-3.8, DEV-18.6
 
 | Input | Read by | Notes |
 |---|---|---|
-| `obserwator-profile/1` | `profile_file` | alone or as the `result` of its `obserwator-result/1` envelope; rows `time`, `depth`, `variable`, `value` (null when the QC flag is neither 1 nor 2) |
+| `obserwator-profile/1` | `input_file`, in `current` `profile_file` | alone or as the `result` of its `obserwator-result/1` envelope; rows `time`, `depth`, `variable`, `value` (null when the QC flag is neither 1 nor 2) |
 | `records` | profile commands | the same rows inline |
-| Hourly CSV | `series_file` | comma or semicolon, a header row; a column found by its name without the unit (`wave_height` → `wave_height [m]`); Obserwator's export unchanged, its `attribution` and `terms_notice` columns read as providers' lines; also the series `sealevel datum` and `tide harmonics` write, and a table of daily means (one time a day) for `heatwave events` with `min_hours` 1 |
-| Hourly JSON | `series_file` | `obserwator-series-export/1`, a list of records or an object of columns |
+| Hourly CSV | `input_file` | comma or semicolon, a header row; a column found by its name without the unit (`wave_height` → `wave_height [m]`); Obserwator's export unchanged, its `attribution` and `terms_notice` columns read as providers' lines; also the series `sealevel datum` and `tide harmonics` write, and a table of daily means (one time a day) for `heatwave events` with `min_hours` 1 |
+| Hourly JSON | `input_file` | `obserwator-series-export/1`, a list of records or an object of columns |
 | `times` and lists | hourly commands | ISO 8601 UTC, strictly increasing; numbers only, no null: an hour without a value is left out of every list |
+
+The unit a column's header states (`sea_level [cm]`, `(cm)`, `sea_level_cm`) or a
+document gives for a variable is read. m, cm, mm, ft and in convert into one another, and
+so do the speeds of these lengths per second, s, min and h, and °C, K and °F. Another
+unit, or a text that is none of them, is `validation_error` with the reason
+`unit_mismatch`: absolute salinity [g/kg] is not the practical salinity the commands
+take. In a converted column the codes 999, 9999 and 99999 of a missing value are refused
+where they would be 5 m, 5 m/s or more (`gap_code`). A length may name its level (`m
+above NHN`); nothing is subtracted. A column without a unit is taken in the command's. A
+time column whose header names another zone (`time [CET]`) is `data_error`, `not_utc`. A
+column with both points and commas and a number such as `1,234` is `data_error`,
+`thousands_separator`.
 
 Malformed input is `data_error` with `details.path` and `details.reason`; a missing file
 `not_found`; a path outside the MCP server's `--allow-dir` is `forbidden`; the REST
@@ -459,7 +472,7 @@ oceanolog/
 ├── catalog/        # seawater.py, profile.py, current.py, wave.py, inflow.py, sealevel.py, tide.py, heatwave.py (Command, Option); _options.py; inputs.py; notices.py
 ├── operations/     # one function per command (seawater.py, profile.py, current.py, wave.py, inflow.py, sealevel.py, tide.py, heatwave.py, _common.py)
 ├── seawater.py, profiles.py, currents.py, waves.py, inflows.py, sealevels.py, tides.py, heatwaves.py   # the computations and their specs
-├── _periods.py, _statistics.py, _physical.py, _svg.py
+├── _periods.py, _statistics.py, _physical.py, _units.py, _svg.py
 ├── _formulas.py, _ranges.py, _attribution.py
 ├── guide.py, _data/agents/                         # the guide's texts and templates
 ├── schemas/        # the JSON Schemas of the result documents (generated)
@@ -496,12 +509,12 @@ Every published name carries the prefix `oceanolog` (`oceanolog-result/1`,
   version of each spec a run used.
 - **Generated tests.** `szkarpawa.testing.formulas` runs Nogat's range, type and
   property tests on each spec (CMP-6.5, CMP-6.9).
-- **Computation versions.** `computation_version` per command (C1), 1 for each. It is
+- **Computation versions.** `computation_version` per command (C1; section 4). It is
   raised whenever the result or error for the same input and options can change.
-- **Reference corpus.** `tests/reference/<group>/<verb>.json`: 117 cases (C2,
-  `szkarpawa.testing.corpus`), seven of them `iterative` and compared within 1e-6
+- **Reference corpus.** `tests/reference/<group>/<verb>.json`: 125 cases (C2,
+  `szkarpawa.testing.corpus`), eight of them `iterative` and compared within 1e-6
   instead of 1e-12 (`wave return-values` 3, fits by Statystyk's optimizers; `tide
-  harmonics` 4, UTide's least squares); recorded and checked on Linux, the priority
+  harmonics` 5, UTide's least squares); recorded and checked on Linux, the priority
   platform (ECO-097), since the path separators in the results differ elsewhere.
 
 ## 8. Settings

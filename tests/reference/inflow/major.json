@@ -5,9 +5,9 @@
     {
       "name": "example-1",
       "options": {
-        "profile_file": "tests/fixtures/inflow_darss_2014.json",
-        "surface_depth": 7.0,
-        "bottom_depth": 19.0
+        "input_file": "tests/fixtures/inflow_darss_2014.json",
+        "surface_depth_m": 7.0,
+        "bottom_depth_m": 19.0
       },
       "canonical": {
         "status": "ok",
@@ -71,9 +71,9 @@
     {
       "name": "example-2",
       "options": {
-        "profile_file": "tests/fixtures/inflow_darss_2003.json",
-        "surface_depth": 7.0,
-        "bottom_depth": 19.0
+        "input_file": "tests/fixtures/inflow_darss_2003.json",
+        "surface_depth_m": 7.0,
+        "bottom_depth_m": 19.0
       },
       "canonical": {
         "status": "ok",
@@ -120,9 +120,9 @@
     {
       "name": "example-3",
       "options": {
-        "profile_file": "tests/fixtures/inflow_darss_2014.json",
-        "surface_depth": 2.0,
-        "bottom_depth": 19.0
+        "input_file": "tests/fixtures/inflow_darss_2014.json",
+        "surface_depth_m": 2.0,
+        "bottom_depth_m": 19.0
       },
       "canonical": {
         "status": "ok",
@@ -167,10 +167,10 @@
     {
       "name": "no-bridging-2003",
       "options": {
-        "profile_file": "tests/fixtures/inflow_darss_2003.json",
-        "surface_depth": 7.0,
-        "bottom_depth": 19.0,
-        "max_gap": 0
+        "input_file": "tests/fixtures/inflow_darss_2003.json",
+        "surface_depth_m": 7.0,
+        "bottom_depth_m": 19.0,
+        "max_gap_h": 0
       },
       "canonical": {
         "status": "ok",
@@ -217,11 +217,11 @@
     {
       "name": "depth-step-2014",
       "options": {
-        "profile_file": "tests/fixtures/inflow_darss_2014.json",
-        "surface_depth": 7.0,
-        "bottom_depth": 19.0,
-        "depth_step": 1.0,
-        "max_gap": 23
+        "input_file": "tests/fixtures/inflow_darss_2014.json",
+        "surface_depth_m": 7.0,
+        "bottom_depth_m": 19.0,
+        "depth_step_m": 1.0,
+        "max_gap_h": 23
       },
       "canonical": {
         "status": "ok",
@@ -285,34 +285,34 @@
     {
       "name": "error-bottom-not-below-surface",
       "options": {
-        "profile_file": "tests/fixtures/inflow_darss_2003.json",
-        "surface_depth": 19.0,
-        "bottom_depth": 7.0
+        "input_file": "tests/fixtures/inflow_darss_2003.json",
+        "surface_depth_m": 19.0,
+        "bottom_depth_m": 7.0
       },
       "canonical": {
         "error": {
           "code": "validation_error",
           "details": {
-            "option": "bottom_depth",
+            "option": "bottom_depth_m",
             "reason": "not_below_surface",
             "value": 7.0
           }
         }
       },
-      "sha256": "1fc6471a021936c5d6995c96475e0202e0c35ad4675918788a43c36adb5f7c36"
+      "sha256": "4666389ad88c29c59dd0e599aab91a46132c7a41f07a425e7130182e3d627dc9"
     },
     {
       "name": "error-level-not-found",
       "options": {
-        "profile_file": "tests/fixtures/inflow_darss_2003.json",
-        "surface_depth": 2.0,
-        "bottom_depth": 19.0
+        "input_file": "tests/fixtures/inflow_darss_2003.json",
+        "surface_depth_m": 2.0,
+        "bottom_depth_m": 19.0
       },
       "canonical": {
         "error": {
           "code": "validation_error",
           "details": {
-            "option": "surface_depth",
+            "option": "surface_depth_m",
             "reason": "depth_not_found",
             "value": 2.0,
             "available": [
@@ -322,14 +322,14 @@
           }
         }
       },
-      "sha256": "e55d75ddc251cb2a7e7859373e932037f9df04d6651bc7dcedb87f7557a9ffe8"
+      "sha256": "f8f2acf0130e4a86d266007a735e7766457a794d8f2a031bf772b566bcc8b91f"
     },
     {
       "name": "scattered-hours-no-inflow",
       "options": {
-        "profile_file": "tests/fixtures/inflow_scattered.json",
-        "surface_depth": 7.0,
-        "bottom_depth": 19.0
+        "input_file": "tests/fixtures/inflow_scattered.json",
+        "surface_depth_m": 7.0,
+        "bottom_depth_m": 19.0
       },
       "canonical": {
         "status": "ok",

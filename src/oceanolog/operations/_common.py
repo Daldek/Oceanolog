@@ -196,7 +196,7 @@ def select_depths(
         The depth of each record [m].
     requested : sequence of float
         The depths asked [m]; a depth matches to a nanometre, so a depth rounded by
-        ``depth_step`` matches the number written.
+        ``depth_step_m`` matches the number written.
     option : str
         The option of the request, for an error.
 
@@ -220,7 +220,7 @@ def select_depths(
                 option,
                 "depth_not_found",
                 f"Option {option!r}: no record lies at {depth:g} m (depths: {shown})",
-                hint="Give depths the data has, after `depth_step`.",
+                hint="Give depths the data has, after `depth_step_m`.",
                 value=float(depth),
                 available=[float(value) for value in available],
             )

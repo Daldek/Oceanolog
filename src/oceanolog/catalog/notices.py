@@ -24,12 +24,19 @@ _INPUTS: Final[tuple[NoticeSpec, ...]] = (
         "{missing} record(s) of the input have no value (a QC flag other than 1 or 2, "
         "or null) and were left out",
         ("missing",),
+        template_pl=(
+            "Rekordy bez wartości ({missing}: flaga jakości inna niż 1 i 2 albo null) "
+            "pominięto"
+        ),
     ),
     NoticeSpec(
         "missing_values",
         "info",
         "{missing} of {total} hour(s) of {variable} have no value and were left out",
         ("variable", "missing", "total"),
+        template_pl=(
+            "Brakuje {missing} z {total} godzin zmiennej {variable}; pominięto je"
+        ),
     ),
     NoticeSpec(
         "gap_code_repeated",
@@ -38,6 +45,11 @@ _INPUTS: Final[tuple[NoticeSpec, ...]] = (
         "some providers write where there is no value; the first at {first_time}. They "
         "were used: if they are gaps, leave their cells empty",
         ("variable", "value", "count", "total", "first_time"),
+        template_pl=(
+            "{count} z {total} wartości zmiennej {variable} to dokładnie {value}, "
+            "liczba, którą niektórzy dostawcy wpisują zamiast braku; pierwsza: "
+            "{first_time}. Użyto ich: jeśli to braki, zostaw puste komórki"
+        ),
     ),
 )
 
@@ -48,6 +60,10 @@ _PROFILE: Final[tuple[NoticeSpec, ...]] = (
         "The input has no value of {variable}: its statistics are empty and the "
         "TEOS-10 properties, which need both temperature and salinity, are left out",
         ("variable",),
+        template_pl=(
+            "Dane nie mają żadnej wartości {variable}: jej statystyki są puste, a "
+            "właściwości TEOS-10, które wymagają temperatury i zasolenia, pominięto"
+        ),
     ),
 )
 
@@ -58,6 +74,23 @@ _CURRENT: Final[tuple[NoticeSpec, ...]] = (
         "{records} record(s) without the provider's speed and direction took those of "
         "their east and north components",
         ("records",),
+        template_pl=(
+            "Rekordy bez prędkości i kierunku od dostawcy ({records}) mają je ze "
+            "składowych wschodniej i północnej"
+        ),
+    ),
+    NoticeSpec(
+        "depth_above_surface",
+        "warning",
+        "{count} record(s) lie at the negative depths {depths_m} m, above the sea "
+        "surface: a depth is positive downwards. If the input counts its depths "
+        "upwards, change their sign",
+        ("count", "depths_m"),
+        template_pl=(
+            "Rekordy na ujemnych głębokościach {depths_m} m ({count}) leżą nad "
+            "powierzchnią morza: głębokość rośnie w dół. Jeśli dane liczą ją w górę, "
+            "zmień jej znak"
+        ),
     ),
     NoticeSpec(
         "period_without_current",
@@ -65,6 +98,10 @@ _CURRENT: Final[tuple[NoticeSpec, ...]] = (
         "The period {period} at {depth_m} m has no hour with a speed and a direction: "
         "it is left out",
         ("depth_m", "period"),
+        template_pl=(
+            "Okres {period} na głębokości {depth_m} m nie ma godziny z prędkością i "
+            "kierunkiem: pominięto go"
+        ),
     ),
 )
 
@@ -74,12 +111,18 @@ _WAVE: Final[tuple[NoticeSpec, ...]] = (
         "info",
         "The input has no {variable}: the results that need it are empty",
         ("variable",),
+        template_pl=(
+            "Dane nie mają zmiennej {variable}: wyniki, które jej wymagają, są puste"
+        ),
     ),
     NoticeSpec(
         "period_without_waves",
         "warning",
         "The period {period} has no hour with {quantities}: it is left out",
         ("period", "quantities"),
+        template_pl=(
+            "Okres {period} nie ma godziny ze zmiennymi: {quantities}; pominięto go"
+        ),
     ),
     NoticeSpec(
         "years_left_out",
@@ -87,6 +130,10 @@ _WAVE: Final[tuple[NoticeSpec, ...]] = (
         "{count} year(s) with Hm0 on fewer than {min_coverage} of their hours were "
         "left out of the frequency analysis: {years}",
         ("count", "min_coverage", "years"),
+        template_pl=(
+            "Lata, w których część godzin z Hm0 jest mniejsza niż {min_coverage} "
+            "({count}), pominięto w analizie częstości: {years}"
+        ),
     ),
 )
 
@@ -99,6 +146,12 @@ _WAVE_POWER: Final[tuple[NoticeSpec, ...]] = (
         "{total} hour(s); the mean power of the series would be {mean_ratio} times "
         "the one given",
         ("depth_m", "limit_percent", "hours", "total", "mean_ratio"),
+        template_pl=(
+            "Moc fal policzono jak dla wody głębokiej. Przy głębokości {depth_m} m "
+            "strumień energii fal liniowych różni się od niej o ponad {limit_percent} "
+            "% w {hours} z {total} godzin; średnia moc szeregu byłaby {mean_ratio} "
+            "raza podanej"
+        ),
     ),
 )
 
@@ -111,6 +164,12 @@ _INFLOW: Final[tuple[NoticeSpec, ...]] = (
         "means meet the criteria on {days_in_a_row} day(s) in a row at most: no major "
         "inflow",
         ("start", "end", "hours_meeting", "days_in_a_row"),
+        template_pl=(
+            "Godziny spełniające kryteria od {start} do {end} dają łącznie "
+            "{hours_meeting}, ale nie trwają pięciu dni z rzędu, a ich średnie dobowe "
+            "spełniają kryteria najwyżej przez {days_in_a_row} dni z rzędu: to nie "
+            "jest wielki wlew"
+        ),
     ),
 )
 
@@ -122,6 +181,26 @@ _SEA_LEVEL: Final[tuple[NoticeSpec, ...]] = (
         "mean, or a month with more than 15 days without a daily mean of all 24 "
         "hours) and were left out of the mean sea level: {years}",
         ("count", "years"),
+        template_pl=(
+            "Lata odniesienia bez średniej rocznej ({count}: mniej niż 11 miesięcy ze "
+            "średnią albo miesiąc, w którym ponad 15 dni nie ma średniej z wszystkich "
+            "24 godzin) pominięto w średnim poziomie morza: {years}"
+        ),
+    ),
+    NoticeSpec(
+        "reference_level_far",
+        "warning",
+        "The median level of the input is {median_level_m} m, the reference level "
+        "{reference_level_m} m. A surge is a deviation from the mean level: give it as "
+        "reference_level_m. Above the zero of a German or Polish Baltic gauge it is "
+        "about 5 m",
+        ("median_level_m", "reference_level_m"),
+        template_pl=(
+            "Mediana poziomów w danych to {median_level_m} m, a poziom odniesienia "
+            "{reference_level_m} m. Wezbranie to odchylenie od średniego poziomu: "
+            "podaj go jako --reference-level-m. Nad zerem niemieckiego lub polskiego "
+            "wodowskazu na Bałtyku to około 5 m"
+        ),
     ),
 )
 
@@ -132,6 +211,10 @@ _TIDE: Final[tuple[NoticeSpec, ...]] = (
         "The period {period} cannot be analysed ({hours_with_value} hour(s) with a "
         "level): {reason}",
         ("period", "hours_with_value", "reason"),
+        template_pl=(
+            "Okresu {period} nie da się zanalizować: przy tylu godzinach z poziomem "
+            "({hours_with_value}) jest za krótki albo ma za dużo przerw"
+        ),
     ),
     NoticeSpec(
         "constituents_left_out",
@@ -140,6 +223,11 @@ _TIDE: Final[tuple[NoticeSpec, ...]] = (
         "{period} cannot separate every constituent its span resolves: {count} were "
         "left out ({names})",
         ("period", "hours_with_value", "hours", "count", "names"),
+        template_pl=(
+            "Godziny z poziomem ({hours_with_value} z {hours} w okresie {period}) nie "
+            "pozwalają rozdzielić wszystkich składowych, na które wystarcza jego "
+            "długość; pominięto {count} ({names})"
+        ),
     ),
 )
 
@@ -150,6 +238,10 @@ _HEATWAVE: Final[tuple[NoticeSpec, ...]] = (
         "The climatology spans {years} year(s), {first} to {last}; Hobday et al. "
         "(2016) recommend 30 years",
         ("years", "first", "last"),
+        template_pl=(
+            "Klimatologia obejmuje lata {first}–{last} (razem: {years}); Hobday i in. "
+            "(2016) zalecają 30 lat"
+        ),
     ),
     NoticeSpec(
         "days_without_mean",
@@ -157,6 +249,11 @@ _HEATWAVE: Final[tuple[NoticeSpec, ...]] = (
         "{missing} of {total} day(s) have fewer than {min_hours} hour(s) with a "
         "temperature and no daily mean: each counts as its climatological mean",
         ("missing", "total", "min_hours"),
+        template_pl=(
+            "{missing} z {total} dni ma mniej niż {min_hours} godzin z temperaturą i "
+            "nie ma średniej dobowej: każdy liczy się jako jego średnia "
+            "klimatologiczna"
+        ),
     ),
     NoticeSpec(
         "days_of_year_without_climatology",
@@ -165,6 +262,11 @@ _HEATWAVE: Final[tuple[NoticeSpec, ...]] = (
         "smoothing reaches a day of the year without a daily mean within five days of "
         "it in the baseline years): no heatwave is found on them",
         ("count",),
+        template_pl=(
+            "{count} z 366 dni roku nie ma klimatologii (ich wygładzanie w oknie 31 "
+            "dni sięga dnia bez średniej dobowej w ciągu pięciu dni od niego w latach "
+            "bazowych): nie znajduje się w nich fal upałów"
+        ),
     ),
 )
 

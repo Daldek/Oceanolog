@@ -140,11 +140,11 @@ def _span(times: NDArray[np.datetime64]) -> int:
 
 def tide_harmonics(
     *,
-    series_file: str | os.PathLike[str] | None = None,
+    input_file: str | os.PathLike[str] | None = None,
     times: Sequence[str] | None = None,
     time_column: str | None = None,
     level_column: str | None = None,
-    levels: Sequence[float | None] | None = None,
+    levels_m: Sequence[float | None] | None = None,
     latitude: float,
     series_datum: str | None = None,
     periods: Literal["record", "year"] = "record",
@@ -164,14 +164,14 @@ def tide_harmonics(
 
     Parameters
     ----------
-    series_file : str or os.PathLike, optional
+    input_file : str or os.PathLike, optional
         The tide gauge's hourly series (Obserwator's export, or the series of
         ``sealevel datum``).
     times : sequence of str, optional
-        The hours inline (ISO 8601, UTC), with ``levels``.
+        The hours inline (ISO 8601, UTC), with ``levels_m``.
     time_column, level_column : str, optional
-        The columns of ``series_file``; ``time`` and ``sea_level`` by default.
-    levels : sequence of float, optional
+        The columns of ``input_file``; ``time`` and ``sea_level`` by default.
+    levels_m : sequence of float, optional
         The inline levels [m].
     latitude : float
         The gauge's latitude [degrees north], for the nodal corrections.
@@ -210,15 +210,15 @@ def tide_harmonics(
         return planned
     cite(attribution)
     series, notices = load_sea_level(
-        series_file=series_file,
+        series_file=input_file,
         times=times,
         time_column=time_column,
         level_column=level_column,
-        levels=levels,
+        levels=levels_m,
     )
     span = _span(series.times)
     if periods == "record" and span > MAX_RECORD_HOURS:
-        source = "times" if series_file is None else "series_file"
+        source = "times" if input_file is None else "input_file"
         raise option_error(
             source,
             "record_too_long",

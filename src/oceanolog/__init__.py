@@ -41,7 +41,7 @@ from szkarpawa import (
 if TYPE_CHECKING:
     from szkarpawa import CommandResult, Document, ParsedCommand
 
-__version__ = "0.2.0"
+__version__ = "0.3.0.dev0"
 __author__ = "Piotr de Bever"
 
 __all__ = [
@@ -155,9 +155,9 @@ def validate_command(command: str, /, **options: Any) -> dict[str, Any]:
     --------
     >>> import oceanolog
     >>> oceanolog.validate_command(
-    ...     "seawater properties", practical_salinity=[7.5], temperature=[4.0],
-    ...     depth=[2.0], longitude=12.7, latitude=54.7,
-    ... )["depth"]
+    ...     "seawater properties", practical_salinity=[7.5], temperature_degc=[4.0],
+    ...     depth_m=[2.0], longitude=12.7, latitude=54.7,
+    ... )["depth_m"]
     [2.0]
     """
     from oceanolog.tool import TOOL
@@ -217,8 +217,8 @@ def run_command(command: str, /, **options: Any) -> CommandResult:
     --------
     >>> import oceanolog
     >>> envelope = oceanolog.run_command(
-    ...     "seawater properties", practical_salinity=[7.5], temperature=[4.0],
-    ...     depth=[2.0], longitude=12.7, latitude=54.7,
+    ...     "seawater properties", practical_salinity=[7.5], temperature_degc=[4.0],
+    ...     depth_m=[2.0], longitude=12.7, latitude=54.7,
     ... )
     >>> envelope.to_dict()["status"]
     'ok'
@@ -254,8 +254,8 @@ def format_command(
     Examples
     --------
     >>> import oceanolog
-    >>> oceanolog.format_command("seawater properties", {"depth": [2, 5]})
-    'oceanolog seawater properties --depth 2,5'
+    >>> oceanolog.format_command("seawater properties", {"depth_m": [2, 5]})
+    'oceanolog seawater properties --depth-m 2,5'
     """
     from oceanolog.tool import TOOL
 
@@ -278,7 +278,7 @@ def parse_command(line: str) -> ParsedCommand:
     Examples
     --------
     >>> import oceanolog
-    >>> line = "oceanolog seawater properties --depth 2,5"
+    >>> line = "oceanolog seawater properties --depth-m 2,5"
     >>> oceanolog.parse_command(line).command
     'seawater properties'
     """

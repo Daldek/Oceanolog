@@ -25,14 +25,14 @@ oceanolog --version
 3. Compute seawater properties at two depths:
 
    ```sh
-   oceanolog seawater properties --practical-salinity 8.2,17.5 --temperature 4.1,7.0 \
-     --depth 2,19 --longitude 12.7 --latitude 54.7 --json
+   oceanolog seawater properties --practical-salinity 8.2,17.5 --temperature-degc 4.1,7.0 \
+     --depth-m 2,19 --longitude 12.7 --latitude 54.7 --json
    ```
 
 4. Compute the wave parameters of your own hourly wave export by year and month:
 
    ```sh
-   oceanolog wave parameters --series-file waves.csv --periods year_month --json
+   oceanolog wave parameters --input-file waves.csv --periods year_month --json
    ```
 
 ## More

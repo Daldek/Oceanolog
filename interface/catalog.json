@@ -2,7 +2,7 @@
   "commands": [
     {
       "check": "commands batch",
-      "computation_version": 1,
+      "computation_version": 2,
       "description": "Runs each call, {\"command\": ..., \"options\": {...}}, of `input_file` or `calls` in one process; result i is the envelope of call i or its error document, as `--json` prints them: line i of `output`, or item i of `results` without `output`. A failed call does not stop the rest.",
       "effects": {
         "destructive": true,
@@ -412,7 +412,7 @@
     },
     {
       "check": null,
-      "computation_version": 2,
+      "computation_version": 3,
       "description": "Returns the `oceanolog-commands/1` document: options with types, units, bounds and enum meanings, result schema, computation version, effects, rules, examples and errors. Give `command` for one command, with the typical ranges it checks (`typical_ranges`); without it the catalog is paged (`limit`, `cursor`). Not for choosing a command: use `commands list`.",
       "effects": {
         "destructive": false,
@@ -422,8 +422,7 @@
         "writes": "none"
       },
       "errors": [
-        "validation_error",
-        "not_found"
+        "validation_error"
       ],
       "examples": [
         {
@@ -515,8 +514,8 @@
     },
     {
       "check": null,
-      "computation_version": 2,
-      "description": "Reports each setting (`lang`, `log_level`, `data_dir`, `state_dir` and the server's) with its value and source (command line, environment, nogat.toml or default), the settings file, the key file each credential comes from (never its value) and the store root (none: the tool has no store). Use it to explain a setting; it changes nothing.",
+      "computation_version": 3,
+      "description": "Reports each setting (`lang`, `log_level`, `data_dir`, `state_dir` and the server's) with its value and source (command line, environment, nogat.toml or default), the settings file, the key file each credential comes from (never its value) and the store: its root, whether it exists and its size. Use it to explain a setting.",
       "effects": {
         "destructive": false,
         "idempotent": true,
@@ -539,8 +538,7 @@
               {
                 "name": "OCEANOLOG_API_KEY"
               }
-            ],
-            "store": null
+            ]
           }
         }
       ],
@@ -550,10 +548,10 @@
       "function": "szkarpawa.catalog.config.config_show",
       "i18n": {
         "pl": {
-          "description": "Podaje każde ustawienie (`lang`, `log_level`, `data_dir`, `state_dir` i ustawienia serwera) z wartością i źródłem (linia poleceń, środowisko, nogat.toml albo domyślne), plik ustawień, plik klucza, z którego pochodzą każde dane uwierzytelniające (nigdy ich wartość), i katalog magazynu (brak: narzędzie nie ma magazynu). Wyjaśnia ustawienie; niczego nie zmienia.",
+          "description": "Podaje każde ustawienie (`lang`, `log_level`, `data_dir`, `state_dir` i ustawienia serwera) z wartością i źródłem (linia poleceń, środowisko, nogat.toml albo domyślne), plik ustawień, plik klucza, z którego pochodzą każde dane uwierzytelniające (nigdy ich wartość), i magazyn: jego katalog, czy istnieje i ile zajmuje. Wyjaśnia ustawienie; niczego nie zmienia.",
           "rules": [
             "Z `settings[].source` odczytasz, skąd wynika wartość.",
-            "Narzędzie nie ma magazynu: `store` to null. Dane uwierzytelniające mają `state` i `files`, dwa miejsca odczytu, nigdy wartości."
+            "`store` to null, gdy narzędzie nie ma magazynu. Dane uwierzytelniające mają `state` i `files`, dwa miejsca odczytu, nigdy wartości."
           ],
           "summary": "Pokaż obowiązujące ustawienia narzędzia i źródło każdego."
         }
@@ -572,7 +570,7 @@
       },
       "rules": [
         "Read `settings[].source` to see why a value applies.",
-        "The tool has no store: `store` is null. A credential shows its `state` and `files`, the two places it is read from, never its value."
+        "`store` is null for a tool without a store. A credential shows its `state` and `files`, the two places it is read from, never its value."
       ],
       "summary": "Show the effective settings of the tool and the source of each."
     },
@@ -612,7 +610,7 @@
           }
         },
         {
-          "call": "oceanolog current rose --series-file tests/fixtures/current_drogden_3m.csv --sectors 8 --bounds 0,0.2,0.4",
+          "call": "oceanolog current rose --input-file tests/fixtures/current_drogden_3m.csv --sectors 8 --class-bounds-m-per-s 0,0.2,0.4",
           "result": {
             "class_bounds_m_per_s": [
               0.0,
@@ -623,7 +621,7 @@
           }
         },
         {
-          "call": "oceanolog current rose --times 2009-07-29T00:00:00Z,2009-07-29T01:00:00Z,2009-07-29T02:00:00Z,2009-07-29T03:00:00Z --speeds 0.15,0.09,0.42,0.65 --directions 48.2,54.1,190,200 --sectors 4 --bounds 0,0.5 --calm 0.1",
+          "call": "oceanolog current rose --times 2009-07-29T00:00:00Z,2009-07-29T01:00:00Z,2009-07-29T02:00:00Z,2009-07-29T03:00:00Z --speeds-m-per-s 0.15,0.09,0.42,0.65 --directions-deg 48.2,54.1,190,200 --sectors 4 --class-bounds-m-per-s 0,0.5 --calm-m-per-s 0.1",
           "result": {
             "calm_m_per_s": 0.1,
             "roses": [
@@ -677,7 +675,7 @@
           "records"
         ],
         [
-          "series_file"
+          "input_file"
         ],
         [
           "times"
@@ -702,10 +700,10 @@
           "type": "string"
         },
         {
-          "description": "The records inline instead of `profile_file`: objects with `time` (ISO, UTC, the start of the hour), `depth` [m, positive down], `variable` (Obserwator's id: T, salinity, current_speed, current_direction, current_east, current_north) and `value` (null without one).",
+          "description": "The records inline instead of the file: objects with `time` (ISO, UTC, the start of the hour), `depth` [m, positive down], `variable` (Obserwator's id: T, salinity, current_speed, current_direction, current_east, current_north) and `value` (null without one).",
           "i18n": {
             "pl": {
-              "description": "Rekordy podane wprost zamiast `profile_file`: obiekty z `time` (ISO, UTC, początek godziny), `depth` [m, w dół dodatnio], `variable` (identyfikator Obserwatora: T, salinity, current_speed, current_direction, current_east, current_north) i `value` (null bez wartości)."
+              "description": "Rekordy podane wprost zamiast pliku: obiekty z `time` (ISO, UTC, początek godziny), `depth` [m, w dół dodatnio], `variable` (identyfikator Obserwatora: T, salinity, current_speed, current_direction, current_east, current_north) i `value` (null bez wartości)."
             }
           },
           "items": "object",
@@ -715,23 +713,23 @@
           "type": "array"
         },
         {
-          "description": "CSV or JSON file of an hourly series: Obserwator's `series export` of an hourly dataset (e.g. xx.cmems.mooring_hourly; `time` in UTC and a column per variable, `wave_height [m]`), or any table with a time column. Its `attribution` and `terms_notice` are carried.",
+          "description": "CSV or JSON file of an hourly series: Obserwator's `series export` of an hourly dataset (e.g. xx.cmems.mooring_hourly; `time` in UTC and a column per variable, `wave_height [m]`), or any table with a time column. A unit in a header is read: cm becomes m, one of another quantity is refused. Its `attribution` and `terms_notice` are carried.",
           "examples": [
             "tests/fixtures/current_drogden_3m.csv"
           ],
           "i18n": {
             "pl": {
-              "description": "Plik CSV albo JSON szeregu godzinowego: `series export` Obserwatora ze zbioru godzinowego (np. xx.cmems.mooring_hourly; `time` w UTC i kolumna dla każdej zmiennej, `wave_height [m]`) albo dowolna tabela z kolumną czasu. Jego `attribution` i `terms_notice` są przenoszone."
+              "description": "Plik CSV albo JSON szeregu godzinowego: `series export` Obserwatora ze zbioru godzinowego (np. xx.cmems.mooring_hourly; `time` w UTC i kolumna dla każdej zmiennej, `wave_height [m]`) albo dowolna tabela z kolumną czasu. Jednostka z nagłówka jest odczytywana: cm zamienia się na m, jednostka innej wielkości jest odrzucana. Jego `attribution` i `terms_notice` są przenoszone."
             }
           },
-          "name": "series_file",
+          "name": "input_file",
           "one_of": "alternatives",
           "path_role": "input",
           "required": false,
           "type": "string"
         },
         {
-          "description": "The times inline instead of `series_file`: ISO 8601 in UTC (YYYY-MM-DDTHH:MM:SSZ), strictly increasing, one per value; a value may not be null, so leave an hour without one out.",
+          "description": "The times inline instead of `input_file`: ISO 8601 in UTC (YYYY-MM-DDTHH:MM:SSZ), strictly increasing, one per value; a value may not be null, so leave an hour without one out.",
           "examples": [
             [
               "2009-07-29T00:00:00Z",
@@ -742,7 +740,7 @@
           ],
           "i18n": {
             "pl": {
-              "description": "Czasy podane wprost zamiast `series_file`: ISO 8601 w UTC (RRRR-MM-DDTGG:MM:SSZ), ściśle rosnące, po jednym na wartość; wartość nie może być null, więc godzinę bez niej pomiń."
+              "description": "Czasy podane wprost zamiast `input_file`: ISO 8601 w UTC (RRRR-MM-DDTGG:MM:SSZ), ściśle rosnące, po jednym na wartość; wartość nie może być null, więc godzinę bez niej pomiń."
             }
           },
           "items": "string",
@@ -752,10 +750,10 @@
           "type": "array"
         },
         {
-          "description": "The time column of `series_file`; `time` (Obserwator's hourly export) by default.",
+          "description": "The time column of `input_file`; `time` (Obserwator's hourly export) by default.",
           "i18n": {
             "pl": {
-              "description": "Kolumna czasu w `series_file`; domyślnie `time` (eksport godzinowy Obserwatora)."
+              "description": "Kolumna czasu w `input_file`; domyślnie `time` (eksport godzinowy Obserwatora)."
             }
           },
           "name": "time_column",
@@ -763,10 +761,10 @@
           "type": "string"
         },
         {
-          "description": "The current speed column of `series_file` [m/s]; `current_speed` (Obserwator's export) by default.",
+          "description": "The current speed column of `input_file` [m/s]; `current_speed` (Obserwator's export) by default.",
           "i18n": {
             "pl": {
-              "description": "Kolumna prędkości prądu w `series_file` [m/s]; domyślnie `current_speed` (eksport Obserwatora)."
+              "description": "Kolumna prędkości prądu w `input_file` [m/s]; domyślnie `current_speed` (eksport Obserwatora)."
             }
           },
           "name": "speed_column",
@@ -774,10 +772,10 @@
           "type": "string"
         },
         {
-          "description": "The current direction column of `series_file` [degrees, where the water flows to]; `current_direction` by default.",
+          "description": "The current direction column of `input_file` [degrees, where the water flows to]; `current_direction` by default.",
           "i18n": {
             "pl": {
-              "description": "Kolumna kierunku prądu w `series_file` [stopnie, dokąd płynie woda]; domyślnie `current_direction`."
+              "description": "Kolumna kierunku prądu w `input_file` [stopnie, dokąd płynie woda]; domyślnie `current_direction`."
             }
           },
           "name": "direction_column",
@@ -801,7 +799,7 @@
           },
           "items": "number",
           "min": 0,
-          "name": "speeds",
+          "name": "speeds_m_per_s",
           "required": false,
           "type": "array",
           "unit": "m/s"
@@ -824,7 +822,7 @@
           "items": "number",
           "max": 360,
           "min": 0,
-          "name": "directions",
+          "name": "directions_deg",
           "required": false,
           "type": "array",
           "unit": "deg"
@@ -883,21 +881,21 @@
               "description": "Zaokrąglij każdą głębokość do najbliższej wielokrotności tego kroku [m] przed grupowaniem, aby poziomy boi przestawionej nieco głębiej lub płycej (1,0 i 1,3 m) się połączyły; domyślnie głębokości jak w danych."
             }
           },
-          "name": "depth_step",
+          "name": "depth_step_m",
           "required": false,
           "type": "number",
           "unit": "m"
         },
         {
-          "description": "Only these depths [m] (after `depth_step`), each one present in the data; by default every depth.",
+          "description": "Only these depths [m] (after `depth_step_m`), each one present in the data; by default every depth.",
           "i18n": {
             "pl": {
-              "description": "Tylko te głębokości [m] (po `depth_step`), każda obecna w danych; domyślnie wszystkie."
+              "description": "Tylko te głębokości [m] (po `depth_step_m`), każda obecna w danych; domyślnie wszystkie."
             }
           },
           "items": "number",
           "min": 0,
-          "name": "depths",
+          "name": "depths_m",
           "required": false,
           "type": "array",
           "unit": "m"
@@ -940,7 +938,7 @@
           },
           "items": "number",
           "min": 0,
-          "name": "bounds",
+          "name": "class_bounds_m_per_s",
           "required": false,
           "type": "array",
           "unit": "m/s"
@@ -956,7 +954,7 @@
             }
           },
           "min": 0,
-          "name": "calm",
+          "name": "calm_m_per_s",
           "required": false,
           "type": "number",
           "unit": "m/s"
@@ -998,10 +996,10 @@
           "type": "boolean"
         },
         {
-          "description": "Attribution lines of the providers of inline data (Nogat DEV-20), e.g. the `attribution` of the Obserwator document the values came from; on the command line a JSON array. The result carries them; a file's lines are read without it.",
+          "description": "Attribution lines of the providers of inline data (Nogat DEV-20), e.g. the `attribution` of the Obserwator document the values came from; on the command line one line per flag. The result carries them; a file's lines are read without it.",
           "i18n": {
             "pl": {
-              "description": "Wiersze przypisania dostawców danych podanych wprost (Nogat DEV-20), np. `attribution` dokumentu Obserwatora, z którego pochodzą wartości; w wierszu poleceń tablica JSON. Wynik je przenosi; wiersze pliku są czytane bez tej opcji."
+              "description": "Wiersze przypisania dostawców danych podanych wprost (Nogat DEV-20), np. `attribution` dokumentu Obserwatora, z którego pochodzą wartości; w wierszu poleceń jeden wiersz na flagę. Wynik je przenosi; wiersze pliku są czytane bez tej opcji."
             }
           },
           "items": "string",
@@ -1028,7 +1026,7 @@
     {
       "check": null,
       "computation_version": 2,
-      "description": "Per depth (or a layer of depths, or a series) and period: the mean vector of the currents, its direction (where the water flows to) and speed, the mean speed and the persistence, their ratio (EPA 2000). With `axis`, the inflow along a strait: the mean along-axis component, the hours beyond `threshold` each way and the runs of inflow and outflow.",
+      "description": "Per depth (or a layer of depths, or a series) and period: the mean vector of the currents, its direction (where the water flows to) and speed, the mean speed and the persistence, their ratio (EPA 2000). With `axis_deg`, the inflow along a strait: the mean along-axis component, the hours beyond `threshold_m_per_s` each way and the runs of inflow and outflow.",
       "effects": {
         "destructive": false,
         "idempotent": true,
@@ -1057,7 +1055,7 @@
           }
         },
         {
-          "call": "oceanolog current vector --profile-file tests/fixtures/current_drogden.json --layer --axis 180 --threshold 0.1 --min-duration 3 --max-gap 1",
+          "call": "oceanolog current vector --profile-file tests/fixtures/current_drogden.json --depth-mean --axis-deg 180 --threshold-m-per-s 0.1 --min-duration-h 3 --max-gap-h 1",
           "result": {
             "axis_deg": 180.0,
             "layer_depths_m": [
@@ -1074,7 +1072,7 @@
           }
         },
         {
-          "call": "oceanolog current vector --series-file tests/fixtures/current_drogden_3m.csv --periods year_month --axis 180",
+          "call": "oceanolog current vector --input-file tests/fixtures/current_drogden_3m.csv --periods year_month --axis-deg 180",
           "result": {
             "periods": "year_month",
             "vectors": [
@@ -1093,9 +1091,9 @@
       "function": "oceanolog.operations.current.current_vector",
       "i18n": {
         "pl": {
-          "description": "Dla każdej głębokości (lub warstwy, lub szeregu) i okresu: wektor średni prądów, jego kierunek (dokąd płynie woda) i prędkość, prędkość średnia i trwałość, ich iloraz (EPA 2000). Z `axis` wlew wzdłuż cieśniny: średnia składowa wzdłuż osi, godziny powyżej `threshold` w obie strony i ciągi wlewów i wypływów.",
+          "description": "Dla każdej głębokości (lub warstwy, lub szeregu) i okresu: wektor średni prądów, jego kierunek (dokąd płynie woda) i prędkość, prędkość średnia i trwałość, ich iloraz (EPA 2000). Z `axis_deg` wlew wzdłuż cieśniny: średnia składowa wzdłuż osi, godziny powyżej `threshold_m_per_s` w obie strony i ciągi wlewów i wypływów.",
           "rules": [
-            "Podaj `axis` (kierunek wlewu) dla przepływów przez cieśninę."
+            "Podaj `axis_deg` (kierunek wlewu) dla przepływów przez cieśninę."
           ],
           "summary": "Prąd średni i trwałość wg głębokości; wlewy i wypływy wzdłuż cieśniny"
         }
@@ -1109,7 +1107,7 @@
           "records"
         ],
         [
-          "series_file"
+          "input_file"
         ],
         [
           "times"
@@ -1134,10 +1132,10 @@
           "type": "string"
         },
         {
-          "description": "The records inline instead of `profile_file`: objects with `time` (ISO, UTC, the start of the hour), `depth` [m, positive down], `variable` (Obserwator's id: T, salinity, current_speed, current_direction, current_east, current_north) and `value` (null without one).",
+          "description": "The records inline instead of the file: objects with `time` (ISO, UTC, the start of the hour), `depth` [m, positive down], `variable` (Obserwator's id: T, salinity, current_speed, current_direction, current_east, current_north) and `value` (null without one).",
           "i18n": {
             "pl": {
-              "description": "Rekordy podane wprost zamiast `profile_file`: obiekty z `time` (ISO, UTC, początek godziny), `depth` [m, w dół dodatnio], `variable` (identyfikator Obserwatora: T, salinity, current_speed, current_direction, current_east, current_north) i `value` (null bez wartości)."
+              "description": "Rekordy podane wprost zamiast pliku: obiekty z `time` (ISO, UTC, początek godziny), `depth` [m, w dół dodatnio], `variable` (identyfikator Obserwatora: T, salinity, current_speed, current_direction, current_east, current_north) i `value` (null bez wartości)."
             }
           },
           "items": "object",
@@ -1147,26 +1145,26 @@
           "type": "array"
         },
         {
-          "description": "CSV or JSON file of an hourly series: Obserwator's `series export` of an hourly dataset (e.g. xx.cmems.mooring_hourly; `time` in UTC and a column per variable, `wave_height [m]`), or any table with a time column. Its `attribution` and `terms_notice` are carried.",
+          "description": "CSV or JSON file of an hourly series: Obserwator's `series export` of an hourly dataset (e.g. xx.cmems.mooring_hourly; `time` in UTC and a column per variable, `wave_height [m]`), or any table with a time column. A unit in a header is read: cm becomes m, one of another quantity is refused. Its `attribution` and `terms_notice` are carried.",
           "examples": [
             "tests/fixtures/current_drogden_3m.csv"
           ],
           "i18n": {
             "pl": {
-              "description": "Plik CSV albo JSON szeregu godzinowego: `series export` Obserwatora ze zbioru godzinowego (np. xx.cmems.mooring_hourly; `time` w UTC i kolumna dla każdej zmiennej, `wave_height [m]`) albo dowolna tabela z kolumną czasu. Jego `attribution` i `terms_notice` są przenoszone."
+              "description": "Plik CSV albo JSON szeregu godzinowego: `series export` Obserwatora ze zbioru godzinowego (np. xx.cmems.mooring_hourly; `time` w UTC i kolumna dla każdej zmiennej, `wave_height [m]`) albo dowolna tabela z kolumną czasu. Jednostka z nagłówka jest odczytywana: cm zamienia się na m, jednostka innej wielkości jest odrzucana. Jego `attribution` i `terms_notice` są przenoszone."
             }
           },
-          "name": "series_file",
+          "name": "input_file",
           "one_of": "alternatives",
           "path_role": "input",
           "required": false,
           "type": "string"
         },
         {
-          "description": "The times inline instead of `series_file`: ISO 8601 in UTC (YYYY-MM-DDTHH:MM:SSZ), strictly increasing, one per value; a value may not be null, so leave an hour without one out.",
+          "description": "The times inline instead of `input_file`: ISO 8601 in UTC (YYYY-MM-DDTHH:MM:SSZ), strictly increasing, one per value; a value may not be null, so leave an hour without one out.",
           "i18n": {
             "pl": {
-              "description": "Czasy podane wprost zamiast `series_file`: ISO 8601 w UTC (RRRR-MM-DDTGG:MM:SSZ), ściśle rosnące, po jednym na wartość; wartość nie może być null, więc godzinę bez niej pomiń."
+              "description": "Czasy podane wprost zamiast `input_file`: ISO 8601 w UTC (RRRR-MM-DDTGG:MM:SSZ), ściśle rosnące, po jednym na wartość; wartość nie może być null, więc godzinę bez niej pomiń."
             }
           },
           "items": "string",
@@ -1176,10 +1174,10 @@
           "type": "array"
         },
         {
-          "description": "The time column of `series_file`; `time` (Obserwator's hourly export) by default.",
+          "description": "The time column of `input_file`; `time` (Obserwator's hourly export) by default.",
           "i18n": {
             "pl": {
-              "description": "Kolumna czasu w `series_file`; domyślnie `time` (eksport godzinowy Obserwatora)."
+              "description": "Kolumna czasu w `input_file`; domyślnie `time` (eksport godzinowy Obserwatora)."
             }
           },
           "name": "time_column",
@@ -1187,10 +1185,10 @@
           "type": "string"
         },
         {
-          "description": "The current speed column of `series_file` [m/s]; `current_speed` (Obserwator's export) by default.",
+          "description": "The current speed column of `input_file` [m/s]; `current_speed` (Obserwator's export) by default.",
           "i18n": {
             "pl": {
-              "description": "Kolumna prędkości prądu w `series_file` [m/s]; domyślnie `current_speed` (eksport Obserwatora)."
+              "description": "Kolumna prędkości prądu w `input_file` [m/s]; domyślnie `current_speed` (eksport Obserwatora)."
             }
           },
           "name": "speed_column",
@@ -1198,10 +1196,10 @@
           "type": "string"
         },
         {
-          "description": "The current direction column of `series_file` [degrees, where the water flows to]; `current_direction` by default.",
+          "description": "The current direction column of `input_file` [degrees, where the water flows to]; `current_direction` by default.",
           "i18n": {
             "pl": {
-              "description": "Kolumna kierunku prądu w `series_file` [stopnie, dokąd płynie woda]; domyślnie `current_direction`."
+              "description": "Kolumna kierunku prądu w `input_file` [stopnie, dokąd płynie woda]; domyślnie `current_direction`."
             }
           },
           "name": "direction_column",
@@ -1217,7 +1215,7 @@
           },
           "items": "number",
           "min": 0,
-          "name": "speeds",
+          "name": "speeds_m_per_s",
           "required": false,
           "type": "array",
           "unit": "m/s"
@@ -1232,7 +1230,7 @@
           "items": "number",
           "max": 360,
           "min": 0,
-          "name": "directions",
+          "name": "directions_deg",
           "required": false,
           "type": "array",
           "unit": "deg"
@@ -1294,37 +1292,37 @@
               "description": "Zaokrąglij każdą głębokość do najbliższej wielokrotności tego kroku [m] przed grupowaniem, aby poziomy boi przestawionej nieco głębiej lub płycej (1,0 i 1,3 m) się połączyły; domyślnie głębokości jak w danych."
             }
           },
-          "name": "depth_step",
+          "name": "depth_step_m",
           "required": false,
           "type": "number",
           "unit": "m"
         },
         {
-          "description": "Only these depths [m] (after `depth_step`), each one present in the data; by default every depth.",
+          "description": "Only these depths [m] (after `depth_step_m`), each one present in the data; by default every depth.",
           "i18n": {
             "pl": {
-              "description": "Tylko te głębokości [m] (po `depth_step`), każda obecna w danych; domyślnie wszystkie."
+              "description": "Tylko te głębokości [m] (po `depth_step_m`), każda obecna w danych; domyślnie wszystkie."
             }
           },
           "items": "number",
           "min": 0,
-          "name": "depths",
+          "name": "depths_m",
           "required": false,
           "type": "array",
           "unit": "m"
         },
         {
           "default": false,
-          "description": "Average the east and north components of the depths (all, or `depths`) hour by hour into one layer current; an hour counts when every depth has one.",
+          "description": "Average the east and north components of the depths (all, or `depths_m`) hour by hour into one layer current; an hour counts when every depth has one.",
           "examples": [
             true
           ],
           "i18n": {
             "pl": {
-              "description": "Uśrednij składowe wschodnią i północną głębokości (wszystkich lub `depths`) godzina po godzinie w jeden prąd warstwy; godzina liczy się, gdy każda głębokość ma prąd."
+              "description": "Uśrednij składowe wschodnią i północną głębokości (wszystkich lub `depths_m`) godzina po godzinie w jeden prąd warstwy; godzina liczy się, gdy każda głębokość ma prąd."
             }
           },
-          "name": "layer",
+          "name": "depth_mean",
           "required": false,
           "type": "boolean"
         },
@@ -1340,64 +1338,64 @@
           },
           "max": 360,
           "min": 0,
-          "name": "axis",
+          "name": "axis_deg",
           "required": false,
           "type": "number",
           "unit": "deg"
         },
         {
-          "description": "With `axis`: an hour flows in when its component along the axis exceeds this speed, out when it is below its negative [m/s]; 0 by default.",
+          "description": "With `axis_deg`: an hour flows in when its component along the axis exceeds this speed, out when it is below its negative [m/s]; 0 by default.",
           "examples": [
             0.1
           ],
           "i18n": {
             "pl": {
-              "description": "Z `axis`: godzina to wlew, gdy składowa wzdłuż osi przekracza tę prędkość, a wypływ, gdy jest mniejsza od jej przeciwieństwa [m/s]; domyślnie 0."
+              "description": "Z `axis_deg`: godzina to wlew, gdy składowa wzdłuż osi przekracza tę prędkość, a wypływ, gdy jest mniejsza od jej przeciwieństwa [m/s]; domyślnie 0."
             }
           },
           "min": 0,
-          "name": "threshold",
+          "name": "threshold_m_per_s",
           "required": false,
           "type": "number",
           "unit": "m/s"
         },
         {
-          "description": "With `axis`: the shortest period of inflow or outflow kept [h], merged hours included; 1 by default.",
+          "description": "With `axis_deg`: the shortest period of inflow or outflow kept [h], merged hours included; 1 by default.",
           "examples": [
             3
           ],
           "i18n": {
             "pl": {
-              "description": "Z `axis`: najkrótszy zachowany okres wlewu lub wypływu [h], z godzinami scalonymi; domyślnie 1."
+              "description": "Z `axis_deg`: najkrótszy zachowany okres wlewu lub wypływu [h], z godzinami scalonymi; domyślnie 1."
             }
           },
           "min": 1,
-          "name": "min_duration",
+          "name": "min_duration_h",
           "required": false,
           "type": "integer",
           "unit": "h"
         },
         {
-          "description": "With `axis`: periods of one side parted by at most this many hours merge [h]; 0 by default.",
+          "description": "With `axis_deg`: periods of one side parted by at most this many hours merge [h]; 0 by default.",
           "examples": [
             1
           ],
           "i18n": {
             "pl": {
-              "description": "Z `axis`: okresy jednej strony rozdzielone co najwyżej tyloma godzinami łączą się [h]; domyślnie 0."
+              "description": "Z `axis_deg`: okresy jednej strony rozdzielone co najwyżej tyloma godzinami łączą się [h]; domyślnie 0."
             }
           },
           "min": 0,
-          "name": "max_gap",
+          "name": "max_gap_h",
           "required": false,
           "type": "integer",
           "unit": "h"
         },
         {
-          "description": "Attribution lines of the providers of inline data (Nogat DEV-20), e.g. the `attribution` of the Obserwator document the values came from; on the command line a JSON array. The result carries them; a file's lines are read without it.",
+          "description": "Attribution lines of the providers of inline data (Nogat DEV-20), e.g. the `attribution` of the Obserwator document the values came from; on the command line one line per flag. The result carries them; a file's lines are read without it.",
           "i18n": {
             "pl": {
-              "description": "Wiersze przypisania dostawców danych podanych wprost (Nogat DEV-20), np. `attribution` dokumentu Obserwatora, z którego pochodzą wartości; w wierszu poleceń tablica JSON. Wynik je przenosi; wiersze pliku są czytane bez tej opcji."
+              "description": "Wiersze przypisania dostawców danych podanych wprost (Nogat DEV-20), np. `attribution` dokumentu Obserwatora, z którego pochodzą wartości; w wierszu poleceń jeden wiersz na flagę. Wynik je przenosi; wiersze pliku są czytane bez tej opcji."
             }
           },
           "items": "string",
@@ -1416,13 +1414,13 @@
         "schema": "oceanolog-current-vector/1"
       },
       "rules": [
-        "Give `axis` (the bearing of the inflow) for the flows through a strait."
+        "Give `axis_deg` (the bearing of the inflow) for the flows through a strait."
       ],
       "summary": "Mean current and persistence by depth; inflow and outflow along a strait"
     },
     {
       "check": null,
-      "computation_version": 1,
+      "computation_version": 2,
       "description": "Daily means of a water temperature; per day of the year the 90th percentile and mean of the baseline years within five days, smoothed over 31 days; heatwaves of five or more days above it, gaps of up to two days joined (Hobday et al. 2016), with intensities, rates and category (Hobday et al. 2018).",
       "effects": {
         "destructive": false,
@@ -1440,7 +1438,7 @@
       ],
       "examples": [
         {
-          "call": "oceanolog heatwave events --series-file tests/fixtures/heatwave_gedser_daily.csv --min-hours 1",
+          "call": "oceanolog heatwave events --input-file tests/fixtures/heatwave_gedser_daily.csv --min-hours 1",
           "result": {
             "days": 6940,
             "days_with_mean": 6353,
@@ -1460,7 +1458,7 @@
           }
         },
         {
-          "call": "oceanolog heatwave events --series-file tests/fixtures/heatwave_gedser_daily.csv --min-hours 1 --first-year 2007 --last-year 2016",
+          "call": "oceanolog heatwave events --input-file tests/fixtures/heatwave_gedser_daily.csv --min-hours 1 --years 2007-2016",
           "result": {
             "first_year": 2007,
             "heatwaves": [
@@ -1490,7 +1488,7 @@
       "name": "heatwave events",
       "one_of": [
         [
-          "series_file"
+          "input_file"
         ],
         [
           "times"
@@ -1499,26 +1497,26 @@
       "operation_id": "oceanolog_heatwave_events",
       "options": [
         {
-          "description": "CSV or JSON file of an hourly series: Obserwator's `series export` of an hourly dataset (e.g. xx.cmems.mooring_hourly; `time` in UTC and a column per variable, `wave_height [m]`), or any table with a time column. Its `attribution` and `terms_notice` are carried.",
+          "description": "CSV or JSON file of an hourly series: Obserwator's `series export` of an hourly dataset (e.g. xx.cmems.mooring_hourly; `time` in UTC and a column per variable, `wave_height [m]`), or any table with a time column. A unit in a header is read: cm becomes m, one of another quantity is refused. Its `attribution` and `terms_notice` are carried.",
           "examples": [
             "tests/fixtures/heatwave_gedser_daily.csv"
           ],
           "i18n": {
             "pl": {
-              "description": "Plik CSV albo JSON szeregu godzinowego: `series export` Obserwatora ze zbioru godzinowego (np. xx.cmems.mooring_hourly; `time` w UTC i kolumna dla każdej zmiennej, `wave_height [m]`) albo dowolna tabela z kolumną czasu. Jego `attribution` i `terms_notice` są przenoszone."
+              "description": "Plik CSV albo JSON szeregu godzinowego: `series export` Obserwatora ze zbioru godzinowego (np. xx.cmems.mooring_hourly; `time` w UTC i kolumna dla każdej zmiennej, `wave_height [m]`) albo dowolna tabela z kolumną czasu. Jednostka z nagłówka jest odczytywana: cm zamienia się na m, jednostka innej wielkości jest odrzucana. Jego `attribution` i `terms_notice` są przenoszone."
             }
           },
-          "name": "series_file",
+          "name": "input_file",
           "one_of": "alternatives",
           "path_role": "input",
           "required": false,
           "type": "string"
         },
         {
-          "description": "The times inline instead of `series_file`: ISO 8601 in UTC (YYYY-MM-DDTHH:MM:SSZ), strictly increasing, one per value; a value may not be null, so leave an hour without one out.",
+          "description": "The times inline instead of `input_file`: ISO 8601 in UTC (YYYY-MM-DDTHH:MM:SSZ), strictly increasing, one per value; a value may not be null, so leave an hour without one out.",
           "i18n": {
             "pl": {
-              "description": "Czasy podane wprost zamiast `series_file`: ISO 8601 w UTC (RRRR-MM-DDTGG:MM:SSZ), ściśle rosnące, po jednym na wartość; wartość nie może być null, więc godzinę bez niej pomiń."
+              "description": "Czasy podane wprost zamiast `input_file`: ISO 8601 w UTC (RRRR-MM-DDTGG:MM:SSZ), ściśle rosnące, po jednym na wartość; wartość nie może być null, więc godzinę bez niej pomiń."
             }
           },
           "items": "string",
@@ -1528,10 +1526,10 @@
           "type": "array"
         },
         {
-          "description": "The time column of `series_file`; `time` (Obserwator's hourly export) by default.",
+          "description": "The time column of `input_file`; `time` (Obserwator's hourly export) by default.",
           "i18n": {
             "pl": {
-              "description": "Kolumna czasu w `series_file`; domyślnie `time` (eksport godzinowy Obserwatora)."
+              "description": "Kolumna czasu w `input_file`; domyślnie `time` (eksport godzinowy Obserwatora)."
             }
           },
           "name": "time_column",
@@ -1539,10 +1537,10 @@
           "type": "string"
         },
         {
-          "description": "The water temperature column of `series_file` [degC]; `T` (Obserwator's export of Copernicus Marine's tide gauges and moorings) by default.",
+          "description": "The water temperature column of `input_file` [degC]; `T` (Obserwator's export of Copernicus Marine's tide gauges and moorings) by default.",
           "i18n": {
             "pl": {
-              "description": "Kolumna temperatury wody w `series_file` [degC]; domyślnie `T` (eksport Obserwatora z mareografów i stacji Copernicus Marine)."
+              "description": "Kolumna temperatury wody w `input_file` [degC]; domyślnie `T` (eksport Obserwatora z mareografów i stacji Copernicus Marine)."
             }
           },
           "name": "temperature_column",
@@ -1557,9 +1555,10 @@
             }
           },
           "items": "number",
-          "name": "temperatures",
+          "name": "temperatures_degc",
           "required": false,
-          "type": "array"
+          "type": "array",
+          "unit": "degC"
         },
         {
           "default": 24,
@@ -1576,46 +1575,28 @@
           "min": 1,
           "name": "min_hours",
           "required": false,
-          "type": "integer",
-          "unit": "h"
-        },
-        {
-          "description": "The first baseline year of the climatology; the first year with a daily mean by default. Hobday et al. (2016) recommend 30 years.",
-          "examples": [
-            2007
-          ],
-          "i18n": {
-            "pl": {
-              "description": "Pierwszy rok bazowy klimatologii; domyślnie pierwszy rok ze średnią dobową. Hobday i in. (2016) zalecają 30 lat."
-            }
-          },
-          "max": 2200,
-          "min": 1800,
-          "name": "first_year",
-          "required": false,
           "type": "integer"
         },
         {
-          "description": "The last baseline year of the climatology; the last year with a daily mean by default.",
+          "description": "The baseline years of the climatology: `1991-2020`, `1991-`, `-2020` or `2024`; by default from the first to the last with a daily mean. Hobday et al. (2016) recommend 30 years.",
           "examples": [
-            2016
+            "2007-2016"
           ],
           "i18n": {
             "pl": {
-              "description": "Ostatni rok bazowy klimatologii; domyślnie ostatni rok ze średnią dobową."
+              "description": "Lata bazowe klimatologii: `1991-2020`, `1991-`, `-2020` albo `2024`; domyślnie od pierwszego do ostatniego ze średnią dobową. Hobday i in. (2016) zalecają 30 lat."
             }
           },
-          "max": 2200,
-          "min": 1800,
-          "name": "last_year",
+          "name": "years",
+          "pattern": "^(?:[0-9]{1,4}(?:-[0-9]{0,4})?|-[0-9]{1,4})(?:,(?:[0-9]{1,4}(?:-[0-9]{0,4})?|-[0-9]{1,4}))*$",
           "required": false,
-          "type": "integer"
+          "type": "string"
         },
         {
-          "description": "Attribution lines of the providers of inline data (Nogat DEV-20), e.g. the `attribution` of the Obserwator document the values came from; on the command line a JSON array. The result carries them; a file's lines are read without it.",
+          "description": "Attribution lines of the providers of inline data (Nogat DEV-20), e.g. the `attribution` of the Obserwator document the values came from; on the command line one line per flag. The result carries them; a file's lines are read without it.",
           "i18n": {
             "pl": {
-              "description": "Wiersze przypisania dostawców danych podanych wprost (Nogat DEV-20), np. `attribution` dokumentu Obserwatora, z którego pochodzą wartości; w wierszu poleceń tablica JSON. Wynik je przenosi; wiersze pliku są czytane bez tej opcji."
+              "description": "Wiersze przypisania dostawców danych podanych wprost (Nogat DEV-20), np. `attribution` dokumentu Obserwatora, z którego pochodzą wartości; w wierszu poleceń jeden wiersz na flagę. Wynik je przenosi; wiersze pliku są czytane bez tej opcji."
             }
           },
           "items": "string",
@@ -1642,7 +1623,7 @@
     {
       "check": null,
       "computation_version": 2,
-      "description": "Hours of a sill's mooring whose bottom salinity is at least 17 and whose G = 1 - S_s/S_b is at most 0.2 (Franck et al. 1987), runs merged across `max_gap` hours, make an inflow once they add up to five days and last five days in a row, by the hours or by the daily means: its duration k, mean salinity S and intensity index Q = 50 ((k - 5)/25 + (S - 17)/7) with its class.",
+      "description": "Hours of a sill's mooring whose bottom salinity is at least 17 and whose G = 1 - S_s/S_b is at most 0.2 (Franck et al. 1987), runs merged across `max_gap_h` hours, make an inflow once they add up to five days and last five days in a row, by the hours or by the daily means: its duration k, mean salinity S and intensity index Q = 50 ((k - 5)/25 + (S - 17)/7) with its class.",
       "effects": {
         "destructive": false,
         "idempotent": true,
@@ -1658,7 +1639,7 @@
       ],
       "examples": [
         {
-          "call": "oceanolog inflow major --profile-file tests/fixtures/inflow_darss_2014.json --surface-depth 7 --bottom-depth 19",
+          "call": "oceanolog inflow major --input-file tests/fixtures/inflow_darss_2014.json --surface-depth-m 7 --bottom-depth-m 19",
           "result": {
             "bottom_depth_m": 19.0,
             "inflows": [
@@ -1675,7 +1656,7 @@
           }
         },
         {
-          "call": "oceanolog inflow major --profile-file tests/fixtures/inflow_darss_2003.json --surface-depth 7 --bottom-depth 19",
+          "call": "oceanolog inflow major --input-file tests/fixtures/inflow_darss_2003.json --surface-depth-m 7 --bottom-depth-m 19",
           "result": {
             "inflows": [
               {
@@ -1689,7 +1670,7 @@
           }
         },
         {
-          "call": "oceanolog inflow major --profile-file tests/fixtures/inflow_darss_2014.json --surface-depth 2 --bottom-depth 19",
+          "call": "oceanolog inflow major --input-file tests/fixtures/inflow_darss_2014.json --surface-depth-m 2 --bottom-depth-m 19",
           "result": {
             "hours_meeting": 85,
             "inflows": [],
@@ -1704,9 +1685,9 @@
       "function": "oceanolog.operations.inflow.inflow_major",
       "i18n": {
         "pl": {
-          "description": "Godziny boi na progu z zasoleniem przy dnie co najmniej 17 i G = 1 - S_s/S_b co najwyżej 0,2 (Franck i in. 1987), ciągi scalone przez `max_gap` godzin, tworzą wlew, gdy łącznie dają pięć dni i trwają pięć dni z rzędu, według godzin albo średnich dobowych: jego czas trwania k, średnie zasolenie S i indeks intensywności Q = 50 ((k - 5)/25 + (S - 17)/7) z klasą.",
+          "description": "Godziny boi na progu z zasoleniem przy dnie co najmniej 17 i G = 1 - S_s/S_b co najwyżej 0,2 (Franck i in. 1987), ciągi scalone przez `max_gap_h` godzin, tworzą wlew, gdy łącznie dają pięć dni i trwają pięć dni z rzędu, według godzin albo średnich dobowych: jego czas trwania k, średnie zasolenie S i indeks intensywności Q = 50 ((k - 5)/25 + (S - 17)/7) z klasą.",
           "rules": [
-            "Podaj oba poziomy: `surface_depth` 7 i `bottom_depth` 19 na Progu Darsser.",
+            "Podaj oba poziomy: `surface_depth_m` 7 i `bottom_depth_m` 19 na Progu Darsser.",
             "Sprawdź `open_start` i `open_end`: wlew może wykraczać poza rekordy."
           ],
           "summary": "Duże wlewy wód słonych (MBI) na progu: czas trwania, zasolenie i intensywność"
@@ -1715,7 +1696,7 @@
       "name": "inflow major",
       "one_of": [
         [
-          "profile_file"
+          "input_file"
         ],
         [
           "records"
@@ -1734,17 +1715,17 @@
               "description": "Plik JSON z rekordami platformy profilowej: dokument obserwator-profile/1 z `obserwator profiles read` (koperta obserwator-result/1 wypisana z --json albo sam dokument), np. CMEMS-6600024 ze zbioru xx.cmems.mooring_profiles. Rekordy bez wartości są pomijane."
             }
           },
-          "name": "profile_file",
+          "name": "input_file",
           "one_of": "alternatives",
           "path_role": "input",
           "required": false,
           "type": "string"
         },
         {
-          "description": "The records inline instead of `profile_file`: objects with `time` (ISO, UTC, the start of the hour), `depth` [m, positive down], `variable` (Obserwator's id: T, salinity, current_speed, current_direction, current_east, current_north) and `value` (null without one).",
+          "description": "The records inline instead of the file: objects with `time` (ISO, UTC, the start of the hour), `depth` [m, positive down], `variable` (Obserwator's id: T, salinity, current_speed, current_direction, current_east, current_north) and `value` (null without one).",
           "i18n": {
             "pl": {
-              "description": "Rekordy podane wprost zamiast `profile_file`: obiekty z `time` (ISO, UTC, początek godziny), `depth` [m, w dół dodatnio], `variable` (identyfikator Obserwatora: T, salinity, current_speed, current_direction, current_east, current_north) i `value` (null bez wartości)."
+              "description": "Rekordy podane wprost zamiast pliku: obiekty z `time` (ISO, UTC, początek godziny), `depth` [m, w dół dodatnio], `variable` (identyfikator Obserwatora: T, salinity, current_speed, current_direction, current_east, current_north) i `value` (null bez wartości)."
             }
           },
           "items": "object",
@@ -1754,34 +1735,34 @@
           "type": "array"
         },
         {
-          "description": "The level of the surface salinity S_s [m], a depth of the records (after `depth_step`): 7 at the Darss Sill, the surface layer of the Leibniz Institute for Baltic Sea Research.",
+          "description": "The level of the surface salinity S_s [m], a depth of the records (after `depth_step_m`): 7 at the Darss Sill, the surface layer of the Leibniz Institute for Baltic Sea Research.",
           "examples": [
             7.0,
             2.0
           ],
           "i18n": {
             "pl": {
-              "description": "Poziom zasolenia powierzchniowego S_s [m], głębokość z rekordów (po `depth_step`): 7 na Progu Darsser, warstwa powierzchniowa Instytutu Badań Bałtyku w Warnemünde."
+              "description": "Poziom zasolenia powierzchniowego S_s [m], głębokość z rekordów (po `depth_step_m`): 7 na Progu Darsser, warstwa powierzchniowa Instytutu Badań Bałtyku w Warnemünde."
             }
           },
           "min": 0,
-          "name": "surface_depth",
+          "name": "surface_depth_m",
           "required": true,
           "type": "number",
           "unit": "m"
         },
         {
-          "description": "The level of the bottom salinity S_b [m], deeper than `surface_depth`: 19 at the Darss Sill.",
+          "description": "The level of the bottom salinity S_b [m], deeper than `surface_depth_m`: 19 at the Darss Sill.",
           "examples": [
             19.0
           ],
           "exclusive_minimum": 0,
           "i18n": {
             "pl": {
-              "description": "Poziom zasolenia przy dnie S_b [m], głębiej niż `surface_depth`: 19 na Progu Darsser."
+              "description": "Poziom zasolenia przy dnie S_b [m], głębiej niż `surface_depth_m`: 19 na Progu Darsser."
             }
           },
-          "name": "bottom_depth",
+          "name": "bottom_depth_m",
           "required": true,
           "type": "number",
           "unit": "m"
@@ -1794,7 +1775,7 @@
               "description": "Zaokrąglij każdą głębokość do najbliższej wielokrotności tego kroku [m] przed grupowaniem, aby poziomy boi przestawionej nieco głębiej lub płycej (1,0 i 1,3 m) się połączyły; domyślnie głębokości jak w danych."
             }
           },
-          "name": "depth_step",
+          "name": "depth_step_m",
           "required": false,
           "type": "number",
           "unit": "m"
@@ -1808,16 +1789,16 @@
             }
           },
           "min": 0,
-          "name": "max_gap",
+          "name": "max_gap_h",
           "required": false,
           "type": "integer",
           "unit": "h"
         },
         {
-          "description": "Attribution lines of the providers of inline data (Nogat DEV-20), e.g. the `attribution` of the Obserwator document the values came from; on the command line a JSON array. The result carries them; a file's lines are read without it.",
+          "description": "Attribution lines of the providers of inline data (Nogat DEV-20), e.g. the `attribution` of the Obserwator document the values came from; on the command line one line per flag. The result carries them; a file's lines are read without it.",
           "i18n": {
             "pl": {
-              "description": "Wiersze przypisania dostawców danych podanych wprost (Nogat DEV-20), np. `attribution` dokumentu Obserwatora, z którego pochodzą wartości; w wierszu poleceń tablica JSON. Wynik je przenosi; wiersze pliku są czytane bez tej opcji."
+              "description": "Wiersze przypisania dostawców danych podanych wprost (Nogat DEV-20), np. `attribution` dokumentu Obserwatora, z którego pochodzą wartości; w wierszu poleceń jeden wiersz na flagę. Wynik je przenosi; wiersze pliku są czytane bez tej opcji."
             }
           },
           "items": "string",
@@ -1836,14 +1817,14 @@
         "schema": "oceanolog-inflow-major/1"
       },
       "rules": [
-        "Give both levels: `surface_depth` 7 and `bottom_depth` 19 at the Darss Sill.",
+        "Give both levels: `surface_depth_m` 7 and `bottom_depth_m` 19 at the Darss Sill.",
         "Check `open_start` and `open_end`: an inflow may run past the records."
       ],
       "summary": "Major Baltic Inflows at a sill: their duration, salinity and intensity"
     },
     {
       "check": "profile monthly",
-      "computation_version": 1,
+      "computation_version": 2,
       "description": "Per calendar month (or each year's month) and depth of a profile platform: the hours, mean, median, 10th and 90th percentiles of in-situ temperature, practical and absolute salinity, conservative temperature, σ₀ and in-situ density (TEOS-10, the GSW toolbox; IOC et al. 2010). With `output`, an SVG of the mean profiles, depth downwards.",
       "effects": {
         "destructive": true,
@@ -1862,7 +1843,7 @@
       ],
       "examples": [
         {
-          "call": "oceanolog profile monthly --profile-file tests/fixtures/profile_darss.json --longitude 12.7 --latitude 54.7",
+          "call": "oceanolog profile monthly --input-file tests/fixtures/profile_darss.json --longitude 12.7 --latitude 54.7",
           "result": {
             "depths_m": [
               2.0,
@@ -1894,7 +1875,7 @@
           }
         },
         {
-          "call": "oceanolog profile monthly --profile-file tests/fixtures/profile_darss.json --longitude 12.7 --latitude 54.7 --periods year_month --depths 2,19",
+          "call": "oceanolog profile monthly --input-file tests/fixtures/profile_darss.json --longitude 12.7 --latitude 54.7 --periods year_month --depths-m 2,19",
           "result": {
             "depths_m": [
               2.0,
@@ -1953,7 +1934,7 @@
       "name": "profile monthly",
       "one_of": [
         [
-          "profile_file"
+          "input_file"
         ],
         [
           "records"
@@ -1971,14 +1952,14 @@
               "description": "Plik JSON z rekordami platformy profilowej: dokument obserwator-profile/1 z `obserwator profiles read` (koperta obserwator-result/1 wypisana z --json albo sam dokument), np. CMEMS-6600024 ze zbioru xx.cmems.mooring_profiles. Rekordy bez wartości są pomijane."
             }
           },
-          "name": "profile_file",
+          "name": "input_file",
           "one_of": "alternatives",
           "path_role": "input",
           "required": false,
           "type": "string"
         },
         {
-          "description": "The records inline instead of `profile_file`: objects with `time` (ISO, UTC, the start of the hour), `depth` [m, positive down], `variable` (Obserwator's id: T, salinity, current_speed, current_direction, current_east, current_north) and `value` (null without one).",
+          "description": "The records inline instead of the file: objects with `time` (ISO, UTC, the start of the hour), `depth` [m, positive down], `variable` (Obserwator's id: T, salinity, current_speed, current_direction, current_east, current_north) and `value` (null without one).",
           "examples": [
             [
               {
@@ -2009,7 +1990,7 @@
           ],
           "i18n": {
             "pl": {
-              "description": "Rekordy podane wprost zamiast `profile_file`: obiekty z `time` (ISO, UTC, początek godziny), `depth` [m, w dół dodatnio], `variable` (identyfikator Obserwatora: T, salinity, current_speed, current_direction, current_east, current_north) i `value` (null bez wartości)."
+              "description": "Rekordy podane wprost zamiast pliku: obiekty z `time` (ISO, UTC, początek godziny), `depth` [m, w dół dodatnio], `variable` (identyfikator Obserwatora: T, salinity, current_speed, current_direction, current_east, current_north) i `value` (null bez wartości)."
             }
           },
           "items": "object",
@@ -2089,13 +2070,13 @@
               "description": "Zaokrąglij każdą głębokość do najbliższej wielokrotności tego kroku [m] przed grupowaniem, aby poziomy boi przestawionej nieco głębiej lub płycej (1,0 i 1,3 m) się połączyły; domyślnie głębokości jak w danych."
             }
           },
-          "name": "depth_step",
+          "name": "depth_step_m",
           "required": false,
           "type": "number",
           "unit": "m"
         },
         {
-          "description": "Only these depths [m] (after `depth_step`), each one present in the data; by default every depth.",
+          "description": "Only these depths [m] (after `depth_step_m`), each one present in the data; by default every depth.",
           "examples": [
             [
               2.0,
@@ -2104,12 +2085,12 @@
           ],
           "i18n": {
             "pl": {
-              "description": "Tylko te głębokości [m] (po `depth_step`), każda obecna w danych; domyślnie wszystkie."
+              "description": "Tylko te głębokości [m] (po `depth_step_m`), każda obecna w danych; domyślnie wszystkie."
             }
           },
           "items": "number",
           "min": 0,
-          "name": "depths",
+          "name": "depths_m",
           "required": false,
           "type": "array",
           "unit": "m"
@@ -2151,10 +2132,10 @@
           "type": "boolean"
         },
         {
-          "description": "Attribution lines of the providers of inline data (Nogat DEV-20), e.g. the `attribution` of the Obserwator document the values came from; on the command line a JSON array. The result carries them; a file's lines are read without it.",
+          "description": "Attribution lines of the providers of inline data (Nogat DEV-20), e.g. the `attribution` of the Obserwator document the values came from; on the command line one line per flag. The result carries them; a file's lines are read without it.",
           "i18n": {
             "pl": {
-              "description": "Wiersze przypisania dostawców danych podanych wprost (Nogat DEV-20), np. `attribution` dokumentu Obserwatora, z którego pochodzą wartości; w wierszu poleceń tablica JSON. Wynik je przenosi; wiersze pliku są czytane bez tej opcji."
+              "description": "Wiersze przypisania dostawców danych podanych wprost (Nogat DEV-20), np. `attribution` dokumentu Obserwatora, z którego pochodzą wartości; w wierszu poleceń jeden wiersz na flagę. Wynik je przenosi; wiersze pliku są czytane bez tej opcji."
             }
           },
           "items": "string",
@@ -2180,7 +2161,7 @@
     },
     {
       "check": null,
-      "computation_version": 1,
+      "computation_version": 3,
       "description": "From the mean profile of each month (or each year's month) of a profile platform: the layer of the largest salinity increase downwards (halocline, Väli et al. 2013), of the largest temperature change (thermocline, Hao et al. 2012), of the largest squared buoyancy frequency N² (TEOS-10), and the salinity and σ₀ of the deepest level minus the shallowest.",
       "effects": {
         "destructive": false,
@@ -2197,7 +2178,7 @@
       ],
       "examples": [
         {
-          "call": "oceanolog profile stratification --profile-file tests/fixtures/profile_darss.json --longitude 12.7 --latitude 54.7 --periods year_month",
+          "call": "oceanolog profile stratification --input-file tests/fixtures/profile_darss.json --longitude 12.7 --latitude 54.7 --periods year_month",
           "result": {
             "periods": "year_month",
             "profiles": [
@@ -2252,7 +2233,7 @@
       "name": "profile stratification",
       "one_of": [
         [
-          "profile_file"
+          "input_file"
         ],
         [
           "records"
@@ -2270,14 +2251,14 @@
               "description": "Plik JSON z rekordami platformy profilowej: dokument obserwator-profile/1 z `obserwator profiles read` (koperta obserwator-result/1 wypisana z --json albo sam dokument), np. CMEMS-6600024 ze zbioru xx.cmems.mooring_profiles. Rekordy bez wartości są pomijane."
             }
           },
-          "name": "profile_file",
+          "name": "input_file",
           "one_of": "alternatives",
           "path_role": "input",
           "required": false,
           "type": "string"
         },
         {
-          "description": "The records inline instead of `profile_file`: objects with `time` (ISO, UTC, the start of the hour), `depth` [m, positive down], `variable` (Obserwator's id: T, salinity, current_speed, current_direction, current_east, current_north) and `value` (null without one).",
+          "description": "The records inline instead of the file: objects with `time` (ISO, UTC, the start of the hour), `depth` [m, positive down], `variable` (Obserwator's id: T, salinity, current_speed, current_direction, current_east, current_north) and `value` (null without one).",
           "examples": [
             [
               {
@@ -2308,7 +2289,7 @@
           ],
           "i18n": {
             "pl": {
-              "description": "Rekordy podane wprost zamiast `profile_file`: obiekty z `time` (ISO, UTC, początek godziny), `depth` [m, w dół dodatnio], `variable` (identyfikator Obserwatora: T, salinity, current_speed, current_direction, current_east, current_north) i `value` (null bez wartości)."
+              "description": "Rekordy podane wprost zamiast pliku: obiekty z `time` (ISO, UTC, początek godziny), `depth` [m, w dół dodatnio], `variable` (identyfikator Obserwatora: T, salinity, current_speed, current_direction, current_east, current_north) i `value` (null bez wartości)."
             }
           },
           "items": "object",
@@ -2388,21 +2369,21 @@
               "description": "Zaokrąglij każdą głębokość do najbliższej wielokrotności tego kroku [m] przed grupowaniem, aby poziomy boi przestawionej nieco głębiej lub płycej (1,0 i 1,3 m) się połączyły; domyślnie głębokości jak w danych."
             }
           },
-          "name": "depth_step",
+          "name": "depth_step_m",
           "required": false,
           "type": "number",
           "unit": "m"
         },
         {
-          "description": "Only these depths [m] (after `depth_step`), each one present in the data; by default every depth.",
+          "description": "Only these depths [m] (after `depth_step_m`), each one present in the data; by default every depth.",
           "i18n": {
             "pl": {
-              "description": "Tylko te głębokości [m] (po `depth_step`), każda obecna w danych; domyślnie wszystkie."
+              "description": "Tylko te głębokości [m] (po `depth_step_m`), każda obecna w danych; domyślnie wszystkie."
             }
           },
           "items": "number",
           "min": 0,
-          "name": "depths",
+          "name": "depths_m",
           "required": false,
           "type": "array",
           "unit": "m"
@@ -2416,7 +2397,7 @@
             }
           },
           "min": 0,
-          "name": "halocline_gradient",
+          "name": "halocline_gradient_per_m",
           "required": false,
           "type": "number",
           "unit": "1/m"
@@ -2430,16 +2411,16 @@
             }
           },
           "min": 0,
-          "name": "thermocline_gradient",
+          "name": "thermocline_gradient_degc_per_m",
           "required": false,
           "type": "number",
           "unit": "degC/m"
         },
         {
-          "description": "Attribution lines of the providers of inline data (Nogat DEV-20), e.g. the `attribution` of the Obserwator document the values came from; on the command line a JSON array. The result carries them; a file's lines are read without it.",
+          "description": "Attribution lines of the providers of inline data (Nogat DEV-20), e.g. the `attribution` of the Obserwator document the values came from; on the command line one line per flag. The result carries them; a file's lines are read without it.",
           "i18n": {
             "pl": {
-              "description": "Wiersze przypisania dostawców danych podanych wprost (Nogat DEV-20), np. `attribution` dokumentu Obserwatora, z którego pochodzą wartości; w wierszu poleceń tablica JSON. Wynik je przenosi; wiersze pliku są czytane bez tej opcji."
+              "description": "Wiersze przypisania dostawców danych podanych wprost (Nogat DEV-20), np. `attribution` dokumentu Obserwatora, z którego pochodzą wartości; w wierszu poleceń jeden wiersz na flagę. Wynik je przenosi; wiersze pliku są czytane bez tej opcji."
             }
           },
           "items": "string",
@@ -2466,7 +2447,7 @@
     {
       "check": "sealevel datum",
       "computation_version": 2,
-      "description": "Monthly means of a tide gauge's daily means (all 24 hours), none with over 15 days missing; annual means of 11 or more monthly means weighted by their days (PSMSL). The datum: the mean of the annual means of reference years, or a given `shift`; `output` writes the series on it.",
+      "description": "Monthly means of a tide gauge's daily means (all 24 hours), none with over 15 days missing; annual means of 11 or more monthly means weighted by their days (PSMSL). The datum: the mean of the annual means of reference years, or a given `shift_m`; `output` writes the series on it.",
       "effects": {
         "destructive": true,
         "idempotent": true,
@@ -2485,7 +2466,7 @@
       ],
       "examples": [
         {
-          "call": "oceanolog sealevel datum --series-file tests/fixtures/sealevel_warnemuende_2023.json --series-datum 'BSCD2000(DHHN2016)'",
+          "call": "oceanolog sealevel datum --input-file tests/fixtures/sealevel_warnemuende_2023.json --series-datum 'BSCD2000(DHHN2016)'",
           "result": {
             "datum": "mean sea level 2023",
             "datum_rule": "reference_years",
@@ -2506,7 +2487,7 @@
           }
         },
         {
-          "call": "oceanolog sealevel datum --series-file tests/fixtures/sealevel_warnemuende_2023-10.json --shift 4.979 --datum-name 'PNP Warnemünde (NHN - 4.979 m)'",
+          "call": "oceanolog sealevel datum --input-file tests/fixtures/sealevel_warnemuende_2023-10.json --shift-m 4.979 --datum-name 'PNP Warnemünde (NHN - 4.979 m)'",
           "result": {
             "datum": "PNP Warnemünde (NHN - 4.979 m)",
             "datum_rule": "shift",
@@ -2534,9 +2515,9 @@
       "function": "oceanolog.operations.sealevel.sealevel_datum",
       "i18n": {
         "pl": {
-          "description": "Średnie miesięczne ze średnich dobowych mareografu (wszystkie 24 godziny), bez średniej przy ponad 15 brakujących dniach; średnie roczne z co najmniej 11 średnich miesięcznych ważonych dniami (PSMSL). Poziom odniesienia: średnia ze średnich rocznych lat odniesienia albo podane `shift`; `output` zapisuje na nim szereg.",
+          "description": "Średnie miesięczne ze średnich dobowych mareografu (wszystkie 24 godziny), bez średniej przy ponad 15 brakujących dniach; średnie roczne z co najmniej 11 średnich miesięcznych ważonych dniami (PSMSL). Poziom odniesienia: średnia ze średnich rocznych lat odniesienia albo podane `shift_m`; `output` zapisuje na nim szereg.",
           "rules": [
-            "Podaj godzinowy eksport mareografu z Obserwatora albo `times` z `levels`.",
+            "Podaj godzinowy eksport mareografu z Obserwatora albo `times` z `levels_m`.",
             "Nie porównuj poziomów na różnych poziomach odniesienia: sprowadź każdy mareograf do jego średniego poziomu morza z tych samych lat."
           ],
           "summary": "Średnie miesięczne i roczne poziomu morza oraz szereg na jednym poziomie odniesienia"
@@ -2545,7 +2526,7 @@
       "name": "sealevel datum",
       "one_of": [
         [
-          "series_file"
+          "input_file"
         ],
         [
           "times"
@@ -2554,27 +2535,27 @@
       "operation_id": "oceanolog_sealevel_datum",
       "options": [
         {
-          "description": "CSV or JSON file of an hourly series: Obserwator's `series export` of an hourly dataset (e.g. xx.cmems.mooring_hourly; `time` in UTC and a column per variable, `wave_height [m]`), or any table with a time column. Its `attribution` and `terms_notice` are carried.",
+          "description": "CSV or JSON file of an hourly series: Obserwator's `series export` of an hourly dataset (e.g. xx.cmems.mooring_hourly; `time` in UTC and a column per variable, `wave_height [m]`), or any table with a time column. A unit in a header is read: cm becomes m, one of another quantity is refused. Its `attribution` and `terms_notice` are carried.",
           "examples": [
             "tests/fixtures/sealevel_warnemuende_2023.json",
             "tests/fixtures/sealevel_warnemuende_2023-10.json"
           ],
           "i18n": {
             "pl": {
-              "description": "Plik CSV albo JSON szeregu godzinowego: `series export` Obserwatora ze zbioru godzinowego (np. xx.cmems.mooring_hourly; `time` w UTC i kolumna dla każdej zmiennej, `wave_height [m]`) albo dowolna tabela z kolumną czasu. Jego `attribution` i `terms_notice` są przenoszone."
+              "description": "Plik CSV albo JSON szeregu godzinowego: `series export` Obserwatora ze zbioru godzinowego (np. xx.cmems.mooring_hourly; `time` w UTC i kolumna dla każdej zmiennej, `wave_height [m]`) albo dowolna tabela z kolumną czasu. Jednostka z nagłówka jest odczytywana: cm zamienia się na m, jednostka innej wielkości jest odrzucana. Jego `attribution` i `terms_notice` są przenoszone."
             }
           },
-          "name": "series_file",
+          "name": "input_file",
           "one_of": "alternatives",
           "path_role": "input",
           "required": false,
           "type": "string"
         },
         {
-          "description": "The times inline instead of `series_file`: ISO 8601 in UTC (YYYY-MM-DDTHH:MM:SSZ), strictly increasing, one per value; a value may not be null, so leave an hour without one out.",
+          "description": "The times inline instead of `input_file`: ISO 8601 in UTC (YYYY-MM-DDTHH:MM:SSZ), strictly increasing, one per value; a value may not be null, so leave an hour without one out.",
           "i18n": {
             "pl": {
-              "description": "Czasy podane wprost zamiast `series_file`: ISO 8601 w UTC (RRRR-MM-DDTGG:MM:SSZ), ściśle rosnące, po jednym na wartość; wartość nie może być null, więc godzinę bez niej pomiń."
+              "description": "Czasy podane wprost zamiast `input_file`: ISO 8601 w UTC (RRRR-MM-DDTGG:MM:SSZ), ściśle rosnące, po jednym na wartość; wartość nie może być null, więc godzinę bez niej pomiń."
             }
           },
           "items": "string",
@@ -2584,10 +2565,10 @@
           "type": "array"
         },
         {
-          "description": "The time column of `series_file`; `time` (Obserwator's hourly export) by default.",
+          "description": "The time column of `input_file`; `time` (Obserwator's hourly export) by default.",
           "i18n": {
             "pl": {
-              "description": "Kolumna czasu w `series_file`; domyślnie `time` (eksport godzinowy Obserwatora)."
+              "description": "Kolumna czasu w `input_file`; domyślnie `time` (eksport godzinowy Obserwatora)."
             }
           },
           "name": "time_column",
@@ -2595,10 +2576,10 @@
           "type": "string"
         },
         {
-          "description": "The sea level column of `series_file` [m above the gauge's datum]; `sea_level` (Obserwator's export of xx.cmems.tide_gauge_hourly) by default.",
+          "description": "The sea level column of `input_file` [m above the gauge's datum]; `sea_level` (Obserwator's export of xx.cmems.tide_gauge_hourly) by default.",
           "i18n": {
             "pl": {
-              "description": "Kolumna poziomu morza w `series_file` [m nad poziomem odniesienia mareografu]; domyślnie `sea_level` (eksport Obserwatora ze zbioru xx.cmems.tide_gauge_hourly)."
+              "description": "Kolumna poziomu morza w `input_file` [m nad poziomem odniesienia mareografu]; domyślnie `sea_level` (eksport Obserwatora ze zbioru xx.cmems.tide_gauge_hourly)."
             }
           },
           "name": "level_column",
@@ -2613,7 +2594,7 @@
             }
           },
           "items": "number",
-          "name": "levels",
+          "name": "levels_m",
           "required": false,
           "type": "array",
           "unit": "m"
@@ -2633,30 +2614,16 @@
           "type": "string"
         },
         {
-          "description": "The first reference year: the datum is the mean of the annual mean sea levels of the reference years; the series' first year by default.",
+          "description": "The reference years of the mean sea level: `1991-2020`, `1991-`, `-2020` or `2024`; by default from the series' first year to its last.",
           "i18n": {
             "pl": {
-              "description": "Pierwszy rok odniesienia: poziomem odniesienia jest średnia ze średnich rocznych poziomów morza lat odniesienia; domyślnie pierwszy rok szeregu."
+              "description": "Lata odniesienia średniego poziomu morza: `1991-2020`, `1991-`, `-2020` albo `2024`; domyślnie od pierwszego do ostatniego roku szeregu."
             }
           },
-          "max": 2200,
-          "min": 1800,
-          "name": "first_year",
+          "name": "years",
+          "pattern": "^(?:[0-9]{1,4}(?:-[0-9]{0,4})?|-[0-9]{1,4})(?:,(?:[0-9]{1,4}(?:-[0-9]{0,4})?|-[0-9]{1,4}))*$",
           "required": false,
-          "type": "integer"
-        },
-        {
-          "description": "The last reference year; the series' last year by default.",
-          "i18n": {
-            "pl": {
-              "description": "Ostatni rok odniesienia; domyślnie ostatni rok szeregu."
-            }
-          },
-          "max": 2200,
-          "min": 1800,
-          "name": "last_year",
-          "required": false,
-          "type": "integer"
+          "type": "string"
         },
         {
           "description": "Instead of reference years: the height added to every level to put it on the datum `datum_name` names [m], e.g. the offset between two national height systems at the gauge.",
@@ -2670,19 +2637,19 @@
           },
           "max": 100,
           "min": -100,
-          "name": "shift",
+          "name": "shift_m",
           "required": false,
           "type": "number",
           "unit": "m"
         },
         {
-          "description": "The name of the datum of the result; required with `shift`; by default 'mean sea level <first_year>-<last_year>'.",
+          "description": "The name of the datum of the result; required with `shift_m`; by default 'mean sea level <first_year>-<last_year>'.",
           "examples": [
             "PNP Warnemünde (NHN - 4.979 m)"
           ],
           "i18n": {
             "pl": {
-              "description": "Nazwa poziomu odniesienia wyniku; wymagana z `shift`; domyślnie 'mean sea level <first_year>-<last_year>'."
+              "description": "Nazwa poziomu odniesienia wyniku; wymagana z `shift_m`; domyślnie 'mean sea level <first_year>-<last_year>'."
             }
           },
           "name": "datum_name",
@@ -2726,10 +2693,10 @@
           "type": "boolean"
         },
         {
-          "description": "Attribution lines of the providers of inline data (Nogat DEV-20), e.g. the `attribution` of the Obserwator document the values came from; on the command line a JSON array. The result carries them; a file's lines are read without it.",
+          "description": "Attribution lines of the providers of inline data (Nogat DEV-20), e.g. the `attribution` of the Obserwator document the values came from; on the command line one line per flag. The result carries them; a file's lines are read without it.",
           "i18n": {
             "pl": {
-              "description": "Wiersze przypisania dostawców danych podanych wprost (Nogat DEV-20), np. `attribution` dokumentu Obserwatora, z którego pochodzą wartości; w wierszu poleceń tablica JSON. Wynik je przenosi; wiersze pliku są czytane bez tej opcji."
+              "description": "Wiersze przypisania dostawców danych podanych wprost (Nogat DEV-20), np. `attribution` dokumentu Obserwatora, z którego pochodzą wartości; w wierszu poleceń jeden wiersz na flagę. Wynik je przenosi; wiersze pliku są czytane bez tej opcji."
             }
           },
           "items": "string",
@@ -2748,7 +2715,7 @@
         "schema": "oceanolog-sealevel-datum/1"
       },
       "rules": [
-        "Give Obserwator's hourly export of a tide gauge, or `times` with `levels`.",
+        "Give Obserwator's hourly export of a tide gauge, or `times` with `levels_m`.",
         "Never compare levels on different datums: put each gauge on its own mean sea level of the same years."
       ],
       "summary": "Monthly and annual mean sea levels and the series on one datum"
@@ -2756,7 +2723,7 @@
     {
       "check": null,
       "computation_version": 2,
-      "description": "Runs of hours at least `threshold` above (or below) `reference_level` on a tide gauge's hourly series, parted by up to `max_gap` hours (Statystyk's threshold runs); per surge its hours, peak and class (BSH: light from 1.00 m, medium 1.25, heavy 1.50, very heavy 2.00); per period the surges.",
+      "description": "Runs of hours at least `threshold_m` above (or below) `reference_level_m` on a tide gauge's hourly series, parted by up to `max_gap_h` hours (Statystyk's threshold runs); per surge its hours, peak and class (BSH: light from 1.00 m, medium 1.25, heavy 1.50, very heavy 2.00); per period the surges.",
       "effects": {
         "destructive": false,
         "idempotent": true,
@@ -2773,7 +2740,7 @@
       ],
       "examples": [
         {
-          "call": "oceanolog sealevel surge --series-file tests/fixtures/sealevel_warnemuende_2023-10.json --reference-level 0.021",
+          "call": "oceanolog sealevel surge --input-file tests/fixtures/sealevel_warnemuende_2023-10.json --reference-level-m 0.021",
           "result": {
             "reference_level_m": 0.021,
             "station": "CMEMS-WarnemuendeTG",
@@ -2796,7 +2763,7 @@
           }
         },
         {
-          "call": "oceanolog sealevel surge --series-file tests/fixtures/sealevel_warnemuende_2023-10.json --kind low",
+          "call": "oceanolog sealevel surge --input-file tests/fixtures/sealevel_warnemuende_2023-10.json --kind low",
           "result": {
             "kind": "low",
             "surges": [
@@ -2809,7 +2776,7 @@
           }
         },
         {
-          "call": "oceanolog sealevel surge --times 2023-10-20T20:00:00Z,2023-10-20T21:00:00Z,2023-10-20T22:00:00Z,2023-10-20T23:00:00Z --levels 1.441,1.481,1.501,1.451 --reference-level 0.147",
+          "call": "oceanolog sealevel surge --times 2023-10-20T20:00:00Z,2023-10-20T21:00:00Z,2023-10-20T22:00:00Z,2023-10-20T23:00:00Z --levels-m 1.441,1.481,1.501,1.451 --reference-level-m 0.147",
           "result": {
             "reference_level_m": 0.147,
             "surges": [
@@ -2830,10 +2797,10 @@
       "function": "oceanolog.operations.sealevel.sealevel_surge",
       "i18n": {
         "pl": {
-          "description": "Ciągi godzin co najmniej `threshold` ponad (lub poniżej) `reference_level` w godzinowym szeregu mareografu, rozdzielone najwyżej `max_gap` godzinami (ciągi progowe Statystyka); dla każdego spiętrzenia godziny, szczyt i klasa (BSH: lekkie od 1,00 m, średnie 1,25, silne 1,50, bardzo silne 2,00); dla okresów liczba spiętrzeń.",
+          "description": "Ciągi godzin co najmniej `threshold_m` ponad (lub poniżej) `reference_level_m` w godzinowym szeregu mareografu, rozdzielone najwyżej `max_gap_h` godzinami (ciągi progowe Statystyka); dla każdego spiętrzenia godziny, szczyt i klasa (BSH: lekkie od 1,00 m, średnie 1,25, silne 1,50, bardzo silne 2,00); dla okresów liczba spiętrzeń.",
           "rules": [
-            "Podaj godzinowy eksport mareografu z Obserwatora albo `times` z `levels`.",
-            "Licz od właściwego poziomu: `reference_level` to NMW BSH na niemieckim mareografie (0,021 w Warnemünde), gdzie indziej średni poziom morza z `sealevel datum`."
+            "Podaj godzinowy eksport mareografu z Obserwatora albo `times` z `levels_m`.",
+            "Licz od właściwego poziomu: `reference_level_m` to NMW BSH na niemieckim mareografie (0,021 w Warnemünde), gdzie indziej średni poziom morza z `sealevel datum`."
           ],
           "summary": "Spiętrzenia sztormowe lub sztormowe niżówki ponad progiem, z klasą BSH"
         }
@@ -2841,7 +2808,7 @@
       "name": "sealevel surge",
       "one_of": [
         [
-          "series_file"
+          "input_file"
         ],
         [
           "times"
@@ -2850,23 +2817,23 @@
       "operation_id": "oceanolog_sealevel_surge",
       "options": [
         {
-          "description": "CSV or JSON file of an hourly series: Obserwator's `series export` of an hourly dataset (e.g. xx.cmems.mooring_hourly; `time` in UTC and a column per variable, `wave_height [m]`), or any table with a time column. Its `attribution` and `terms_notice` are carried.",
+          "description": "CSV or JSON file of an hourly series: Obserwator's `series export` of an hourly dataset (e.g. xx.cmems.mooring_hourly; `time` in UTC and a column per variable, `wave_height [m]`), or any table with a time column. A unit in a header is read: cm becomes m, one of another quantity is refused. Its `attribution` and `terms_notice` are carried.",
           "examples": [
             "tests/fixtures/sealevel_warnemuende_2023-10.json"
           ],
           "i18n": {
             "pl": {
-              "description": "Plik CSV albo JSON szeregu godzinowego: `series export` Obserwatora ze zbioru godzinowego (np. xx.cmems.mooring_hourly; `time` w UTC i kolumna dla każdej zmiennej, `wave_height [m]`) albo dowolna tabela z kolumną czasu. Jego `attribution` i `terms_notice` są przenoszone."
+              "description": "Plik CSV albo JSON szeregu godzinowego: `series export` Obserwatora ze zbioru godzinowego (np. xx.cmems.mooring_hourly; `time` w UTC i kolumna dla każdej zmiennej, `wave_height [m]`) albo dowolna tabela z kolumną czasu. Jednostka z nagłówka jest odczytywana: cm zamienia się na m, jednostka innej wielkości jest odrzucana. Jego `attribution` i `terms_notice` są przenoszone."
             }
           },
-          "name": "series_file",
+          "name": "input_file",
           "one_of": "alternatives",
           "path_role": "input",
           "required": false,
           "type": "string"
         },
         {
-          "description": "The times inline instead of `series_file`: ISO 8601 in UTC (YYYY-MM-DDTHH:MM:SSZ), strictly increasing, one per value; a value may not be null, so leave an hour without one out.",
+          "description": "The times inline instead of `input_file`: ISO 8601 in UTC (YYYY-MM-DDTHH:MM:SSZ), strictly increasing, one per value; a value may not be null, so leave an hour without one out.",
           "examples": [
             [
               "2023-10-20T20:00:00Z",
@@ -2877,7 +2844,7 @@
           ],
           "i18n": {
             "pl": {
-              "description": "Czasy podane wprost zamiast `series_file`: ISO 8601 w UTC (RRRR-MM-DDTGG:MM:SSZ), ściśle rosnące, po jednym na wartość; wartość nie może być null, więc godzinę bez niej pomiń."
+              "description": "Czasy podane wprost zamiast `input_file`: ISO 8601 w UTC (RRRR-MM-DDTGG:MM:SSZ), ściśle rosnące, po jednym na wartość; wartość nie może być null, więc godzinę bez niej pomiń."
             }
           },
           "items": "string",
@@ -2887,10 +2854,10 @@
           "type": "array"
         },
         {
-          "description": "The time column of `series_file`; `time` (Obserwator's hourly export) by default.",
+          "description": "The time column of `input_file`; `time` (Obserwator's hourly export) by default.",
           "i18n": {
             "pl": {
-              "description": "Kolumna czasu w `series_file`; domyślnie `time` (eksport godzinowy Obserwatora)."
+              "description": "Kolumna czasu w `input_file`; domyślnie `time` (eksport godzinowy Obserwatora)."
             }
           },
           "name": "time_column",
@@ -2898,10 +2865,10 @@
           "type": "string"
         },
         {
-          "description": "The sea level column of `series_file` [m above the gauge's datum]; `sea_level` (Obserwator's export of xx.cmems.tide_gauge_hourly) by default.",
+          "description": "The sea level column of `input_file` [m above the gauge's datum]; `sea_level` (Obserwator's export of xx.cmems.tide_gauge_hourly) by default.",
           "i18n": {
             "pl": {
-              "description": "Kolumna poziomu morza w `series_file` [m nad poziomem odniesienia mareografu]; domyślnie `sea_level` (eksport Obserwatora ze zbioru xx.cmems.tide_gauge_hourly)."
+              "description": "Kolumna poziomu morza w `input_file` [m nad poziomem odniesienia mareografu]; domyślnie `sea_level` (eksport Obserwatora ze zbioru xx.cmems.tide_gauge_hourly)."
             }
           },
           "name": "level_column",
@@ -2924,7 +2891,7 @@
             }
           },
           "items": "number",
-          "name": "levels",
+          "name": "levels_m",
           "required": false,
           "type": "array",
           "unit": "m"
@@ -2943,7 +2910,7 @@
           },
           "max": 10,
           "min": -10,
-          "name": "reference_level",
+          "name": "reference_level_m",
           "required": false,
           "type": "number",
           "unit": "m"
@@ -2958,7 +2925,7 @@
             }
           },
           "max": 10,
-          "name": "threshold",
+          "name": "threshold_m",
           "required": false,
           "type": "number",
           "unit": "m"
@@ -3001,7 +2968,7 @@
             }
           },
           "min": 1,
-          "name": "min_duration",
+          "name": "min_duration_h",
           "required": false,
           "type": "integer",
           "unit": "h"
@@ -3015,7 +2982,7 @@
             }
           },
           "min": 0,
-          "name": "max_gap",
+          "name": "max_gap_h",
           "required": false,
           "type": "integer",
           "unit": "h"
@@ -3067,10 +3034,10 @@
           "type": "string"
         },
         {
-          "description": "Attribution lines of the providers of inline data (Nogat DEV-20), e.g. the `attribution` of the Obserwator document the values came from; on the command line a JSON array. The result carries them; a file's lines are read without it.",
+          "description": "Attribution lines of the providers of inline data (Nogat DEV-20), e.g. the `attribution` of the Obserwator document the values came from; on the command line one line per flag. The result carries them; a file's lines are read without it.",
           "i18n": {
             "pl": {
-              "description": "Wiersze przypisania dostawców danych podanych wprost (Nogat DEV-20), np. `attribution` dokumentu Obserwatora, z którego pochodzą wartości; w wierszu poleceń tablica JSON. Wynik je przenosi; wiersze pliku są czytane bez tej opcji."
+              "description": "Wiersze przypisania dostawców danych podanych wprost (Nogat DEV-20), np. `attribution` dokumentu Obserwatora, z którego pochodzą wartości; w wierszu poleceń jeden wiersz na flagę. Wynik je przenosi; wiersze pliku są czytane bez tej opcji."
             }
           },
           "items": "string",
@@ -3089,8 +3056,8 @@
         "schema": "oceanolog-sealevel-surge/1"
       },
       "rules": [
-        "Give Obserwator's hourly export of a tide gauge, or `times` with `levels`.",
-        "Measure from the right level: `reference_level` the BSH's NMW at a German gauge (0.021 at Warnemünde), else the mean sea level of `sealevel datum`."
+        "Give Obserwator's hourly export of a tide gauge, or `times` with `levels_m`.",
+        "Measure from the right level: `reference_level_m` the BSH's NMW at a German gauge (0.021 at Warnemünde), else the mean sea level of `sealevel datum`."
       ],
       "summary": "Storm surges or storm low waters over a threshold, with the BSH's class"
     },
@@ -3110,7 +3077,7 @@
       ],
       "examples": [
         {
-          "call": "oceanolog seawater properties --practical-salinity 8.2,17.5 --temperature 4.1,7 --depth 2,19 --longitude 12.7 --latitude 54.7",
+          "call": "oceanolog seawater properties --practical-salinity 8.2,17.5 --temperature-degc 4.1,7 --depth-m 2,19 --longitude 12.7 --latitude 54.7",
           "result": {
             "samples": [
               {
@@ -3120,7 +3087,7 @@
           }
         },
         {
-          "call": "oceanolog seawater properties --practical-salinity 35 --temperature 10 --pressure 1000 --longitude=-20 --latitude 40",
+          "call": "oceanolog seawater properties --practical-salinity 35 --temperature-degc 10 --pressure-dbar 1000 --longitude=-20 --latitude 40",
           "result": {
             "samples": [
               {
@@ -3139,7 +3106,7 @@
         "pl": {
           "description": "Z zasolenia praktycznego, temperatury in situ i głębokości lub ciśnienia w danym miejscu podaje ciśnienie morskie, sól absolutną, temperaturę konserwatywną i potencjalną, anomalię gęstości potencjalnej σ₀ i gęstość in situ wg TEOS-10 (toolbox GSW, IOC i in. 2010; w Bałtyku jego skład wg Feistela i in. 2010).",
           "rules": [
-            "Podaj `practical_salinity` i `temperature` dla każdej próbki oraz `depth` lub `pressure` (jedną wartość albo po jednej na próbkę).",
+            "Podaj `practical_salinity` i `temperature_degc` dla każdej próbki oraz `depth_m` lub `pressure_dbar` (jedną wartość albo po jednej na próbkę).",
             "Podaj `longitude` i `latitude` platformy: sól absolutna zależy od miejsca."
           ],
           "summary": "Właściwości wody morskiej (TEOS-10): sól absolutna, Θ, σ₀, gęstość"
@@ -3148,10 +3115,10 @@
       "name": "seawater properties",
       "one_of": [
         [
-          "depth"
+          "depth_m"
         ],
         [
-          "pressure"
+          "pressure_dbar"
         ]
       ],
       "operation_id": "oceanolog_seawater_properties",
@@ -3198,7 +3165,7 @@
           "items": "number",
           "max": 40,
           "min": -2.5,
-          "name": "temperature",
+          "name": "temperature_degc",
           "required": true,
           "type": "array",
           "unit": "degC"
@@ -3219,14 +3186,14 @@
           "items": "number",
           "max": 11000,
           "min": 0,
-          "name": "depth",
+          "name": "depth_m",
           "one_of": "alternatives",
           "required": false,
           "type": "array",
           "unit": "m"
         },
         {
-          "description": "Sea pressure of each sample [dbar] instead of `depth` (a CTD's); one value applies to every sample.",
+          "description": "Sea pressure of each sample [dbar] instead of `depth_m` (a CTD's); one value applies to every sample.",
           "examples": [
             [
               1000.0
@@ -3234,13 +3201,13 @@
           ],
           "i18n": {
             "pl": {
-              "description": "Ciśnienie morskie każdej próbki [dbar] zamiast `depth` (z sondy CTD); jedna wartość dotyczy wszystkich."
+              "description": "Ciśnienie morskie każdej próbki [dbar] zamiast `depth_m` (z sondy CTD); jedna wartość dotyczy wszystkich."
             }
           },
           "items": "number",
           "max": 11000,
           "min": 0,
-          "name": "pressure",
+          "name": "pressure_dbar",
           "one_of": "alternatives",
           "required": false,
           "type": "array",
@@ -3283,10 +3250,10 @@
           "unit": "deg"
         },
         {
-          "description": "Attribution lines of the providers of inline data (Nogat DEV-20), e.g. the `attribution` of the Obserwator document the values came from; on the command line a JSON array. The result carries them; a file's lines are read without it.",
+          "description": "Attribution lines of the providers of inline data (Nogat DEV-20), e.g. the `attribution` of the Obserwator document the values came from; on the command line one line per flag. The result carries them; a file's lines are read without it.",
           "i18n": {
             "pl": {
-              "description": "Wiersze przypisania dostawców danych podanych wprost (Nogat DEV-20), np. `attribution` dokumentu Obserwatora, z którego pochodzą wartości; w wierszu poleceń tablica JSON. Wynik je przenosi; wiersze pliku są czytane bez tej opcji."
+              "description": "Wiersze przypisania dostawców danych podanych wprost (Nogat DEV-20), np. `attribution` dokumentu Obserwatora, z którego pochodzą wartości; w wierszu poleceń jeden wiersz na flagę. Wynik je przenosi; wiersze pliku są czytane bez tej opcji."
             }
           },
           "items": "string",
@@ -3305,14 +3272,14 @@
         "schema": "oceanolog-seawater-properties/1"
       },
       "rules": [
-        "Give `practical_salinity` and `temperature` per sample and `depth` or `pressure` (one value or one per sample).",
+        "Give `practical_salinity` and `temperature_degc` per sample and `depth_m` or `pressure_dbar` (one value or one per sample).",
         "Give the platform's `longitude` and `latitude`: absolute salinity depends on the place."
       ],
       "summary": "TEOS-10 properties of seawater: absolute salinity, Θ, σ₀, density"
     },
     {
       "check": "tide harmonics",
-      "computation_version": 2,
+      "computation_version": 3,
       "description": "UTide's harmonic analysis (Codiga 2011) of a tide gauge's hourly sea level, the record or each year: the constituents it resolves with frequency, amplitude, Greenwich phase lag (UTC), 95 % intervals and SNR, by least squares with a mean, a trend and nodal corrections. `output` writes the predicted level and the residual.",
       "effects": {
         "destructive": true,
@@ -3332,7 +3299,7 @@
       ],
       "examples": [
         {
-          "call": "oceanolog tide harmonics --series-file tests/fixtures/sealevel_warnemuende_2023-10.json --latitude 54.17 --series-datum 'BSCD2000(DHHN2016)'",
+          "call": "oceanolog tide harmonics --input-file tests/fixtures/sealevel_warnemuende_2023-10.json --latitude 54.17 --series-datum 'BSCD2000(DHHN2016)'",
           "result": {
             "analyses": [
               {
@@ -3363,7 +3330,7 @@
           }
         },
         {
-          "call": "oceanolog tide harmonics --times 2023-10-01T00:00:00Z,2023-10-01T01:00:00Z,2023-10-01T02:00:00Z,2023-10-01T03:00:00Z,2023-10-01T04:00:00Z,2023-10-01T05:00:00Z,2023-10-01T06:00:00Z,2023-10-01T07:00:00Z,2023-10-01T08:00:00Z,2023-10-01T09:00:00Z,2023-10-01T10:00:00Z,2023-10-01T11:00:00Z,2023-10-01T12:00:00Z,2023-10-01T13:00:00Z,2023-10-01T14:00:00Z,2023-10-01T15:00:00Z,2023-10-01T16:00:00Z,2023-10-01T17:00:00Z,2023-10-01T18:00:00Z,2023-10-01T19:00:00Z,2023-10-01T20:00:00Z,2023-10-01T21:00:00Z,2023-10-01T22:00:00Z,2023-10-01T23:00:00Z,2023-10-02T00:00:00Z --levels 0.061,0.091,0.121,0.131,0.161,0.171,0.191,0.201,0.201,0.201,0.171,0.161,0.131,0.111,0.131,0.161,0.211,0.201,0.231,0.231,0.211,0.191,0.151,0.121,0.091 --latitude 54.17",
+          "call": "oceanolog tide harmonics --times 2023-10-01T00:00:00Z,2023-10-01T01:00:00Z,2023-10-01T02:00:00Z,2023-10-01T03:00:00Z,2023-10-01T04:00:00Z,2023-10-01T05:00:00Z,2023-10-01T06:00:00Z,2023-10-01T07:00:00Z,2023-10-01T08:00:00Z,2023-10-01T09:00:00Z,2023-10-01T10:00:00Z,2023-10-01T11:00:00Z,2023-10-01T12:00:00Z,2023-10-01T13:00:00Z,2023-10-01T14:00:00Z,2023-10-01T15:00:00Z,2023-10-01T16:00:00Z,2023-10-01T17:00:00Z,2023-10-01T18:00:00Z,2023-10-01T19:00:00Z,2023-10-01T20:00:00Z,2023-10-01T21:00:00Z,2023-10-01T22:00:00Z,2023-10-01T23:00:00Z,2023-10-02T00:00:00Z --levels-m 0.061,0.091,0.121,0.131,0.161,0.171,0.191,0.201,0.201,0.201,0.171,0.161,0.131,0.111,0.131,0.161,0.211,0.201,0.231,0.231,0.211,0.191,0.151,0.121,0.091 --latitude 54.17",
           "result": {
             "analyses": [
               {
@@ -3393,7 +3360,7 @@
         "pl": {
           "description": "Analiza harmoniczna UTide (Codiga 2011) godzinowego poziomu morza mareografu, całego zapisu albo każdego roku: rozdzielone składowe z częstotliwością, amplitudą, fazą Greenwich (UTC), 95-procentowymi przedziałami i SNR, metodą najmniejszych kwadratów ze średnią, trendem i poprawkami węzłowymi. `output` zapisuje poziom przewidywany i residuum.",
           "rules": [
-            "Podaj godzinowy eksport mareografu z Obserwatora albo `times` z `levels`; jedna analiza bierze najwyżej cztery lata, inaczej `periods` year.",
+            "Podaj godzinowy eksport mareografu z Obserwatora albo `times` z `levels_m`; jedna analiza bierze najwyżej cztery lata, inaczej `periods` year.",
             "Bez `significant` (SNR poniżej 2): szum. `left_out`: przerwy."
           ],
           "summary": "Składowe pływowe mareografu wg UTide: amplituda, faza, przedział ufności i SNR"
@@ -3402,7 +3369,7 @@
       "name": "tide harmonics",
       "one_of": [
         [
-          "series_file"
+          "input_file"
         ],
         [
           "times"
@@ -3411,23 +3378,23 @@
       "operation_id": "oceanolog_tide_harmonics",
       "options": [
         {
-          "description": "CSV or JSON file of an hourly series: Obserwator's `series export` of an hourly dataset (e.g. xx.cmems.mooring_hourly; `time` in UTC and a column per variable, `wave_height [m]`), or any table with a time column. Its `attribution` and `terms_notice` are carried.",
+          "description": "CSV or JSON file of an hourly series: Obserwator's `series export` of an hourly dataset (e.g. xx.cmems.mooring_hourly; `time` in UTC and a column per variable, `wave_height [m]`), or any table with a time column. A unit in a header is read: cm becomes m, one of another quantity is refused. Its `attribution` and `terms_notice` are carried.",
           "examples": [
             "tests/fixtures/sealevel_warnemuende_2023-10.json"
           ],
           "i18n": {
             "pl": {
-              "description": "Plik CSV albo JSON szeregu godzinowego: `series export` Obserwatora ze zbioru godzinowego (np. xx.cmems.mooring_hourly; `time` w UTC i kolumna dla każdej zmiennej, `wave_height [m]`) albo dowolna tabela z kolumną czasu. Jego `attribution` i `terms_notice` są przenoszone."
+              "description": "Plik CSV albo JSON szeregu godzinowego: `series export` Obserwatora ze zbioru godzinowego (np. xx.cmems.mooring_hourly; `time` w UTC i kolumna dla każdej zmiennej, `wave_height [m]`) albo dowolna tabela z kolumną czasu. Jednostka z nagłówka jest odczytywana: cm zamienia się na m, jednostka innej wielkości jest odrzucana. Jego `attribution` i `terms_notice` są przenoszone."
             }
           },
-          "name": "series_file",
+          "name": "input_file",
           "one_of": "alternatives",
           "path_role": "input",
           "required": false,
           "type": "string"
         },
         {
-          "description": "The times inline instead of `series_file`: ISO 8601 in UTC (YYYY-MM-DDTHH:MM:SSZ), strictly increasing, one per value; a value may not be null, so leave an hour without one out.",
+          "description": "The times inline instead of `input_file`: ISO 8601 in UTC (YYYY-MM-DDTHH:MM:SSZ), strictly increasing, one per value; a value may not be null, so leave an hour without one out.",
           "examples": [
             [
               "2023-10-01T00:00:00Z",
@@ -3459,7 +3426,7 @@
           ],
           "i18n": {
             "pl": {
-              "description": "Czasy podane wprost zamiast `series_file`: ISO 8601 w UTC (RRRR-MM-DDTGG:MM:SSZ), ściśle rosnące, po jednym na wartość; wartość nie może być null, więc godzinę bez niej pomiń."
+              "description": "Czasy podane wprost zamiast `input_file`: ISO 8601 w UTC (RRRR-MM-DDTGG:MM:SSZ), ściśle rosnące, po jednym na wartość; wartość nie może być null, więc godzinę bez niej pomiń."
             }
           },
           "items": "string",
@@ -3469,10 +3436,10 @@
           "type": "array"
         },
         {
-          "description": "The time column of `series_file`; `time` (Obserwator's hourly export) by default.",
+          "description": "The time column of `input_file`; `time` (Obserwator's hourly export) by default.",
           "i18n": {
             "pl": {
-              "description": "Kolumna czasu w `series_file`; domyślnie `time` (eksport godzinowy Obserwatora)."
+              "description": "Kolumna czasu w `input_file`; domyślnie `time` (eksport godzinowy Obserwatora)."
             }
           },
           "name": "time_column",
@@ -3480,10 +3447,10 @@
           "type": "string"
         },
         {
-          "description": "The sea level column of `series_file` [m above the gauge's datum]; `sea_level` (Obserwator's export of xx.cmems.tide_gauge_hourly) by default.",
+          "description": "The sea level column of `input_file` [m above the gauge's datum]; `sea_level` (Obserwator's export of xx.cmems.tide_gauge_hourly) by default.",
           "i18n": {
             "pl": {
-              "description": "Kolumna poziomu morza w `series_file` [m nad poziomem odniesienia mareografu]; domyślnie `sea_level` (eksport Obserwatora ze zbioru xx.cmems.tide_gauge_hourly)."
+              "description": "Kolumna poziomu morza w `input_file` [m nad poziomem odniesienia mareografu]; domyślnie `sea_level` (eksport Obserwatora ze zbioru xx.cmems.tide_gauge_hourly)."
             }
           },
           "name": "level_column",
@@ -3527,7 +3494,7 @@
             }
           },
           "items": "number",
-          "name": "levels",
+          "name": "levels_m",
           "required": false,
           "type": "array",
           "unit": "m"
@@ -3626,10 +3593,10 @@
           "type": "boolean"
         },
         {
-          "description": "Attribution lines of the providers of inline data (Nogat DEV-20), e.g. the `attribution` of the Obserwator document the values came from; on the command line a JSON array. The result carries them; a file's lines are read without it.",
+          "description": "Attribution lines of the providers of inline data (Nogat DEV-20), e.g. the `attribution` of the Obserwator document the values came from; on the command line one line per flag. The result carries them; a file's lines are read without it.",
           "i18n": {
             "pl": {
-              "description": "Wiersze przypisania dostawców danych podanych wprost (Nogat DEV-20), np. `attribution` dokumentu Obserwatora, z którego pochodzą wartości; w wierszu poleceń tablica JSON. Wynik je przenosi; wiersze pliku są czytane bez tej opcji."
+              "description": "Wiersze przypisania dostawców danych podanych wprost (Nogat DEV-20), np. `attribution` dokumentu Obserwatora, z którego pochodzą wartości; w wierszu poleceń jeden wiersz na flagę. Wynik je przenosi; wiersze pliku są czytane bez tej opcji."
             }
           },
           "items": "string",
@@ -3648,7 +3615,7 @@
         "schema": "oceanolog-tide-harmonics/1"
       },
       "rules": [
-        "Give Obserwator's hourly export of a tide gauge or `times` with `levels`; one analysis takes four years at most, else `periods` year.",
+        "Give Obserwator's hourly export of a tide gauge or `times` with `levels_m`; one analysis takes four years at most, else `periods` year.",
         "Not `significant` (SNR below 2): noise. `left_out`: gaps."
       ],
       "summary": "Tidal constituents of a tide gauge by UTide: amplitude, phase, confidence and SNR"
@@ -3673,7 +3640,7 @@
       ],
       "examples": [
         {
-          "call": "oceanolog wave joint-frequency --series-file tests/fixtures/wave_fino2.csv",
+          "call": "oceanolog wave joint-frequency --input-file tests/fixtures/wave_fino2.csv",
           "result": {
             "against": "peak_period",
             "height_bounds_m": [
@@ -3705,7 +3672,7 @@
           }
         },
         {
-          "call": "oceanolog wave joint-frequency --series-file tests/fixtures/wave_fino2.csv --against direction --sectors 8",
+          "call": "oceanolog wave joint-frequency --input-file tests/fixtures/wave_fino2.csv --against direction --sectors 8",
           "result": {
             "against": "direction",
             "convention": "from",
@@ -3718,7 +3685,7 @@
           }
         },
         {
-          "call": "oceanolog wave joint-frequency --times 2023-05-05T18:00:00Z,2023-05-05T19:00:00Z,2023-05-05T20:00:00Z,2023-05-05T21:00:00Z --heights 3.061,3.2235,3.4755,3.5253 --mean-periods 5.85,6.03,6.16,6.07 --against mean_period --height-bounds 0,3.5 --period-bounds 0,6",
+          "call": "oceanolog wave joint-frequency --times 2023-05-05T18:00:00Z,2023-05-05T19:00:00Z,2023-05-05T20:00:00Z,2023-05-05T21:00:00Z --heights-m 3.061,3.2235,3.4755,3.5253 --mean-periods-s 5.85,6.03,6.16,6.07 --against mean_period --height-bounds-m 0,3.5 --period-bounds-s 0,6",
           "result": {
             "tables": [
               {
@@ -3755,7 +3722,7 @@
       "name": "wave joint-frequency",
       "one_of": [
         [
-          "series_file"
+          "input_file"
         ],
         [
           "times"
@@ -3764,23 +3731,23 @@
       "operation_id": "oceanolog_wave_joint_frequency",
       "options": [
         {
-          "description": "CSV or JSON file of an hourly series: Obserwator's `series export` of an hourly dataset (e.g. xx.cmems.mooring_hourly; `time` in UTC and a column per variable, `wave_height [m]`), or any table with a time column. Its `attribution` and `terms_notice` are carried.",
+          "description": "CSV or JSON file of an hourly series: Obserwator's `series export` of an hourly dataset (e.g. xx.cmems.mooring_hourly; `time` in UTC and a column per variable, `wave_height [m]`), or any table with a time column. A unit in a header is read: cm becomes m, one of another quantity is refused. Its `attribution` and `terms_notice` are carried.",
           "examples": [
             "tests/fixtures/wave_fino2.csv"
           ],
           "i18n": {
             "pl": {
-              "description": "Plik CSV albo JSON szeregu godzinowego: `series export` Obserwatora ze zbioru godzinowego (np. xx.cmems.mooring_hourly; `time` w UTC i kolumna dla każdej zmiennej, `wave_height [m]`) albo dowolna tabela z kolumną czasu. Jego `attribution` i `terms_notice` są przenoszone."
+              "description": "Plik CSV albo JSON szeregu godzinowego: `series export` Obserwatora ze zbioru godzinowego (np. xx.cmems.mooring_hourly; `time` w UTC i kolumna dla każdej zmiennej, `wave_height [m]`) albo dowolna tabela z kolumną czasu. Jednostka z nagłówka jest odczytywana: cm zamienia się na m, jednostka innej wielkości jest odrzucana. Jego `attribution` i `terms_notice` są przenoszone."
             }
           },
-          "name": "series_file",
+          "name": "input_file",
           "one_of": "alternatives",
           "path_role": "input",
           "required": false,
           "type": "string"
         },
         {
-          "description": "The times inline instead of `series_file`: ISO 8601 in UTC (YYYY-MM-DDTHH:MM:SSZ), strictly increasing, one per value; a value may not be null, so leave an hour without one out.",
+          "description": "The times inline instead of `input_file`: ISO 8601 in UTC (YYYY-MM-DDTHH:MM:SSZ), strictly increasing, one per value; a value may not be null, so leave an hour without one out.",
           "examples": [
             [
               "2023-05-05T18:00:00Z",
@@ -3791,7 +3758,7 @@
           ],
           "i18n": {
             "pl": {
-              "description": "Czasy podane wprost zamiast `series_file`: ISO 8601 w UTC (RRRR-MM-DDTGG:MM:SSZ), ściśle rosnące, po jednym na wartość; wartość nie może być null, więc godzinę bez niej pomiń."
+              "description": "Czasy podane wprost zamiast `input_file`: ISO 8601 w UTC (RRRR-MM-DDTGG:MM:SSZ), ściśle rosnące, po jednym na wartość; wartość nie może być null, więc godzinę bez niej pomiń."
             }
           },
           "items": "string",
@@ -3801,10 +3768,10 @@
           "type": "array"
         },
         {
-          "description": "The time column of `series_file`; `time` (Obserwator's hourly export) by default.",
+          "description": "The time column of `input_file`; `time` (Obserwator's hourly export) by default.",
           "i18n": {
             "pl": {
-              "description": "Kolumna czasu w `series_file`; domyślnie `time` (eksport godzinowy Obserwatora)."
+              "description": "Kolumna czasu w `input_file`; domyślnie `time` (eksport godzinowy Obserwatora)."
             }
           },
           "name": "time_column",
@@ -3812,10 +3779,10 @@
           "type": "string"
         },
         {
-          "description": "The column of the significant wave height Hm0 in `series_file` [m]; `wave_height` (Obserwator's export of CMEMS's VHM0) by default.",
+          "description": "The column of the significant wave height Hm0 in `input_file` [m]; `wave_height` (Obserwator's export of CMEMS's VHM0) by default.",
           "i18n": {
             "pl": {
-              "description": "Kolumna wysokości fali znacznej Hm0 w `series_file` [m]; domyślnie `wave_height` (eksport Obserwatora, VHM0 CMEMS)."
+              "description": "Kolumna wysokości fali znacznej Hm0 w `input_file` [m]; domyślnie `wave_height` (eksport Obserwatora, VHM0 CMEMS)."
             }
           },
           "name": "height_column",
@@ -3823,10 +3790,10 @@
           "type": "string"
         },
         {
-          "description": "The column of the peak period Tp in `series_file` [s]; `wave_period_peak` (CMEMS's VTPK) by default.",
+          "description": "The column of the peak period Tp in `input_file` [s]; `wave_period_peak` (CMEMS's VTPK) by default.",
           "i18n": {
             "pl": {
-              "description": "Kolumna okresu szczytowego Tp w `series_file` [s]; domyślnie `wave_period_peak` (VTPK CMEMS)."
+              "description": "Kolumna okresu szczytowego Tp w `input_file` [s]; domyślnie `wave_period_peak` (VTPK CMEMS)."
             }
           },
           "name": "peak_period_column",
@@ -3834,10 +3801,10 @@
           "type": "string"
         },
         {
-          "description": "The column of the mean zero-crossing period Tm02 in `series_file` [s]; `wave_period_mean` (CMEMS's VTM02) by default.",
+          "description": "The column of the mean zero-crossing period Tm02 in `input_file` [s]; `wave_period_mean` (CMEMS's VTM02) by default.",
           "i18n": {
             "pl": {
-              "description": "Kolumna średniego okresu przejść przez zero Tm02 w `series_file` [s]; domyślnie `wave_period_mean` (VTM02 CMEMS)."
+              "description": "Kolumna średniego okresu przejść przez zero Tm02 w `input_file` [s]; domyślnie `wave_period_mean` (VTM02 CMEMS)."
             }
           },
           "name": "mean_period_column",
@@ -3845,10 +3812,10 @@
           "type": "string"
         },
         {
-          "description": "The column of the mean wave direction in `series_file` [degrees, where the waves come from]; `wave_direction` (CMEMS's VMDR) by default.",
+          "description": "The column of the mean wave direction in `input_file` [degrees, where the waves come from]; `wave_direction` (CMEMS's VMDR) by default.",
           "i18n": {
             "pl": {
-              "description": "Kolumna średniego kierunku fal w `series_file` [stopnie, skąd przychodzą fale]; domyślnie `wave_direction` (VMDR CMEMS)."
+              "description": "Kolumna średniego kierunku fal w `input_file` [stopnie, skąd przychodzą fale]; domyślnie `wave_direction` (VMDR CMEMS)."
             }
           },
           "name": "direction_column",
@@ -3872,7 +3839,7 @@
           },
           "items": "number",
           "min": 0,
-          "name": "heights",
+          "name": "heights_m",
           "required": false,
           "type": "array",
           "unit": "m"
@@ -3886,7 +3853,7 @@
             }
           },
           "items": "number",
-          "name": "peak_periods",
+          "name": "peak_periods_s",
           "required": false,
           "type": "array",
           "unit": "s"
@@ -3908,7 +3875,7 @@
             }
           },
           "items": "number",
-          "name": "mean_periods",
+          "name": "mean_periods_s",
           "required": false,
           "type": "array",
           "unit": "s"
@@ -3923,7 +3890,7 @@
           "items": "number",
           "max": 360,
           "min": 0,
-          "name": "directions",
+          "name": "directions_deg",
           "required": false,
           "type": "array",
           "unit": "deg"
@@ -4024,7 +3991,7 @@
           },
           "items": "number",
           "min": 0,
-          "name": "height_bounds",
+          "name": "height_bounds_m",
           "required": false,
           "type": "array",
           "unit": "m"
@@ -4044,7 +4011,7 @@
           },
           "items": "number",
           "min": 0,
-          "name": "period_bounds",
+          "name": "period_bounds_s",
           "required": false,
           "type": "array",
           "unit": "s"
@@ -4066,10 +4033,10 @@
           "type": "integer"
         },
         {
-          "description": "Attribution lines of the providers of inline data (Nogat DEV-20), e.g. the `attribution` of the Obserwator document the values came from; on the command line a JSON array. The result carries them; a file's lines are read without it.",
+          "description": "Attribution lines of the providers of inline data (Nogat DEV-20), e.g. the `attribution` of the Obserwator document the values came from; on the command line one line per flag. The result carries them; a file's lines are read without it.",
           "i18n": {
             "pl": {
-              "description": "Wiersze przypisania dostawców danych podanych wprost (Nogat DEV-20), np. `attribution` dokumentu Obserwatora, z którego pochodzą wartości; w wierszu poleceń tablica JSON. Wynik je przenosi; wiersze pliku są czytane bez tej opcji."
+              "description": "Wiersze przypisania dostawców danych podanych wprost (Nogat DEV-20), np. `attribution` dokumentu Obserwatora, z którego pochodzą wartości; w wierszu poleceń jeden wiersz na flagę. Wynik je przenosi; wiersze pliku są czytane bez tej opcji."
             }
           },
           "items": "string",
@@ -4096,7 +4063,7 @@
     {
       "check": null,
       "computation_version": 2,
-      "description": "Per period of a wave buoy's hourly series: the hours, mean, percentiles and maximum with its hour of Hm0, Hmax, Tp, Tm02, the energy period Te and the wave power per metre of crest of each hour, P = ρg²Hm0²Te/(64π) in deep water (EPRI 2011). Te is the given Tm-1,0, else 1.2 Tm02 (`period_ratio`); `te_source` states which. `depth` adds a notice.",
+      "description": "Per period of a wave buoy's hourly series: the hours, mean, percentiles and maximum with its hour of Hm0, Hmax, Tp, Tm02, the energy period Te and the wave power per metre of crest of each hour, P = ρg²Hm0²Te/(64π) in deep water (EPRI 2011). Te is the given Tm-1,0, else 1.2 Tm02 (`period_ratio`); `te_source` states which. `depth_m` adds a notice.",
       "effects": {
         "destructive": false,
         "idempotent": true,
@@ -4113,7 +4080,7 @@
       ],
       "examples": [
         {
-          "call": "oceanolog wave parameters --series-file tests/fixtures/wave_fino2.csv",
+          "call": "oceanolog wave parameters --input-file tests/fixtures/wave_fino2.csv",
           "result": {
             "parameters": [
               {
@@ -4130,7 +4097,7 @@
           }
         },
         {
-          "call": "oceanolog wave parameters --series-file tests/fixtures/wave_fino2.csv --periods year_month --percentiles 50,90 --period-ratio 1.206 --density 1005",
+          "call": "oceanolog wave parameters --input-file tests/fixtures/wave_fino2.csv --periods year_month --percentiles 50,90 --period-ratio 1.206 --density-kg-per-m3 1005",
           "result": {
             "density_kg_per_m3": 1005.0,
             "parameters": [
@@ -4148,7 +4115,7 @@
           }
         },
         {
-          "call": "oceanolog wave parameters --times 2023-05-05T18:00:00Z,2023-05-05T19:00:00Z,2023-05-05T20:00:00Z,2023-05-05T21:00:00Z --heights 3.061,3.2235,3.4755,3.5253 --energy-periods 7.06,7.27,7.43,7.32 --percentiles 50",
+          "call": "oceanolog wave parameters --times 2023-05-05T18:00:00Z,2023-05-05T19:00:00Z,2023-05-05T20:00:00Z,2023-05-05T21:00:00Z --heights-m 3.061,3.2235,3.4755,3.5253 --energy-periods-s 7.06,7.27,7.43,7.32 --percentiles 50",
           "result": {
             "parameters": [
               {
@@ -4169,7 +4136,7 @@
       "function": "oceanolog.operations.wave.wave_parameters",
       "i18n": {
         "pl": {
-          "description": "Dla każdego okresu godzinowego szeregu boi falowej: liczba godzin, średnia, percentyle i maksimum z godziną dla Hm0, Hmax, Tp, Tm02, okresu energetycznego Te i mocy fal na metr grzbietu każdej godziny, P = ρg²Hm0²Te/(64π) na głębokiej wodzie (EPRI 2011). Te to podany Tm-1,0, inaczej 1,2 Tm02 (`period_ratio`); `te_source` mówi, które. `depth` dodaje powiadomienie.",
+          "description": "Dla każdego okresu godzinowego szeregu boi falowej: liczba godzin, średnia, percentyle i maksimum z godziną dla Hm0, Hmax, Tp, Tm02, okresu energetycznego Te i mocy fal na metr grzbietu każdej godziny, P = ρg²Hm0²Te/(64π) na głębokiej wodzie (EPRI 2011). Te to podany Tm-1,0, inaczej 1,2 Tm02 (`period_ratio`); `te_source` mówi, które. `depth_m` dodaje powiadomienie.",
           "rules": [
             "Podaj godzinowy eksport boi falowej z Obserwatora albo `times` z wartościami.",
             "Podaj okresy energetyczne, gdy boja podaje Tm-1,0."
@@ -4180,7 +4147,7 @@
       "name": "wave parameters",
       "one_of": [
         [
-          "series_file"
+          "input_file"
         ],
         [
           "times"
@@ -4189,23 +4156,23 @@
       "operation_id": "oceanolog_wave_parameters",
       "options": [
         {
-          "description": "CSV or JSON file of an hourly series: Obserwator's `series export` of an hourly dataset (e.g. xx.cmems.mooring_hourly; `time` in UTC and a column per variable, `wave_height [m]`), or any table with a time column. Its `attribution` and `terms_notice` are carried.",
+          "description": "CSV or JSON file of an hourly series: Obserwator's `series export` of an hourly dataset (e.g. xx.cmems.mooring_hourly; `time` in UTC and a column per variable, `wave_height [m]`), or any table with a time column. A unit in a header is read: cm becomes m, one of another quantity is refused. Its `attribution` and `terms_notice` are carried.",
           "examples": [
             "tests/fixtures/wave_fino2.csv"
           ],
           "i18n": {
             "pl": {
-              "description": "Plik CSV albo JSON szeregu godzinowego: `series export` Obserwatora ze zbioru godzinowego (np. xx.cmems.mooring_hourly; `time` w UTC i kolumna dla każdej zmiennej, `wave_height [m]`) albo dowolna tabela z kolumną czasu. Jego `attribution` i `terms_notice` są przenoszone."
+              "description": "Plik CSV albo JSON szeregu godzinowego: `series export` Obserwatora ze zbioru godzinowego (np. xx.cmems.mooring_hourly; `time` w UTC i kolumna dla każdej zmiennej, `wave_height [m]`) albo dowolna tabela z kolumną czasu. Jednostka z nagłówka jest odczytywana: cm zamienia się na m, jednostka innej wielkości jest odrzucana. Jego `attribution` i `terms_notice` są przenoszone."
             }
           },
-          "name": "series_file",
+          "name": "input_file",
           "one_of": "alternatives",
           "path_role": "input",
           "required": false,
           "type": "string"
         },
         {
-          "description": "The times inline instead of `series_file`: ISO 8601 in UTC (YYYY-MM-DDTHH:MM:SSZ), strictly increasing, one per value; a value may not be null, so leave an hour without one out.",
+          "description": "The times inline instead of `input_file`: ISO 8601 in UTC (YYYY-MM-DDTHH:MM:SSZ), strictly increasing, one per value; a value may not be null, so leave an hour without one out.",
           "examples": [
             [
               "2023-05-05T18:00:00Z",
@@ -4216,7 +4183,7 @@
           ],
           "i18n": {
             "pl": {
-              "description": "Czasy podane wprost zamiast `series_file`: ISO 8601 w UTC (RRRR-MM-DDTGG:MM:SSZ), ściśle rosnące, po jednym na wartość; wartość nie może być null, więc godzinę bez niej pomiń."
+              "description": "Czasy podane wprost zamiast `input_file`: ISO 8601 w UTC (RRRR-MM-DDTGG:MM:SSZ), ściśle rosnące, po jednym na wartość; wartość nie może być null, więc godzinę bez niej pomiń."
             }
           },
           "items": "string",
@@ -4226,10 +4193,10 @@
           "type": "array"
         },
         {
-          "description": "The time column of `series_file`; `time` (Obserwator's hourly export) by default.",
+          "description": "The time column of `input_file`; `time` (Obserwator's hourly export) by default.",
           "i18n": {
             "pl": {
-              "description": "Kolumna czasu w `series_file`; domyślnie `time` (eksport godzinowy Obserwatora)."
+              "description": "Kolumna czasu w `input_file`; domyślnie `time` (eksport godzinowy Obserwatora)."
             }
           },
           "name": "time_column",
@@ -4237,10 +4204,10 @@
           "type": "string"
         },
         {
-          "description": "The column of the significant wave height Hm0 in `series_file` [m]; `wave_height` (Obserwator's export of CMEMS's VHM0) by default.",
+          "description": "The column of the significant wave height Hm0 in `input_file` [m]; `wave_height` (Obserwator's export of CMEMS's VHM0) by default.",
           "i18n": {
             "pl": {
-              "description": "Kolumna wysokości fali znacznej Hm0 w `series_file` [m]; domyślnie `wave_height` (eksport Obserwatora, VHM0 CMEMS)."
+              "description": "Kolumna wysokości fali znacznej Hm0 w `input_file` [m]; domyślnie `wave_height` (eksport Obserwatora, VHM0 CMEMS)."
             }
           },
           "name": "height_column",
@@ -4248,10 +4215,10 @@
           "type": "string"
         },
         {
-          "description": "The column of the maximum wave height Hmax in `series_file` [m]; `wave_height_max` (CMEMS's VZMX) by default; without it Hmax is empty.",
+          "description": "The column of the maximum wave height Hmax in `input_file` [m]; `wave_height_max` (CMEMS's VZMX) by default; without it Hmax is empty.",
           "i18n": {
             "pl": {
-              "description": "Kolumna maksymalnej wysokości fali Hmax w `series_file` [m]; domyślnie `wave_height_max` (VZMX CMEMS); bez niej Hmax jest pusta."
+              "description": "Kolumna maksymalnej wysokości fali Hmax w `input_file` [m]; domyślnie `wave_height_max` (VZMX CMEMS); bez niej Hmax jest pusta."
             }
           },
           "name": "max_height_column",
@@ -4259,10 +4226,10 @@
           "type": "string"
         },
         {
-          "description": "The column of the peak period Tp in `series_file` [s]; `wave_period_peak` (CMEMS's VTPK) by default.",
+          "description": "The column of the peak period Tp in `input_file` [s]; `wave_period_peak` (CMEMS's VTPK) by default.",
           "i18n": {
             "pl": {
-              "description": "Kolumna okresu szczytowego Tp w `series_file` [s]; domyślnie `wave_period_peak` (VTPK CMEMS)."
+              "description": "Kolumna okresu szczytowego Tp w `input_file` [s]; domyślnie `wave_period_peak` (VTPK CMEMS)."
             }
           },
           "name": "peak_period_column",
@@ -4270,10 +4237,10 @@
           "type": "string"
         },
         {
-          "description": "The column of the mean zero-crossing period Tm02 in `series_file` [s]; `wave_period_mean` (CMEMS's VTM02) by default.",
+          "description": "The column of the mean zero-crossing period Tm02 in `input_file` [s]; `wave_period_mean` (CMEMS's VTM02) by default.",
           "i18n": {
             "pl": {
-              "description": "Kolumna średniego okresu przejść przez zero Tm02 w `series_file` [s]; domyślnie `wave_period_mean` (VTM02 CMEMS)."
+              "description": "Kolumna średniego okresu przejść przez zero Tm02 w `input_file` [s]; domyślnie `wave_period_mean` (VTM02 CMEMS)."
             }
           },
           "name": "mean_period_column",
@@ -4281,10 +4248,10 @@
           "type": "string"
         },
         {
-          "description": "The column of the energy period Te = Tm-1,0 in `series_file` [s] (CMEMS's VTM10) where the buoy gives it: the wave power then takes Te from it instead of `period_ratio` times Tm02.",
+          "description": "The column of the energy period Te = Tm-1,0 in `input_file` [s] (CMEMS's VTM10) where the buoy gives it: the wave power then takes Te from it instead of `period_ratio` times Tm02.",
           "i18n": {
             "pl": {
-              "description": "Kolumna okresu energetycznego Te = Tm-1,0 w `series_file` [s] (VTM10 CMEMS), jeśli boja go podaje: moc fal bierze wtedy Te z niej zamiast `period_ratio` razy Tm02."
+              "description": "Kolumna okresu energetycznego Te = Tm-1,0 w `input_file` [s] (VTM10 CMEMS), jeśli boja go podaje: moc fal bierze wtedy Te z niej zamiast `period_ratio` razy Tm02."
             }
           },
           "name": "energy_period_column",
@@ -4308,7 +4275,7 @@
           },
           "items": "number",
           "min": 0,
-          "name": "heights",
+          "name": "heights_m",
           "required": false,
           "type": "array",
           "unit": "m"
@@ -4322,7 +4289,7 @@
           },
           "items": "number",
           "min": 0,
-          "name": "max_heights",
+          "name": "max_heights_m",
           "required": false,
           "type": "array",
           "unit": "m"
@@ -4336,7 +4303,7 @@
             }
           },
           "items": "number",
-          "name": "peak_periods",
+          "name": "peak_periods_s",
           "required": false,
           "type": "array",
           "unit": "s"
@@ -4350,7 +4317,7 @@
             }
           },
           "items": "number",
-          "name": "mean_periods",
+          "name": "mean_periods_s",
           "required": false,
           "type": "array",
           "unit": "s"
@@ -4372,7 +4339,7 @@
             }
           },
           "items": "number",
-          "name": "energy_periods",
+          "name": "energy_periods_s",
           "required": false,
           "type": "array",
           "unit": "s"
@@ -4478,7 +4445,7 @@
           },
           "max": 1250,
           "min": 950,
-          "name": "density",
+          "name": "density_kg_per_m3",
           "required": false,
           "type": "number",
           "unit": "kg/m3"
@@ -4492,16 +4459,16 @@
             }
           },
           "max": 11000,
-          "name": "depth",
+          "name": "depth_m",
           "required": false,
           "type": "number",
           "unit": "m"
         },
         {
-          "description": "Attribution lines of the providers of inline data (Nogat DEV-20), e.g. the `attribution` of the Obserwator document the values came from; on the command line a JSON array. The result carries them; a file's lines are read without it.",
+          "description": "Attribution lines of the providers of inline data (Nogat DEV-20), e.g. the `attribution` of the Obserwator document the values came from; on the command line one line per flag. The result carries them; a file's lines are read without it.",
           "i18n": {
             "pl": {
-              "description": "Wiersze przypisania dostawców danych podanych wprost (Nogat DEV-20), np. `attribution` dokumentu Obserwatora, z którego pochodzą wartości; w wierszu poleceń tablica JSON. Wynik je przenosi; wiersze pliku są czytane bez tej opcji."
+              "description": "Wiersze przypisania dostawców danych podanych wprost (Nogat DEV-20), np. `attribution` dokumentu Obserwatora, z którego pochodzą wartości; w wierszu poleceń jeden wiersz na flagę. Wynik je przenosi; wiersze pliku są czytane bez tej opcji."
             }
           },
           "items": "string",
@@ -4545,7 +4512,7 @@
       ],
       "examples": [
         {
-          "call": "oceanolog wave return-values --times 2023-10-20T17:00:00Z,2024-12-09T12:00:00Z,2025-10-04T10:00:00Z,2026-01-09T20:00:00Z --heights 4.9079,2.8315,3.3241,3.5627 --min-coverage 0 --return-periods 10,50",
+          "call": "oceanolog wave return-values --times 2023-10-20T17:00:00Z,2024-12-09T12:00:00Z,2025-10-04T10:00:00Z,2026-01-09T20:00:00Z --heights-m 4.9079,2.8315,3.3241,3.5627 --min-coverage 0 --return-periods-years 10,50",
           "result": {
             "best_distribution": "log_normal",
             "min_coverage": 0.0,
@@ -4563,7 +4530,7 @@
           }
         },
         {
-          "call": "oceanolog wave return-values --times 2023-10-20T17:00:00Z,2024-12-09T12:00:00Z,2025-10-04T10:00:00Z,2026-01-09T20:00:00Z --heights 4.9079,2.8315,3.3241,3.5627 --min-coverage 0 --distribution gev --confidence-level 0.95,0.68",
+          "call": "oceanolog wave return-values --times 2023-10-20T17:00:00Z,2024-12-09T12:00:00Z,2025-10-04T10:00:00Z,2026-01-09T20:00:00Z --heights-m 4.9079,2.8315,3.3241,3.5627 --min-coverage 0 --distribution gev --confidence-level 0.95,0.68",
           "result": {
             "best_distribution": "gev",
             "frequency": {
@@ -4589,7 +4556,7 @@
       "name": "wave return-values",
       "one_of": [
         [
-          "series_file"
+          "input_file"
         ],
         [
           "times"
@@ -4598,20 +4565,20 @@
       "operation_id": "oceanolog_wave_return_values",
       "options": [
         {
-          "description": "CSV or JSON file of an hourly series: Obserwator's `series export` of an hourly dataset (e.g. xx.cmems.mooring_hourly; `time` in UTC and a column per variable, `wave_height [m]`), or any table with a time column. Its `attribution` and `terms_notice` are carried.",
+          "description": "CSV or JSON file of an hourly series: Obserwator's `series export` of an hourly dataset (e.g. xx.cmems.mooring_hourly; `time` in UTC and a column per variable, `wave_height [m]`), or any table with a time column. A unit in a header is read: cm becomes m, one of another quantity is refused. Its `attribution` and `terms_notice` are carried.",
           "i18n": {
             "pl": {
-              "description": "Plik CSV albo JSON szeregu godzinowego: `series export` Obserwatora ze zbioru godzinowego (np. xx.cmems.mooring_hourly; `time` w UTC i kolumna dla każdej zmiennej, `wave_height [m]`) albo dowolna tabela z kolumną czasu. Jego `attribution` i `terms_notice` są przenoszone."
+              "description": "Plik CSV albo JSON szeregu godzinowego: `series export` Obserwatora ze zbioru godzinowego (np. xx.cmems.mooring_hourly; `time` w UTC i kolumna dla każdej zmiennej, `wave_height [m]`) albo dowolna tabela z kolumną czasu. Jednostka z nagłówka jest odczytywana: cm zamienia się na m, jednostka innej wielkości jest odrzucana. Jego `attribution` i `terms_notice` są przenoszone."
             }
           },
-          "name": "series_file",
+          "name": "input_file",
           "one_of": "alternatives",
           "path_role": "input",
           "required": false,
           "type": "string"
         },
         {
-          "description": "The times inline instead of `series_file`: ISO 8601 in UTC (YYYY-MM-DDTHH:MM:SSZ), strictly increasing, one per value; a value may not be null, so leave an hour without one out.",
+          "description": "The times inline instead of `input_file`: ISO 8601 in UTC (YYYY-MM-DDTHH:MM:SSZ), strictly increasing, one per value; a value may not be null, so leave an hour without one out.",
           "examples": [
             [
               "2023-10-20T17:00:00Z",
@@ -4622,7 +4589,7 @@
           ],
           "i18n": {
             "pl": {
-              "description": "Czasy podane wprost zamiast `series_file`: ISO 8601 w UTC (RRRR-MM-DDTGG:MM:SSZ), ściśle rosnące, po jednym na wartość; wartość nie może być null, więc godzinę bez niej pomiń."
+              "description": "Czasy podane wprost zamiast `input_file`: ISO 8601 w UTC (RRRR-MM-DDTGG:MM:SSZ), ściśle rosnące, po jednym na wartość; wartość nie może być null, więc godzinę bez niej pomiń."
             }
           },
           "items": "string",
@@ -4632,10 +4599,10 @@
           "type": "array"
         },
         {
-          "description": "The time column of `series_file`; `time` (Obserwator's hourly export) by default.",
+          "description": "The time column of `input_file`; `time` (Obserwator's hourly export) by default.",
           "i18n": {
             "pl": {
-              "description": "Kolumna czasu w `series_file`; domyślnie `time` (eksport godzinowy Obserwatora)."
+              "description": "Kolumna czasu w `input_file`; domyślnie `time` (eksport godzinowy Obserwatora)."
             }
           },
           "name": "time_column",
@@ -4643,10 +4610,10 @@
           "type": "string"
         },
         {
-          "description": "The column of the significant wave height Hm0 in `series_file` [m]; `wave_height` (Obserwator's export of CMEMS's VHM0) by default.",
+          "description": "The column of the significant wave height Hm0 in `input_file` [m]; `wave_height` (Obserwator's export of CMEMS's VHM0) by default.",
           "i18n": {
             "pl": {
-              "description": "Kolumna wysokości fali znacznej Hm0 w `series_file` [m]; domyślnie `wave_height` (eksport Obserwatora, VHM0 CMEMS)."
+              "description": "Kolumna wysokości fali znacznej Hm0 w `input_file` [m]; domyślnie `wave_height` (eksport Obserwatora, VHM0 CMEMS)."
             }
           },
           "name": "height_column",
@@ -4670,7 +4637,7 @@
           },
           "items": "number",
           "min": 0,
-          "name": "heights",
+          "name": "heights_m",
           "required": false,
           "type": "array",
           "unit": "m"
@@ -4715,7 +4682,7 @@
             }
           },
           "items": "number",
-          "name": "return_periods",
+          "name": "return_periods_years",
           "required": false,
           "type": "array",
           "unit": "a"
@@ -4826,10 +4793,10 @@
           "type": "number"
         },
         {
-          "description": "Attribution lines of the providers of inline data (Nogat DEV-20), e.g. the `attribution` of the Obserwator document the values came from; on the command line a JSON array. The result carries them; a file's lines are read without it.",
+          "description": "Attribution lines of the providers of inline data (Nogat DEV-20), e.g. the `attribution` of the Obserwator document the values came from; on the command line one line per flag. The result carries them; a file's lines are read without it.",
           "i18n": {
             "pl": {
-              "description": "Wiersze przypisania dostawców danych podanych wprost (Nogat DEV-20), np. `attribution` dokumentu Obserwatora, z którego pochodzą wartości; w wierszu poleceń tablica JSON. Wynik je przenosi; wiersze pliku są czytane bez tej opcji."
+              "description": "Wiersze przypisania dostawców danych podanych wprost (Nogat DEV-20), np. `attribution` dokumentu Obserwatora, z którego pochodzą wartości; w wierszu poleceń jeden wiersz na flagę. Wynik je przenosi; wiersze pliku są czytane bez tej opcji."
             }
           },
           "items": "string",
@@ -4875,7 +4842,7 @@
       ],
       "examples": [
         {
-          "call": "oceanolog wave rose --series-file tests/fixtures/wave_fino2.csv",
+          "call": "oceanolog wave rose --input-file tests/fixtures/wave_fino2.csv",
           "result": {
             "class_bounds_m": [
               0.0,
@@ -4898,7 +4865,7 @@
           }
         },
         {
-          "call": "oceanolog wave rose --series-file tests/fixtures/wave_fino2.csv --periods year_month --sectors 8 --bounds 0,1,2",
+          "call": "oceanolog wave rose --input-file tests/fixtures/wave_fino2.csv --periods year_month --sectors 8 --class-bounds-m 0,1,2",
           "result": {
             "class_bounds_m": [
               0.0,
@@ -4926,7 +4893,7 @@
           }
         },
         {
-          "call": "oceanolog wave rose --times 2023-05-05T18:00:00Z,2023-05-05T19:00:00Z,2023-05-05T20:00:00Z,2023-05-05T21:00:00Z --heights 3.061,3.2235,3.4755,3.5253 --directions 100.26,97.94,98.81,104.76 --sectors 4 --bounds 0,3.5",
+          "call": "oceanolog wave rose --times 2023-05-05T18:00:00Z,2023-05-05T19:00:00Z,2023-05-05T20:00:00Z,2023-05-05T21:00:00Z --heights-m 3.061,3.2235,3.4755,3.5253 --directions-deg 100.26,97.94,98.81,104.76 --sectors 4 --class-bounds-m 0,3.5",
           "result": {
             "roses": [
               {
@@ -4972,7 +4939,7 @@
       "name": "wave rose",
       "one_of": [
         [
-          "series_file"
+          "input_file"
         ],
         [
           "times"
@@ -4981,23 +4948,23 @@
       "operation_id": "oceanolog_wave_rose",
       "options": [
         {
-          "description": "CSV or JSON file of an hourly series: Obserwator's `series export` of an hourly dataset (e.g. xx.cmems.mooring_hourly; `time` in UTC and a column per variable, `wave_height [m]`), or any table with a time column. Its `attribution` and `terms_notice` are carried.",
+          "description": "CSV or JSON file of an hourly series: Obserwator's `series export` of an hourly dataset (e.g. xx.cmems.mooring_hourly; `time` in UTC and a column per variable, `wave_height [m]`), or any table with a time column. A unit in a header is read: cm becomes m, one of another quantity is refused. Its `attribution` and `terms_notice` are carried.",
           "examples": [
             "tests/fixtures/wave_fino2.csv"
           ],
           "i18n": {
             "pl": {
-              "description": "Plik CSV albo JSON szeregu godzinowego: `series export` Obserwatora ze zbioru godzinowego (np. xx.cmems.mooring_hourly; `time` w UTC i kolumna dla każdej zmiennej, `wave_height [m]`) albo dowolna tabela z kolumną czasu. Jego `attribution` i `terms_notice` są przenoszone."
+              "description": "Plik CSV albo JSON szeregu godzinowego: `series export` Obserwatora ze zbioru godzinowego (np. xx.cmems.mooring_hourly; `time` w UTC i kolumna dla każdej zmiennej, `wave_height [m]`) albo dowolna tabela z kolumną czasu. Jednostka z nagłówka jest odczytywana: cm zamienia się na m, jednostka innej wielkości jest odrzucana. Jego `attribution` i `terms_notice` są przenoszone."
             }
           },
-          "name": "series_file",
+          "name": "input_file",
           "one_of": "alternatives",
           "path_role": "input",
           "required": false,
           "type": "string"
         },
         {
-          "description": "The times inline instead of `series_file`: ISO 8601 in UTC (YYYY-MM-DDTHH:MM:SSZ), strictly increasing, one per value; a value may not be null, so leave an hour without one out.",
+          "description": "The times inline instead of `input_file`: ISO 8601 in UTC (YYYY-MM-DDTHH:MM:SSZ), strictly increasing, one per value; a value may not be null, so leave an hour without one out.",
           "examples": [
             [
               "2023-05-05T18:00:00Z",
@@ -5008,7 +4975,7 @@
           ],
           "i18n": {
             "pl": {
-              "description": "Czasy podane wprost zamiast `series_file`: ISO 8601 w UTC (RRRR-MM-DDTGG:MM:SSZ), ściśle rosnące, po jednym na wartość; wartość nie może być null, więc godzinę bez niej pomiń."
+              "description": "Czasy podane wprost zamiast `input_file`: ISO 8601 w UTC (RRRR-MM-DDTGG:MM:SSZ), ściśle rosnące, po jednym na wartość; wartość nie może być null, więc godzinę bez niej pomiń."
             }
           },
           "items": "string",
@@ -5018,10 +4985,10 @@
           "type": "array"
         },
         {
-          "description": "The time column of `series_file`; `time` (Obserwator's hourly export) by default.",
+          "description": "The time column of `input_file`; `time` (Obserwator's hourly export) by default.",
           "i18n": {
             "pl": {
-              "description": "Kolumna czasu w `series_file`; domyślnie `time` (eksport godzinowy Obserwatora)."
+              "description": "Kolumna czasu w `input_file`; domyślnie `time` (eksport godzinowy Obserwatora)."
             }
           },
           "name": "time_column",
@@ -5029,10 +4996,10 @@
           "type": "string"
         },
         {
-          "description": "The column of the significant wave height Hm0 in `series_file` [m]; `wave_height` (Obserwator's export of CMEMS's VHM0) by default.",
+          "description": "The column of the significant wave height Hm0 in `input_file` [m]; `wave_height` (Obserwator's export of CMEMS's VHM0) by default.",
           "i18n": {
             "pl": {
-              "description": "Kolumna wysokości fali znacznej Hm0 w `series_file` [m]; domyślnie `wave_height` (eksport Obserwatora, VHM0 CMEMS)."
+              "description": "Kolumna wysokości fali znacznej Hm0 w `input_file` [m]; domyślnie `wave_height` (eksport Obserwatora, VHM0 CMEMS)."
             }
           },
           "name": "height_column",
@@ -5040,10 +5007,10 @@
           "type": "string"
         },
         {
-          "description": "The column of the mean wave direction in `series_file` [degrees, where the waves come from]; `wave_direction` (CMEMS's VMDR) by default.",
+          "description": "The column of the mean wave direction in `input_file` [degrees, where the waves come from]; `wave_direction` (CMEMS's VMDR) by default.",
           "i18n": {
             "pl": {
-              "description": "Kolumna średniego kierunku fal w `series_file` [stopnie, skąd przychodzą fale]; domyślnie `wave_direction` (VMDR CMEMS)."
+              "description": "Kolumna średniego kierunku fal w `input_file` [stopnie, skąd przychodzą fale]; domyślnie `wave_direction` (VMDR CMEMS)."
             }
           },
           "name": "direction_column",
@@ -5067,7 +5034,7 @@
           },
           "items": "number",
           "min": 0,
-          "name": "heights",
+          "name": "heights_m",
           "required": false,
           "type": "array",
           "unit": "m"
@@ -5090,7 +5057,7 @@
           "items": "number",
           "max": 360,
           "min": 0,
-          "name": "directions",
+          "name": "directions_deg",
           "required": false,
           "type": "array",
           "unit": "deg"
@@ -5182,7 +5149,7 @@
           },
           "items": "number",
           "min": 0,
-          "name": "bounds",
+          "name": "class_bounds_m",
           "required": false,
           "type": "array",
           "unit": "m"
@@ -5195,7 +5162,7 @@
             }
           },
           "min": 0,
-          "name": "calm",
+          "name": "calm_m",
           "required": false,
           "type": "number",
           "unit": "m"
@@ -5237,10 +5204,10 @@
           "type": "boolean"
         },
         {
-          "description": "Attribution lines of the providers of inline data (Nogat DEV-20), e.g. the `attribution` of the Obserwator document the values came from; on the command line a JSON array. The result carries them; a file's lines are read without it.",
+          "description": "Attribution lines of the providers of inline data (Nogat DEV-20), e.g. the `attribution` of the Obserwator document the values came from; on the command line one line per flag. The result carries them; a file's lines are read without it.",
           "i18n": {
             "pl": {
-              "description": "Wiersze przypisania dostawców danych podanych wprost (Nogat DEV-20), np. `attribution` dokumentu Obserwatora, z którego pochodzą wartości; w wierszu poleceń tablica JSON. Wynik je przenosi; wiersze pliku są czytane bez tej opcji."
+              "description": "Wiersze przypisania dostawców danych podanych wprost (Nogat DEV-20), np. `attribution` dokumentu Obserwatora, z którego pochodzą wartości; w wierszu poleceń jeden wiersz na flagę. Wynik je przenosi; wiersze pliku są czytane bez tej opcji."
             }
           },
           "items": "string",
@@ -5267,7 +5234,7 @@
     {
       "check": null,
       "computation_version": 2,
-      "description": "Storms of a wave buoy's hourly series: runs of hours with Hm0 at or above `threshold`, dips of up to `max_gap` hours bridged (Statystyk's threshold runs); by default Boccotti's sea storm, 1.5 times the mean Hm0 and 12 h (Fedele and Arena 2010). Per storm its start, end, duration, peak Hm0, largest Hmax and mean direction; per period the storms and their hours.",
+      "description": "Storms of a wave buoy's hourly series: runs of hours with Hm0 at or above `threshold_m`, dips of up to `max_gap_h` hours bridged (Statystyk's threshold runs); by default Boccotti's sea storm, 1.5 times the mean Hm0 and 12 h (Fedele and Arena 2010). Per storm its start, end, duration, peak Hm0, largest Hmax and mean direction; per period the storms and their hours.",
       "effects": {
         "destructive": false,
         "idempotent": true,
@@ -5284,7 +5251,7 @@
       ],
       "examples": [
         {
-          "call": "oceanolog wave storms --series-file tests/fixtures/wave_fino2.csv",
+          "call": "oceanolog wave storms --input-file tests/fixtures/wave_fino2.csv",
           "result": {
             "max_gap_h": 12,
             "storms": [
@@ -5299,7 +5266,7 @@
           }
         },
         {
-          "call": "oceanolog wave storms --series-file tests/fixtures/wave_fino2.csv --periods record --threshold 2 --min-duration 3 --max-gap 0",
+          "call": "oceanolog wave storms --input-file tests/fixtures/wave_fino2.csv --periods record --threshold-m 2 --min-duration-h 3 --max-gap-h 0",
           "result": {
             "min_duration_h": 3,
             "summary": [
@@ -5313,7 +5280,7 @@
           }
         },
         {
-          "call": "oceanolog wave storms --times 2023-05-05T18:00:00Z,2023-05-05T19:00:00Z,2023-05-05T20:00:00Z,2023-05-05T21:00:00Z --heights 3.061,3.2235,3.4755,3.5253 --directions 100.26,97.94,98.81,104.76 --threshold 3.2",
+          "call": "oceanolog wave storms --times 2023-05-05T18:00:00Z,2023-05-05T19:00:00Z,2023-05-05T20:00:00Z,2023-05-05T21:00:00Z --heights-m 3.061,3.2235,3.4755,3.5253 --directions-deg 100.26,97.94,98.81,104.76 --threshold-m 3.2",
           "result": {
             "storms": [
               {
@@ -5332,10 +5299,10 @@
       "function": "oceanolog.operations.wave.wave_storms",
       "i18n": {
         "pl": {
-          "description": "Sztormy godzinowego szeregu boi falowej: ciągi godzin z Hm0 równą lub większą od `threshold`, spadki do `max_gap` godzin scalane (ciągi progowe Statystyka); domyślnie sztorm Boccottiego, 1,5 średniej Hm0 i 12 h (Fedele i Arena 2010). Dla każdego sztormu początek, koniec, czas trwania, szczytowa Hm0, największa Hmax i średni kierunek; dla każdego okresu liczba sztormów i ich godziny.",
+          "description": "Sztormy godzinowego szeregu boi falowej: ciągi godzin z Hm0 równą lub większą od `threshold_m`, spadki do `max_gap_h` godzin scalane (ciągi progowe Statystyka); domyślnie sztorm Boccottiego, 1,5 średniej Hm0 i 12 h (Fedele i Arena 2010). Dla każdego sztormu początek, koniec, czas trwania, szczytowa Hm0, największa Hmax i średni kierunek; dla każdego okresu liczba sztormów i ich godziny.",
           "rules": [
             "Podaj godzinowy eksport boi falowej z Obserwatora albo `times` z wartościami.",
-            "Podaj `threshold` w metrach albo pomiń go dla sztormów Boccottiego."
+            "Podaj `threshold_m` w metrach albo pomiń go dla sztormów Boccottiego."
           ],
           "summary": "Sztormy powyżej progu Hm0: czas trwania, szczyt i kierunek, liczone wg okresu"
         }
@@ -5343,7 +5310,7 @@
       "name": "wave storms",
       "one_of": [
         [
-          "series_file"
+          "input_file"
         ],
         [
           "times"
@@ -5352,23 +5319,23 @@
       "operation_id": "oceanolog_wave_storms",
       "options": [
         {
-          "description": "CSV or JSON file of an hourly series: Obserwator's `series export` of an hourly dataset (e.g. xx.cmems.mooring_hourly; `time` in UTC and a column per variable, `wave_height [m]`), or any table with a time column. Its `attribution` and `terms_notice` are carried.",
+          "description": "CSV or JSON file of an hourly series: Obserwator's `series export` of an hourly dataset (e.g. xx.cmems.mooring_hourly; `time` in UTC and a column per variable, `wave_height [m]`), or any table with a time column. A unit in a header is read: cm becomes m, one of another quantity is refused. Its `attribution` and `terms_notice` are carried.",
           "examples": [
             "tests/fixtures/wave_fino2.csv"
           ],
           "i18n": {
             "pl": {
-              "description": "Plik CSV albo JSON szeregu godzinowego: `series export` Obserwatora ze zbioru godzinowego (np. xx.cmems.mooring_hourly; `time` w UTC i kolumna dla każdej zmiennej, `wave_height [m]`) albo dowolna tabela z kolumną czasu. Jego `attribution` i `terms_notice` są przenoszone."
+              "description": "Plik CSV albo JSON szeregu godzinowego: `series export` Obserwatora ze zbioru godzinowego (np. xx.cmems.mooring_hourly; `time` w UTC i kolumna dla każdej zmiennej, `wave_height [m]`) albo dowolna tabela z kolumną czasu. Jednostka z nagłówka jest odczytywana: cm zamienia się na m, jednostka innej wielkości jest odrzucana. Jego `attribution` i `terms_notice` są przenoszone."
             }
           },
-          "name": "series_file",
+          "name": "input_file",
           "one_of": "alternatives",
           "path_role": "input",
           "required": false,
           "type": "string"
         },
         {
-          "description": "The times inline instead of `series_file`: ISO 8601 in UTC (YYYY-MM-DDTHH:MM:SSZ), strictly increasing, one per value; a value may not be null, so leave an hour without one out.",
+          "description": "The times inline instead of `input_file`: ISO 8601 in UTC (YYYY-MM-DDTHH:MM:SSZ), strictly increasing, one per value; a value may not be null, so leave an hour without one out.",
           "examples": [
             [
               "2023-05-05T18:00:00Z",
@@ -5379,7 +5346,7 @@
           ],
           "i18n": {
             "pl": {
-              "description": "Czasy podane wprost zamiast `series_file`: ISO 8601 w UTC (RRRR-MM-DDTGG:MM:SSZ), ściśle rosnące, po jednym na wartość; wartość nie może być null, więc godzinę bez niej pomiń."
+              "description": "Czasy podane wprost zamiast `input_file`: ISO 8601 w UTC (RRRR-MM-DDTGG:MM:SSZ), ściśle rosnące, po jednym na wartość; wartość nie może być null, więc godzinę bez niej pomiń."
             }
           },
           "items": "string",
@@ -5389,10 +5356,10 @@
           "type": "array"
         },
         {
-          "description": "The time column of `series_file`; `time` (Obserwator's hourly export) by default.",
+          "description": "The time column of `input_file`; `time` (Obserwator's hourly export) by default.",
           "i18n": {
             "pl": {
-              "description": "Kolumna czasu w `series_file`; domyślnie `time` (eksport godzinowy Obserwatora)."
+              "description": "Kolumna czasu w `input_file`; domyślnie `time` (eksport godzinowy Obserwatora)."
             }
           },
           "name": "time_column",
@@ -5400,10 +5367,10 @@
           "type": "string"
         },
         {
-          "description": "The column of the significant wave height Hm0 in `series_file` [m]; `wave_height` (Obserwator's export of CMEMS's VHM0) by default.",
+          "description": "The column of the significant wave height Hm0 in `input_file` [m]; `wave_height` (Obserwator's export of CMEMS's VHM0) by default.",
           "i18n": {
             "pl": {
-              "description": "Kolumna wysokości fali znacznej Hm0 w `series_file` [m]; domyślnie `wave_height` (eksport Obserwatora, VHM0 CMEMS)."
+              "description": "Kolumna wysokości fali znacznej Hm0 w `input_file` [m]; domyślnie `wave_height` (eksport Obserwatora, VHM0 CMEMS)."
             }
           },
           "name": "height_column",
@@ -5411,10 +5378,10 @@
           "type": "string"
         },
         {
-          "description": "The column of the maximum wave height Hmax in `series_file` [m]; `wave_height_max` (CMEMS's VZMX) by default; without it Hmax is empty.",
+          "description": "The column of the maximum wave height Hmax in `input_file` [m]; `wave_height_max` (CMEMS's VZMX) by default; without it Hmax is empty.",
           "i18n": {
             "pl": {
-              "description": "Kolumna maksymalnej wysokości fali Hmax w `series_file` [m]; domyślnie `wave_height_max` (VZMX CMEMS); bez niej Hmax jest pusta."
+              "description": "Kolumna maksymalnej wysokości fali Hmax w `input_file` [m]; domyślnie `wave_height_max` (VZMX CMEMS); bez niej Hmax jest pusta."
             }
           },
           "name": "max_height_column",
@@ -5422,10 +5389,10 @@
           "type": "string"
         },
         {
-          "description": "The column of the mean wave direction in `series_file` [degrees, where the waves come from]; `wave_direction` (CMEMS's VMDR) by default.",
+          "description": "The column of the mean wave direction in `input_file` [degrees, where the waves come from]; `wave_direction` (CMEMS's VMDR) by default.",
           "i18n": {
             "pl": {
-              "description": "Kolumna średniego kierunku fal w `series_file` [stopnie, skąd przychodzą fale]; domyślnie `wave_direction` (VMDR CMEMS)."
+              "description": "Kolumna średniego kierunku fal w `input_file` [stopnie, skąd przychodzą fale]; domyślnie `wave_direction` (VMDR CMEMS)."
             }
           },
           "name": "direction_column",
@@ -5449,7 +5416,7 @@
           },
           "items": "number",
           "min": 0,
-          "name": "heights",
+          "name": "heights_m",
           "required": false,
           "type": "array",
           "unit": "m"
@@ -5463,7 +5430,7 @@
           },
           "items": "number",
           "min": 0,
-          "name": "max_heights",
+          "name": "max_heights_m",
           "required": false,
           "type": "array",
           "unit": "m"
@@ -5486,7 +5453,7 @@
           "items": "number",
           "max": 360,
           "min": 0,
-          "name": "directions",
+          "name": "directions_deg",
           "required": false,
           "type": "array",
           "unit": "deg"
@@ -5552,7 +5519,7 @@
             }
           },
           "min": 0,
-          "name": "threshold",
+          "name": "threshold_m",
           "required": false,
           "type": "number",
           "unit": "m"
@@ -5568,7 +5535,7 @@
             }
           },
           "min": 1,
-          "name": "min_duration",
+          "name": "min_duration_h",
           "required": false,
           "type": "integer",
           "unit": "h"
@@ -5584,16 +5551,16 @@
             }
           },
           "min": 0,
-          "name": "max_gap",
+          "name": "max_gap_h",
           "required": false,
           "type": "integer",
           "unit": "h"
         },
         {
-          "description": "Attribution lines of the providers of inline data (Nogat DEV-20), e.g. the `attribution` of the Obserwator document the values came from; on the command line a JSON array. The result carries them; a file's lines are read without it.",
+          "description": "Attribution lines of the providers of inline data (Nogat DEV-20), e.g. the `attribution` of the Obserwator document the values came from; on the command line one line per flag. The result carries them; a file's lines are read without it.",
           "i18n": {
             "pl": {
-              "description": "Wiersze przypisania dostawców danych podanych wprost (Nogat DEV-20), np. `attribution` dokumentu Obserwatora, z którego pochodzą wartości; w wierszu poleceń tablica JSON. Wynik je przenosi; wiersze pliku są czytane bez tej opcji."
+              "description": "Wiersze przypisania dostawców danych podanych wprost (Nogat DEV-20), np. `attribution` dokumentu Obserwatora, z którego pochodzą wartości; w wierszu poleceń jeden wiersz na flagę. Wynik je przenosi; wiersze pliku są czytane bez tej opcji."
             }
           },
           "items": "string",
@@ -5613,12 +5580,12 @@
       },
       "rules": [
         "Give Obserwator's hourly export of a wave buoy, or `times` with the values.",
-        "Give `threshold` in metres, or leave it out for Boccotti's storms."
+        "Give `threshold_m` in metres, or leave it out for Boccotti's storms."
       ],
       "summary": "Storms over an Hm0 threshold: duration, peak and direction, counted by period"
     }
   ],
   "schema": "oceanolog-commands/1",
   "tool": "oceanolog",
-  "version": "0.2.0"
+  "version": "0.3.0.dev0"
 }

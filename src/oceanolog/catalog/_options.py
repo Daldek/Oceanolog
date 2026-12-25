@@ -2,9 +2,9 @@
 
 The inputs (:mod:`oceanolog.catalog.inputs`): a profile platform's records from
 Obserwator's ``profiles read`` (``profile_file``) or inline (``records``), an hourly
-series from Obserwator's ``series export`` (``series_file``, ``time_column``) or inline
+series from Obserwator's ``series export`` (``input_file``, ``time_column``) or inline
 (``times`` beside the command's value lists), a tide gauge's sea level of such a series
-(``level_column``, ``levels``) and the name of its datum (``series_datum``); the
+(``level_column``, ``levels_m``) and the name of its datum (``series_datum``); the
 platform's position (``longitude``, ``latitude``), which TEOS-10 needs; the kind of
 period of a statistic (``periods``); the selection and rounding of depths; the file a
 command writes (``output``, ``force``, ``check``) and the providers' lines of inline
@@ -16,9 +16,10 @@ This module is not a command group: the tool does not list it.
 
 from __future__ import annotations
 
+from dataclasses import replace
 from typing import Final
 
-from szkarpawa import Option
+from szkarpawa import MergedOptions, Option, year_range
 
 from oceanolog._periods import PERIOD_KINDS
 
@@ -36,6 +37,7 @@ __all__ = [
     "PERIODS",
     "PERIOD_MEANINGS",
     "PERIOD_MEANINGS_PL",
+    "PLATFORM_FILE",
     "PROFILE_FILE",
     "PROFILE_ONE_OF",
     "RECORDS",
@@ -44,6 +46,7 @@ __all__ = [
     "SERIES_FILE",
     "TIMES",
     "TIME_COLUMN",
+    "years",
 ]
 
 PROFILE_FILE: Final = Option(
@@ -67,18 +70,19 @@ LEVEL_COLUMN: Final = Option(
     name="level_column",
     type="string",
     description=(
-        "The sea level column of `series_file` [m above the gauge's datum]; "
+        "The sea level column of `input_file` [m above the gauge's datum]; "
         "`sea_level` (Obserwator's export of xx.cmems.tide_gauge_hourly) by default."
     ),
     description_pl=(
-        "Kolumna poziomu morza w `series_file` [m nad poziomem odniesienia "
+        "Kolumna poziomu morza w `input_file` [m nad poziomem odniesienia "
         "mareografu]; domyślnie `sea_level` (eksport Obserwatora ze zbioru "
         "xx.cmems.tide_gauge_hourly)."
     ),
 )
 LEVELS: Final = Option(
-    name="levels",
+    name="levels_m",
     type="number_list",
+    deprecated_names=("levels",),
     unit="m",
     description=(
         "The sea level of each of `times` [m above the gauge's datum] inline; leave "
@@ -107,23 +111,28 @@ RECORDS: Final = Option(
     name="records",
     type="object_list",
     description=(
-        "The records inline instead of `profile_file`: objects with `time` (ISO, "
+        "The records inline instead of the file: objects with `time` (ISO, "
         "UTC, the start of the hour), `depth` [m, positive down], `variable` "
         "(Obserwator's id: T, salinity, current_speed, current_direction, "
         "current_east, current_north) and `value` (null without one)."
     ),
     description_pl=(
-        "Rekordy podane wprost zamiast `profile_file`: obiekty z `time` (ISO, UTC, "
+        "Rekordy podane wprost zamiast pliku: obiekty z `time` (ISO, UTC, "
         "początek godziny), `depth` [m, w dół dodatnio], `variable` (identyfikator "
         "Obserwatora: T, salinity, current_speed, current_direction, current_east, "
         "current_north) i `value` (null bez wartości)."
     ),
 )
-PROFILE_ONE_OF: Final[tuple[tuple[str, ...], ...]] = (("profile_file",), ("records",))
+PLATFORM_FILE: Final = replace(
+    PROFILE_FILE, name="input_file", deprecated_names=("profile_file",)
+)
+"""The file of a command that reads nothing but a platform's records."""
+PROFILE_ONE_OF: Final[tuple[tuple[str, ...], ...]] = (("input_file",), ("records",))
 """The two forms of a profile platform's records."""
 DEPTH_STEP: Final = Option(
-    name="depth_step",
+    name="depth_step_m",
     type="number",
+    deprecated_names=("depth_step",),
     unit="m",
     exclusive_minimum=0,
     description=(
@@ -138,33 +147,38 @@ DEPTH_STEP: Final = Option(
     ),
 )
 DEPTHS: Final = Option(
-    name="depths",
+    name="depths_m",
     type="number_list",
+    deprecated_names=("depths",),
     unit="m",
     minimum=0,
     description=(
-        "Only these depths [m] (after `depth_step`), each one present in the data; "
+        "Only these depths [m] (after `depth_step_m`), each one present in the data; "
         "by default every depth."
     ),
     description_pl=(
-        "Tylko te głębokości [m] (po `depth_step`), każda obecna w danych; domyślnie "
+        "Tylko te głębokości [m] (po `depth_step_m`), każda obecna w danych; domyślnie "
         "wszystkie."
     ),
 )
 SERIES_FILE: Final = Option(
-    name="series_file",
+    name="input_file",
     type="path",
+    deprecated_names=("series_file",),
     path_role="input",
     description=(
         "CSV or JSON file of an hourly series: Obserwator's `series export` of an "
         "hourly dataset (e.g. xx.cmems.mooring_hourly; `time` in UTC and a column "
-        "per variable, `wave_height [m]`), or any table with a time column. Its "
+        "per variable, `wave_height [m]`), or any table with a time column. A unit in "
+        "a header is read: cm becomes m, one of another quantity is refused. Its "
         "`attribution` and `terms_notice` are carried."
     ),
     description_pl=(
         "Plik CSV albo JSON szeregu godzinowego: `series export` Obserwatora ze zbioru "
         "godzinowego (np. xx.cmems.mooring_hourly; `time` w UTC i kolumna dla każdej "
-        "zmiennej, `wave_height [m]`) albo dowolna tabela z kolumną czasu. Jego "
+        "zmiennej, `wave_height [m]`) albo dowolna tabela z kolumną czasu. Jednostka "
+        "z nagłówka jest odczytywana: cm zamienia się na m, jednostka innej wielkości "
+        "jest odrzucana. Jego "
         "`attribution` i `terms_notice` są przenoszone."
     ),
 )
@@ -172,12 +186,12 @@ TIMES: Final = Option(
     name="times",
     type="string_list",
     description=(
-        "The times inline instead of `series_file`: ISO 8601 in UTC "
+        "The times inline instead of `input_file`: ISO 8601 in UTC "
         "(YYYY-MM-DDTHH:MM:SSZ), strictly increasing, one per value; a value may not "
         "be null, so leave an hour without one out."
     ),
     description_pl=(
-        "Czasy podane wprost zamiast `series_file`: ISO 8601 w UTC "
+        "Czasy podane wprost zamiast `input_file`: ISO 8601 w UTC "
         "(RRRR-MM-DDTGG:MM:SSZ), ściśle rosnące, po jednym na wartość; wartość nie "
         "może być null, więc godzinę bez niej pomiń."
     ),
@@ -186,11 +200,11 @@ TIME_COLUMN: Final = Option(
     name="time_column",
     type="string",
     description=(
-        "The time column of `series_file`; `time` (Obserwator's hourly export) by "
+        "The time column of `input_file`; `time` (Obserwator's hourly export) by "
         "default."
     ),
     description_pl=(
-        "Kolumna czasu w `series_file`; domyślnie `time` (eksport godzinowy "
+        "Kolumna czasu w `input_file`; domyślnie `time` (eksport godzinowy "
         "Obserwatora)."
     ),
 )
@@ -317,16 +331,45 @@ SECTORS: Final = Option(
 ATTRIBUTION: Final = Option(
     name="attribution",
     type="string_list",
+    split=False,
     description=(
         "Attribution lines of the providers of inline data (Nogat DEV-20), e.g. the "
         "`attribution` of the Obserwator document the values came from; on the "
-        "command line a JSON array. The result carries them; a file's lines are read "
-        "without it."
+        "command line one line per flag. The result carries them; a file's lines are "
+        "read without it."
     ),
     description_pl=(
         "Wiersze przypisania dostawców danych podanych wprost (Nogat DEV-20), np. "
         "`attribution` dokumentu Obserwatora, z którego pochodzą wartości; w wierszu "
-        "poleceń tablica JSON. Wynik je przenosi; wiersze pliku są czytane bez tej "
-        "opcji."
+        "poleceń jeden wiersz na flagę. Wynik je przenosi; wiersze pliku są czytane "
+        "bez tej opcji."
     ),
 )
+
+
+def years(description: str, description_pl: str) -> Option:
+    """Declare ``years``, the period of a climatology or a mean, one range of years.
+
+    Its old options, ``first_year`` and ``last_year``, are its ends.
+    """
+    ends = tuple(
+        Option(
+            name=name,
+            type="integer",
+            minimum=1800,
+            maximum=2200,
+            description=f"The {word} year of the period.",
+            description_pl=f"{word_pl} rok okresu.",
+        )
+        for name, word, word_pl in (
+            ("first_year", "first", "Pierwszy"),
+            ("last_year", "last", "Ostatni"),
+        )
+    )
+    return Option(
+        name="years",
+        type="years",
+        description=description,
+        description_pl=description_pl,
+        merges=MergedOptions(ends, year_range),
+    )

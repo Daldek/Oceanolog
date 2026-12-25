@@ -5,8 +5,8 @@
     {
       "name": "example-1",
       "options": {
-        "series_file": "tests/fixtures/sealevel_warnemuende_2023-10.json",
-        "reference_level": 0.021
+        "input_file": "tests/fixtures/sealevel_warnemuende_2023-10.json",
+        "reference_level_m": 0.021
       },
       "canonical": {
         "status": "ok",
@@ -79,7 +79,7 @@
     {
       "name": "example-2",
       "options": {
-        "series_file": "tests/fixtures/sealevel_warnemuende_2023-10.json",
+        "input_file": "tests/fixtures/sealevel_warnemuende_2023-10.json",
         "kind": "low"
       },
       "canonical": {
@@ -145,13 +145,13 @@
           "2023-10-20T22:00:00Z",
           "2023-10-20T23:00:00Z"
         ],
-        "levels": [
+        "levels_m": [
           1.441,
           1.481,
           1.501,
           1.451
         ],
-        "reference_level": 0.147
+        "reference_level_m": 0.147
       },
       "canonical": {
         "status": "ok",
@@ -210,10 +210,10 @@
     {
       "name": "bridged-monthly",
       "options": {
-        "series_file": "tests/fixtures/sealevel_warnemuende_2023-10.json",
-        "threshold": 0.8,
-        "max_gap": 6,
-        "min_duration": 3,
+        "input_file": "tests/fixtures/sealevel_warnemuende_2023-10.json",
+        "threshold_m": 0.8,
+        "max_gap_h": 6,
+        "min_duration_h": 3,
         "periods": "year_month"
       },
       "canonical": {
@@ -301,10 +301,10 @@
     {
       "name": "low-water-below-msl",
       "options": {
-        "series_file": "tests/fixtures/sealevel_warnemuende_2023-10.json",
+        "input_file": "tests/fixtures/sealevel_warnemuende_2023-10.json",
         "kind": "low",
-        "reference_level": 0.147,
-        "threshold": 0.7
+        "reference_level_m": 0.147,
+        "threshold_m": 0.7
       },
       "canonical": {
         "status": "ok",
@@ -363,7 +363,7 @@
     {
       "name": "error-missing-column",
       "options": {
-        "series_file": "tests/fixtures/sealevel_warnemuende_2023-10.json",
+        "input_file": "tests/fixtures/sealevel_warnemuende_2023-10.json",
         "level_column": "residual"
       },
       "canonical": {
@@ -389,7 +389,7 @@
         "times": [
           "2023-01-01T00:00:00Z"
         ],
-        "levels": [
+        "levels_m": [
           12.0
         ]
       },
@@ -397,7 +397,7 @@
         "error": {
           "code": "validation_error",
           "details": {
-            "option": "levels",
+            "option": "levels_m",
             "reason": "outside_physical_range",
             "variable": "sea_level_m",
             "value": 12.0,
@@ -408,13 +408,13 @@
           }
         }
       },
-      "sha256": "2c5aa4c05b204f5a2625073453593f06ce03a24d446758ddead21960fdb107c3"
+      "sha256": "843954de0672a8c48dfc8f34fce4993d155fde88bf237a78986c96c8366daefa"
     },
     {
       "name": "error-levels-with-file",
       "options": {
-        "series_file": "tests/fixtures/sealevel_warnemuende_2023-10.json",
-        "levels": [
+        "input_file": "tests/fixtures/sealevel_warnemuende_2023-10.json",
+        "levels_m": [
           1.0
         ]
       },
@@ -422,12 +422,12 @@
         "error": {
           "code": "validation_error",
           "details": {
-            "option": "levels",
+            "option": "levels_m",
             "reason": "not_applicable"
           }
         }
       },
-      "sha256": "d61b786b2892d9cd5d097a8ef1f26295263092f20b4f3a099d72a1ed94fcf5a3"
+      "sha256": "040876042705ee1578826bc4c6380c33472eb4f7940bacc0108c385d22145107"
     },
     {
       "name": "gap-code-repeated",
@@ -438,13 +438,13 @@
           "2023-01-01T02:00:00Z",
           "2023-01-01T03:00:00Z"
         ],
-        "levels": [
+        "levels_m": [
           0.1,
           9.99,
           0.2,
           9.99
         ],
-        "reference_level": 0.0
+        "reference_level_m": 0.0
       },
       "canonical": {
         "status": "ok",
@@ -515,16 +515,24 @@
             "level": "warning",
             "code": "gap_code_repeated",
             "details": {
-              "variable": "levels",
+              "variable": "levels_m",
               "value": 9.99,
               "count": 2,
               "total": 4,
               "first_time": "2023-01-01T01:00:00Z"
             }
+          },
+          {
+            "level": "warning",
+            "code": "reference_level_far",
+            "details": {
+              "median_level_m": 5.095,
+              "reference_level_m": 0.0
+            }
           }
         ]
       },
-      "sha256": "f79df2cdff7a636ca8af913dcf37852f78bf7678e01c6a3fb60a4d7fb9f5d845"
+      "sha256": "4ef5069dff40d4e7cb5e5ff13a6c48429766a8673daf035ee762f429cfc6017c"
     }
   ]
 }

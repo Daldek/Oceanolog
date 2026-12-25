@@ -29,8 +29,9 @@ _SALINITY = Option(
     ),
 )
 _TEMPERATURE = Option(
-    name="temperature",
+    name="temperature_degc",
     type="number_list",
+    deprecated_names=("temperature",),
     required=True,
     unit="degC",
     minimum=-2.5,
@@ -39,8 +40,9 @@ _TEMPERATURE = Option(
     description_pl="Temperatura in situ każdej próbki (ITS-90) [°C].",
 )
 _DEPTH = Option(
-    name="depth",
+    name="depth_m",
     type="number_list",
+    deprecated_names=("depth",),
     unit="m",
     minimum=0,
     maximum=11000,
@@ -54,17 +56,18 @@ _DEPTH = Option(
     ),
 )
 _PRESSURE = Option(
-    name="pressure",
+    name="pressure_dbar",
     type="number_list",
+    deprecated_names=("pressure",),
     unit="dbar",
     minimum=0,
     maximum=11000,
     description=(
-        "Sea pressure of each sample [dbar] instead of `depth` (a CTD's); one value "
+        "Sea pressure of each sample [dbar] instead of `depth_m` (a CTD's); one value "
         "applies to every sample."
     ),
     description_pl=(
-        "Ciśnienie morskie każdej próbki [dbar] zamiast `depth` (z sondy CTD); jedna "
+        "Ciśnienie morskie każdej próbki [dbar] zamiast `depth_m` (z sondy CTD); jedna "
         "wartość dotyczy wszystkich."
     ),
 )
@@ -99,14 +102,14 @@ COMMANDS: tuple[Command, ...] = (
             LATITUDE,
             ATTRIBUTION,
         ),
-        one_of=(("depth",), ("pressure",)),
+        one_of=(("depth_m",), ("pressure_dbar",)),
         result_schema="oceanolog-seawater-properties/1",
         cardinality="bounded",
         errors=("validation_error",),
         rules=(
             (
-                "Give `practical_salinity` and `temperature` per sample and `depth` or "
-                "`pressure` (one value or one per sample)."
+                "Give `practical_salinity` and `temperature_degc` per sample and "
+                "`depth_m` or `pressure_dbar` (one value or one per sample)."
             ),
             (
                 "Give the platform's `longitude` and `latitude`: absolute salinity "
@@ -115,8 +118,9 @@ COMMANDS: tuple[Command, ...] = (
         ),
         rules_pl=(
             (
-                "Podaj `practical_salinity` i `temperature` dla każdej próbki oraz "
-                "`depth` lub `pressure` (jedną wartość albo po jednej na próbkę)."
+                "Podaj `practical_salinity` i `temperature_degc` dla każdej próbki "
+                "oraz `depth_m` lub `pressure_dbar` (jedną wartość albo po jednej na "
+                "próbkę)."
             ),
             (
                 "Podaj `longitude` i `latitude` platformy: sól absolutna zależy od "
@@ -126,15 +130,15 @@ COMMANDS: tuple[Command, ...] = (
         examples=(
             {
                 "practical_salinity": [8.2, 17.5],
-                "temperature": [4.1, 7.0],
-                "depth": [2.0, 19.0],
+                "temperature_degc": [4.1, 7.0],
+                "depth_m": [2.0, 19.0],
                 "longitude": 12.7,
                 "latitude": 54.7,
             },
             {
                 "practical_salinity": [35.0],
-                "temperature": [10.0],
-                "pressure": [1000.0],
+                "temperature_degc": [10.0],
+                "pressure_dbar": [1000.0],
                 "longitude": -20.0,
                 "latitude": 40.0,
             },

@@ -17,7 +17,14 @@ from dataclasses import dataclass, field
 
 import numpy as np
 from numpy.typing import NDArray
-from szkarpawa import CalculationError, JsonResultMixin, Notice, OperationOutput, cite
+from szkarpawa import (
+    CalculationError,
+    JsonResultMixin,
+    Notice,
+    OperationOutput,
+    cite,
+    year_bounds,
+)
 
 from oceanolog._physical import refuse_outside
 from oceanolog._statistics import HOURS_PER_DAY, daily_means
@@ -66,12 +73,12 @@ def _load(
         forbid_options(
             {"time_column": time_column, "temperature_column": temperature_column},
             context="the series is given inline (times)",
-            hint="Columns name the quantities of a series_file only.",
+            hint="Columns name the quantities of an input_file only.",
         )
     else:
         forbid_options(
-            {"temperatures": temperatures},
-            context="a series_file is given",
+            {"temperatures_degc": temperatures},
+            context="an input_file is given",
             hint="Give the temperatures with times, or name their column in the file.",
         )
     hourly = load_hourly(
@@ -83,12 +90,13 @@ def _load(
                 "temperature_column",
                 temperature_column,
                 TEMPERATURE,
-                "temperatures",
+                "temperatures_degc",
                 temperatures,
+                unit="degC",
             )
         },
     )
-    source = "times" if inline else "series_file"
+    source = "times" if inline else "input_file"
     try:
         hourly_calendar(hourly.times)
     except ValueError as error:
@@ -107,7 +115,7 @@ def _load(
         variable="temperature_c",
         low=low,
         high=high,
-        option="temperatures" if inline else "series_file",
+        option="temperatures_degc" if inline else "input_file",
         times=hourly.times,
     )
     return _Temperatures(
@@ -168,14 +176,13 @@ def _years(days: NDArray[np.datetime64]) -> NDArray[np.int64]:
 
 def heatwave_events(
     *,
-    series_file: str | os.PathLike[str] | None = None,
+    input_file: str | os.PathLike[str] | None = None,
     times: Sequence[str] | None = None,
     time_column: str | None = None,
     temperature_column: str | None = None,
-    temperatures: Sequence[float | None] | None = None,
+    temperatures_degc: Sequence[float | None] | None = None,
     min_hours: int = HOURS_PER_DAY,
-    first_year: int | None = None,
-    last_year: int | None = None,
+    years: str | None = None,
     attribution: list[str] | None = None,
 ) -> OperationOutput:
     """Find the marine heatwaves of a water temperature (``heatwave events``).
@@ -189,19 +196,20 @@ def heatwave_events(
 
     Parameters
     ----------
-    series_file : str or os.PathLike, optional
+    input_file : str or os.PathLike, optional
         The station's series: Obserwator's hourly export, or a table of daily means.
     times : sequence of str, optional
-        The times inline (ISO 8601, UTC), with ``temperatures``.
+        The times inline (ISO 8601, UTC), with ``temperatures_degc``.
     time_column, temperature_column : str, optional
-        The columns of ``series_file``; ``time`` and ``T`` by default.
-    temperatures : sequence of float, optional
+        The columns of ``input_file``; ``time`` and ``T`` by default.
+    temperatures_degc : sequence of float, optional
         The inline water temperatures [degC].
     min_hours : int, optional
         The fewest hours with a temperature that give a day its mean, every hour of
         the day by default; one for a series of daily means.
-    first_year, last_year : int, optional
-        The baseline years; the first and last year with a daily mean by default.
+    years : str, optional
+        The baseline years, ``"1991-2020"``, ``"1991-"``, ``"-2020"`` or ``"2024"``; by
+        default from the first to the last with a daily mean.
     attribution : list of str, optional
         Lines of the providers of inline data.
 
@@ -221,21 +229,14 @@ def heatwave_events(
     CalculationError
         No day has a daily mean.
     """
-    if first_year is not None and last_year is not None and first_year > last_year:
-        raise option_error(
-            "last_year",
-            "before_first_year",
-            f"Option 'last_year': {last_year} lies before `first_year` {first_year}",
-            hint="Give the baseline years in order.",
-            value=int(last_year),
-        )
+    first_year, last_year = year_bounds(years)
     cite(attribution)
     series = _load(
-        series_file=series_file,
+        series_file=input_file,
         times=times,
         time_column=time_column,
         temperature_column=temperature_column,
-        temperatures=temperatures,
+        temperatures=temperatures_degc,
     )
     daily = daily_means(series.times, series.values, min_hours=int(min_hours))
     with_mean = np.isfinite(daily.means)
@@ -250,20 +251,19 @@ def heatwave_events(
             },
             hint="A series of daily means takes min_hours 1.",
         )
-    years = _years(daily.days)
-    first_with, last_with = int(years[with_mean][0]), int(years[with_mean][-1])
+    calendar = _years(daily.days)
+    first_with, last_with = int(calendar[with_mean][0]), int(calendar[with_mean][-1])
     start = first_with if first_year is None else int(first_year)
     end = last_with if last_year is None else int(last_year)
-    baseline = (years >= start) & (years <= end)
+    baseline = (calendar >= start) & (calendar <= end)
     if start > end or not (baseline & with_mean).any():
-        option = "first_year" if first_year is not None else "last_year"
         raise option_error(
-            option,
+            "years",
             "outside_series",
-            f"Option {option!r}: the baseline years {start} to {end} hold no day with "
+            f"Option 'years': the baseline years {start} to {end} hold no day with "
             f"a daily mean (the series has them from {first_with} to {last_with})",
             hint="Give baseline years the series covers.",
-            value=start if option == "first_year" else end,
+            value=years,
         )
     clim = climatology(daily.days, daily.means, baseline)
     notices: list[Notice] = []

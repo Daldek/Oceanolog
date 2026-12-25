@@ -121,27 +121,32 @@ class _Quantity:
     physical: str
     label: str
 
+    @property
+    def unit(self) -> str:
+        """The unit the commands compute in, the end of :attr:`physical`."""
+        return self.physical.rpartition("_")[2]
+
 
 _HM0: Final = _Quantity(
-    "hm0", "height_column", "wave_height", "heights", "hm0_m", "Hm0"
+    "hm0", "height_column", "wave_height", "heights_m", "hm0_m", "Hm0"
 )
 _HMAX: Final = _Quantity(
-    "hmax", "max_height_column", "wave_height_max", "max_heights", "hmax_m", "Hmax"
+    "hmax", "max_height_column", "wave_height_max", "max_heights_m", "hmax_m", "Hmax"
 )
 _TP: Final = _Quantity(
-    "tp", "peak_period_column", "wave_period_peak", "peak_periods", "tp_s", "Tp"
+    "tp", "peak_period_column", "wave_period_peak", "peak_periods_s", "tp_s", "Tp"
 )
 _TM02: Final = _Quantity(
-    "tm02", "mean_period_column", "wave_period_mean", "mean_periods", "tm02_s", "Tm02"
+    "tm02", "mean_period_column", "wave_period_mean", "mean_periods_s", "tm02_s", "Tm02"
 )
 _TE: Final = _Quantity(
-    "te", "energy_period_column", "energy_period", "energy_periods", "te_s", "Te"
+    "te", "energy_period_column", "energy_period", "energy_periods_s", "te_s", "Te"
 )
 _DIRECTION: Final = _Quantity(
     "direction",
     "direction_column",
     "wave_direction",
-    "directions",
+    "directions_deg",
     "direction_deg",
     "a direction",
 )
@@ -184,12 +189,12 @@ def _load(
                 **{r.quantity.column_option: r.column for r in requests},
             },
             context="the series is given inline (times)",
-            hint="Columns name the quantities of a series_file only.",
+            hint="Columns name the quantities of an input_file only.",
         )
     else:
         forbid_options(
             {r.quantity.inline_option: r.inline for r in requests},
-            context="a series_file is given",
+            context="an input_file is given",
             hint="Give the values with times, or name their columns in the file.",
         )
     hourly = load_hourly(
@@ -204,11 +209,12 @@ def _load(
                 r.quantity.inline_option,
                 r.inline,
                 r.required,
+                unit=r.quantity.unit,
             )
             for r in requests
         },
     )
-    source = "times" if inline else "series_file"
+    source = "times" if inline else "input_file"
     if hourly.times.size == 0:
         raise CalculationError(
             "The series has no row", details={"n_values": 0, "n_missing": 0}
@@ -231,7 +237,7 @@ def _load(
         check_physical(
             quantity.physical,
             values,
-            option=quantity.inline_option if inline else "series_file",
+            option=quantity.inline_option if inline else "input_file",
             times=hourly.times,
         )
         if not hourly.present[quantity.key]:
@@ -391,17 +397,17 @@ class WaveRoses(JsonResultMixin):
 
 def wave_rose(
     *,
-    series_file: str | os.PathLike[str] | None = None,
+    input_file: str | os.PathLike[str] | None = None,
     times: Sequence[str] | None = None,
     time_column: str | None = None,
     height_column: str | None = None,
     direction_column: str | None = None,
-    heights: Sequence[float | None] | None = None,
-    directions: Sequence[float | None] | None = None,
+    heights_m: Sequence[float | None] | None = None,
+    directions_deg: Sequence[float | None] | None = None,
     periods: PeriodKind = "record",
     sectors: int = 16,
-    bounds: Sequence[float] | None = None,
-    calm: float | None = None,
+    class_bounds_m: Sequence[float] | None = None,
+    calm_m: float | None = None,
     output: str | os.PathLike[str] | None = None,
     force: bool = False,
     check: bool = False,
@@ -416,22 +422,22 @@ def wave_rose(
 
     Parameters
     ----------
-    series_file : str or os.PathLike, optional
+    input_file : str or os.PathLike, optional
         The buoy's hourly series (Obserwator's export).
     times : sequence of str, optional
-        The hours inline (ISO 8601, UTC), with ``heights`` and ``directions``.
+        The hours inline (ISO 8601, UTC), with ``heights_m`` and ``directions_deg``.
     time_column, height_column, direction_column : str, optional
-        The columns of ``series_file``.
-    heights, directions : sequence of float, optional
+        The columns of ``input_file``.
+    heights_m, directions_deg : sequence of float, optional
         The inline Hm0 [m] and directions [degrees, from].
     periods : str, optional
         The kind of period, by default the whole record.
     sectors : int, optional
         The number of direction sectors, by default 16.
-    bounds : sequence of float, optional
+    class_bounds_m : sequence of float, optional
         The lower bounds of the Hm0 classes [m]; 0.5 m steps from 0 up to the largest
         Hm0 by default.
-    calm : float, optional
+    calm_m : float, optional
         An Hm0 below it is a calm [m]; by default none is.
     output : str or os.PathLike, optional
         SVG file of the roses.
@@ -464,18 +470,18 @@ def wave_rose(
         return planned
     cite(attribution)
     waves, notices = _load(
-        series_file=series_file,
+        series_file=input_file,
         times=times,
         time_column=time_column,
         requests=(
-            _Request(_HM0, height_column, heights),
-            _Request(_DIRECTION, direction_column, directions),
+            _Request(_HM0, height_column, heights_m),
+            _Request(_DIRECTION, direction_column, directions_deg),
         ),
     )
     hm0, direction = waves.values["hm0"], waves.values["direction"]
     classes = (
-        list(bounds)
-        if bounds is not None
+        list(class_bounds_m)
+        if class_bounds_m is not None
         else _default_bounds(hm0, HEIGHT_CLASS_STEP, _HM0)
     )
     roses: list[WaveRose] = []
@@ -487,7 +493,7 @@ def wave_rose(
                 hm0[hours],
                 sectors=sectors,
                 bounds=classes,
-                calm=calm,
+                calm=calm_m,
                 convention="from",
             )
         except CalculationError:
@@ -496,7 +502,7 @@ def wave_rose(
         except InvalidParameterError as error:
             if error.details.get("reason") != "below_first_bound":
                 raise
-            raise _below_first_bound(error, "bounds", classes, "m") from None
+            raise _below_first_bound(error, "class_bounds_m", classes, "m") from None
         first, last = first_and_last(waves.times[hours])
         shape = table
         roses.append(
@@ -548,7 +554,7 @@ def wave_rose(
                 sector_width=result.sector_width_deg,
                 class_bounds=result.class_bounds_m,
                 shares=item.shares,
-                calm_share=None if calm is None else item.calm_share,
+                calm_share=None if calm_m is None else item.calm_share,
                 total=item.hours,
             )
             for item in roses
@@ -662,21 +668,21 @@ _COLUMNS: Final[dict[str, _Quantity]] = {
 
 def wave_joint_frequency(
     *,
-    series_file: str | os.PathLike[str] | None = None,
+    input_file: str | os.PathLike[str] | None = None,
     times: Sequence[str] | None = None,
     time_column: str | None = None,
     height_column: str | None = None,
     peak_period_column: str | None = None,
     mean_period_column: str | None = None,
     direction_column: str | None = None,
-    heights: Sequence[float | None] | None = None,
-    peak_periods: Sequence[float | None] | None = None,
-    mean_periods: Sequence[float | None] | None = None,
-    directions: Sequence[float | None] | None = None,
+    heights_m: Sequence[float | None] | None = None,
+    peak_periods_s: Sequence[float | None] | None = None,
+    mean_periods_s: Sequence[float | None] | None = None,
+    directions_deg: Sequence[float | None] | None = None,
     against: Against = "peak_period",
     periods: PeriodKind = "record",
-    height_bounds: Sequence[float] | None = None,
-    period_bounds: Sequence[float] | None = None,
+    height_bounds_m: Sequence[float] | None = None,
+    period_bounds_s: Sequence[float] | None = None,
     sectors: int | None = None,
     attribution: list[str] | None = None,
 ) -> OperationOutput:
@@ -689,22 +695,23 @@ def wave_joint_frequency(
 
     Parameters
     ----------
-    series_file : str or os.PathLike, optional
+    input_file : str or os.PathLike, optional
         The buoy's hourly series (Obserwator's export).
     times : sequence of str, optional
-        The hours inline (ISO 8601, UTC), with ``heights`` and the column's values.
+        The hours inline (ISO 8601, UTC), with ``heights_m`` and the column's values.
     time_column, height_column, peak_period_column, mean_period_column, \
 direction_column : str, optional
-        The columns of ``series_file``.
-    heights, peak_periods, mean_periods, directions : sequence of float, optional
+        The columns of ``input_file``.
+    heights_m, peak_periods_s, mean_periods_s, directions_deg : sequence of float,
+    optional
         The inline Hm0 [m], Tp and Tm02 [s] and directions [degrees, from].
     against : {"peak_period", "mean_period", "direction"}, optional
         The quantity of the columns, the peak period by default.
     periods : str, optional
         The kind of period, by default the whole record.
-    height_bounds : sequence of float, optional
+    height_bounds_m : sequence of float, optional
         The lower bounds of the Hm0 classes [m]; 0.5 m steps by default.
-    period_bounds : sequence of float, optional
+    period_bounds_s : sequence of float, optional
         Against a period: the lower bounds of its classes [s]; 1 s steps by default.
     sectors : int, optional
         Against the direction: the number of sectors, 16 by default.
@@ -728,9 +735,9 @@ direction_column : str, optional
     """
     column = _COLUMNS[against]
     given = {
-        _TP: (peak_period_column, peak_periods),
-        _TM02: (mean_period_column, mean_periods),
-        _DIRECTION: (direction_column, directions),
+        _TP: (peak_period_column, peak_periods_s),
+        _TM02: (mean_period_column, mean_periods_s),
+        _DIRECTION: (direction_column, directions_deg),
     }
     context = f"against is {against}"
     for quantity, (named, values) in given.items():
@@ -742,7 +749,7 @@ direction_column : str, optional
             )
     if against == "direction":
         forbid_options(
-            {"period_bounds": period_bounds},
+            {"period_bounds_s": period_bounds_s},
             context=context,
             hint="The columns are direction sectors: give `sectors`.",
         )
@@ -755,18 +762,18 @@ direction_column : str, optional
     cite(attribution)
     named, values = given[column]
     waves, notices = _load(
-        series_file=series_file,
+        series_file=input_file,
         times=times,
         time_column=time_column,
         requests=(
-            _Request(_HM0, height_column, heights),
+            _Request(_HM0, height_column, heights_m),
             _Request(column, named, values),
         ),
     )
     hm0, other = waves.values["hm0"], waves.values[column.key]
     rows = (
-        list(height_bounds)
-        if height_bounds is not None
+        list(height_bounds_m)
+        if height_bounds_m is not None
         else _default_bounds(hm0, HEIGHT_CLASS_STEP, _HM0)
     )
     count = DEFAULT_SECTORS if sectors is None else sectors
@@ -778,8 +785,8 @@ direction_column : str, optional
     else:
         keys = other
         columns = (
-            list(period_bounds)
-            if period_bounds is not None
+            list(period_bounds_s)
+            if period_bounds_s is not None
             else _default_bounds(other, PERIOD_CLASS_STEP, column)
         )
     tables: list[WaveJointTable] = []
@@ -795,8 +802,8 @@ direction_column : str, optional
             if error.details.get("reason") != "below_first_bound":
                 raise
             if error.details.get("option") == "x_values":
-                raise _below_first_bound(error, "height_bounds", rows, "m") from None
-            raise _below_first_bound(error, "period_bounds", columns, "s") from None
+                raise _below_first_bound(error, "height_bounds_m", rows, "m") from None
+            raise _below_first_bound(error, "period_bounds_s", columns, "s") from None
         first, last = first_and_last(waves.times[hours])
         tables.append(
             WaveJointTable(
@@ -986,7 +993,7 @@ def _finite_depth(
 
 def wave_parameters(
     *,
-    series_file: str | os.PathLike[str] | None = None,
+    input_file: str | os.PathLike[str] | None = None,
     times: Sequence[str] | None = None,
     time_column: str | None = None,
     height_column: str | None = None,
@@ -994,16 +1001,16 @@ def wave_parameters(
     peak_period_column: str | None = None,
     mean_period_column: str | None = None,
     energy_period_column: str | None = None,
-    heights: Sequence[float | None] | None = None,
-    max_heights: Sequence[float | None] | None = None,
-    peak_periods: Sequence[float | None] | None = None,
-    mean_periods: Sequence[float | None] | None = None,
-    energy_periods: Sequence[float | None] | None = None,
+    heights_m: Sequence[float | None] | None = None,
+    max_heights_m: Sequence[float | None] | None = None,
+    peak_periods_s: Sequence[float | None] | None = None,
+    mean_periods_s: Sequence[float | None] | None = None,
+    energy_periods_s: Sequence[float | None] | None = None,
     periods: PeriodKind = "record",
     percentiles: Sequence[float] | None = None,
     period_ratio: float | None = None,
-    density: float = SEAWATER_DENSITY,
-    depth: float | None = None,
+    density_kg_per_m3: float = SEAWATER_DENSITY,
+    depth_m: float | None = None,
     attribution: list[str] | None = None,
 ) -> OperationOutput:
     """Summarise the sea states of each period and their power (``wave parameters``).
@@ -1016,15 +1023,15 @@ def wave_parameters(
 
     Parameters
     ----------
-    series_file : str or os.PathLike, optional
+    input_file : str or os.PathLike, optional
         The buoy's hourly series (Obserwator's export).
     times : sequence of str, optional
-        The hours inline (ISO 8601, UTC), with ``heights`` and the other values.
+        The hours inline (ISO 8601, UTC), with ``heights_m`` and the other values.
     time_column, height_column, max_height_column, peak_period_column, \
 mean_period_column, energy_period_column : str, optional
-        The columns of ``series_file``; a missing Hmax, Tp or Tm02 column gives empty
+        The columns of ``input_file``; a missing Hmax, Tp or Tm02 column gives empty
         statistics.
-    heights, max_heights, peak_periods, mean_periods, energy_periods : \
+    heights_m, max_heights_m, peak_periods_s, mean_periods_s, energy_periods_s : \
 sequence of float, optional
         The inline Hm0 and Hmax [m] and Tp, Tm02 and Te [s].
     periods : str, optional
@@ -1033,9 +1040,9 @@ sequence of float, optional
         The percentiles [%]; 10, 25, 50, 75, 90, 95 and 99 by default.
     period_ratio : float, optional
         Without a given energy period: Te = period_ratio x Tm02, 1.2 by default.
-    density : float, optional
+    density_kg_per_m3 : float, optional
         The density of the sea water [kg/m3], 1025 by default.
-    depth : float, optional
+    depth_m : float, optional
         The depth of the water at the buoy [m]: a notice tells when the energy flux in
         it differs from that of deep water; the power stays that of deep water.
     attribution : list of str, optional
@@ -1056,7 +1063,7 @@ sequence of float, optional
     CalculationError
         No hour of the input has Hm0.
     """
-    given = energy_period_column is not None or energy_periods is not None
+    given = energy_period_column is not None or energy_periods_s is not None
     if given:
         forbid_options(
             {"period_ratio": period_ratio},
@@ -1065,15 +1072,15 @@ sequence of float, optional
         )
     cite(attribution)
     requests = [
-        _Request(_HM0, height_column, heights),
-        _Request(_HMAX, max_height_column, max_heights, required=False),
-        _Request(_TP, peak_period_column, peak_periods, required=False),
-        _Request(_TM02, mean_period_column, mean_periods, required=False),
+        _Request(_HM0, height_column, heights_m),
+        _Request(_HMAX, max_height_column, max_heights_m, required=False),
+        _Request(_TP, peak_period_column, peak_periods_s, required=False),
+        _Request(_TM02, mean_period_column, mean_periods_s, required=False),
     ]
     if given:
-        requests.append(_Request(_TE, energy_period_column, energy_periods))
+        requests.append(_Request(_TE, energy_period_column, energy_periods_s))
     waves, notices = _load(
-        series_file=series_file,
+        series_file=input_file,
         times=times,
         time_column=time_column,
         requests=requests,
@@ -1098,9 +1105,9 @@ sequence of float, optional
     power = np.full(hm0.size, np.nan)
     pairs = np.isfinite(hm0) & np.isfinite(te)
     if pairs.any():
-        power[pairs] = wave_power(hm0[pairs], te[pairs], density)
-    if depth is not None:
-        notices += _finite_depth(power, te, float(depth))
+        power[pairs] = wave_power(hm0[pairs], te[pairs], density_kg_per_m3)
+    if depth_m is not None:
+        notices += _finite_depth(power, te, float(depth_m))
     calendar, _ = hourly_calendar(waves.times)
     spans = {
         period.label: int(hours.size)
@@ -1134,7 +1141,7 @@ sequence of float, optional
         percentiles=[float(level) for level in levels],
         te_source="given" if given else "tm02",
         period_ratio=ratio,
-        density_kg_per_m3=float(density),
+        density_kg_per_m3=float(density_kg_per_m3),
         parameters=items,
     )
     return OperationOutput(result, notices)
@@ -1197,47 +1204,47 @@ class WaveStorms(JsonResultMixin):
 
 def wave_storms(
     *,
-    series_file: str | os.PathLike[str] | None = None,
+    input_file: str | os.PathLike[str] | None = None,
     times: Sequence[str] | None = None,
     time_column: str | None = None,
     height_column: str | None = None,
     max_height_column: str | None = None,
     direction_column: str | None = None,
-    heights: Sequence[float | None] | None = None,
-    max_heights: Sequence[float | None] | None = None,
-    directions: Sequence[float | None] | None = None,
+    heights_m: Sequence[float | None] | None = None,
+    max_heights_m: Sequence[float | None] | None = None,
+    directions_deg: Sequence[float | None] | None = None,
     periods: PeriodKind = "year",
-    threshold: float | None = None,
-    min_duration: int | None = None,
-    max_gap: int | None = None,
+    threshold_m: float | None = None,
+    min_duration_h: int | None = None,
+    max_gap_h: int | None = None,
     attribution: list[str] | None = None,
 ) -> OperationOutput:
     """Find the storms of a series over an Hm0 threshold (``wave storms``).
 
     The runs of hours with Hm0 at or above the threshold, parted by at most
-    ``max_gap`` hours, are storms (:func:`oceanolog.waves.find_storms`); by default
+    ``max_gap_h`` hours, are storms (:func:`oceanolog.waves.find_storms`); by default
     Boccotti's sea storm, the threshold 1.5 times the mean Hm0 of the series and dips
     of up to 12 h bridged. Each storm gives its hours, peak, largest Hmax and mean
     direction; each period the storms that start in it.
 
     Parameters
     ----------
-    series_file : str or os.PathLike, optional
+    input_file : str or os.PathLike, optional
         The buoy's hourly series (Obserwator's export).
     times : sequence of str, optional
-        The hours inline (ISO 8601, UTC), with ``heights``.
+        The hours inline (ISO 8601, UTC), with ``heights_m``.
     time_column, height_column, max_height_column, direction_column : str, optional
-        The columns of ``series_file``; without Hmax or a direction the storms have
+        The columns of ``input_file``; without Hmax or a direction the storms have
         none.
-    heights, max_heights, directions : sequence of float, optional
+    heights_m, max_heights_m, directions_deg : sequence of float, optional
         The inline Hm0 and Hmax [m] and directions [degrees, from].
     periods : str, optional
         The kind of period of the summary, calendar years by default.
-    threshold : float, optional
+    threshold_m : float, optional
         The Hm0 of a stormy hour [m]; 1.5 times the mean Hm0 by default.
-    min_duration : int, optional
+    min_duration_h : int, optional
         The shortest storm kept [h], 1 by default.
-    max_gap : int, optional
+    max_gap_h : int, optional
         The longest dip inside one storm [h], 12 by default.
     attribution : list of str, optional
         Lines of the providers of inline data.
@@ -1259,13 +1266,13 @@ def wave_storms(
     """
     cite(attribution)
     waves, notices = _load(
-        series_file=series_file,
+        series_file=input_file,
         times=times,
         time_column=time_column,
         requests=(
-            _Request(_HM0, height_column, heights),
-            _Request(_HMAX, max_height_column, max_heights, required=False),
-            _Request(_DIRECTION, direction_column, directions, required=False),
+            _Request(_HM0, height_column, heights_m),
+            _Request(_HMAX, max_height_column, max_heights_m, required=False),
+            _Request(_DIRECTION, direction_column, directions_deg, required=False),
         ),
     )
     hm0 = waves.values["hm0"]
@@ -1276,9 +1283,9 @@ def wave_storms(
             details={"n_values": int(hm0.size), "n_missing": int(hm0.size)},
         )
     mean = float(np.mean(valid))
-    level = STORM_FACTOR * mean if threshold is None else float(threshold)
-    shortest = 1 if min_duration is None else int(min_duration)
-    gap = STORM_GAP_H if max_gap is None else int(max_gap)
+    level = STORM_FACTOR * mean if threshold_m is None else float(threshold_m)
+    shortest = 1 if min_duration_h is None else int(min_duration_h)
+    gap = STORM_GAP_H if max_gap_h is None else int(max_gap_h)
     found = find_storms(
         waves.times,
         hm0,
@@ -1296,7 +1303,7 @@ def wave_storms(
         first_time=first,
         last_time=last,
         threshold_m=level,
-        threshold_rule="boccotti" if threshold is None else "given",
+        threshold_rule="boccotti" if threshold_m is None else "given",
         mean_hm0_m=mean,
         min_duration_h=shortest,
         max_gap_h=gap,
@@ -1353,13 +1360,13 @@ class WaveReturnValues(JsonResultMixin):
 
 def wave_return_values(
     *,
-    series_file: str | os.PathLike[str] | None = None,
+    input_file: str | os.PathLike[str] | None = None,
     times: Sequence[str] | None = None,
     time_column: str | None = None,
     height_column: str | None = None,
-    heights: Sequence[float | None] | None = None,
+    heights_m: Sequence[float | None] | None = None,
     min_coverage: float = MIN_COVERAGE,
-    return_periods: Sequence[float] = DEFAULT_RETURN_PERIODS,
+    return_periods_years: Sequence[float] = DEFAULT_RETURN_PERIODS,
     distribution: Literal["all", "log_normal", "gev", "pearson3", "weibull"] = "all",
     fit_method: Literal[
         "mle", "moments", "l_moments", "least_squares", "all"
@@ -1376,17 +1383,17 @@ def wave_return_values(
 
     Parameters
     ----------
-    series_file : str or os.PathLike, optional
+    input_file : str or os.PathLike, optional
         The buoy's hourly series (Obserwator's export).
     times : sequence of str, optional
-        The hours inline (ISO 8601, UTC), with ``heights``.
+        The hours inline (ISO 8601, UTC), with ``heights_m``.
     time_column, height_column : str, optional
-        The columns of ``series_file``.
-    heights : sequence of float, optional
+        The columns of ``input_file``.
+    heights_m : sequence of float, optional
         The inline Hm0 [m].
     min_coverage : float, optional
         The share of a year's hours with Hm0 that keeps its maximum, 0.8 by default.
-    return_periods : sequence of float, optional
+    return_periods_years : sequence of float, optional
         The return periods [years], each above 1.
     distribution : str, optional
         The distribution to fit, ``"all"`` four by default.
@@ -1415,10 +1422,10 @@ def wave_return_values(
     """
     cite(attribution)
     waves, notices = _load(
-        series_file=series_file,
+        series_file=input_file,
         times=times,
         time_column=time_column,
-        requests=(_Request(_HM0, height_column, heights),),
+        requests=(_Request(_HM0, height_column, heights_m),),
     )
     coverage = float(min_coverage)
     years = annual_maxima(waves.times, waves.values["hm0"], min_coverage=coverage)
@@ -1439,7 +1446,7 @@ def wave_return_values(
     fitted = series_frequency(
         values=[row.hm0_m for row in kept],
         distribution=distribution,
-        return_periods=return_periods,
+        return_periods_years=return_periods_years,
         fit_method=fit_method,
         confidence_level=confidence_level,
     )

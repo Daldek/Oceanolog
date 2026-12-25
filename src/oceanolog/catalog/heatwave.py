@@ -13,30 +13,37 @@ from __future__ import annotations
 from szkarpawa import Command, Option
 
 from oceanolog._statistics import HOURS_PER_DAY
-from oceanolog.catalog._options import ATTRIBUTION, SERIES_FILE, TIME_COLUMN, TIMES
+from oceanolog.catalog._options import (
+    ATTRIBUTION,
+    SERIES_FILE,
+    TIME_COLUMN,
+    TIMES,
+    years,
+)
 
 _TEMPERATURE_COLUMN = Option(
     name="temperature_column",
     type="string",
     description=(
-        "The water temperature column of `series_file` [degC]; `T` (Obserwator's "
+        "The water temperature column of `input_file` [degC]; `T` (Obserwator's "
         "export of Copernicus Marine's tide gauges and moorings) by default."
     ),
     description_pl=(
-        "Kolumna temperatury wody w `series_file` [degC]; domyślnie `T` (eksport "
+        "Kolumna temperatury wody w `input_file` [degC]; domyślnie `T` (eksport "
         "Obserwatora z mareografów i stacji Copernicus Marine)."
     ),
 )
 _TEMPERATURES = Option(
-    name="temperatures",
+    name="temperatures_degc",
     type="number_list",
+    deprecated_names=("temperatures",),
+    unit="degC",
     description="The water temperature at each of `times` [degC] inline.",
     description_pl="Temperatura wody w każdej z chwil `times` [degC] podana wprost.",
 )
 _MIN_HOURS = Option(
     name="min_hours",
     type="integer",
-    unit="h",
     minimum=1,
     maximum=HOURS_PER_DAY,
     default=HOURS_PER_DAY,
@@ -50,32 +57,12 @@ _MIN_HOURS = Option(
         "dobę) wymaga 1."
     ),
 )
-_FIRST_YEAR = Option(
-    name="first_year",
-    type="integer",
-    minimum=1800,
-    maximum=2200,
-    description=(
-        "The first baseline year of the climatology; the first year with a daily mean "
-        "by default. Hobday et al. (2016) recommend 30 years."
-    ),
-    description_pl=(
-        "Pierwszy rok bazowy klimatologii; domyślnie pierwszy rok ze średnią dobową. "
-        "Hobday i in. (2016) zalecają 30 lat."
-    ),
-)
-_LAST_YEAR = Option(
-    name="last_year",
-    type="integer",
-    minimum=1800,
-    maximum=2200,
-    description=(
-        "The last baseline year of the climatology; the last year with a daily mean "
-        "by default."
-    ),
-    description_pl=(
-        "Ostatni rok bazowy klimatologii; domyślnie ostatni rok ze średnią dobową."
-    ),
+_YEARS = years(
+    "The baseline years of the climatology: `1991-2020`, `1991-`, `-2020` or `2024`; "
+    "by default from the first to the last with a daily mean. Hobday et al. (2016) "
+    "recommend 30 years.",
+    "Lata bazowe klimatologii: `1991-2020`, `1991-`, `-2020` albo `2024`; domyślnie od "
+    "pierwszego do ostatniego ze średnią dobową. Hobday i in. (2016) zalecają 30 lat.",
 )
 _GEDSER = "tests/fixtures/heatwave_gedser_daily.csv"
 """The daily means of all 24 hours of the Gedser tide gauge's water temperature,
@@ -118,11 +105,11 @@ COMMANDS: tuple[Command, ...] = (
             _TEMPERATURE_COLUMN,
             _TEMPERATURES,
             _MIN_HOURS,
-            _FIRST_YEAR,
-            _LAST_YEAR,
+            _YEARS,
             ATTRIBUTION,
         ),
-        one_of=(("series_file",), ("times",)),
+        one_of=(("input_file",), ("times",)),
+        computation_version=2,
         result_schema="oceanolog-heatwave-events/1",
         cardinality="bounded",
         errors=(
@@ -153,12 +140,11 @@ COMMANDS: tuple[Command, ...] = (
             ),
         ),
         examples=(
-            {"series_file": _GEDSER, "min_hours": 1},
+            {"input_file": _GEDSER, "min_hours": 1},
             {
-                "series_file": _GEDSER,
+                "input_file": _GEDSER,
                 "min_hours": 1,
-                "first_year": 2007,
-                "last_year": 2016,
+                "years": "2007-2016",
             },
         ),
         example_results=(
