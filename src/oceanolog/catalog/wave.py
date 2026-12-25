@@ -887,7 +887,7 @@ COMMANDS: tuple[Command, ...] = (
             ATTRIBUTION,
         ),
         one_of=_ONE_OF,
-        computation_version=3,
+        computation_version=4,
         result_schema="oceanolog-wave-return-values/1",
         cardinality="bounded",
         errors=_ERRORS,

@@ -1,6 +1,6 @@
 {
   "command": "wave return-values",
-  "computation_version": 3,
+  "computation_version": 4,
   "cases": [
     {
       "name": "example-1",

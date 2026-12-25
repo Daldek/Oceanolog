@@ -92,9 +92,9 @@ _LEAST_VALUES: Final = 3
 """The fewest values UTide is called with: its mean and trend alone need three."""
 MAX_VARIANCE_INFLATION: Final = 10.0
 """The largest variance inflation factor of a constituent of a record with gaps: how
-many times larger the variance of its amplitude is than if its hours told it apart from
-every other term of the model (the usual limit, O'Brien 2007). An hourly record without
-a gap stays below 4 from 25 hours to 366 days."""
+many times larger the variance of its amplitude is, at the phase where it is largest,
+than if its hours told it apart from every other term of the model (the usual limit,
+O'Brien 2007)."""
 _PRINCIPAL: Final = "M2"
 """The constituent without which a record gives no tide."""
 
@@ -250,18 +250,32 @@ def _resolved_by_the_span(
     ]
 
 
+def _largest_variances(inverse: NDArray[np.float64]) -> NDArray[np.float64]:
+    """Return the largest eigenvalue of each constituent's block of the inverse."""
+    diagonal = np.diag(inverse)
+    cosine, sine = diagonal[2::2], diagonal[3::2]
+    between = np.diag(inverse, 1)[2::2]
+    return np.asarray(
+        0.5 * (cosine + sine) + np.hypot(0.5 * (cosine - sine), between),
+        dtype=np.float64,
+    )
+
+
 def separable(
     hours: NDArray[np.float64], names: Sequence[str]
 ) -> tuple[list[str], list[str]]:
     """Leave out the constituents that the hours of a record cannot tell apart (Tier B).
 
     The least squares of the record has a mean, a trend and a cosine and a sine of each
-    constituent. The inverse of its matrix gives the variance of each term, in units of
-    that of a term independent of the others: the variance inflation factor. While the
-    largest one of a constituent is above :data:`MAX_VARIANCE_INFLATION`, the
-    constituent and the one its terms correlate with most are a pair the hours cannot
-    separate, and the one of the smaller amplitude in the equilibrium tide is left out;
-    the constituent itself when it is the mean or the trend it cannot be told from.
+    constituent. The inverse of its matrix gives the variances of the terms, in units of
+    that of a term independent of the others; the variance inflation factor of a
+    constituent is the largest variance of a combination of its cosine and its sine,
+    the largest eigenvalue of their block, which does not depend on the origin of the
+    hours. While the largest one is above :data:`MAX_VARIANCE_INFLATION`, the
+    constituent and the one that combination correlates with most are a pair the hours
+    cannot separate, and the one of the smaller amplitude in the equilibrium tide is
+    left out; the constituent itself when it is the mean or the trend it cannot be told
+    from, or when its hours do not give it even alone (S2 every 6 or 12 hours).
 
     Parameters
     ----------
@@ -295,14 +309,19 @@ def separable(
         terms = np.r_[0, 1, np.ravel([(2 + 2 * k, 3 + 2 * k) for k in kept])]
         values, vectors = np.linalg.eigh(products[np.ix_(terms, terms)])
         inverse = (vectors / np.maximum(values, 1e-12)) @ vectors.T
-        variance = np.diag(inverse)
-        inflation = np.maximum(variance[2::2], variance[3::2])
+        inflation = _largest_variances(inverse)
         worst = int(np.argmax(inflation))
         if inflation[worst] <= MAX_VARIANCE_INFLATION:
             break
         own = slice(2 + 2 * worst, 4 + 2 * worst)
-        correlation = np.abs(inverse[own] / np.sqrt(np.outer(variance[own], variance)))
-        strongest = correlation.max(axis=0)
+        alone = np.linalg.eigvalsh(products[np.ix_(terms[own], terms[own])])[0]
+        if alone * MAX_VARIANCE_INFLATION < 1.0:
+            left_out.append(kept.pop(worst))
+            continue
+        combination = np.linalg.eigh(inverse[own, own])[1][:, -1]
+        strongest = np.abs(combination @ inverse[own]) / np.sqrt(
+            inflation[worst] * np.diag(inverse)
+        )
         strongest[own] = 0.0
         pairs = np.maximum(strongest[2::2], strongest[3::2])
         other = int(np.argmax(pairs))
@@ -507,10 +526,12 @@ TIER_B: Final[tuple[TierBSpec, ...]] = (
         function="oceanolog.tides.separable",
         definition="Of the constituents the span of a record resolves (the Rayleigh "
         "criterion 1), those its hours with a level can separate: while the largest "
-        "variance inflation factor of a constituent, the diagonal of the inverse of "
-        "the least squares' matrix over that of independent terms, is above the "
-        "limit, of the constituent and the one its terms correlate with most the one "
-        "of the smaller equilibrium amplitude is left out",
+        "variance inflation factor of a constituent, the largest eigenvalue of the "
+        "block of its cosine and sine in the inverse of the least squares' matrix, 1 "
+        "for terms independent of all others, is above the limit, of the constituent "
+        "and the one that combination correlates with most the one of the smaller "
+        "equilibrium amplitude is left out, or the constituent itself when its hours "
+        "do not give it even without the other terms",
         convention="only for a record that lacks hours; the matrix without nodal "
         "corrections, with the mean and the trend; the equilibrium amplitudes are "
         "UTide's (doodsonamp), a constituent without one counting as 0; a record that "

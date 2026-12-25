@@ -12,9 +12,11 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import numpy as np
 import pytest
 from szkarpawa import InvalidParameterError
 
+from oceanolog.currents import east_and_north, speed_and_direction
 from oceanolog.tool import TOOL
 
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures"
@@ -268,3 +270,10 @@ def test_records_above_the_surface_are_used_and_told():
     details = {"count": 3, "depths_m": [-0.5]}
     assert codes([-0.5, 2.0]) == ([-0.5, 2.0], [("depth_above_surface", details)])
     assert codes([0.0, 2.0]) == ([0.0, 2.0], [])
+
+
+def test_a_still_current_given_with_a_direction_has_the_direction_0():
+    speed, direction = speed_and_direction(
+        *east_and_north(np.array([0.0]), np.array([180.0]))
+    )
+    assert (speed[0], direction[0]) == (0.0, 0.0)

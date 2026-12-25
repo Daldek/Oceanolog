@@ -94,14 +94,19 @@ def test_the_names_follow_the_group_and_the_verb(command: Command):
     assert command.function == f"oceanolog.operations.{group}.{function}"
 
 
-SECOND_VERSION = {"seawater properties"}
-"""The command whose results only the names of the data model changed."""
+VERSIONS = {
+    "seawater properties": 2,
+    "profile stratification": 4,
+    "tide harmonics": 4,
+    "wave return-values": 4,
+}
+"""The versions other than 3: only the names changed ``seawater properties``."""
 
 
 @pytest.mark.parametrize("command", COMMANDS, ids=lambda command: command.name)
 def test_the_computation_version_is_the_declared_one(command: Command):
-    """The names of the data model raised every version once more (CMP-2.9)."""
-    assert command.computation_version == (2 if command.name in SECOND_VERSION else 3)
+    """A raised version is raised here too (CMP-2.9)."""
+    assert command.computation_version == VERSIONS.get(command.name, 3)
 
 
 def test_every_result_document_has_a_shipped_schema():

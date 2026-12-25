@@ -20,6 +20,9 @@ from szkarpawa import InputDataError, InvalidParameterError
 
 from oceanolog.catalog.inputs import load_profiles
 from oceanolog.profiles import (
+    DERIVED,
+    QUANTITIES,
+    MeanProfile,
     buoyancy_frequency,
     halocline,
     level_statistics,
@@ -56,20 +59,20 @@ def test_the_buoyancy_frequency_is_the_toolboxs(cast):
     conservative = CHECK_VALUES["CT_chck_cast"][:, cast]
     pressure = CHECK_VALUES["p_chck_cast"][:, cast]
     keep = np.isfinite(absolute) & np.isfinite(conservative) & np.isfinite(pressure)
-    latitude = float(CHECK_VALUES["lat_chck_cast"][cast])
-    depths = -np.asarray(gsw.z_from_p(pressure[keep], latitude), dtype=np.float64)
     expected = CHECK_VALUES["n2"][:, cast]
-    expected = expected[np.isfinite(expected)]
 
-    found = buoyancy_frequency(
-        depths, absolute[keep], conservative[keep], latitude=latitude
+    found, _ = gsw.Nsquared(
+        absolute[keep],
+        conservative[keep],
+        pressure[keep],
+        lat=float(CHECK_VALUES["lat_chck_cast"][cast]),
     )
 
-    # The tolerance is the accuracy GSW publishes for N² (n2_ca); the depths go back
-    # to the cast's pressures through z_from_p and p_from_z, a round trip that moves
-    # N² by a few 1e-19 on these casts.
     np.testing.assert_allclose(
-        found, expected, rtol=0.0, atol=float(CHECK_VALUES["n2_ca"])
+        found,
+        expected[np.isfinite(expected)],
+        rtol=0.0,
+        atol=float(CHECK_VALUES["n2_ca"]),
     )
 
 
@@ -505,3 +508,37 @@ def test_the_thresholds_decide_presence():
 
     assert not any(p["halocline"]["present"] for p in result["profiles"])
     assert all(p["thermocline"]["present"] for p in result["profiles"])
+
+
+def test_n2_is_the_density_step_over_the_depths_of_brackish_water():
+    """TEOS-10 (2010), eq. 3.10.2: N2 = g / rho d(rho) / dz, rho at the middle pressure.
+
+    ``gsw.p_from_z`` weighs the standard ocean, which left N2 1.3 to 2 % too small here.
+    """
+    depths = np.array([2.0, 7.0, 12.0, 17.0, 19.0])
+    salinity = np.array([9.0, 9.25, 12.56, 17.8, 18.4])
+    temperature = np.array([5.0, 6.0, 7.0, 7.5, 8.0])
+    middle = gsw.p_from_z(-(depths[1:] + depths[:-1]) / 2.0, 54.7)
+    above = gsw.rho(salinity[:-1], temperature[:-1], middle)
+    below = gsw.rho(salinity[1:], temperature[1:], middle)
+    expected = (
+        gsw.grav(54.7, middle)
+        * (below - above)
+        / (0.5 * (above + below) * np.diff(depths))
+    )
+    found = buoyancy_frequency(depths, salinity, temperature, latitude=54.7)
+    np.testing.assert_allclose(found, expected, rtol=1e-3)
+
+
+def test_a_depth_with_temperature_and_salinity_in_turn_has_no_layer():
+    means = {name: np.array([5.0, 6.0, 7.0]) for name in QUANTITIES}
+    for name in DERIVED:
+        means[name] = np.array([5.0, np.nan, 7.0])
+    found = stratification(
+        MeanProfile(np.array([2.0, 7.0, 12.0]), means),
+        latitude=54.7,
+        halocline_gradient_per_m=0.07,
+        thermocline_gradient_degc_per_m=0.05,
+    )
+    assert found.depths_m == [2.0, 12.0]
+    assert np.isfinite([layer.n2_per_s2 for layer in found.layers]).all()
