@@ -1902,7 +1902,7 @@
             "type": "boolean"
           },
           "input_file": {
-            "description": "CSV or JSON file of an hourly series: Obserwator's `series export` of an hourly dataset (e.g. xx.cmems.mooring_hourly; `time` in UTC and a column per variable, `wave_height [m]`), or any table with a time column. Its `attribution` and `terms_notice` are carried. Give exactly one of these alternatives: `profile_file` or `records` or `input_file` or `times`.",
+            "description": "CSV or JSON file of an hourly series: Obserwator's `series export` of an hourly dataset (e.g. xx.cmems.mooring_hourly; `time` in UTC and a column per variable, `wave_height [m]`), or any table with a time column. A unit in a header is read: cm becomes m, one of another quantity is refused. Its `attribution` and `terms_notice` are carried. Give exactly one of these alternatives: `profile_file` or `records` or `input_file` or `times`.",
             "minLength": 1,
             "type": "string",
             "x-oceanolog-type": "path"
@@ -2371,7 +2371,7 @@
             "type": "array"
           },
           "input_file": {
-            "description": "CSV or JSON file of an hourly series: Obserwator's `series export` of an hourly dataset (e.g. xx.cmems.mooring_hourly; `time` in UTC and a column per variable, `wave_height [m]`), or any table with a time column. Its `attribution` and `terms_notice` are carried. Give exactly one of these alternatives: `profile_file` or `records` or `input_file` or `times`.",
+            "description": "CSV or JSON file of an hourly series: Obserwator's `series export` of an hourly dataset (e.g. xx.cmems.mooring_hourly; `time` in UTC and a column per variable, `wave_height [m]`), or any table with a time column. A unit in a header is read: cm becomes m, one of another quantity is refused. Its `attribution` and `terms_notice` are carried. Give exactly one of these alternatives: `profile_file` or `records` or `input_file` or `times`.",
             "minLength": 1,
             "type": "string",
             "x-oceanolog-type": "path"
@@ -2794,7 +2794,7 @@
             "type": "array"
           },
           "input_file": {
-            "description": "CSV or JSON file of an hourly series: Obserwator's `series export` of an hourly dataset (e.g. xx.cmems.mooring_hourly; `time` in UTC and a column per variable, `wave_height [m]`), or any table with a time column. Its `attribution` and `terms_notice` are carried. Give exactly one of these alternatives: `input_file` or `times`.",
+            "description": "CSV or JSON file of an hourly series: Obserwator's `series export` of an hourly dataset (e.g. xx.cmems.mooring_hourly; `time` in UTC and a column per variable, `wave_height [m]`), or any table with a time column. A unit in a header is read: cm becomes m, one of another quantity is refused. Its `attribution` and `terms_notice` are carried. Give exactly one of these alternatives: `input_file` or `times`.",
             "minLength": 1,
             "type": "string",
             "x-oceanolog-type": "path"
@@ -4485,7 +4485,7 @@
             "type": "boolean"
           },
           "input_file": {
-            "description": "CSV or JSON file of an hourly series: Obserwator's `series export` of an hourly dataset (e.g. xx.cmems.mooring_hourly; `time` in UTC and a column per variable, `wave_height [m]`), or any table with a time column. Its `attribution` and `terms_notice` are carried. Give exactly one of these alternatives: `input_file` or `times`.",
+            "description": "CSV or JSON file of an hourly series: Obserwator's `series export` of an hourly dataset (e.g. xx.cmems.mooring_hourly; `time` in UTC and a column per variable, `wave_height [m]`), or any table with a time column. A unit in a header is read: cm becomes m, one of another quantity is refused. Its `attribution` and `terms_notice` are carried. Give exactly one of these alternatives: `input_file` or `times`.",
             "minLength": 1,
             "type": "string",
             "x-oceanolog-type": "path"
@@ -4902,7 +4902,7 @@
             "type": "array"
           },
           "input_file": {
-            "description": "CSV or JSON file of an hourly series: Obserwator's `series export` of an hourly dataset (e.g. xx.cmems.mooring_hourly; `time` in UTC and a column per variable, `wave_height [m]`), or any table with a time column. Its `attribution` and `terms_notice` are carried. Give exactly one of these alternatives: `input_file` or `times`.",
+            "description": "CSV or JSON file of an hourly series: Obserwator's `series export` of an hourly dataset (e.g. xx.cmems.mooring_hourly; `time` in UTC and a column per variable, `wave_height [m]`), or any table with a time column. A unit in a header is read: cm becomes m, one of another quantity is refused. Its `attribution` and `terms_notice` are carried. Give exactly one of these alternatives: `input_file` or `times`.",
             "minLength": 1,
             "type": "string",
             "x-oceanolog-type": "path"
@@ -5818,7 +5818,7 @@
             "type": "boolean"
           },
           "input_file": {
-            "description": "CSV or JSON file of an hourly series: Obserwator's `series export` of an hourly dataset (e.g. xx.cmems.mooring_hourly; `time` in UTC and a column per variable, `wave_height [m]`), or any table with a time column. Its `attribution` and `terms_notice` are carried. Give exactly one of these alternatives: `input_file` or `times`.",
+            "description": "CSV or JSON file of an hourly series: Obserwator's `series export` of an hourly dataset (e.g. xx.cmems.mooring_hourly; `time` in UTC and a column per variable, `wave_height [m]`), or any table with a time column. A unit in a header is read: cm becomes m, one of another quantity is refused. Its `attribution` and `terms_notice` are carried. Give exactly one of these alternatives: `input_file` or `times`.",
             "minLength": 1,
             "type": "string",
             "x-oceanolog-type": "path"
@@ -6304,7 +6304,7 @@
             "type": "array"
           },
           "input_file": {
-            "description": "CSV or JSON file of an hourly series: Obserwator's `series export` of an hourly dataset (e.g. xx.cmems.mooring_hourly; `time` in UTC and a column per variable, `wave_height [m]`), or any table with a time column. Its `attribution` and `terms_notice` are carried. Give exactly one of these alternatives: `input_file` or `times`.",
+            "description": "CSV or JSON file of an hourly series: Obserwator's `series export` of an hourly dataset (e.g. xx.cmems.mooring_hourly; `time` in UTC and a column per variable, `wave_height [m]`), or any table with a time column. A unit in a header is read: cm becomes m, one of another quantity is refused. Its `attribution` and `terms_notice` are carried. Give exactly one of these alternatives: `input_file` or `times`.",
             "minLength": 1,
             "type": "string",
             "x-oceanolog-type": "path"
@@ -6795,7 +6795,7 @@
             "type": "array"
           },
           "input_file": {
-            "description": "CSV or JSON file of an hourly series: Obserwator's `series export` of an hourly dataset (e.g. xx.cmems.mooring_hourly; `time` in UTC and a column per variable, `wave_height [m]`), or any table with a time column. Its `attribution` and `terms_notice` are carried. Give exactly one of these alternatives: `input_file` or `times`.",
+            "description": "CSV or JSON file of an hourly series: Obserwator's `series export` of an hourly dataset (e.g. xx.cmems.mooring_hourly; `time` in UTC and a column per variable, `wave_height [m]`), or any table with a time column. A unit in a header is read: cm becomes m, one of another quantity is refused. Its `attribution` and `terms_notice` are carried. Give exactly one of these alternatives: `input_file` or `times`.",
             "minLength": 1,
             "type": "string",
             "x-oceanolog-type": "path"
@@ -7321,7 +7321,7 @@
             "type": "array"
           },
           "input_file": {
-            "description": "CSV or JSON file of an hourly series: Obserwator's `series export` of an hourly dataset (e.g. xx.cmems.mooring_hourly; `time` in UTC and a column per variable, `wave_height [m]`), or any table with a time column. Its `attribution` and `terms_notice` are carried. Give exactly one of these alternatives: `input_file` or `times`.",
+            "description": "CSV or JSON file of an hourly series: Obserwator's `series export` of an hourly dataset (e.g. xx.cmems.mooring_hourly; `time` in UTC and a column per variable, `wave_height [m]`), or any table with a time column. A unit in a header is read: cm becomes m, one of another quantity is refused. Its `attribution` and `terms_notice` are carried. Give exactly one of these alternatives: `input_file` or `times`.",
             "minLength": 1,
             "type": "string",
             "x-oceanolog-type": "path"
@@ -7794,7 +7794,7 @@
             "type": "array"
           },
           "input_file": {
-            "description": "CSV or JSON file of an hourly series: Obserwator's `series export` of an hourly dataset (e.g. xx.cmems.mooring_hourly; `time` in UTC and a column per variable, `wave_height [m]`), or any table with a time column. Its `attribution` and `terms_notice` are carried. Give exactly one of these alternatives: `input_file` or `times`.",
+            "description": "CSV or JSON file of an hourly series: Obserwator's `series export` of an hourly dataset (e.g. xx.cmems.mooring_hourly; `time` in UTC and a column per variable, `wave_height [m]`), or any table with a time column. A unit in a header is read: cm becomes m, one of another quantity is refused. Its `attribution` and `terms_notice` are carried. Give exactly one of these alternatives: `input_file` or `times`.",
             "minLength": 1,
             "type": "string",
             "x-oceanolog-type": "path"
@@ -8239,7 +8239,7 @@
             "type": "array"
           },
           "input_file": {
-            "description": "CSV or JSON file of an hourly series: Obserwator's `series export` of an hourly dataset (e.g. xx.cmems.mooring_hourly; `time` in UTC and a column per variable, `wave_height [m]`), or any table with a time column. Its `attribution` and `terms_notice` are carried. Give exactly one of these alternatives: `input_file` or `times`.",
+            "description": "CSV or JSON file of an hourly series: Obserwator's `series export` of an hourly dataset (e.g. xx.cmems.mooring_hourly; `time` in UTC and a column per variable, `wave_height [m]`), or any table with a time column. A unit in a header is read: cm becomes m, one of another quantity is refused. Its `attribution` and `terms_notice` are carried. Give exactly one of these alternatives: `input_file` or `times`.",
             "minLength": 1,
             "type": "string",
             "x-oceanolog-type": "path"

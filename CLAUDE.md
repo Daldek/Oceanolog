@@ -103,6 +103,7 @@ src/oceanolog/
 ├── heatwaves.py     # marine heatwave category (Tier A), climatology of the day of the year, events (Tier B)
 ├── _periods.py      # record, year, season, month, year_season, year_month (UTC)
 ├── _statistics.py, _physical.py, _svg.py        # hourly statistics; range refusals; SVG
+├── _units.py        # the unit a header or a document declares, converted or refused
 ├── _formulas.py     # FORMULA_MODULES, DELEGATED
 ├── _ranges.py, _attribution.py
 ├── guide.py, _data/agents/            # the guide's texts and flows; templates of AGENTS.md, llms.txt, block
