@@ -110,7 +110,9 @@ def test_a_written_series_is_crlf_and_says_where_it_comes_from(tmp_path):
     assert lines[0] == b"time,sea_level [m],attribution,terms_notice"
     assert len(lines) == len(TIMES) + 2  # the header and the end of the last line
     assert not output.read_bytes().startswith(b"\xef\xbb\xbf")
-    columns = {"level": HourlyColumn("level_column", None, "sea_level", "levels")}
+    columns = {
+        "level": HourlyColumn("level_column", None, "sea_level", "levels", unit="m")
+    }
     read = load_hourly(series_file=output, columns=columns).columns["level"]
     assert read.tolist() == pytest.approx([1.1, 1.4, 1.9, 1.2])
     provenance = json.loads((output.parent / "PROVENANCE.json").read_text("utf-8"))

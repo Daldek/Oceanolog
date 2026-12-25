@@ -80,6 +80,19 @@ _CURRENT: Final[tuple[NoticeSpec, ...]] = (
         ),
     ),
     NoticeSpec(
+        "depth_above_surface",
+        "warning",
+        "{count} record(s) lie at the negative depths {depths_m} m, above the sea "
+        "surface: a depth is positive downwards. If the input counts its depths "
+        "upwards, change their sign",
+        ("count", "depths_m"),
+        template_pl=(
+            "Rekordy na ujemnych głębokościach {depths_m} m ({count}) leżą nad "
+            "powierzchnią morza: głębokość rośnie w dół. Jeśli dane liczą ją w górę, "
+            "zmień jej znak"
+        ),
+    ),
+    NoticeSpec(
         "period_without_current",
         "warning",
         "The period {period} at {depth_m} m has no hour with a speed and a direction: "
@@ -172,6 +185,21 @@ _SEA_LEVEL: Final[tuple[NoticeSpec, ...]] = (
             "Lata odniesienia bez średniej rocznej ({count}: mniej niż 11 miesięcy ze "
             "średnią albo miesiąc, w którym ponad 15 dni nie ma średniej z wszystkich "
             "24 godzin) pominięto w średnim poziomie morza: {years}"
+        ),
+    ),
+    NoticeSpec(
+        "reference_level_far",
+        "warning",
+        "The median level of the input is {median_level_m} m, the reference level "
+        "{reference_level_m} m. A surge is a deviation from the mean level: give it as "
+        "reference_level_m. Above the zero of a German or Polish Baltic gauge it is "
+        "about 5 m",
+        ("median_level_m", "reference_level_m"),
+        template_pl=(
+            "Mediana poziomów w danych to {median_level_m} m, a poziom odniesienia "
+            "{reference_level_m} m. Wezbranie to odchylenie od średniego poziomu: "
+            "podaj go jako --reference-level-m. Nad zerem niemieckiego lub polskiego "
+            "wodowskazu na Bałtyku to około 5 m"
         ),
     ),
 )

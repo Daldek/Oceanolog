@@ -26,6 +26,28 @@ ERROR_TEXTS_PL: Final[Mapping[str, Sequence[tuple[str, str]]]] = {
             "Sprawdź jednostkę i kody braku danych",
         ),
     ),
+    "unit_mismatch": (
+        (
+            "Kolumna {column} pliku {path} jest w jednostce {unit}, a komenda "
+            "potrzebuje {expected}",
+            "Podaj wartości w {expected} albo w jednostce, którą da się na nią "
+            "przeliczyć",
+        ),
+    ),
+    "thousands_separator": (
+        (
+            "Plik {path}, kolumna {column}: liczby mają i kropki, i przecinki, więc "
+            "{value} w wierszu {row} może mieć separator tysięcy",
+            "Zapisz liczby bez separatora tysięcy",
+        ),
+    ),
+    "not_utc": (
+        (
+            "Kolumna czasu {column} w pliku {path} podaje inną strefę niż UTC, a czasy "
+            "nie mają przesunięcia",
+            "Dopisz je do czasów (+01:00) albo przelicz czasy na UTC i popraw nagłówek",
+        ),
+    ),
     "depth_not_found": (
         (
             "Opcja {flag}: żaden rekord nie leży na głębokości {value} m",

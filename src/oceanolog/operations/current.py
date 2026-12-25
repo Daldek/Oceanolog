@@ -127,7 +127,10 @@ def _from_profile(
 ) -> tuple[_Currents, list[Notice]]:
     """Load the currents of a profile platform, the provider's pairs first."""
     profiles = load_profiles(
-        profile_file=profile_file, records=records, depth_step=depth_step
+        profile_file=profile_file,
+        records=records,
+        depth_step=depth_step,
+        option="profile_file",
     )
     source = "records" if profile_file is None else "profile_file"
     notices: list[Notice] = []
@@ -157,16 +160,26 @@ def _from_profile(
         if depths is None
         else select_depths(joined.depths, depths, option="depths_m")
     )
+    kept_depths = joined.depths[keep]
     found = _Currents(
         provider=profiles.provider,
         station_code=profiles.station_code,
         dataset=profiles.dataset,
         times=joined.times[keep],
-        depths=joined.depths[keep],
+        depths=kept_depths,
         speed=speed[keep],
         direction=direction[keep],
         source=source,
     )
+    above = kept_depths[kept_depths < 0.0]
+    if above.size:
+        notices.append(
+            notice(
+                "depth_above_surface",
+                count=int(above.size),
+                depths_m=[float(depth) for depth in np.unique(above)],
+            )
+        )
     return found, notices
 
 
@@ -191,7 +204,12 @@ def _from_series(
         time_column=time_column,
         columns={
             "speed": HourlyColumn(
-                "speed_column", speed_column, "current_speed", "speeds_m_per_s", speeds
+                "speed_column",
+                speed_column,
+                "current_speed",
+                "speeds_m_per_s",
+                speeds,
+                unit="m/s",
             ),
             "direction": HourlyColumn(
                 "direction_column",
@@ -199,6 +217,7 @@ def _from_series(
                 "current_direction",
                 "directions_deg",
                 directions,
+                unit="deg",
             ),
         },
     )

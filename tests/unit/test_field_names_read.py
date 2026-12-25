@@ -32,7 +32,7 @@ PROFILE = {
 FORMS = {
     "old": {"station": CODE},
     "present": {"provider": "CMEMS", "station_code": CODE},
-    "both": {"station": "another", "station_code": CODE},
+    "both": {"station": CODE, "station_code": CODE},
 }
 
 
@@ -43,7 +43,9 @@ def _file(tmp_path, document):
 
 
 def _hourly(path):
-    columns = {"level": HourlyColumn("level_column", None, "sea_level", "levels")}
+    columns = {
+        "level": HourlyColumn("level_column", None, "sea_level", "levels", unit="m")
+    }
     return load_hourly(series_file=path, columns=columns)
 
 

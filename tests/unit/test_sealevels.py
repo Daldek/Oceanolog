@@ -204,7 +204,7 @@ def test_runs_merge_across_max_gap_hours():
 
 
 def test_a_code_inside_the_range_is_told_when_it_repeats():
-    times = [f"2023-01-01T{hour:02d}:00:00Z" for hour in range(4)]
+    times = [f"2023-01-01T{hour:02d}:00:00Z" for hour in range(5)]
 
     def codes(levels):
         document = TOOL.run_command(
@@ -212,8 +212,8 @@ def test_a_code_inside_the_range_is_told_when_it_repeats():
         ).to_dict()
         return [n["details"] for n in document["notices"]]
 
-    assert codes([0.1, 9.99, 0.2, 0.3]) == []
-    [details] = codes([0.1, -9.99, 0.2, -9.99])
+    assert codes([0.1, 9.99, 0.2, 0.3, 0.1]) == []
+    [details] = codes([0.1, -9.99, 0.2, -9.99, 0.1])
     assert (details["value"], details["count"]) == (-9.99, 2)
     assert details["first_time"] == times[1]
 
@@ -226,3 +226,16 @@ def test_a_level_outside_the_physical_range_is_refused():
         )
 
     assert caught.value.details["reason"] == "outside_physical_range"
+
+
+def test_levels_above_the_gauges_zero_are_told():
+    times = [f"{hour}:00:00Z" for hour in _hours(4)]
+
+    def codes(**options):
+        found = _run("sealevel surge", times=times, **options)
+        return [notice["code"] for notice in found["notices"]]
+
+    above_zero = [5.02, 5.10, 6.30, 5.05]
+    assert codes(levels_m=above_zero) == ["reference_level_far"]
+    assert codes(levels_m=above_zero, reference_level_m=5.0) == []
+    assert codes(levels_m=[0.02, 0.10, 2.30, 0.05]) == []
