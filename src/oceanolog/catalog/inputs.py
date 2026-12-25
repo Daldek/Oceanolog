@@ -29,14 +29,16 @@ declares is read (:mod:`oceanolog._units`): another unit of the same quantity is
 converted into the command's, any other text is refused (``unit_mismatch``), and a
 column without one is taken in the command's unit. A time column that names another zone
 (``time [CET]``) is refused (``not_utc``) unless each time carries its offset. Numbers
-are read from ``1.25`` or ``1,25``; an empty cell, ``NaN``, ``NA``, ``N/A``, ``null``
-and ``none`` are missing values. A JSON table is a list of records, an object of
+are read from ``1.25`` or ``1,25``, but a column of a file that has both points and
+commas and a number such as ``1,234`` may hold separators of thousands and is refused
+(``thousands_separator``); an empty cell, ``NaN``, ``NA``, ``N/A``, ``null`` and
+``none`` are missing values. A JSON table is a list of records, an object of
 equal-length columns, or the export document, whose ``columns`` hold the data and whose
-value columns are named by
-the bare variable. Times are ISO 8601, ``YYYY-MM-DDTHH:MM[:SS]`` with ``Z`` or an
-offset, a space allowed for ``T``; they must be strictly increasing. One without a zone
-is read as UTC with the notice ``assumed_utc``, and refused in a document of Obserwator
-(``time_without_zone``, Nogat DAT-3.2).
+value columns are named by the bare variable. Times are ISO 8601,
+``YYYY-MM-DDTHH:MM[:SS]`` with ``Z`` or an offset, a space allowed for ``T``; they must
+be strictly increasing. One without a zone is read as UTC with the notice
+``assumed_utc``, and refused in a document of Obserwator (``time_without_zone``, Nogat
+DAT-3.2).
 
 A document names its station in ``station_code`` or, as Obserwator writes it today, in
 ``station``: both are read, and two that differ are refused (DAT-1.1).
@@ -154,6 +156,8 @@ _TIME: Final = re.compile(
 _UNIT_SUFFIX: Final = re.compile(r"\s*\[[^\]]*\]\s*$")
 _MISSING_TOKENS: Final = frozenset({"", "nan", "na", "n/a", "null", "none"})
 _NUMBER: Final = re.compile(r"[+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+)(?:[eE][+-]?\d+)?")
+_THOUSANDS: Final = re.compile(r"[+-]?[1-9]\d{0,2}[.,]\d{3}")
+"""A number whose mark may part its thousands (``1,234``, ``1.234``)."""
 _SHOWN_CHARS: Final = 60
 
 
@@ -387,10 +391,30 @@ def _to_float(cell: object) -> float:
     raise ValueError(f"a {type(cell).__name__} is not a number")
 
 
+def _refuse_thousands(cells: Sequence[object], *, path: Path, column: str) -> None:
+    """Refuse a column that may part its thousands with the other decimal mark."""
+    texts = [cell for cell in cells if isinstance(cell, str)]
+    if not (any("," in text for text in texts) and any("." in text for text in texts)):
+        return
+    for row, cell in enumerate(cells, start=1):
+        if isinstance(cell, str) and _THOUSANDS.fullmatch(cell.strip()):
+            _data_error(
+                path,
+                f"the numbers of {column!r} have both points and commas, so "
+                f"{_shown(cell)} of row {row} may be thousands",
+                "thousands_separator",
+                column=column,
+                row=row,
+                value=cell.strip(),
+            )
+
+
 def _numbers(
     cells: Sequence[object], *, path: Path | None, column: str
 ) -> NDArray[np.float64]:
     """Convert cells to floats, NaN for missing ones, naming the first bad cell."""
+    if path is not None:
+        _refuse_thousands(cells, path=path, column=column)
     values = np.empty(len(cells), dtype=np.float64)
     for row, cell in enumerate(cells):
         try:
