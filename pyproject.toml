@@ -48,21 +48,21 @@ dependencies = [
     "scipy>=1.10",
     "gsw>=3.6",
     "utide>=0.4.0,<0.5",
-    "szkarpawa @ git+https://github.com/Daldek/Szkarpawa@v0.7.0",
-    "statystyk @ git+https://github.com/Daldek/Statystyk@v0.4.0",
+    "szkarpawa @ git+https://github.com/Daldek/Szkarpawa@db0e403a610294009e36273eed0cbb97bc0ebcda",
+    "statystyk @ git+https://github.com/Daldek/Statystyk@4257a1b75659b843e87e74ae94aebac1b5a8105b",
 ]
 
 [project.optional-dependencies]
 # The MCP server (`oceanolog mcp`, MCP SDK v2) and the REST server (`oceanolog server`)
 # are Szkarpawa's extras; "all" repeats both.
 mcp = [
-    "szkarpawa[mcp] @ git+https://github.com/Daldek/Szkarpawa@v0.7.0",
+    "szkarpawa[mcp] @ git+https://github.com/Daldek/Szkarpawa@db0e403a610294009e36273eed0cbb97bc0ebcda",
 ]
 server = [
-    "szkarpawa[server] @ git+https://github.com/Daldek/Szkarpawa@v0.7.0",
+    "szkarpawa[server] @ git+https://github.com/Daldek/Szkarpawa@db0e403a610294009e36273eed0cbb97bc0ebcda",
 ]
 all = [
-    "szkarpawa[mcp,server] @ git+https://github.com/Daldek/Szkarpawa@v0.7.0",
+    "szkarpawa[mcp,server] @ git+https://github.com/Daldek/Szkarpawa@db0e403a610294009e36273eed0cbb97bc0ebcda",
 ]
 
 [project.scripts]
