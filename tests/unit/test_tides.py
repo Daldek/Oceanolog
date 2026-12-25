@@ -27,7 +27,13 @@ import numpy as np
 import pytest
 from szkarpawa import CalculationError, InvalidParameterError
 
-from oceanolog.tides import TideFitError, analyse, separate
+from oceanolog.tides import (
+    TideFitError,
+    _largest_variances,
+    analyse,
+    separable,
+    separate,
+)
 from oceanolog.tool import TOOL
 
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures"
@@ -276,3 +282,33 @@ def test_a_record_too_short_for_a_constituent_is_a_calculation_error():
         )
 
     assert caught.value.details["reason"] == "too_short"
+
+
+def test_readings_every_six_hours_lose_s2_and_not_the_constituent_beside_it():
+    """Half a period apart, the readings give S2's sine or cosine only (Codiga 2011,
+    sect. II.D.1.d: the terms of a pair compete, S2 here fails without any other)."""
+    hours = np.arange(120) * 6.0
+    assert separable(hours, ["M2", "S2", "N2"]) == (["M2", "N2"], ["S2"])
+
+
+def test_the_constituents_kept_do_not_depend_on_the_hours_the_gap_is_at():
+    """Phases of 45 +- 12 and 225 +- 12 degrees: 1 / (2 sin2 12 deg) = 11.6 times the
+    variance of the amplitude, where the cosine and the sine alone have 6.0."""
+    turn = 2.0 * np.pi
+    for origin in (0.0, turn / 8.0):
+        phases = np.radians([33.0, 57.0, 213.0, 237.0]) + origin
+        block = 2.0 * np.array(
+            [
+                [
+                    np.mean(np.cos(phases) ** 2),
+                    np.mean(np.cos(phases) * np.sin(phases)),
+                ],
+                [
+                    np.mean(np.cos(phases) * np.sin(phases)),
+                    np.mean(np.sin(phases) ** 2),
+                ],
+            ]
+        )
+        inverse = np.eye(4)
+        inverse[2:, 2:] = np.linalg.inv(block)
+        assert _largest_variances(inverse) == pytest.approx([11.567], abs=1e-3)
