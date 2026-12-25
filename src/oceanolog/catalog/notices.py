@@ -80,6 +80,19 @@ _CURRENT: Final[tuple[NoticeSpec, ...]] = (
         ),
     ),
     NoticeSpec(
+        "depth_above_surface",
+        "warning",
+        "{count} record(s) lie at the negative depths {depths_m} m, above the sea "
+        "surface: a depth is positive downwards. If the input counts its depths "
+        "upwards, change their sign",
+        ("count", "depths_m"),
+        template_pl=(
+            "Rekordy na ujemnych głębokościach {depths_m} m ({count}) leżą nad "
+            "powierzchnią morza: głębokość rośnie w dół. Jeśli dane liczą ją w górę, "
+            "zmień jej znak"
+        ),
+    ),
+    NoticeSpec(
         "period_without_current",
         "warning",
         "The period {period} at {depth_m} m has no hour with a speed and a direction: "
