@@ -429,9 +429,9 @@ curl -s -X POST http://127.0.0.1:8073/api/v1/seawater/properties -H 'Content-Typ
 
 Oceanolog is not on PyPI; install it from its tag.
 It needs Python 3.12 or newer. For a Python project use
-`uv add "oceanolog @ git+https://github.com/Daldek/Oceanolog.git@v0.2.0"`;
+`uv add "oceanolog @ git+https://github.com/Daldek/Oceanolog.git@v0.3.0"`;
 for the CLI with MCP and REST dependencies use
-`uv tool install "oceanolog[all] @ git+https://github.com/Daldek/Oceanolog.git@v0.2.0"`.
+`uv tool install "oceanolog[all] @ git+https://github.com/Daldek/Oceanolog.git@v0.3.0"`.
 The optional extras are `mcp` (MCP SDK), `server` (Starlette and uvicorn), and `all`
 (both); the ordinary install runs every analysis without them.
 
@@ -483,7 +483,7 @@ computation standard ([FORMULAS](FORMULAS.md)).
 by its `operation_id`. Replace `/path/to/data` with the directory of your exports.
 
 ```sh
-claude mcp add oceanolog -- uvx --from "oceanolog[mcp] @ git+https://github.com/Daldek/Oceanolog.git@v0.2.0" oceanolog mcp --allow-dir /path/to/data
+claude mcp add oceanolog -- uvx --from "oceanolog[mcp] @ git+https://github.com/Daldek/Oceanolog.git@v0.3.0" oceanolog mcp --allow-dir /path/to/data
 ```
 
 - `--allow-dir DIR` (repeatable): the only directories in which tools read files;
