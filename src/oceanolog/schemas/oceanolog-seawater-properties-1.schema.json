@@ -6,22 +6,60 @@
   "type": "object",
   "required": [
     "schema",
-    "longitude_deg",
-    "latitude_deg",
     "samples"
   ],
   "properties": {
     "schema": {
       "const": "oceanolog-seawater-properties/1"
     },
+    "longitude": {
+      "type": "number"
+    },
     "longitude_deg": {
+      "type": "number",
+      "deprecated": true,
+      "description": "The old name of `longitude`"
+    },
+    "latitude": {
       "type": "number"
     },
     "latitude_deg": {
-      "type": "number"
+      "type": "number",
+      "deprecated": true,
+      "description": "The old name of `latitude`"
     },
     "samples": {
       "type": "array"
     }
-  }
+  },
+  "allOf": [
+    {
+      "anyOf": [
+        {
+          "required": [
+            "longitude"
+          ]
+        },
+        {
+          "required": [
+            "longitude_deg"
+          ]
+        }
+      ]
+    },
+    {
+      "anyOf": [
+        {
+          "required": [
+            "latitude"
+          ]
+        },
+        {
+          "required": [
+            "latitude_deg"
+          ]
+        }
+      ]
+    }
+  ]
 }

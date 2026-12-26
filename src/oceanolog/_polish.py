@@ -43,8 +43,9 @@ ERROR_TEXTS_PL: Final[Mapping[str, Sequence[tuple[str, str]]]] = {
     ),
     "not_utc": (
         (
-            "Kolumna czasu {column} w pliku {path} podaje inną strefę niż UTC",
-            "Przelicz czasy na UTC i popraw nagłówek",
+            "Kolumna czasu {column} w pliku {path} podaje inną strefę niż UTC, a czasy "
+            "nie mają przesunięcia",
+            "Dopisz je do czasów (+01:00) albo przelicz czasy na UTC i popraw nagłówek",
         ),
     ),
     "depth_not_found": (

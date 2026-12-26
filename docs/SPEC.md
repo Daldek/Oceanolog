@@ -1,14 +1,14 @@
 # Oceanolog — specification
 
 **Date:** 2026-12-13
-**Status:** living specification of version `0.3.0` (tag `v0.3.0`, 2026-12-26): the
+**Status:** living specification of version `0.4.0` (tag `v0.4.0`, 2026-12-26): the
 sea from in situ observations;
 decisions: [DECISIONS.md](DECISIONS.md); usage: [USAGE.md](USAGE.md); formulas:
 [FORMULAS.md](FORMULAS.md) (generated from the specs).
-**Dependencies:** Szkarpawa `v0.8.0` (git tag, Nogat REL-5.1): the `Tool` declaration,
+**Dependencies:** Szkarpawa `v0.8.1` (git tag, Nogat REL-5.1): the `Tool` declaration,
 the catalog and dispatch, the envelope `oceanolog-result/1`, the error registry, the
 CLI, the MCP and REST servers, the guides, the formula machinery and
-`szkarpawa.testing`; Statystyk `v0.5.0`: the rose, the mean vector, the joint table,
+`szkarpawa.testing`; Statystyk `v0.5.2`: the rose, the mean vector, the joint table,
 the threshold runs and the frequency analysis; gsw (TEOS-10); UTide (`utide`, the
 harmonic analysis of the tides, MIT); NumPy and SciPy.
 **Standard:** Nogat 1.8 (DEVELOPMENT_STANDARDS, AGENT_INTERFACE, COMPUTATIONS).
@@ -456,7 +456,8 @@ unit, or a text that is none of them, is `validation_error` with the reason
 take. In a converted column the codes 999, 9999 and 99999 of a missing value are refused
 where they would be 5 m, 5 m/s or more (`gap_code`). A length may name its level (`m
 above NHN`); nothing is subtracted. A column without a unit is taken in the command's. A
-time column whose header names another zone (`time [CET]`) is `data_error`, `not_utc`. A
+time column whose header names another zone (`time [CET]`) is `data_error`, `not_utc`,
+unless every time carries its offset (`+01:00`). A
 column with both points and commas and a number such as `1,234` is `data_error`,
 `thousands_separator`.
 

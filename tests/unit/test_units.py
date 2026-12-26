@@ -244,6 +244,18 @@ def test_where_a_column_states_its_unit(column, unit):
     assert declared_unit(column) == unit
 
 
+def test_times_with_their_offset_need_no_utc_header(tmp_path):
+    path = _csv(
+        tmp_path / "f.csv", {"sea_level [m]": LEVEL_CM / 100}, time="time [CET]"
+    )
+    text = (tmp_path / "f.csv").read_text(encoding="utf-8")
+    (tmp_path / "f.csv").write_text(text.replace("Z,", "+01:00,"), encoding="utf-8")
+
+    result = _result("sealevel surge", input_file=path)
+
+    assert result["first_time"] == "2019-12-31T23:00:00Z"
+
+
 def _levels(tmp_path, cells):
     rows = [f"{at}Z;{cell}" for at, cell in zip(TIMES, cells, strict=False)]
     path = tmp_path / "f.csv"
