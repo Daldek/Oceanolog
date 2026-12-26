@@ -8,6 +8,10 @@ All notable changes to Oceanolog. The format follows
 
 ### Fixed
 
+- A `nogat.toml` that is not valid TOML, not UTF-8 or cannot be read is told: the notice
+  `settings_file_ignored` with the `problem`. The defaults hold, as before; nothing said so.
+- In `commands schema` `--output`, `--force`, `--check`, `--limit`, `--cursor` and the options of `commands` have a `label`, their name for a person, in English and in
+  Polish (Nogat AGI-2.3), which a form shows.
 - `current rose` and `current vector` with `depths_m`: the notices `components_used` and `gap_code_repeated` are of the depths asked; they
   counted the records of every depth. The numbers are the same.
 - `current_rose` and `current_vector` in Python refuse `input_file` or `times` beside the records of a platform, as the commands do; they
