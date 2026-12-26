@@ -124,7 +124,7 @@ Obserwator exports a buoy's hourly series; a wave direction is where the waves c
 3. `oceanolog wave parameters --input-file /data/oceanolog/fino2-waves.csv --periods year_month` - per month the statistics of Hm0, Hmax, Tp and Tm02 and the wave power (`hm0_m`, `power_kw_per_m`, `te_source`).
 4. `oceanolog wave storms --input-file /data/oceanolog/fino2-waves.csv` - the storms over 1.5 times the mean Hm0 (`storms`, `threshold_m`).
 ### 5. Sea level on one datum and the storm surges of a tide gauge
-Obserwator exports a tide gauge's hourly sea level, metres above BSCD2000, one datum in all its national realizations. Its zero is not the mean sea level: compare a level on another datum only after a conversion.
+Obserwator exports a tide gauge's hourly sea level, metres above BSCD2000, one datum in all its national realizations. Its zero is not the mean sea level: convert a level on another datum before a comparison.
 1. `obserwator series export --dataset xx.cmems.tide_gauge_hourly --station CMEMS-WarnemuendeTG --start 2023-01-01 --end 2023-12-31 --format json --output /data/oceanolog/warnemuende-sea-level.json` - Obserwator: the hourly sea level of Warnemünde.
 2. `oceanolog sealevel datum --input-file /data/oceanolog/warnemuende-sea-level.json --series-datum 'BSCD2000(DHHN2016)'` - the monthly and annual means (`months`, `years`) on the mean sea level of the years (`mean_sea_level_m`, `shift_m`); the option output writes the series on it.
 3. `oceanolog sealevel surge --input-file /data/oceanolog/warnemuende-sea-level.json --reference-level-m 0.021` - the storm surges above the BSH's Normalmittelwasser, 0.021 m above NHN at Warnemünde, with their class (`surges`, `surge_class`).
