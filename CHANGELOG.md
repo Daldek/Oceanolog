@@ -18,6 +18,13 @@ All notable changes to Oceanolog. The format follows
   `latitude`, `longitude`, `vertical_crs` with `vertical_epoch`,
   `series_vertical_crs`, `thermocline_gradient_degc_per_m`.
 
+### Fixed
+
+- A time column whose header names another zone than UTC (`time [CET]`) is read when every
+  time carries its offset; 0.3.0 refuses it (`not_utc`), as before without the offsets.
+
+## [0.3.0] - 2026-12-26
+
 ### Documentation
 
 - USAGE: the REST example uses the new names `temperature_degc` and `depth_m`; the return
@@ -60,6 +67,13 @@ All notable changes to Oceanolog. The format follows
 - A person at the command line reads the notices and the errors in Polish or English
   (`--lang`); the notices go to stderr.
 - No result changes; a notice about values given inline names their option by its new name.
+- **From the framework, Szkarpawa 0.8, in every interface:**
+  - an option of one value given twice is refused (`repeated_option`, exit 2); the last value won
+    without a word. Give it once;
+  - `config show --json`: a setting has `name` in place of `detail`, its source is `env` in place of
+    `environment`, and a credential has no `present`. Read `name` and the credential's `state`;
+  - an unknown group or command is `validation_error`, `unknown_command`, exit 2; it was `not_found`,
+    exit 3. Branch on the reason, not on the exit code.
 
 ### Added
 
@@ -154,7 +168,7 @@ All notable changes to Oceanolog. The format follows
   practical salinity. To do: compute again what came from a file in other units, and
   write the unit of a refused column in its header.
 - A time column whose header names another zone than UTC (`time [CET]`) is refused
-  (`not_utc`) unless every time carries its offset; it was read as UTC.
+  (`not_utc`); it was read as UTC.
 - A column of a file with decimal points and a `1,234` is refused
   (`thousands_separator`); it was read as 1.234.
 - `current rose` and `current vector` tell that records lie at a negative depth, above the
