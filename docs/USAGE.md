@@ -296,9 +296,10 @@ al., and is not found here.
 ## 8. Sea level and tides: `sealevel datum`, `sealevel surge`, `tide harmonics`
 
 A tide gauge's hourly export (`xx.cmems.tide_gauge_hourly`, column `sea_level`) gives
-metres above the gauge's own datum, its country's realization of BSCD2000 (Germany
-BSCD2000(DHHN2016), Poland BSCD2000(PL-EVRF2007-NH), Denmark BSCD2000(DVR90)), whose
-zero is not the mean sea level. Never compare two datums: put each gauge on the mean
+metres above its country's realization of BSCD2000 (Germany BSCD2000(DHHN2016), Poland
+BSCD2000(PL-EVRF2007-NH), Denmark BSCD2000(DVR90)). They are one datum, `BSCD2000`, so
+the gauges of two countries are compared as they are. Its zero is not the mean sea
+level: a level on any other datum is converted first, or each gauge is put on the mean
 sea level of the same years.
 
 ```bash

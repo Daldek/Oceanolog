@@ -5,8 +5,8 @@ own datum (``SLEV``, "water surface height above a specific datum", named in the
 ``sea_level_datum``): the Baltic gauges on the national realizations of the Baltic Sea
 Chart Datum 2000 (BSCD2000(DHHN2016) in Germany, BSCD2000(DVR90) in Denmark,
 BSCD2000(PL-EVRF2007-NH) in Poland, BSCD2000(RH2000) in Sweden), whose zero is the
-Normaal Amsterdams Peil, not the local mean sea level (Schwabe et al. 2020). Sea level
-is never compared across datums; this module puts one gauge's series on a datum it
+Normaal Amsterdams Peil, not the local mean sea level (Schwabe et al. 2020). They are
+one datum, ``BSCD2000``; sea level is never compared across datums, and this module puts one gauge's series on a datum it
 states and finds its storm surges:
 
 * the monthly and annual mean sea levels by the rules of the Permanent Service for Mean
