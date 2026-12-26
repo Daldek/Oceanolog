@@ -6,7 +6,6 @@
   "type": "object",
   "required": [
     "schema",
-    "station",
     "dataset",
     "first_time",
     "last_time",
@@ -26,11 +25,25 @@
     "schema": {
       "const": "oceanolog-sealevel-surge/1"
     },
-    "station": {
+    "station_code": {
       "type": [
         "null",
         "string"
       ]
+    },
+    "provider": {
+      "type": [
+        "null",
+        "string"
+      ]
+    },
+    "station": {
+      "type": [
+        "null",
+        "string"
+      ],
+      "deprecated": true,
+      "description": "The old name of `station_code`"
     },
     "dataset": {
       "type": [
@@ -77,5 +90,21 @@
     "summary": {
       "type": "array"
     }
-  }
+  },
+  "allOf": [
+    {
+      "anyOf": [
+        {
+          "required": [
+            "station_code"
+          ]
+        },
+        {
+          "required": [
+            "station"
+          ]
+        }
+      ]
+    }
+  ]
 }

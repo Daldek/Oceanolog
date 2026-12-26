@@ -5587,5 +5587,5 @@
   ],
   "schema": "oceanolog-commands/1",
   "tool": "oceanolog",
-  "version": "0.3.0"
+  "version": "0.4.0.dev0"
 }

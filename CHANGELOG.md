@@ -4,6 +4,25 @@ All notable changes to Oceanolog. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow
 [Semantic Versioning](https://semver.org/) (Nogat REL-1.1).
 
+## [Unreleased]
+
+### The data model: both names are read (Nogat DAT)
+
+- `obserwator-profile/1` and `obserwator-series-export/1` are read with `station_code` or
+  `station`; two that differ are refused (`names_disagree`).
+- Times take any offset (`+01:00`); one without a zone is read as UTC, as before, and the
+  result now says so (`assumed_utc`). In those two documents it is `data_error`,
+  `time_without_zone` (DAT-3.2); Obserwator writes `Z`.
+- The schemas of the results name the present fields beside the old ones, which are
+  `deprecated` in them and still written (AGI-4.1): `station_code` with `provider`,
+  `latitude`, `longitude`, `vertical_crs` with `vertical_epoch`,
+  `series_vertical_crs`, `thermocline_gradient_degc_per_m`.
+
+### Fixed
+
+- A time column whose header names another zone than UTC (`time [CET]`) is read when every
+  time carries its offset; 0.3.0 refuses it (`not_utc`), as before without the offsets.
+
 ## [0.3.0] - 2026-12-26
 
 ### Documentation

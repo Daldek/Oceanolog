@@ -456,7 +456,8 @@ unit, or a text that is none of them, is `validation_error` with the reason
 take. In a converted column the codes 999, 9999 and 99999 of a missing value are refused
 where they would be 5 m, 5 m/s or more (`gap_code`). A length may name its level (`m
 above NHN`); nothing is subtracted. A column without a unit is taken in the command's. A
-time column whose header names another zone (`time [CET]`) is `data_error`, `not_utc`. A
+time column whose header names another zone (`time [CET]`) is `data_error`, `not_utc`,
+unless every time carries its offset (`+01:00`). A
 column with both points and commas and a number such as `1,234` is `data_error`,
 `thousands_separator`.
 
