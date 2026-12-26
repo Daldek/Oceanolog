@@ -149,17 +149,17 @@ def _from_profile(
         check_physical(
             name, values, option=source, times=joined.times, depths=joined.depths
         )
-    notices += repeated_code_notice(
-        direction, "direction_deg", "current_direction", joined.times
-    )
-    speed, direction, derived = current_pairs(speed, direction, east, north)
-    if derived.any():
-        notices.append(notice("components_used", records=int(derived.sum())))
     keep = (
         np.ones(joined.times.size, dtype=bool)
         if depths is None
         else select_depths(joined.depths, depths, option="depths_m")
     )
+    notices += repeated_code_notice(
+        direction[keep], "direction_deg", "current_direction", joined.times[keep]
+    )
+    speed, direction, derived = current_pairs(speed, direction, east, north)
+    if derived[keep].any():
+        notices.append(notice("components_used", records=int(derived[keep].sum())))
     kept_depths = joined.depths[keep]
     found = _Currents(
         provider=profiles.provider,
@@ -285,6 +285,8 @@ def _load(
     if profile_file is not None or records is not None:
         forbid_options(
             {
+                "input_file": series_file,
+                "times": times,
                 "time_column": time_column,
                 "speed_column": speed_column,
                 "direction_column": direction_column,
@@ -439,7 +441,10 @@ def _bounds(
     if not valid.size:
         raise CalculationError(
             "No hour of the input has a current speed",
-            details={"n_values": int(currents.speed.size), "n_missing": 0},
+            details={
+                "n_values": int(currents.speed.size),
+                "n_missing": int(currents.speed.size),
+            },
         )
     return speed_classes(float(valid.max()))
 
@@ -596,7 +601,10 @@ def current_rose(
     if shape is None:
         raise CalculationError(
             "No depth and period of the input has a pair of speed and direction",
-            details={"n_values": int(currents.times.size), "n_missing": 0},
+            details={
+                "n_values": int(currents.times.size),
+                "n_missing": int(currents.times.size),
+            },
         )
     first, last = first_and_last(currents.times)
     result = CurrentRoses(
@@ -715,7 +723,7 @@ class CurrentVectors(JsonResultMixin):
     first_time, last_time : str
         The first and last hour with a record (ISO 8601, UTC).
     layer_depths_m : list of float or None
-        The depths averaged into one layer current, with ``layer``.
+        The depths averaged into one layer current, with ``depth_mean``.
     axis_deg : float or None
         The bearing of the axis of inflow, when given.
     threshold_m_per_s : float or None
@@ -983,7 +991,10 @@ def current_vector(
     if not vectors:
         raise CalculationError(
             "No depth and period of the input has a pair of speed and direction",
-            details={"n_values": int(currents.times.size), "n_missing": 0},
+            details={
+                "n_values": int(currents.times.size),
+                "n_missing": int(currents.times.size),
+            },
         )
     first, last = first_and_last(currents.times)
     result = CurrentVectors(

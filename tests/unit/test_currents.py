@@ -14,9 +14,10 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-from szkarpawa import InvalidParameterError
+from szkarpawa import CalculationError, InvalidParameterError
 
 from oceanolog.currents import east_and_north, speed_and_direction
+from oceanolog.operations.current import current_rose
 from oceanolog.tool import TOOL
 
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures"
@@ -277,3 +278,32 @@ def test_a_still_current_given_with_a_direction_has_the_direction_0():
         *east_and_north(np.array([0.0]), np.array([180.0]))
     )
     assert (speed[0], direction[0]) == (0.0, 0.0)
+
+
+def test_the_notices_are_of_the_depths_asked():
+    records = [
+        {"time": HOURS[0], "depth": 5.0, "variable": "current_speed", "value": 0.2},
+        {"time": HOURS[0], "depth": 5.0, "variable": "current_direction", "value": 90},
+        {"time": HOURS[0], "depth": 20.0, "variable": "current_east", "value": 0.3},
+        {"time": HOURS[0], "depth": 20.0, "variable": "current_north", "value": -0.3},
+    ]
+
+    envelope = _run("current vector", records=records, depths_m=[5.0])
+
+    assert "components_used" not in [item["code"] for item in envelope["notices"]]
+
+
+def test_a_series_beside_the_records_of_a_platform_is_refused():
+    records = [
+        {"time": HOURS[0], "depth": 5.0, "variable": "current_speed", "value": 0.2},
+        {"time": HOURS[0], "depth": 5.0, "variable": "current_direction", "value": 90},
+    ]
+    with pytest.raises(InvalidParameterError) as refused:
+        current_rose(records=records, input_file="series.csv")
+    assert refused.value.details["option"] == "input_file"
+
+
+def test_hours_without_a_current_are_counted_as_missing():
+    with pytest.raises(CalculationError) as refused:
+        current_rose(times=HOURS[:1], speeds_m_per_s=[None], directions_deg=[None])
+    assert refused.value.details == {"n_values": 1, "n_missing": 1}

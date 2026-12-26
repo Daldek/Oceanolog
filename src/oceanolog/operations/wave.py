@@ -530,7 +530,10 @@ def wave_rose(
     if shape is None:
         raise CalculationError(
             "No period of the input has an hour with Hm0 and a direction",
-            details={"n_values": int(waves.times.size), "n_missing": 0},
+            details={
+                "n_values": int(waves.times.size),
+                "n_missing": int(waves.times.size),
+            },
         )
     first, last = first_and_last(waves.times)
     result = WaveRoses(
@@ -828,7 +831,10 @@ direction_column : str, optional
     if not tables:
         raise CalculationError(
             f"No period of the input has an hour with Hm0 and {column.label}",
-            details={"n_values": int(waves.times.size), "n_missing": 0},
+            details={
+                "n_values": int(waves.times.size),
+                "n_missing": int(waves.times.size),
+            },
         )
     first, last = first_and_last(waves.times)
     direction = against == "direction"
