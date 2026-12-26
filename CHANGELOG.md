@@ -6,6 +6,36 @@ All notable changes to Oceanolog. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- `current rose` and `current vector` with `depths_m`: the notices `components_used` and `gap_code_repeated` are of the depths asked; they
+  counted the records of every depth. The numbers are the same.
+- `current_rose` and `current_vector` in Python refuse `input_file` or `times` beside the records of a platform, as the commands do; they
+  passed over them. When no hour has a value, `n_missing` of the error is the number of hours, not 0 (`current`, `wave`).
+- The Polish errors read more plainly: the grammar of two, „luki” for gaps, „polecenie” for a command, and the values and times an
+  option holds when their numbers differ.
+
+### The data model: the new names are written (Nogat DAT-4.1, DAT-5.2, AGI-4.1)
+
+The numbers of every result are the same. The `computation_version` of every command
+rises by one, since each result names its station or its place anew; a consumer that keeps
+results by it computes them once more.
+
+| Before | Now | Results |
+|---|---|---|
+| `station` | `provider`, `station_code` | every command but `seawater properties` |
+| `latitude_deg`, `longitude_deg` | `latitude`, `longitude` | `profile`, `seawater`, `tide` |
+| `datum` | `vertical_crs`, `vertical_epoch` | `sealevel datum`: `MSL` with the reference years in place of `mean sea level 2023` |
+| `series_datum` | `series_vertical_crs`: `BSCD2000` for `BSCD2000(DHHN2016)` | `sealevel datum`, `tide harmonics` |
+| `…_c`, `…_c_per_m`, `…_c_per_day`, `intensity_cumulative_c_days` | `…_degc`, `…_degc_per_m`, `…_degc_per_d`, `intensity_cumulative_degc_days` | `profile`, `seawater`, `heatwave events` |
+| `frequency_cph` | `frequency_per_h` | `tide harmonics` |
+- The options replaced by the convention of the command line are gone: use the names of
+  the table below. `--datum-name` and `--series-datum` stay.
+- A time in `times` or `records` without a zone is refused (`time_without_zone`, DAT-3.2);
+  write `Z` or an offset. In a person's file it is still read as UTC, with a notice.
+- A written CSV ends its lines with CRLF (DAT-6.2) and has `PROVENANCE.json` beside it.
+  The envelope has `provenance.inputs` (DAT-7.1).
+
 ### The data model: both names are read (Nogat DAT)
 
 - `obserwator-profile/1` and `obserwator-series-export/1` are read with `station_code` or
@@ -22,6 +52,20 @@ All notable changes to Oceanolog. The format follows
 
 - A time column whose header names another zone than UTC (`time [CET]`) is read when every
   time carries its offset; 0.3.0 refuses it (`not_utc`), as before without the offsets.
+- `profile stratification` leaves out a depth whose temperature and salinity never come
+  in the same hour: its layers had no density gradient and no N², and the pycnocline was
+  a layer that the list did not have.
+- `wave return-values` dates an annual maximum by the start of its hour (`01:25` was
+  given as it is).
+- `wave return-values` gives no critical values of A² (null, with the notice
+  `interval_not_computed`) when fewer than 990 of the 999 refits succeed, as Statystyk
+  does; a handful of refits gave numbers of no meaning.
+- `oceanolog.waves.class_bounds(0.3, 0.1)` ends at 0.3, not at 0.2. The commands' own
+  classes, 0.5 m and 1 s, were right.
+- A still current given with a direction has the direction 0 in
+  `oceanolog.currents.speed_and_direction`.
+- `computation_version` 4 of `profile stratification`, `tide harmonics` and
+  `wave return-values`.
 
 ## [0.3.0] - 2026-12-26
 

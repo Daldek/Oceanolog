@@ -1,6 +1,6 @@
 {
   "command": "inflow major",
-  "computation_version": 2,
+  "computation_version": 3,
   "cases": [
     {
       "name": "example-1",
@@ -13,7 +13,8 @@
         "status": "ok",
         "result": {
           "schema": "oceanolog-inflow-major/1",
-          "station": "CMEMS-6600024",
+          "provider": null,
+          "station_code": "CMEMS-6600024",
           "dataset": "xx.cmems.mooring_profiles",
           "first_time": "2014-12-11T00:00:00Z",
           "last_time": "2014-12-26T23:00:00Z",
@@ -66,7 +67,7 @@
           }
         ]
       },
-      "sha256": "f77a4bef3a3ba5b750d00264e1733f93e8c16bb744479011f0e79af13f036a68"
+      "sha256": "395491964ec9bcd06b670dfdde769251be22035d41198ee3525787a4baf919ce"
     },
     {
       "name": "example-2",
@@ -79,7 +80,8 @@
         "status": "ok",
         "result": {
           "schema": "oceanolog-inflow-major/1",
-          "station": "CMEMS-6600024",
+          "provider": null,
+          "station_code": "CMEMS-6600024",
           "dataset": "xx.cmems.mooring_profiles",
           "first_time": "2003-01-14T00:00:00Z",
           "last_time": "2003-01-25T23:00:00Z",
@@ -115,7 +117,7 @@
         },
         "notices": []
       },
-      "sha256": "576e90d53efb862eac39935af06a89cfd803487ef08e653e7460aec9b42a38f6"
+      "sha256": "f5bf9e6d743ba316e6c4752f8f5f41b608b1ac54f966fbdecb019c57d25ef247"
     },
     {
       "name": "example-3",
@@ -128,7 +130,8 @@
         "status": "ok",
         "result": {
           "schema": "oceanolog-inflow-major/1",
-          "station": "CMEMS-6600024",
+          "provider": null,
+          "station_code": "CMEMS-6600024",
           "dataset": "xx.cmems.mooring_profiles",
           "first_time": "2014-12-11T00:00:00Z",
           "last_time": "2014-12-26T23:00:00Z",
@@ -162,7 +165,7 @@
           }
         ]
       },
-      "sha256": "e439a25697d1936fa3aa8ea543ec9260872292530a36dcf444db51150e68bb7a"
+      "sha256": "b274c4c8dda6301b9db792e6e0e911507740bc4f355c2f234ad9e201c401a688"
     },
     {
       "name": "no-bridging-2003",
@@ -176,7 +179,8 @@
         "status": "ok",
         "result": {
           "schema": "oceanolog-inflow-major/1",
-          "station": "CMEMS-6600024",
+          "provider": null,
+          "station_code": "CMEMS-6600024",
           "dataset": "xx.cmems.mooring_profiles",
           "first_time": "2003-01-14T00:00:00Z",
           "last_time": "2003-01-25T23:00:00Z",
@@ -212,7 +216,7 @@
         },
         "notices": []
       },
-      "sha256": "0371a5e01369c9f48c7420e0d0b687d89a76848b183786595533a3388d226511"
+      "sha256": "5c7efdc1a35f6710d210cd7afff34ec07febae347619574d63a23357956f6bb6"
     },
     {
       "name": "depth-step-2014",
@@ -227,7 +231,8 @@
         "status": "ok",
         "result": {
           "schema": "oceanolog-inflow-major/1",
-          "station": "CMEMS-6600024",
+          "provider": null,
+          "station_code": "CMEMS-6600024",
           "dataset": "xx.cmems.mooring_profiles",
           "first_time": "2014-12-11T00:00:00Z",
           "last_time": "2014-12-26T23:00:00Z",
@@ -280,7 +285,7 @@
           }
         ]
       },
-      "sha256": "cfaf1be94d1e0e21086bec0fe4004bb5e1a426fc4c1f302e0f50c936f4d21356"
+      "sha256": "fbfd0bb96452f0ced44b7dfbf918fea517c544667ffdbf321b80e4380f269fb4"
     },
     {
       "name": "error-bottom-not-below-surface",
@@ -335,7 +340,8 @@
         "status": "ok",
         "result": {
           "schema": "oceanolog-inflow-major/1",
-          "station": null,
+          "provider": null,
+          "station_code": null,
           "dataset": null,
           "first_time": "2023-01-01T00:00:00Z",
           "last_time": "2023-01-11T21:00:00Z",
@@ -363,7 +369,7 @@
           }
         ]
       },
-      "sha256": "b6da862dec9cf361b5141ace2f5702bf379678446be4a1ed49a5eee7ab932b30"
+      "sha256": "125b67c4fd93cfae4680e322a17101b283dcf6d0ac336a7aad919d932af5e85f"
     }
   ]
 }

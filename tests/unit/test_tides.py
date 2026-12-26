@@ -87,7 +87,7 @@ def test_the_analysis_is_matlab_utides(run):
     count = matlab["hours"]
     levels = np.array(HONOLULU["levels_mm"][:count], dtype=np.float64) / 1000.0
     fit = analyse(
-        _hours(count, "2010-01-01T00"), levels, latitude_deg=HONOLULU["latitude_deg"]
+        _hours(count, "2010-01-01T00"), levels, latitude=HONOLULU["latitude_deg"]
     )
 
     assert [c.name for c in fit.constituents] == matlab["names"]
@@ -128,7 +128,7 @@ def _fit(levels):
     return analyse(
         _hours(levels.size, "2010-01-01T00"),
         levels,
-        latitude_deg=HONOLULU["latitude_deg"],
+        latitude=HONOLULU["latitude_deg"],
     )
 
 
@@ -175,7 +175,7 @@ def test_the_prediction_is_the_record_of_known_constituents():
     )
     gappy = levels.copy()
     gappy[100:110] = np.nan
-    fit = analyse(times, gappy, latitude_deg=54.6)
+    fit = analyse(times, gappy, latitude=54.6)
     parts = separate(fit, times, gappy)
 
     # The record has no nodal modulation, which the model applies: 0.17 mm at most.

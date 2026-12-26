@@ -25,6 +25,7 @@ from szkarpawa import (
     Notice,
     OperationOutput,
     cite,
+    vertical_crs,
     year_bounds,
 )
 
@@ -35,6 +36,7 @@ from oceanolog.catalog.notices import notice
 from oceanolog.operations._common import (
     first_and_last,
     forbid_options,
+    given_system,
     option_error,
     plan_drawing,
     repeated_code_notice,
@@ -79,7 +81,7 @@ class SeaLevels:
 
     Attributes
     ----------
-    station, dataset : str or None
+    provider, station_code, dataset : str or None
         The tide gauge and its dataset, when the input names them.
     times : ndarray of datetime64[s]
         The hours, strictly increasing, at most one per hour (UTC).
@@ -87,7 +89,8 @@ class SeaLevels:
         The sea level of each hour [m]; NaN without one.
     """
 
-    station: str | None
+    provider: str | None
+    station_code: str | None
     dataset: str | None
     times: NDArray[np.datetime64]
     levels: NDArray[np.float64]
@@ -192,7 +195,8 @@ def load_sea_level(
             )
         )
     found = SeaLevels(
-        station=hourly.station,
+        provider=hourly.provider,
+        station_code=hourly.station_code,
         dataset=hourly.dataset,
         times=hourly.times,
         levels=values,
@@ -215,14 +219,19 @@ class SeaLevelDatum(JsonResultMixin):
 
     Attributes
     ----------
-    station, dataset : str or None
+    provider, station_code, dataset : str or None
         The tide gauge and its dataset, when the input names them.
     first_time, last_time : str
         The first and last hour of the series (ISO 8601, UTC).
-    series_datum : str or None
-        The datum of the input's levels as the call names it; ``None`` when unnamed.
-    datum : str
-        The datum of the result's levels (and of the written series).
+    series_vertical_crs : str or None
+        The system of the input's levels: the key of the name the call gives, or the
+        name itself where Nogat's table has none (DAT-5.2); ``None`` when unnamed.
+    vertical_crs : str
+        The system of the result's levels (and of the written series), the same way;
+        ``MSL`` for the mean sea level of the reference years.
+    vertical_epoch : int or str or None
+        The reference years: one as a number (``2023``), a span as a text
+        (``1991-2020``); ``None`` with a shift.
     datum_rule : str
         ``"reference_years"``: the mean sea level of the reference years;
         ``"shift"``: a given shift.
@@ -236,23 +245,26 @@ class SeaLevelDatum(JsonResultMixin):
         The mean sea level of the reference years on the input's datum [m]; ``None``
         with a shift.
     shift_m : float
-        What is added to every level of the input to put it on ``datum`` [m].
+        What is added to every level of the input to put it on ``vertical_crs`` [m].
     hours : int
         The hours from the first to the last of the series.
     hours_with_value : int
         Its hours with a level.
     months : list of MonthlyMean
-        Every calendar month that holds a level, its mean on ``datum``.
+        Every calendar month that holds a level, its mean on ``vertical_crs``.
     years : list of AnnualMean
-        Every calendar year that holds a level, its mean and extremes on ``datum``.
+        Every calendar year that holds a level, its mean and extremes on
+        ``vertical_crs``.
     """
 
-    station: str | None
+    provider: str | None
+    station_code: str | None
     dataset: str | None
     first_time: str
     last_time: str
-    series_datum: str | None
-    datum: str
+    series_vertical_crs: str | None
+    vertical_crs: str
+    vertical_epoch: int | str | None
     datum_rule: str
     first_year: int | None
     last_year: int | None
@@ -374,7 +386,8 @@ def sealevel_datum(
         assert datum_name is not None
         added = float(shift_m)
         rule = "shift"
-        name = datum_name
+        system = vertical_crs(datum_name)
+        epoch: int | str | None = None
         start: int | None = None
         end: int | None = None
         used: list[int] = []
@@ -416,17 +429,19 @@ def sealevel_datum(
             )
         added = -msl
         rule = "reference_years"
-        span = str(start) if start == end else f"{start}-{end}"
-        name = datum_name or f"mean sea level {span}"
+        system = "MSL" if datum_name is None else vertical_crs(datum_name)
+        epoch = start if start == end else f"{start}-{end}"
     on_datum = series.levels + added
     months, annual_means = mean_levels(series.times, on_datum)
     result = SeaLevelDatum(
-        station=series.station,
+        provider=series.provider,
+        station_code=series.station_code,
         dataset=series.dataset,
         first_time=first,
         last_time=last,
-        series_datum=series_datum,
-        datum=name,
+        series_vertical_crs=given_system(series_datum),
+        vertical_crs=system,
+        vertical_epoch=epoch,
         datum_rule=rule,
         first_year=start,
         last_year=end,
@@ -455,7 +470,7 @@ class SeaLevelSurges(JsonResultMixin):
 
     Attributes
     ----------
-    station, dataset : str or None
+    provider, station_code, dataset : str or None
         The tide gauge and its dataset, when the input names them.
     first_time, last_time : str
         The first and last hour of the series (ISO 8601, UTC).
@@ -485,7 +500,8 @@ class SeaLevelSurges(JsonResultMixin):
         Per period the surges that start in it and their hours.
     """
 
-    station: str | None
+    provider: str | None
+    station_code: str | None
     dataset: str | None
     first_time: str
     last_time: str
@@ -599,7 +615,8 @@ def sealevel_surge(
     )
     first, last = first_and_last(series.times)
     result = SeaLevelSurges(
-        station=series.station,
+        provider=series.provider,
+        station_code=series.station_code,
         dataset=series.dataset,
         first_time=first,
         last_time=last,

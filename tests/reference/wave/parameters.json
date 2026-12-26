@@ -1,6 +1,6 @@
 {
   "command": "wave parameters",
-  "computation_version": 2,
+  "computation_version": 3,
   "cases": [
     {
       "name": "example-1",
@@ -11,7 +11,8 @@
         "status": "ok",
         "result": {
           "schema": "oceanolog-wave-parameters/1",
-          "station": null,
+          "provider": null,
+          "station_code": null,
           "dataset": null,
           "periods": "record",
           "first_time": "2023-05-01T00:00:00Z",
@@ -145,7 +146,7 @@
           }
         ]
       },
-      "sha256": "1883adeb90c0dbebd7c81ad23e342683bffc4fef59b9596107731379539a35f1"
+      "sha256": "f1bea34374e04dc97e5884007bfa061ac05d7cee478647a2f066289fc74ca07e"
     },
     {
       "name": "example-2",
@@ -163,7 +164,8 @@
         "status": "ok",
         "result": {
           "schema": "oceanolog-wave-parameters/1",
-          "station": null,
+          "provider": null,
+          "station_code": null,
           "dataset": null,
           "periods": "year_month",
           "first_time": "2023-05-01T00:00:00Z",
@@ -262,7 +264,7 @@
           }
         ]
       },
-      "sha256": "decf36400e3aa4101826f453ba77d51b6d6d6f3c3916f758e77c0a44167944d6"
+      "sha256": "678e9e760c65bb0c5a3a55ddf25fdfa29fb1ff07dd598cedf2851a003974bdf4"
     },
     {
       "name": "example-3",
@@ -293,7 +295,8 @@
         "status": "ok",
         "result": {
           "schema": "oceanolog-wave-parameters/1",
-          "station": null,
+          "provider": null,
+          "station_code": null,
           "dataset": null,
           "periods": "record",
           "first_time": "2023-05-05T18:00:00Z",
@@ -391,7 +394,7 @@
           }
         ]
       },
-      "sha256": "9fd7a5260a7cb281d36cebaeb6b673701c7bbb390df18cbbe55c6baa2d4a193f"
+      "sha256": "d8fbb5e9b859b4ec4eece9496975fe53f19165a601e80168bc8fbe557a061b49"
     },
     {
       "name": "periods-month",
@@ -403,7 +406,8 @@
         "status": "ok",
         "result": {
           "schema": "oceanolog-wave-parameters/1",
-          "station": null,
+          "provider": null,
+          "station_code": null,
           "dataset": null,
           "periods": "month",
           "first_time": "2023-05-01T00:00:00Z",
@@ -537,7 +541,7 @@
           }
         ]
       },
-      "sha256": "8373dbfc1f0ebc25b6ed3dd9f7bc8b58e0aba6e9fbb80a84f6e627bc6b6be8f3"
+      "sha256": "757b3ae70198f4e51a9a943f602d1b068086e7368aeaf7d6c48858cbf20d60eb"
     },
     {
       "name": "season-percentiles",
@@ -554,7 +558,8 @@
         "status": "ok",
         "result": {
           "schema": "oceanolog-wave-parameters/1",
-          "station": null,
+          "provider": null,
+          "station_code": null,
           "dataset": null,
           "periods": "year_season",
           "first_time": "2023-05-01T00:00:00Z",
@@ -660,7 +665,7 @@
           }
         ]
       },
-      "sha256": "59455e6861cde8a8c281d311e9515d51fef438edb9552b93e0b3d87d9f2861a6"
+      "sha256": "5831bb0ca372518069fd6b13c53a9590025bf0fa82f190140b541c641d42b9bf"
     },
     {
       "name": "inline-tm02-hmax-tp",
@@ -696,7 +701,8 @@
         "status": "ok",
         "result": {
           "schema": "oceanolog-wave-parameters/1",
-          "station": null,
+          "provider": null,
+          "station_code": null,
           "dataset": null,
           "periods": "record",
           "first_time": "2023-05-05T18:00:00Z",
@@ -820,7 +826,7 @@
         },
         "notices": []
       },
-      "sha256": "91b955ca982b9323c6585aa53afb1760c9276048b1a1bcad8e47cec4acb12038"
+      "sha256": "30bcb16cf7c8c902ca5bb43779fa0adf21d717e46d9104b62a9d0557544edce0"
     },
     {
       "name": "error-period-ratio-with-energy-periods",
@@ -918,7 +924,8 @@
         "status": "ok",
         "result": {
           "schema": "oceanolog-wave-parameters/1",
-          "station": null,
+          "provider": null,
+          "station_code": null,
           "dataset": null,
           "periods": "record",
           "first_time": "2023-05-01T00:00:00Z",
@@ -1063,7 +1070,7 @@
           }
         ]
       },
-      "sha256": "108957aa63778c6665c0e4f9ac0146a41a78e6b25219ea827f6c5cd0053ceb1c"
+      "sha256": "6784eddb2d4d45e9be3c1fb0d9719bda93f743d663331bb7fcdc43bc9f3ddc95"
     },
     {
       "name": "error-gap-code",

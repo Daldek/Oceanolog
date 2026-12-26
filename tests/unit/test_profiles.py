@@ -20,6 +20,9 @@ from szkarpawa import InputDataError, InvalidParameterError
 
 from oceanolog.catalog.inputs import load_profiles
 from oceanolog.profiles import (
+    DERIVED,
+    QUANTITIES,
+    MeanProfile,
     buoyancy_frequency,
     halocline,
     level_statistics,
@@ -138,7 +141,7 @@ def test_one_depth_has_no_cline():
         thermocline(
             np.array([2.0, 5.0]),
             np.array([np.nan, 4.0]),
-            minimum_gradient_c_per_m=0,
+            minimum_gradient_degc_per_m=0,
         )
         is None
     )
@@ -147,25 +150,25 @@ def test_one_depth_has_no_cline():
 def test_the_thermocline_counts_either_sign_and_keeps_it():
     depths = np.array([0.0, 5.0, 10.0, 15.0])
     summer = thermocline(
-        depths, np.array([18.0, 17.5, 9.5, 8.0]), minimum_gradient_c_per_m=0.05
+        depths, np.array([18.0, 17.5, 9.5, 8.0]), minimum_gradient_degc_per_m=0.05
     )
     winter = thermocline(
-        depths, np.array([1.0, 1.1, 1.2, 4.2]), minimum_gradient_c_per_m=0.05
+        depths, np.array([1.0, 1.1, 1.2, 4.2]), minimum_gradient_degc_per_m=0.05
     )
 
     assert summer.depth_m == 7.5
-    assert summer.temperature_gradient_c_per_m == pytest.approx(-1.6, rel=1e-12)
+    assert summer.temperature_gradient_degc_per_m == pytest.approx(-1.6, rel=1e-12)
     assert winter.depth_m == 12.5
-    assert winter.temperature_gradient_c_per_m == pytest.approx(0.6, rel=1e-12)
+    assert winter.temperature_gradient_degc_per_m == pytest.approx(0.6, rel=1e-12)
     assert summer.present and winter.present
 
 
 def test_a_weak_temperature_change_is_no_thermocline():
     found = thermocline(
-        np.array([0.0, 10.0]), np.array([5.0, 5.4]), minimum_gradient_c_per_m=0.05
+        np.array([0.0, 10.0]), np.array([5.0, 5.4]), minimum_gradient_degc_per_m=0.05
     )
 
-    assert found.temperature_gradient_c_per_m == pytest.approx(0.04, rel=1e-12)
+    assert found.temperature_gradient_degc_per_m == pytest.approx(0.04, rel=1e-12)
     assert not found.present
 
 
@@ -175,7 +178,7 @@ def test_the_pycnocline_is_the_layer_of_the_largest_n2():
         depths,
         np.array([8.0, 8.1, 8.2, 18.0]),
         np.array([6.0, 6.0, 6.0, 6.0]),
-        latitude_deg=54.7,
+        latitude=54.7,
     )
 
     assert (found.upper_depth_m, found.lower_depth_m) == (12.0, 17.0)
@@ -187,7 +190,7 @@ def test_the_pycnocline_is_the_layer_of_the_largest_n2():
 
 def _records(rows):
     profiles = load_profiles(records=rows)
-    return profile_records(profiles, longitude_deg=12.7, latitude_deg=54.7, option="r")
+    return profile_records(profiles, longitude=12.7, latitude=54.7, option="r")
 
 
 def test_the_statistics_of_a_depth_are_hand_counted():
@@ -201,11 +204,11 @@ def test_the_statistics_of_a_depth_are_hand_counted():
 
     # Four temperatures 4, 5, 6, 9: mean 6, median 5.5, the 10th percentile at
     # position 0.3 (4.3) and the 90th at 2.7 (8.1).
-    assert level.temperature_c.hours == 4
-    assert level.temperature_c.mean == 6.0
-    assert level.temperature_c.median == 5.5
-    assert level.temperature_c.p10 == pytest.approx(4.3, rel=1e-12)
-    assert level.temperature_c.p90 == pytest.approx(8.1, rel=1e-12)
+    assert level.temperature_degc.hours == 4
+    assert level.temperature_degc.mean == 6.0
+    assert level.temperature_degc.median == 5.5
+    assert level.temperature_degc.p10 == pytest.approx(4.3, rel=1e-12)
+    assert level.temperature_degc.p90 == pytest.approx(8.1, rel=1e-12)
     # TEOS-10 only for the hour with both.
     assert level.practical_salinity.hours == 1
     assert level.sigma0_kg_per_m3.hours == 1
@@ -217,8 +220,8 @@ def test_a_depth_without_a_record_in_the_period_has_empty_statistics():
     [level] = level_statistics(records, np.arange(1), [5.0])
 
     assert level.depth_m == 5.0
-    assert level.temperature_c.hours == 0
-    assert level.temperature_c.mean is None
+    assert level.temperature_degc.hours == 0
+    assert level.temperature_degc.mean is None
 
 
 def test_the_teos10_properties_are_the_seawater_commands():
@@ -252,7 +255,7 @@ def test_the_mean_profile_averages_each_depth_over_its_hours():
     found = mean_profile(records, np.arange(records.times.size))
 
     assert found.depths.tolist() == [2.0, 9.0]
-    assert found.means["temperature_c"].tolist() == [5.0, 3.0]
+    assert found.means["temperature_degc"].tolist() == [5.0, 3.0]
     assert np.isnan(found.means["practical_salinity"]).all()
 
 
@@ -273,9 +276,9 @@ def test_stratification_takes_the_depths_with_temperature_and_salinity():
 
     found = stratification(
         mean_profile(records, np.arange(records.times.size)),
-        latitude_deg=54.7,
+        latitude=54.7,
         halocline_gradient_per_m=0.07,
-        thermocline_gradient_c_per_m=0.05,
+        thermocline_gradient_degc_per_m=0.05,
     )
 
     assert found.depths_m == [2.0, 12.0, 19.0]
@@ -297,9 +300,9 @@ def test_stratification_of_one_depth_has_no_cline():
 
     found = stratification(
         mean_profile(records, np.arange(records.times.size)),
-        latitude_deg=54.7,
+        latitude=54.7,
         halocline_gradient_per_m=0.07,
-        thermocline_gradient_c_per_m=0.05,
+        thermocline_gradient_degc_per_m=0.05,
     )
 
     assert found.depths_m == [2.0]
@@ -323,7 +326,7 @@ def test_the_climatological_months_are_in_calendar_order():
     # Eight hours at 2 m in December; two of them (22 December, 00 and 06 UTC) lack
     # salinity (QC 3).
     level = december["levels"][0]
-    assert level["temperature_c"]["hours"] == 8
+    assert level["temperature_degc"]["hours"] == 8
     assert level["practical_salinity"]["hours"] == 6
     assert level["sigma0_kg_per_m3"]["hours"] == 6
 
@@ -381,7 +384,7 @@ def test_rounded_depths_merge_and_match_the_depths_asked():
     )["result"]
 
     assert result["depths_m"] == [1.3]
-    assert result["profiles"][0]["levels"][0]["temperature_c"]["mean"] == 5.0
+    assert result["profiles"][0]["levels"][0]["temperature_degc"]["mean"] == 5.0
 
 
 def test_a_missing_variable_is_noticed_and_leaves_teos10_out():
@@ -523,5 +526,19 @@ def test_n2_is_the_density_step_over_the_depths_of_brackish_water():
         * (below - above)
         / (0.5 * (above + below) * np.diff(depths))
     )
-    found = buoyancy_frequency(depths, salinity, temperature, latitude_deg=54.7)
+    found = buoyancy_frequency(depths, salinity, temperature, latitude=54.7)
     np.testing.assert_allclose(found, expected, rtol=1e-3)
+
+
+def test_a_depth_with_temperature_and_salinity_in_turn_has_no_layer():
+    means = {name: np.array([5.0, 6.0, 7.0]) for name in QUANTITIES}
+    for name in DERIVED:
+        means[name] = np.array([5.0, np.nan, 7.0])
+    found = stratification(
+        MeanProfile(np.array([2.0, 7.0, 12.0]), means),
+        latitude=54.7,
+        halocline_gradient_per_m=0.07,
+        thermocline_gradient_degc_per_m=0.05,
+    )
+    assert found.depths_m == [2.0, 12.0]
+    assert np.isfinite([layer.n2_per_s2 for layer in found.layers]).all()

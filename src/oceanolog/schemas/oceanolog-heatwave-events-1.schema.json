@@ -6,6 +6,8 @@
   "type": "object",
   "required": [
     "schema",
+    "provider",
+    "station_code",
     "dataset",
     "first_time",
     "last_time",
@@ -23,17 +25,8 @@
     "schema": {
       "const": "oceanolog-heatwave-events/1"
     },
+    "provider": {},
     "station_code": {},
-    "provider": {
-      "type": [
-        "null",
-        "string"
-      ]
-    },
-    "station": {
-      "deprecated": true,
-      "description": "The old name of `station_code`"
-    },
     "dataset": {},
     "first_time": {
       "type": "string"
@@ -68,21 +61,5 @@
     "heatwaves": {
       "type": "array"
     }
-  },
-  "allOf": [
-    {
-      "anyOf": [
-        {
-          "required": [
-            "station_code"
-          ]
-        },
-        {
-          "required": [
-            "station"
-          ]
-        }
-      ]
-    }
-  ]
+  }
 }

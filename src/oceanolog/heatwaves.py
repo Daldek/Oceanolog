@@ -188,7 +188,7 @@ _ANOMALY_REASON: Final = (
 def _ordered_categories(run: Callable[..., Values]) -> None:
     ranks = [
         CATEGORIES.index(
-            run(anomaly_c=step / 100, threshold_anomaly_c=1.0).choice("category")
+            run(anomaly_degc=step / 100, threshold_anomaly_degc=1.0).choice("category")
         )
         for step in range(601)
     ]
@@ -200,11 +200,11 @@ def _whole_multiples(run: Callable[..., Values]) -> None:
         excess = Decimal(hundredths) / 100
         for n in range(1, 5):
             at = run(
-                anomaly_c=float(n * excess), threshold_anomaly_c=float(excess)
+                anomaly_degc=float(n * excess), threshold_anomaly_degc=float(excess)
             ).choice("category")
             below = run(
-                anomaly_c=float(n * excess - Decimal("0.001")),
-                threshold_anomaly_c=float(excess),
+                anomaly_degc=float(n * excess - Decimal("0.001")),
+                threshold_anomaly_degc=float(excess),
             ).choice("category")
             assert (at, below) == (CATEGORIES[n], CATEGORIES[n - 1]), (n, excess)
 
@@ -221,7 +221,7 @@ HEATWAVE_CATEGORY: Final = FormulaSpec(
     r"{T_{90} - T_{c}}\right) \right\rfloor",
     variables=(
         Variable(
-            name="anomaly_c",
+            name="anomaly_degc",
             symbol="I",
             unit="degC",
             description="The day's temperature minus its climatological mean.",
@@ -234,7 +234,7 @@ HEATWAVE_CATEGORY: Final = FormulaSpec(
             typical=Range(low=1.5, high=5.7, source=_GEDSER_TEMPERATURE),
         ),
         Variable(
-            name="threshold_anomaly_c",
+            name="threshold_anomaly_degc",
             symbol="D",
             unit="degC",
             description="The day's threshold minus its climatological mean.",
@@ -273,7 +273,7 @@ HEATWAVE_CATEGORY: Final = FormulaSpec(
         scalings=(
             Scaling(
                 name="temperatures_in_another_unit",
-                inputs={"anomaly_c": 1.0, "threshold_anomaly_c": 1.0},
+                inputs={"anomaly_degc": 1.0, "threshold_anomaly_degc": 1.0},
                 outputs={},
                 tolerance=Tolerance(
                     abs=0.0,
@@ -324,7 +324,8 @@ HEATWAVE_CATEGORY: Final = FormulaSpec(
         "on exactly representable D (0.25, 0.5, 1, 2), and the multiples of D 0.2 and "
         "0.4 that a bare floor misses (0.6 / 0.2, 1.2 / 0.4); limit whole_multiples: "
         "every multiple of D from 0.10 to 4.00 degC",
-        "gap_propagation": "type case anomaly_c-nan: NaN is refused; a day without a "
+        "gap_propagation": "type case anomaly_degc-nan: NaN is refused; a day "
+        "without a "
         "temperature is the climatological mean",
     },
     reference_cases=("tests/fixtures/formulas/heatwave-cases.json",),
@@ -343,25 +344,27 @@ HEATWAVE_CATEGORY: Final = FormulaSpec(
             ),
         ),
     ),
-    base={"anomaly_c": 1.6, "threshold_anomaly_c": 1.2},
+    base={"anomaly_degc": 1.6, "threshold_anomaly_degc": 1.2},
 )
 
 
 def _category(x: Values) -> str:
-    ratio = round(x.real("anomaly_c") / x.real("threshold_anomaly_c"), RATIO_DECIMALS)
+    ratio = round(
+        x.real("anomaly_degc") / x.real("threshold_anomaly_degc"), RATIO_DECIMALS
+    )
     return CATEGORIES[math.floor(min(max(ratio, 0.0), 4.0))]
 
 
-def heatwave_category(anomaly_c: float, threshold_anomaly_c: float) -> str:
+def heatwave_category(anomaly_degc: float, threshold_anomaly_degc: float) -> str:
     """Return the category of a day of a marine heatwave, spec marine_heatwave_category.
 
     The whole multiple of the threshold's anomaly that the day's anomaly reaches.
 
     Parameters
     ----------
-    anomaly_c : float
+    anomaly_degc : float
         The day's temperature minus its climatological mean.
-    threshold_anomaly_c : float
+    threshold_anomaly_degc : float
         The day's threshold minus its climatological mean.
 
     Returns
@@ -376,8 +379,8 @@ def heatwave_category(anomaly_c: float, threshold_anomaly_c: float) -> str:
     """
     x = checked_inputs(
         HEATWAVE_CATEGORY,
-        anomaly_c=anomaly_c,
-        threshold_anomaly_c=threshold_anomaly_c,
+        anomaly_degc=anomaly_degc,
+        threshold_anomaly_degc=threshold_anomaly_degc,
     )
     return checked_outputs(HEATWAVE_CATEGORY, {"category": _category(x)}).choice(
         "category"
@@ -522,17 +525,17 @@ class Heatwave(JsonResultMixin):
         Its days above the threshold.
     missing_days : int
         Its days without a temperature (counted as the climatological mean).
-    intensity_max_c : float
+    intensity_max_degc : float
         The largest anomaly of its days [degC] (above the climatological mean).
-    intensity_mean_c : float
+    intensity_mean_degc : float
         The mean anomaly [degC].
-    intensity_var_c : float
+    intensity_var_degc : float
         The standard deviation of the anomalies [degC].
-    intensity_cumulative_c_days : float
+    intensity_cumulative_degc_days : float
         The sum of the anomalies [degC days].
-    peak_temperature_c : float
+    peak_temperature_degc : float
         The temperature of the day of the maximum intensity [degC].
-    rate_onset_c_per_day, rate_decline_c_per_day : float
+    rate_onset_degc_per_d, rate_decline_degc_per_d : float
         The rise of the anomaly from the half day before the start to the peak, and
         its fall from the peak to the half day after the end [degC per day].
     category : str
@@ -548,13 +551,13 @@ class Heatwave(JsonResultMixin):
     duration_days: int
     days_above: int
     missing_days: int
-    intensity_max_c: float
-    intensity_mean_c: float
-    intensity_var_c: float
-    intensity_cumulative_c_days: float
-    peak_temperature_c: float
-    rate_onset_c_per_day: float
-    rate_decline_c_per_day: float
+    intensity_max_degc: float
+    intensity_mean_degc: float
+    intensity_var_degc: float
+    intensity_cumulative_degc_days: float
+    peak_temperature_degc: float
+    rate_onset_degc_per_d: float
+    rate_decline_degc_per_d: float
     category: str
     open_start: bool
     open_end: bool
@@ -647,13 +650,13 @@ def find_heatwaves(
                 duration_days=end - start + 1,
                 days_above=int(above[window].sum()),
                 missing_days=int(missing[window].sum()),
-                intensity_max_c=float(relative[at]),
-                intensity_mean_c=float(np.mean(relative)),
-                intensity_var_c=float(np.sqrt(np.var(relative))),
-                intensity_cumulative_c_days=float(np.sum(relative)),
-                peak_temperature_c=float(filled[start + at]),
-                rate_onset_c_per_day=float(onset),
-                rate_decline_c_per_day=float(decline),
+                intensity_max_degc=float(relative[at]),
+                intensity_mean_degc=float(np.mean(relative)),
+                intensity_var_degc=float(np.sqrt(np.var(relative))),
+                intensity_cumulative_degc_days=float(np.sum(relative)),
+                peak_temperature_degc=float(filled[start + at]),
+                rate_onset_degc_per_d=float(onset),
+                rate_decline_degc_per_d=float(decline),
                 category=CATEGORIES[max(categories)],
                 open_start=start == 0,
                 open_end=end == last,

@@ -1,6 +1,6 @@
 {
   "command": "sealevel datum",
-  "computation_version": 2,
+  "computation_version": 3,
   "cases": [
     {
       "name": "example-1",
@@ -12,12 +12,14 @@
         "status": "ok",
         "result": {
           "schema": "oceanolog-sealevel-datum/1",
-          "station": "CMEMS-WarnemuendeTG",
+          "provider": "CMEMS",
+          "station_code": "CMEMS-WarnemuendeTG",
           "dataset": "xx.cmems.tide_gauge_hourly",
           "first_time": "2023-01-01T00:00:00Z",
           "last_time": "2023-12-31T23:00:00Z",
-          "series_datum": "BSCD2000(DHHN2016)",
-          "datum": "mean sea level 2023",
+          "series_vertical_crs": "BSCD2000",
+          "vertical_crs": "MSL",
+          "vertical_epoch": 2023,
           "datum_rule": "reference_years",
           "first_year": 2023,
           "last_year": 2023,
@@ -130,7 +132,7 @@
         },
         "notices": []
       },
-      "sha256": "91b3ea9840f9c1bd3033e99570000d57e3788ef4ddcabc66ba47bfd2bec5929d"
+      "sha256": "4f98b7ab96185611438695cdcad6b89681dcc8b59480cd43d574ee0be90d6a27"
     },
     {
       "name": "example-2",
@@ -143,12 +145,14 @@
         "status": "ok",
         "result": {
           "schema": "oceanolog-sealevel-datum/1",
-          "station": "CMEMS-WarnemuendeTG",
+          "provider": "CMEMS",
+          "station_code": "CMEMS-WarnemuendeTG",
           "dataset": "xx.cmems.tide_gauge_hourly",
           "first_time": "2023-10-01T00:00:00Z",
           "last_time": "2023-11-30T23:00:00Z",
-          "series_datum": null,
-          "datum": "PNP Warnemünde (NHN - 4.979 m)",
+          "series_vertical_crs": null,
+          "vertical_crs": "PNP Warnemünde (NHN - 4.979 m)",
+          "vertical_epoch": null,
           "datum_rule": "shift",
           "first_year": null,
           "last_year": null,
@@ -189,7 +193,7 @@
         },
         "notices": []
       },
-      "sha256": "1ced79045c10a4da0572a3358d517d244f0708989a5a0d4456e422960d121233"
+      "sha256": "10987007f56a03da14d169ddb3d24a5fc197d1ac29ea2637caacbd0fa9ebe684"
     },
     {
       "name": "reference-years-named",
@@ -202,12 +206,14 @@
         "status": "ok",
         "result": {
           "schema": "oceanolog-sealevel-datum/1",
-          "station": "CMEMS-WarnemuendeTG",
+          "provider": "CMEMS",
+          "station_code": "CMEMS-WarnemuendeTG",
           "dataset": "xx.cmems.tide_gauge_hourly",
           "first_time": "2023-01-01T00:00:00Z",
           "last_time": "2023-12-31T23:00:00Z",
-          "series_datum": null,
-          "datum": "MSL 2022-2023",
+          "series_vertical_crs": null,
+          "vertical_crs": "MSL 2022-2023",
+          "vertical_epoch": "2022-2023",
           "datum_rule": "reference_years",
           "first_year": 2022,
           "last_year": 2023,
@@ -331,7 +337,7 @@
           }
         ]
       },
-      "sha256": "8c76df77af8634ff5c6a8f91cb39aeb71efbf8128db4ad1c09153baae883d4f9"
+      "sha256": "151cddfa6debdf4d9f671790fa88b938512626b0bcef705a7147003cb315a3bf"
     },
     {
       "name": "inline-shift",
@@ -355,12 +361,14 @@
         "status": "ok",
         "result": {
           "schema": "oceanolog-sealevel-datum/1",
-          "station": null,
+          "provider": null,
+          "station_code": null,
           "dataset": null,
           "first_time": "2023-10-20T20:00:00Z",
           "last_time": "2023-10-20T23:00:00Z",
-          "series_datum": null,
-          "datum": "mean sea level 2023",
+          "series_vertical_crs": null,
+          "vertical_crs": "mean sea level 2023",
+          "vertical_epoch": null,
           "datum_rule": "shift",
           "first_year": null,
           "last_year": null,
@@ -394,7 +402,7 @@
         },
         "notices": []
       },
-      "sha256": "3e7ee81604a62d456376b8c616a007cc04b449a79f49897bbc73e2ccdb60dd1b"
+      "sha256": "f72ccab0458c511fbde4e672c9d13530107142b6a8630069447fd54cd37eeef6"
     },
     {
       "name": "plan-output",
@@ -412,12 +420,17 @@
               "option": "output",
               "path": "$CASE/msl.csv",
               "action": "write"
+            },
+            {
+              "option": "output",
+              "path": "$CASE/PROVENANCE.json",
+              "action": "write"
             }
           ]
         },
         "notices": []
       },
-      "sha256": "6bea8dd95af3526f868feef6a725fbb2ae918a322658b4d5fee84b8114ac1efb"
+      "sha256": "e6157f5af80913321b4ce89c6f1860d776552c8c9b85347815d4b51b5c4ebbd7"
     },
     {
       "name": "output-written",
@@ -429,12 +442,14 @@
         "status": "ok",
         "result": {
           "schema": "oceanolog-sealevel-datum/1",
-          "station": "CMEMS-WarnemuendeTG",
+          "provider": "CMEMS",
+          "station_code": "CMEMS-WarnemuendeTG",
           "dataset": "xx.cmems.tide_gauge_hourly",
           "first_time": "2023-01-01T00:00:00Z",
           "last_time": "2023-12-31T23:00:00Z",
-          "series_datum": null,
-          "datum": "mean sea level 2023",
+          "series_vertical_crs": null,
+          "vertical_crs": "MSL",
+          "vertical_epoch": 2023,
           "datum_rule": "reference_years",
           "first_year": 2023,
           "last_year": 2023,
@@ -547,15 +562,15 @@
           "files": [
             {
               "path": "$CASE/msl.csv",
-              "size_bytes": 380979,
-              "sha256": "3b76cb232d4741a90a3b90d1a671ef0153e24048e4da78464509d521d3ffdd6d",
+              "size_bytes": 389740,
+              "sha256": "bccbcc053c501dca7de3d1adb1b4dba08d10b21f77841fd6c3de5c06631506da",
               "status": "written"
             }
           ]
         },
         "notices": []
       },
-      "sha256": "24c8fe44ed74d7bf180fa1c9a1021a5e5699774c35e6742389e5c407bee74547"
+      "sha256": "c04b246f2b078addb806243595a611c330810a1c2fa8f2d64ff24267822431d1"
     },
     {
       "name": "error-no-annual-mean",

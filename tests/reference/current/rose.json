@@ -1,6 +1,6 @@
 {
   "command": "current rose",
-  "computation_version": 2,
+  "computation_version": 3,
   "cases": [
     {
       "name": "example-1",
@@ -11,7 +11,8 @@
         "status": "ok",
         "result": {
           "schema": "oceanolog-current-rose/1",
-          "station": "CMEMS-DrogdenCU",
+          "provider": null,
+          "station_code": "CMEMS-DrogdenCU",
           "dataset": "xx.cmems.mooring_profiles",
           "convention": "to",
           "periods": "record",
@@ -1519,7 +1520,7 @@
         },
         "notices": []
       },
-      "sha256": "53c206b1f276fe7fe3f1dbf217381321364caae242cc50bdbe87451d78e57e07"
+      "sha256": "37b21970c53069e6c6d8e2b0a808afda3061dfb8e3acc36a704f48a122bd8565"
     },
     {
       "name": "example-2",
@@ -1536,7 +1537,8 @@
         "status": "ok",
         "result": {
           "schema": "oceanolog-current-rose/1",
-          "station": null,
+          "provider": null,
+          "station_code": null,
           "dataset": null,
           "convention": "to",
           "periods": "record",
@@ -1741,7 +1743,7 @@
           }
         ]
       },
-      "sha256": "6a874e786c2ca132402e169db5b15df931544d0338d23ab9d0c39e589f0d6685"
+      "sha256": "17ec7a2da93be2c68e21c07e5c631cf40d631b2c500857826529c5831f8411ca"
     },
     {
       "name": "example-3",
@@ -1775,7 +1777,8 @@
         "status": "ok",
         "result": {
           "schema": "oceanolog-current-rose/1",
-          "station": null,
+          "provider": null,
+          "station_code": null,
           "dataset": null,
           "convention": "to",
           "periods": "record",
@@ -1891,7 +1894,7 @@
         },
         "notices": []
       },
-      "sha256": "14074df6754f38dc40534b411c55ac24d9109727972a37ca385c47e33a1f037a"
+      "sha256": "eb90e2917f208de8b7aa257847f601bd03fd1dbbab6c3d7302f867cc28238afd"
     },
     {
       "name": "periods-depths-calm",
@@ -1913,7 +1916,8 @@
         "status": "ok",
         "result": {
           "schema": "oceanolog-current-rose/1",
-          "station": "CMEMS-DrogdenCU",
+          "provider": null,
+          "station_code": "CMEMS-DrogdenCU",
           "dataset": "xx.cmems.mooring_profiles",
           "convention": "to",
           "periods": "year_month",
@@ -2240,7 +2244,7 @@
         },
         "notices": []
       },
-      "sha256": "cfd85494ea1d62f673e88da15218c6a06565b1fb1133ecc4fb1b85e640907da6"
+      "sha256": "f5f714b1a66564e05e77db5e4e11cf5659960d30ab1d7a87d8df333cdbd8bddb"
     },
     {
       "name": "components",
@@ -2277,7 +2281,8 @@
         "status": "ok",
         "result": {
           "schema": "oceanolog-current-rose/1",
-          "station": null,
+          "provider": null,
+          "station_code": null,
           "dataset": null,
           "convention": "to",
           "periods": "record",
@@ -2434,7 +2439,7 @@
           }
         ]
       },
-      "sha256": "d676314f98c81d6631fce5654198a011820dba163dc645247196572b67776385"
+      "sha256": "9d5eb2711901d75742fd79c399eeebc3e28e171de40325f234849e52f827b605"
     },
     {
       "name": "error-below-first-bound",

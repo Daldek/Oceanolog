@@ -2,7 +2,7 @@
   "commands": [
     {
       "check": "commands batch",
-      "computation_version": 2,
+      "computation_version": 3,
       "description": "Runs each call, {\"command\": ..., \"options\": {...}}, of `input_file` or `calls` in one process; result i is the envelope of call i or its error document, as `--json` prints them: line i of `output`, or item i of `results` without `output`. A failed call does not stop the rest.",
       "effects": {
         "destructive": true,
@@ -73,9 +73,11 @@
           "description": "The calls: a UTF-8 JSON Lines file, one {\"command\": \"<name or operation_id>\", \"options\": {...}} per line, no blank lines. Relative paths in the options are taken from its directory.",
           "i18n": {
             "pl": {
-              "description": "Wywołania: plik JSON Lines w UTF-8, jedno {\"command\": \"<nazwa albo operation_id>\", \"options\": {...}} w wierszu, bez pustych wierszy. Ścieżki względne w opcjach liczą się od jego katalogu."
+              "description": "Wywołania: plik JSON Lines w UTF-8, jedno {\"command\": \"<nazwa albo operation_id>\", \"options\": {...}} w wierszu, bez pustych wierszy. Ścieżki względne w opcjach liczą się od jego katalogu.",
+              "label": "Plik z wywołaniami"
             }
           },
+          "label": "File of the calls",
           "name": "input_file",
           "one_of": "alternatives",
           "path_role": "input",
@@ -100,10 +102,12 @@
           ],
           "i18n": {
             "pl": {
-              "description": "Wywołania podane wprost zamiast `input_file`: lista tego, co zawierają jego wiersze, {\"command\": \"<nazwa albo operation_id>\", \"options\": {...}}. Ścieżki względne w opcjach liczą się od katalogu roboczego."
+              "description": "Wywołania podane wprost zamiast `input_file`: lista tego, co zawierają jego wiersze, {\"command\": \"<nazwa albo operation_id>\", \"options\": {...}}. Ścieżki względne w opcjach liczą się od katalogu roboczego.",
+              "label": "Wywołania"
             }
           },
           "items": "object",
+          "label": "Calls",
           "name": "calls",
           "one_of": "alternatives",
           "required": false,
@@ -116,9 +120,11 @@
           ],
           "i18n": {
             "pl": {
-              "description": "Plik JSON Lines z wynikami, wiersz i dla wywołania i, zapisywany po ostatnim wywołaniu; brakujące katalogi są tworzone. Istniejący plik jest zastępowany tylko z `force`. Bez niego nic nie jest zapisywane, a wynik zawiera `results`."
+              "description": "Plik JSON Lines z wynikami, wiersz i dla wywołania i, zapisywany po ostatnim wywołaniu; brakujące katalogi są tworzone. Istniejący plik jest zastępowany tylko z `force`. Bez niego nic nie jest zapisywane, a wynik zawiera `results`.",
+              "label": "Plik wynikowy"
             }
           },
+          "label": "Output file",
           "name": "output",
           "path_role": "output",
           "required": false,
@@ -129,9 +135,11 @@
           "description": "Replace the `output` file if it exists; without it nothing is overwritten.",
           "i18n": {
             "pl": {
-              "description": "Zastąp plik `output`, jeśli istnieje; bez tej opcji nic nie jest nadpisywane."
+              "description": "Zastąp plik `output`, jeśli istnieje; bez tej opcji nic nie jest nadpisywane.",
+              "label": "Zastąp istniejące pliki"
             }
           },
+          "label": "Replace existing files",
           "name": "force",
           "required": false,
           "type": "boolean"
@@ -144,9 +152,11 @@
           ],
           "i18n": {
             "pl": {
-              "description": "Plan bez skutków: zwróć plik docelowy i jego akcję (`write`, `replace` lub `conflict`), niczego nie zapisując."
+              "description": "Plan bez skutków: zwróć plik docelowy i jego akcję (`write`, `replace` lub `conflict`), niczego nie zapisując.",
+              "label": "Tylko plan"
             }
           },
+          "label": "Plan only",
           "name": "check",
           "required": false,
           "type": "boolean"
@@ -206,7 +216,7 @@
       "function": "szkarpawa.catalog.meta.commands_guide",
       "i18n": {
         "pl": {
-          "description": "Generuje z katalogu angielski przewodnik dla agentów: `agents` to AGENTS.md, `llms` to llms.txt, `agents-md-block` to zwarty blok, który `inject` wstawia do AGENTS.md projektu korzystającego. `output` lub `inject` zapisują plik; opcje jednej komendy daje `commands schema`.",
+          "description": "Generuje z katalogu angielski przewodnik dla agentów: `agents` to AGENTS.md, `llms` to llms.txt, `agents-md-block` to zwarty blok, który `inject` wstawia do AGENTS.md projektu korzystającego. `output` lub `inject` zapisują plik; opcje jednego polecenia daje `commands schema`.",
           "rules": [
             "Pobierz przewodnik raz na sesję; `agents` jest duży.",
             "Dla krótkiego przeglądu użyj `format=llms`.",
@@ -246,9 +256,11 @@
                 "agents": "Pełny AGENTS.md: zasady, interfejsy, indeks, przepływy.",
                 "agents-md-block": "Zwarty blok między znacznikami BEGIN/END do AGENTS.md projektu korzystającego.",
                 "llms": "Zwięzły llms.txt: lista odnośników w formacie llms.txt."
-              }
+              },
+              "label": "Rodzaj przewodnika"
             }
           },
+          "label": "Kind of guide",
           "name": "format",
           "required": false,
           "type": "string"
@@ -257,9 +269,11 @@
           "description": "File to write the guide to; missing directories are created. An existing file is replaced only with `force`.",
           "i18n": {
             "pl": {
-              "description": "Plik, do którego zapisać przewodnik; brakujące katalogi są tworzone. Istniejący plik jest zastępowany tylko z `force`."
+              "description": "Plik, do którego zapisać przewodnik; brakujące katalogi są tworzone. Istniejący plik jest zastępowany tylko z `force`.",
+              "label": "Plik wynikowy"
             }
           },
+          "label": "Output file",
           "name": "output",
           "path_role": "output",
           "required": false,
@@ -269,9 +283,11 @@
           "description": "AGENTS.md of a consumer repository: its block between `<!-- BEGIN oceanolog -->` and `<!-- END oceanolog -->` is replaced, or appended when missing. Only with `format=agents-md-block`; repeating the call changes nothing.",
           "i18n": {
             "pl": {
-              "description": "AGENTS.md projektu korzystającego: jego blok między `<!-- BEGIN oceanolog -->` a `<!-- END oceanolog -->` jest zastępowany albo dopisywany. Tylko z `format=agents-md-block`; powtórzenie wywołania niczego nie zmienia."
+              "description": "AGENTS.md projektu korzystającego: jego blok między `<!-- BEGIN oceanolog -->` a `<!-- END oceanolog -->` jest zastępowany albo dopisywany. Tylko z `format=agents-md-block`; powtórzenie wywołania niczego nie zmienia.",
+              "label": "Wstaw do AGENTS.md"
             }
           },
+          "label": "Put into AGENTS.md",
           "name": "inject",
           "path_role": "output",
           "required": false,
@@ -282,9 +298,11 @@
           "description": "Replace the `output` file if it exists; without it nothing is overwritten.",
           "i18n": {
             "pl": {
-              "description": "Zastąp plik `output`, jeśli istnieje; bez tej opcji nic nie jest nadpisywane."
+              "description": "Zastąp plik `output`, jeśli istnieje; bez tej opcji nic nie jest nadpisywane.",
+              "label": "Zastąp istniejące pliki"
             }
           },
+          "label": "Replace existing files",
           "name": "force",
           "required": false,
           "type": "boolean"
@@ -294,9 +312,11 @@
           "description": "Plan without effects: return the target file and its action (`write`, `replace` or `conflict`) and write nothing.",
           "i18n": {
             "pl": {
-              "description": "Plan bez skutków: zwróć plik docelowy i jego akcję (`write`, `replace` lub `conflict`), niczego nie zapisując."
+              "description": "Plan bez skutków: zwróć plik docelowy i jego akcję (`write`, `replace` lub `conflict`), niczego nie zapisując.",
+              "label": "Tylko plan"
             }
           },
+          "label": "Plan only",
           "name": "check",
           "required": false,
           "type": "boolean"
@@ -353,13 +373,13 @@
       "function": "szkarpawa.catalog.meta.commands_list",
       "i18n": {
         "pl": {
-          "description": "Wylicza komendy narzędzia: nazwę, `operation_id`, opis, rodziny narzędzi MCP, informację, czy komenda tylko czyta, i jej wersję obliczeń. Użyj jej najpierw, by znaleźć komendę; opcje jednej komendy daje `commands schema`, cały przewodnik `commands guide`.",
+          "description": "Wymienia polecenia narzędzia: nazwę, `operation_id`, opis, rodziny narzędzi MCP, informację, czy polecenie tylko czyta, i jego wersję obliczeń. Użyj go najpierw, by znaleźć polecenie; opcje jednego polecenia daje `commands schema`, cały przewodnik `commands guide`.",
           "rules": [
-            "Wywołaj ją najpierw, by wybrać komendę.",
+            "Wywołaj je najpierw, by wybrać polecenie.",
             "Potem wywołaj `commands schema` z `command`, by poznać opcje.",
             "Idź za `page.next_cursor`, dopóki `page.truncated` jest prawdą."
           ],
-          "summary": "Wylistuj komendy katalogu: nazwa, operation_id i opis."
+          "summary": "Wymień polecenia katalogu: nazwa, operation_id i opis."
         }
       },
       "name": "commands list",
@@ -373,9 +393,11 @@
           ],
           "i18n": {
             "pl": {
-              "description": "Liczba komend na jednej stronie."
+              "description": "Liczba poleceń na jednej stronie.",
+              "label": "Liczba pozycji na stronie"
             }
           },
+          "label": "Page size",
           "max": 500,
           "min": 1,
           "name": "limit",
@@ -386,9 +408,11 @@
           "description": "The `page.next_cursor` of the previous page, unchanged; omitted for the first page.",
           "i18n": {
             "pl": {
-              "description": "`page.next_cursor` poprzedniej strony, bez zmian; pominięty dla pierwszej strony."
+              "description": "`page.next_cursor` poprzedniej strony, bez zmian; pominięty dla pierwszej strony.",
+              "label": "Następna strona"
             }
           },
+          "label": "Next page",
           "name": "cursor",
           "required": false,
           "type": "string"
@@ -412,7 +436,7 @@
     },
     {
       "check": null,
-      "computation_version": 3,
+      "computation_version": 4,
       "description": "Returns the `oceanolog-commands/1` document: options with types, units, bounds and enum meanings, result schema, computation version, effects, rules, examples and errors. Give `command` for one command, with the typical ranges it checks (`typical_ranges`); without it the catalog is paged (`limit`, `cursor`). Not for choosing a command: use `commands list`.",
       "effects": {
         "destructive": false,
@@ -445,12 +469,12 @@
       "function": "szkarpawa.catalog.meta.commands_schema",
       "i18n": {
         "pl": {
-          "description": "Zwraca dokument `oceanolog-commands/1`: opcje z typami, jednostkami, zakresami i znaczeniami wartości, schemat wyniku, wersję obliczeń, skutki, zasady, przykłady i błędy. Z `command` dotyczy jednej komendy i podaje sprawdzane przez nią zakresy typowe (`typical_ranges`); bez niego katalog jest podzielony na strony (`limit`, `cursor`). Do wyboru komendy służy `commands list`.",
+          "description": "Zwraca dokument `oceanolog-commands/1`: opcje z typami, jednostkami, zakresami i znaczeniami wartości, schemat wyniku, wersję obliczeń, skutki, zasady, przykłady i błędy. Z `command` dotyczy jednego polecenia i podaje sprawdzane przez nie zakresy typowe (`typical_ranges`); bez `command` katalog jest podzielony na strony (`limit`, `cursor`). Do wyboru polecenia służy `commands list`.",
           "rules": [
-            "Podaj `command`, by dostać jedną komendę zamiast strony katalogu.",
+            "Podaj `command`, by dostać jedno polecenie zamiast strony katalogu.",
             "Nazwy opcji, jednostki, zakresy i znaczenia wartości czytaj z `options`."
           ],
-          "summary": "Zwróć opcje, wynik i zasady jednej komendy albo strony katalogu."
+          "summary": "Zwróć opcje, wynik i zasady jednego polecenia albo strony katalogu."
         }
       },
       "name": "commands schema",
@@ -464,9 +488,11 @@
           ],
           "i18n": {
             "pl": {
-              "description": "Nazwa komendy (`commands list`) albo jej operation_id (`oceanolog_commands_list`); pominięta: strona całego katalogu."
+              "description": "Nazwa polecenia (`commands list`) albo jego operation_id (`oceanolog_commands_list`); pominięta: strona całego katalogu.",
+              "label": "Polecenie"
             }
           },
+          "label": "Command",
           "name": "command",
           "required": false,
           "type": "string"
@@ -476,9 +502,11 @@
           "description": "Most commands on one page; a page also ends before 20,000 characters.",
           "i18n": {
             "pl": {
-              "description": "Najwięcej komend na jednej stronie; strona kończy się też przed 20 tys. znaków."
+              "description": "Najwięcej poleceń na jednej stronie; strona kończy się też przed 20 tys. znaków.",
+              "label": "Liczba pozycji na stronie"
             }
           },
+          "label": "Page size",
           "max": 50,
           "min": 1,
           "name": "limit",
@@ -489,9 +517,11 @@
           "description": "The `page.next_cursor` of the previous page, unchanged; omitted for the first page.",
           "i18n": {
             "pl": {
-              "description": "`page.next_cursor` poprzedniej strony, bez zmian; pominięty dla pierwszej strony."
+              "description": "`page.next_cursor` poprzedniej strony, bez zmian; pominięty dla pierwszej strony.",
+              "label": "Następna strona"
             }
           },
+          "label": "Next page",
           "name": "cursor",
           "required": false,
           "type": "string"
@@ -576,7 +606,7 @@
     },
     {
       "check": "current rose",
-      "computation_version": 2,
+      "computation_version": 3,
       "description": "Per depth of a profile platform (or a single-level series) and period: the share of hours by direction sector, where the water flows to (oceanographic convention), and speed class, 0.1 m/s steps by default, calms apart if asked (Statystyk's rose, WMO-No. 100). With `output`, the roses as SVG.",
       "effects": {
         "destructive": true,
@@ -606,7 +636,7 @@
               }
             ],
             "sectors": 16,
-            "station": "CMEMS-DrogdenCU"
+            "station_code": "CMEMS-DrogdenCU"
           }
         },
         {
@@ -963,9 +993,11 @@
           "description": "SVG file of the drawing to write (the data's lines under it); without it only the result is returned.",
           "i18n": {
             "pl": {
-              "description": "Plik SVG z rysunkiem do zapisania (pod nim wiersze danych); bez niego zwracany jest tylko wynik."
+              "description": "Plik SVG z rysunkiem do zapisania (pod nim wiersze danych); bez niego zwracany jest tylko wynik.",
+              "label": "Plik wynikowy"
             }
           },
+          "label": "Output file",
           "name": "output",
           "path_role": "output",
           "required": false,
@@ -976,9 +1008,11 @@
           "description": "Replace the `output` file if it exists; without it nothing is overwritten.",
           "i18n": {
             "pl": {
-              "description": "Zastąp plik `output`, jeśli istnieje; bez tej opcji nic nie jest nadpisywane."
+              "description": "Zastąp plik `output`, jeśli istnieje; bez tej opcji nic nie jest nadpisywane.",
+              "label": "Zastąp istniejące pliki"
             }
           },
+          "label": "Replace existing files",
           "name": "force",
           "required": false,
           "type": "boolean"
@@ -988,9 +1022,11 @@
           "description": "With `output`: plan without effects, return the file and its action (`write`, `replace` or `conflict`) and write nothing. Without `output` the result is computed as usual.",
           "i18n": {
             "pl": {
-              "description": "Z `output`: plan bez skutków, zwróć plik i jego działanie (`write`, `replace` lub `conflict`), niczego nie zapisując. Bez `output` wynik jest liczony jak zwykle."
+              "description": "Z `output`: plan bez skutków, zwróć plik i jego działanie (`write`, `replace` lub `conflict`), niczego nie zapisując. Bez `output` wynik jest liczony jak zwykle.",
+              "label": "Tylko plan"
             }
           },
+          "label": "Plan only",
           "name": "check",
           "required": false,
           "type": "boolean"
@@ -1025,7 +1061,7 @@
     },
     {
       "check": null,
-      "computation_version": 2,
+      "computation_version": 3,
       "description": "Per depth (or a layer of depths, or a series) and period: the mean vector of the currents, its direction (where the water flows to) and speed, the mean speed and the persistence, their ratio (EPA 2000). With `axis_deg`, the inflow along a strait: the mean along-axis component, the hours beyond `threshold_m_per_s` each way and the runs of inflow and outflow.",
       "effects": {
         "destructive": false,
@@ -1420,7 +1456,7 @@
     },
     {
       "check": null,
-      "computation_version": 2,
+      "computation_version": 3,
       "description": "Daily means of a water temperature; per day of the year the 90th percentile and mean of the baseline years within five days, smoothed over 31 days; heatwaves of five or more days above it, gaps of up to two days joined (Hobday et al. 2016), with intensities, rates and category (Hobday et al. 2018).",
       "effects": {
         "destructive": false,
@@ -1448,9 +1484,9 @@
                 "category": "strong",
                 "duration_days": 14,
                 "end": "2008-05-18",
-                "intensity_max_c": 4.227965299195162,
+                "intensity_max_degc": 4.227965299195162,
                 "peak": "2008-05-12",
-                "peak_temperature_c": 16.25416666666667,
+                "peak_temperature_degc": 16.25416666666667,
                 "start": "2008-05-05"
               }
             ],
@@ -1622,7 +1658,7 @@
     },
     {
       "check": null,
-      "computation_version": 2,
+      "computation_version": 3,
       "description": "Hours of a sill's mooring whose bottom salinity is at least 17 and whose G = 1 - S_s/S_b is at most 0.2 (Franck et al. 1987), runs merged across `max_gap_h` hours, make an inflow once they add up to five days and last five days in a row, by the hours or by the daily means: its duration k, mean salinity S and intensity index Q = 50 ((k - 5)/25 + (S - 17)/7) with its class.",
       "effects": {
         "destructive": false,
@@ -1651,7 +1687,7 @@
                 "start": "2014-12-13T07:00:00Z"
               }
             ],
-            "station": "CMEMS-6600024",
+            "station_code": "CMEMS-6600024",
             "surface_depth_m": 7.0
           }
         },
@@ -1824,7 +1860,7 @@
     },
     {
       "check": "profile monthly",
-      "computation_version": 2,
+      "computation_version": 3,
       "description": "Per calendar month (or each year's month) and depth of a profile platform: the hours, mean, median, 10th and 90th percentiles of in-situ temperature, practical and absolute salinity, conservative temperature, σ₀ and in-situ density (TEOS-10, the GSW toolbox; IOC et al. 2010). With `output`, an SVG of the mean profiles, depth downwards.",
       "effects": {
         "destructive": true,
@@ -1859,7 +1895,7 @@
                 "levels": [
                   {
                     "depth_m": 2.0,
-                    "temperature_c": {
+                    "temperature_degc": {
                       "hours": 8,
                       "mean": 4.8215
                     }
@@ -1871,7 +1907,7 @@
                 }
               }
             ],
-            "station": "CMEMS-6600024"
+            "station_code": "CMEMS-6600024"
           }
         },
         {
@@ -2099,9 +2135,11 @@
           "description": "SVG file of the drawing to write (the data's lines under it); without it only the result is returned.",
           "i18n": {
             "pl": {
-              "description": "Plik SVG z rysunkiem do zapisania (pod nim wiersze danych); bez niego zwracany jest tylko wynik."
+              "description": "Plik SVG z rysunkiem do zapisania (pod nim wiersze danych); bez niego zwracany jest tylko wynik.",
+              "label": "Plik wynikowy"
             }
           },
+          "label": "Output file",
           "name": "output",
           "path_role": "output",
           "required": false,
@@ -2112,9 +2150,11 @@
           "description": "Replace the `output` file if it exists; without it nothing is overwritten.",
           "i18n": {
             "pl": {
-              "description": "Zastąp plik `output`, jeśli istnieje; bez tej opcji nic nie jest nadpisywane."
+              "description": "Zastąp plik `output`, jeśli istnieje; bez tej opcji nic nie jest nadpisywane.",
+              "label": "Zastąp istniejące pliki"
             }
           },
+          "label": "Replace existing files",
           "name": "force",
           "required": false,
           "type": "boolean"
@@ -2124,9 +2164,11 @@
           "description": "With `output`: plan without effects, return the file and its action (`write`, `replace` or `conflict`) and write nothing. Without `output` the result is computed as usual.",
           "i18n": {
             "pl": {
-              "description": "Z `output`: plan bez skutków, zwróć plik i jego działanie (`write`, `replace` lub `conflict`), niczego nie zapisując. Bez `output` wynik jest liczony jak zwykle."
+              "description": "Z `output`: plan bez skutków, zwróć plik i jego działanie (`write`, `replace` lub `conflict`), niczego nie zapisując. Bez `output` wynik jest liczony jak zwykle.",
+              "label": "Tylko plan"
             }
           },
+          "label": "Plan only",
           "name": "check",
           "required": false,
           "type": "boolean"
@@ -2161,7 +2203,7 @@
     },
     {
       "check": null,
-      "computation_version": 3,
+      "computation_version": 4,
       "description": "From the mean profile of each month (or each year's month) of a profile platform: the layer of the largest salinity increase downwards (halocline, Väli et al. 2013), of the largest temperature change (thermocline, Hao et al. 2012), of the largest squared buoyancy frequency N² (TEOS-10), and the salinity and σ₀ of the deepest level minus the shallowest.",
       "effects": {
         "destructive": false,
@@ -2196,7 +2238,7 @@
                 }
               }
             ],
-            "station": "CMEMS-6600024"
+            "station_code": "CMEMS-6600024"
           }
         },
         {
@@ -2446,7 +2488,7 @@
     },
     {
       "check": "sealevel datum",
-      "computation_version": 2,
+      "computation_version": 3,
       "description": "Monthly means of a tide gauge's daily means (all 24 hours), none with over 15 days missing; annual means of 11 or more monthly means weighted by their days (PSMSL). The datum: the mean of the annual means of reference years, or a given `shift_m`; `output` writes the series on it.",
       "effects": {
         "destructive": true,
@@ -2468,12 +2510,13 @@
         {
           "call": "oceanolog sealevel datum --input-file tests/fixtures/sealevel_warnemuende_2023.json --series-datum 'BSCD2000(DHHN2016)'",
           "result": {
-            "datum": "mean sea level 2023",
             "datum_rule": "reference_years",
             "hours_with_value": 8760,
             "mean_sea_level_m": 0.14678767123287673,
-            "series_datum": "BSCD2000(DHHN2016)",
-            "station": "CMEMS-WarnemuendeTG",
+            "series_vertical_crs": "BSCD2000",
+            "station_code": "CMEMS-WarnemuendeTG",
+            "vertical_crs": "MSL",
+            "vertical_epoch": 2023,
             "years": [
               {
                 "max_m": 1.35421,
@@ -2489,7 +2532,6 @@
         {
           "call": "oceanolog sealevel datum --input-file tests/fixtures/sealevel_warnemuende_2023-10.json --shift-m 4.979 --datum-name 'PNP Warnemünde (NHN - 4.979 m)'",
           "result": {
-            "datum": "PNP Warnemünde (NHN - 4.979 m)",
             "datum_rule": "shift",
             "months": [
               {
@@ -2499,6 +2541,7 @@
               }
             ],
             "shift_m": 4.979,
+            "vertical_crs": "PNP Warnemünde (NHN - 4.979 m)",
             "years": [
               {
                 "max_m": 6.48,
@@ -2660,9 +2703,11 @@
           "description": "CSV file of the hourly series on the datum to write (`time`, `sea_level [m]`, the data's lines), which `sealevel surge` and `tide harmonics` read; without it only the result is returned.",
           "i18n": {
             "pl": {
-              "description": "Plik CSV z godzinowym szeregiem na poziomie odniesienia do zapisania (`time`, `sea_level [m]`, wiersze danych), który czytają `sealevel surge` i `tide harmonics`; bez niego zwracany jest tylko wynik."
+              "description": "Plik CSV z godzinowym szeregiem na poziomie odniesienia do zapisania (`time`, `sea_level [m]`, wiersze danych), który czytają `sealevel surge` i `tide harmonics`; bez niego zwracany jest tylko wynik.",
+              "label": "Plik wynikowy"
             }
           },
+          "label": "Output file",
           "name": "output",
           "path_role": "output",
           "required": false,
@@ -2673,9 +2718,11 @@
           "description": "Replace the `output` file if it exists; without it nothing is overwritten.",
           "i18n": {
             "pl": {
-              "description": "Zastąp plik `output`, jeśli istnieje; bez tej opcji nic nie jest nadpisywane."
+              "description": "Zastąp plik `output`, jeśli istnieje; bez tej opcji nic nie jest nadpisywane.",
+              "label": "Zastąp istniejące pliki"
             }
           },
+          "label": "Replace existing files",
           "name": "force",
           "required": false,
           "type": "boolean"
@@ -2685,9 +2732,11 @@
           "description": "With `output`: plan without effects, return the file and its action (`write`, `replace` or `conflict`) and write nothing. Without `output` the result is computed as usual.",
           "i18n": {
             "pl": {
-              "description": "Z `output`: plan bez skutków, zwróć plik i jego działanie (`write`, `replace` lub `conflict`), niczego nie zapisując. Bez `output` wynik jest liczony jak zwykle."
+              "description": "Z `output`: plan bez skutków, zwróć plik i jego działanie (`write`, `replace` lub `conflict`), niczego nie zapisując. Bez `output` wynik jest liczony jak zwykle.",
+              "label": "Tylko plan"
             }
           },
+          "label": "Plan only",
           "name": "check",
           "required": false,
           "type": "boolean"
@@ -2722,7 +2771,7 @@
     },
     {
       "check": null,
-      "computation_version": 2,
+      "computation_version": 3,
       "description": "Runs of hours at least `threshold_m` above (or below) `reference_level_m` on a tide gauge's hourly series, parted by up to `max_gap_h` hours (Statystyk's threshold runs); per surge its hours, peak and class (BSH: light from 1.00 m, medium 1.25, heavy 1.50, very heavy 2.00); per period the surges.",
       "effects": {
         "destructive": false,
@@ -2743,7 +2792,7 @@
           "call": "oceanolog sealevel surge --input-file tests/fixtures/sealevel_warnemuende_2023-10.json --reference-level-m 0.021",
           "result": {
             "reference_level_m": 0.021,
-            "station": "CMEMS-WarnemuendeTG",
+            "station_code": "CMEMS-WarnemuendeTG",
             "surges": [
               {
                 "peak_height_m": 1.0,
@@ -3063,7 +3112,7 @@
     },
     {
       "check": null,
-      "computation_version": 1,
+      "computation_version": 2,
       "description": "From practical salinity, in-situ temperature and depth or pressure at a place gives sea pressure, absolute salinity, conservative and potential temperature, the potential density anomaly σ₀ and in-situ density by TEOS-10 (the GSW toolbox, IOC et al. 2010; the Baltic Sea's composition of Feistel et al. 2010 inside it).",
       "effects": {
         "destructive": false,
@@ -3279,7 +3328,7 @@
     },
     {
       "check": "tide harmonics",
-      "computation_version": 3,
+      "computation_version": 4,
       "description": "UTide's harmonic analysis (Codiga 2011) of a tide gauge's hourly sea level, the record or each year: the constituents it resolves with frequency, amplitude, Greenwich phase lag (UTC), 95 % intervals and SNR, by least squares with a mean, a trend and nodal corrections. `output` writes the predicted level and the residual.",
       "effects": {
         "destructive": true,
@@ -3325,8 +3374,8 @@
             ],
             "hours_with_value": 1464,
             "periods": "record",
-            "series_datum": "BSCD2000(DHHN2016)",
-            "station": "CMEMS-WarnemuendeTG"
+            "series_vertical_crs": "BSCD2000",
+            "station_code": "CMEMS-WarnemuendeTG"
           }
         },
         {
@@ -3348,7 +3397,7 @@
               }
             ],
             "hours": 25,
-            "station": null
+            "station_code": null
           }
         }
       ],
@@ -3560,9 +3609,11 @@
           "description": "CSV file of every hour's levels to write (`time`, `sea_level [m]`, `predicted [m]` and `residual [m]`, the observed minus the predicted, the data's lines); `sealevel surge` reads it, with `level_column` residual for the non-tidal residual. Without it only the result is returned.",
           "i18n": {
             "pl": {
-              "description": "Plik CSV z poziomami każdej godziny do zapisania (`time`, `sea_level [m]`, `predicted [m]` i `residual [m]`, obserwowany minus przewidywany, wiersze danych); czyta go `sealevel surge`, z `level_column` residual dla residuum niepływowego. Bez niego zwracany jest tylko wynik."
+              "description": "Plik CSV z poziomami każdej godziny do zapisania (`time`, `sea_level [m]`, `predicted [m]` i `residual [m]`, obserwowany minus przewidywany, wiersze danych); czyta go `sealevel surge`, z `level_column` residual dla residuum niepływowego. Bez niego zwracany jest tylko wynik.",
+              "label": "Plik wynikowy"
             }
           },
+          "label": "Output file",
           "name": "output",
           "path_role": "output",
           "required": false,
@@ -3573,9 +3624,11 @@
           "description": "Replace the `output` file if it exists; without it nothing is overwritten.",
           "i18n": {
             "pl": {
-              "description": "Zastąp plik `output`, jeśli istnieje; bez tej opcji nic nie jest nadpisywane."
+              "description": "Zastąp plik `output`, jeśli istnieje; bez tej opcji nic nie jest nadpisywane.",
+              "label": "Zastąp istniejące pliki"
             }
           },
+          "label": "Replace existing files",
           "name": "force",
           "required": false,
           "type": "boolean"
@@ -3585,9 +3638,11 @@
           "description": "With `output`: plan without effects, return the file and its action (`write`, `replace` or `conflict`) and write nothing. Without `output` the result is computed as usual.",
           "i18n": {
             "pl": {
-              "description": "Z `output`: plan bez skutków, zwróć plik i jego działanie (`write`, `replace` lub `conflict`), niczego nie zapisując. Bez `output` wynik jest liczony jak zwykle."
+              "description": "Z `output`: plan bez skutków, zwróć plik i jego działanie (`write`, `replace` lub `conflict`), niczego nie zapisując. Bez `output` wynik jest liczony jak zwykle.",
+              "label": "Tylko plan"
             }
           },
+          "label": "Plan only",
           "name": "check",
           "required": false,
           "type": "boolean"
@@ -3622,7 +3677,7 @@
     },
     {
       "check": null,
-      "computation_version": 2,
+      "computation_version": 3,
       "description": "Per period of a wave buoy's hourly series: the hours by class of the significant wave height Hm0 (rows, 0.5 m steps by default) and of the peak period Tp (the scatter diagram, WMO-No. 702), the mean period Tm02 (1 s steps by default) or the direction sector the waves come from (columns), with the margins (Statystyk's joint table).",
       "effects": {
         "destructive": false,
@@ -4062,7 +4117,7 @@
     },
     {
       "check": null,
-      "computation_version": 2,
+      "computation_version": 3,
       "description": "Per period of a wave buoy's hourly series: the hours, mean, percentiles and maximum with its hour of Hm0, Hmax, Tp, Tm02, the energy period Te and the wave power per metre of crest of each hour, P = ρg²Hm0²Te/(64π) in deep water (EPRI 2011). Te is the given Tm-1,0, else 1.2 Tm02 (`period_ratio`); `te_source` states which. `depth_m` adds a notice.",
       "effects": {
         "destructive": false,
@@ -4494,7 +4549,7 @@
     },
     {
       "check": null,
-      "computation_version": 2,
+      "computation_version": 4,
       "description": "The largest Hm0 of each calendar year with Hm0 on at least `min_coverage` of its hours (0.8 by default), fitted by Statystyk's frequency analysis (log-normal, GEV, Pearson III and Weibull; L-moments by default, sorted by AIC): the Hm0 of each return period with its confidence intervals. Needs at least 3 such years.",
       "effects": {
         "destructive": false,
@@ -4822,7 +4877,7 @@
     },
     {
       "check": "wave rose",
-      "computation_version": 2,
+      "computation_version": 3,
       "description": "Per period of a wave buoy's hourly series: the share of hours by direction sector, where the waves come from (VMDR, meteorological convention), and class of the significant wave height Hm0, 0.5 m steps by default, calms apart if asked (Statystyk's rose). With `output`, the roses as SVG.",
       "effects": {
         "destructive": true,
@@ -5171,9 +5226,11 @@
           "description": "SVG file of the drawing to write (the data's lines under it); without it only the result is returned.",
           "i18n": {
             "pl": {
-              "description": "Plik SVG z rysunkiem do zapisania (pod nim wiersze danych); bez niego zwracany jest tylko wynik."
+              "description": "Plik SVG z rysunkiem do zapisania (pod nim wiersze danych); bez niego zwracany jest tylko wynik.",
+              "label": "Plik wynikowy"
             }
           },
+          "label": "Output file",
           "name": "output",
           "path_role": "output",
           "required": false,
@@ -5184,9 +5241,11 @@
           "description": "Replace the `output` file if it exists; without it nothing is overwritten.",
           "i18n": {
             "pl": {
-              "description": "Zastąp plik `output`, jeśli istnieje; bez tej opcji nic nie jest nadpisywane."
+              "description": "Zastąp plik `output`, jeśli istnieje; bez tej opcji nic nie jest nadpisywane.",
+              "label": "Zastąp istniejące pliki"
             }
           },
+          "label": "Replace existing files",
           "name": "force",
           "required": false,
           "type": "boolean"
@@ -5196,9 +5255,11 @@
           "description": "With `output`: plan without effects, return the file and its action (`write`, `replace` or `conflict`) and write nothing. Without `output` the result is computed as usual.",
           "i18n": {
             "pl": {
-              "description": "Z `output`: plan bez skutków, zwróć plik i jego działanie (`write`, `replace` lub `conflict`), niczego nie zapisując. Bez `output` wynik jest liczony jak zwykle."
+              "description": "Z `output`: plan bez skutków, zwróć plik i jego działanie (`write`, `replace` lub `conflict`), niczego nie zapisując. Bez `output` wynik jest liczony jak zwykle.",
+              "label": "Tylko plan"
             }
           },
+          "label": "Plan only",
           "name": "check",
           "required": false,
           "type": "boolean"
@@ -5233,7 +5294,7 @@
     },
     {
       "check": null,
-      "computation_version": 2,
+      "computation_version": 3,
       "description": "Storms of a wave buoy's hourly series: runs of hours with Hm0 at or above `threshold_m`, dips of up to `max_gap_h` hours bridged (Statystyk's threshold runs); by default Boccotti's sea storm, 1.5 times the mean Hm0 and 12 h (Fedele and Arena 2010). Per storm its start, end, duration, peak Hm0, largest Hmax and mean direction; per period the storms and their hours.",
       "effects": {
         "destructive": false,
@@ -5587,5 +5648,5 @@
   ],
   "schema": "oceanolog-commands/1",
   "tool": "oceanolog",
-  "version": "0.4.0.dev0"
+  "version": "0.5.0.dev0"
 }

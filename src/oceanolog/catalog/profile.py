@@ -49,7 +49,6 @@ _PERIODS = Option(
 _HALOCLINE_GRADIENT = Option(
     name="halocline_gradient_per_m",
     type="number",
-    deprecated_names=("halocline_gradient",),
     unit="1/m",
     minimum=0,
     default=HALOCLINE_GRADIENT,
@@ -67,7 +66,6 @@ _HALOCLINE_GRADIENT = Option(
 _THERMOCLINE_GRADIENT = Option(
     name="thermocline_gradient_degc_per_m",
     type="number",
-    deprecated_names=("thermocline_gradient",),
     unit="degC/m",
     minimum=0,
     default=THERMOCLINE_GRADIENT,
@@ -136,7 +134,7 @@ COMMANDS: tuple[Command, ...] = (
             ATTRIBUTION,
         ),
         one_of=PROFILE_ONE_OF,
-        computation_version=2,
+        computation_version=3,
         result_schema="oceanolog-profile-monthly/1",
         cardinality="bounded",
         errors=(
@@ -168,7 +166,7 @@ COMMANDS: tuple[Command, ...] = (
         ),
         example_results=(
             {
-                "station": "CMEMS-6600024",
+                "station_code": "CMEMS-6600024",
                 "periods": "month",
                 "depths_m": [2.0, 5.0, 7.0, 12.0, 17.0, 19.0],
                 "profiles": [
@@ -177,7 +175,7 @@ COMMANDS: tuple[Command, ...] = (
                         "levels": [
                             {
                                 "depth_m": 2.0,
-                                "temperature_c": {"hours": 8, "mean": 4.8215},
+                                "temperature_degc": {"hours": 8, "mean": 4.8215},
                             }
                         ],
                     }
@@ -238,7 +236,7 @@ COMMANDS: tuple[Command, ...] = (
             ATTRIBUTION,
         ),
         one_of=PROFILE_ONE_OF,
-        computation_version=3,
+        computation_version=4,
         result_schema="oceanolog-profile-stratification/1",
         cardinality="bounded",
         errors=("validation_error", "not_found", "data_error", "forbidden"),
@@ -261,7 +259,7 @@ COMMANDS: tuple[Command, ...] = (
         ),
         example_results=(
             {
-                "station": "CMEMS-6600024",
+                "station_code": "CMEMS-6600024",
                 "periods": "year_month",
                 "profiles": [
                     {
