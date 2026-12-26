@@ -8,6 +8,10 @@ All notable changes to Oceanolog. The format follows
 
 ### Fixed
 
+- `current rose` and `current vector` with `depths_m`: the notices `components_used` and `gap_code_repeated` are of the depths asked; they
+  counted the records of every depth. The numbers are the same.
+- `current_rose` and `current_vector` in Python refuse `input_file` or `times` beside the records of a platform, as the commands do; they
+  passed over them. When no hour has a value, `n_missing` of the error is the number of hours, not 0 (`current`, `wave`).
 - The Polish errors read more plainly: the grammar of two, „luki” for gaps, „polecenie” for a command, and the values and times an
   option holds when their numbers differ.
 
