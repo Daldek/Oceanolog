@@ -1,6 +1,6 @@
 {
   "command": "profile stratification",
-  "computation_version": 3,
+  "computation_version": 4,
   "cases": [
     {
       "name": "example-1",
@@ -14,15 +14,16 @@
         "status": "ok",
         "result": {
           "schema": "oceanolog-profile-stratification/1",
-          "station": "CMEMS-6600024",
+          "provider": null,
+          "station_code": "CMEMS-6600024",
           "dataset": "xx.cmems.mooring_profiles",
-          "longitude_deg": 12.7,
-          "latitude_deg": 54.7,
+          "longitude": 12.7,
+          "latitude": 54.7,
           "periods": "year_month",
           "first_time": "2014-11-01T00:00:00Z",
           "last_time": "2015-01-20T18:00:00Z",
           "halocline_gradient_per_m": 0.07,
-          "thermocline_gradient_c_per_m": 0.05,
+          "thermocline_gradient_degc_per_m": 0.05,
           "profiles": [
             {
               "period": {
@@ -51,7 +52,7 @@
                   "upper_depth_m": 2.0,
                   "lower_depth_m": 5.0,
                   "salinity_gradient_per_m": 0.10270833333333347,
-                  "temperature_gradient_c_per_m": 0.016000000000000014,
+                  "temperature_gradient_degc_per_m": 0.016000000000000014,
                   "sigma0_gradient_kg_per_m4": 0.07646225482983955,
                   "n2_per_s2": 0.0007485436786015141
                 },
@@ -59,7 +60,7 @@
                   "upper_depth_m": 5.0,
                   "lower_depth_m": 7.0,
                   "salinity_gradient_per_m": 0.15506249999999966,
-                  "temperature_gradient_c_per_m": 0.02981250000000113,
+                  "temperature_gradient_degc_per_m": 0.02981250000000113,
                   "sigma0_gradient_kg_per_m4": 0.11441224803775896,
                   "n2_per_s2": 0.001121532544605938
                 },
@@ -67,7 +68,7 @@
                   "upper_depth_m": 7.0,
                   "lower_depth_m": 12.0,
                   "salinity_gradient_per_m": 0.21342500000000014,
-                  "temperature_gradient_c_per_m": -0.01560000000000059,
+                  "temperature_gradient_degc_per_m": -0.01560000000000059,
                   "sigma0_gradient_kg_per_m4": 0.16669728647497947,
                   "n2_per_s2": 0.0016206366057334078
                 },
@@ -75,7 +76,7 @@
                   "upper_depth_m": 12.0,
                   "lower_depth_m": 17.0,
                   "salinity_gradient_per_m": 0.27242500000000014,
-                  "temperature_gradient_c_per_m": 0.07775000000000035,
+                  "temperature_gradient_degc_per_m": 0.07775000000000035,
                   "sigma0_gradient_kg_per_m4": 0.19775119605432395,
                   "n2_per_s2": 0.001926210062887805
                 },
@@ -83,7 +84,7 @@
                   "upper_depth_m": 17.0,
                   "lower_depth_m": 19.0,
                   "salinity_gradient_per_m": 0.39156249999999915,
-                  "temperature_gradient_c_per_m": 0.1535624999999996,
+                  "temperature_gradient_degc_per_m": 0.1535624999999996,
                   "sigma0_gradient_kg_per_m4": 0.2758370076920684,
                   "n2_per_s2": 0.002694869031709531
                 }
@@ -99,7 +100,7 @@
                 "depth_m": 18.0,
                 "upper_depth_m": 17.0,
                 "lower_depth_m": 19.0,
-                "temperature_gradient_c_per_m": 0.1535624999999996,
+                "temperature_gradient_degc_per_m": 0.1535624999999996,
                 "present": true
               },
               "pycnocline": {
@@ -136,7 +137,7 @@
                   "upper_depth_m": 2.0,
                   "lower_depth_m": 5.0,
                   "salinity_gradient_per_m": -0.2999444444444439,
-                  "temperature_gradient_c_per_m": -0.010041666666666357,
+                  "temperature_gradient_degc_per_m": -0.010041666666666357,
                   "sigma0_gradient_kg_per_m4": -0.238951952694786,
                   "n2_per_s2": -0.00232316886547641
                 },
@@ -144,7 +145,7 @@
                   "upper_depth_m": 5.0,
                   "lower_depth_m": 7.0,
                   "salinity_gradient_per_m": 0.5682999999999998,
-                  "temperature_gradient_c_per_m": 0.0019999999999997797,
+                  "temperature_gradient_degc_per_m": 0.0019999999999997797,
                   "sigma0_gradient_kg_per_m4": 0.45127685435030873,
                   "n2_per_s2": 0.004383381986777983
                 },
@@ -152,7 +153,7 @@
                   "upper_depth_m": 7.0,
                   "lower_depth_m": 12.0,
                   "salinity_gradient_per_m": 0.8516549999999998,
-                  "temperature_gradient_c_per_m": 0.008050000000000068,
+                  "temperature_gradient_degc_per_m": 0.008050000000000068,
                   "sigma0_gradient_kg_per_m4": 0.6691716925210027,
                   "n2_per_s2": 0.006494407366119954
                 },
@@ -160,7 +161,7 @@
                   "upper_depth_m": 12.0,
                   "lower_depth_m": 17.0,
                   "salinity_gradient_per_m": 0.11367499999999993,
-                  "temperature_gradient_c_per_m": 0.039924999999999856,
+                  "temperature_gradient_degc_per_m": 0.039924999999999856,
                   "sigma0_gradient_kg_per_m4": 0.0856672996329337,
                   "n2_per_s2": 0.0008293261408322432
                 },
@@ -168,7 +169,7 @@
                   "upper_depth_m": 17.0,
                   "lower_depth_m": 19.0,
                   "salinity_gradient_per_m": 1.1116607142857156,
-                  "temperature_gradient_c_per_m": 0.46481249999999985,
+                  "temperature_gradient_degc_per_m": 0.46481249999999985,
                   "sigma0_gradient_kg_per_m4": 0.8342326950514689,
                   "n2_per_s2": 0.008093626255697603
                 }
@@ -184,7 +185,7 @@
                 "depth_m": 18.0,
                 "upper_depth_m": 17.0,
                 "lower_depth_m": 19.0,
-                "temperature_gradient_c_per_m": 0.46481249999999985,
+                "temperature_gradient_degc_per_m": 0.46481249999999985,
                 "present": true
               },
               "pycnocline": {
@@ -221,7 +222,7 @@
                   "upper_depth_m": 2.0,
                   "lower_depth_m": 5.0,
                   "salinity_gradient_per_m": 0.18845833333333317,
-                  "temperature_gradient_c_per_m": -0.03962500000000032,
+                  "temperature_gradient_degc_per_m": -0.03962500000000032,
                   "sigma0_gradient_kg_per_m4": 0.15070261770590795,
                   "n2_per_s2": 0.0014646555823141104
                 },
@@ -229,7 +230,7 @@
                   "upper_depth_m": 5.0,
                   "lower_depth_m": 7.0,
                   "salinity_gradient_per_m": -0.15200000000000014,
-                  "temperature_gradient_c_per_m": -0.007437499999999542,
+                  "temperature_gradient_degc_per_m": -0.007437499999999542,
                   "sigma0_gradient_kg_per_m4": -0.11952127817371405,
                   "n2_per_s2": -0.0011636273658304065
                 },
@@ -237,7 +238,7 @@
                   "upper_depth_m": 7.0,
                   "lower_depth_m": 12.0,
                   "salinity_gradient_per_m": 0.47375000000000006,
-                  "temperature_gradient_c_per_m": 0.027974999999999816,
+                  "temperature_gradient_degc_per_m": 0.027974999999999816,
                   "sigma0_gradient_kg_per_m4": 0.3722306625998243,
                   "n2_per_s2": 0.0036191831693269563
                 },
@@ -245,7 +246,7 @@
                   "upper_depth_m": 12.0,
                   "lower_depth_m": 17.0,
                   "salinity_gradient_per_m": 0.4357749999999999,
-                  "temperature_gradient_c_per_m": 0.04562500000000007,
+                  "temperature_gradient_degc_per_m": 0.04562500000000007,
                   "sigma0_gradient_kg_per_m4": 0.34066520874474404,
                   "n2_per_s2": 0.0033067197691814204
                 },
@@ -253,7 +254,7 @@
                   "upper_depth_m": 17.0,
                   "lower_depth_m": 19.0,
                   "salinity_gradient_per_m": 0.3095000000000008,
-                  "temperature_gradient_c_per_m": 0.0017499999999999183,
+                  "temperature_gradient_degc_per_m": 0.0017499999999999183,
                   "sigma0_gradient_kg_per_m4": 0.24371432565421003,
                   "n2_per_s2": 0.002362491469486893
                 }
@@ -269,7 +270,7 @@
                 "depth_m": 14.5,
                 "upper_depth_m": 12.0,
                 "lower_depth_m": 17.0,
-                "temperature_gradient_c_per_m": 0.04562500000000007,
+                "temperature_gradient_degc_per_m": 0.04562500000000007,
                 "present": false
               },
               "pycnocline": {
@@ -291,7 +292,7 @@
           }
         ]
       },
-      "sha256": "b0b1836fd2de7bd0d2af61f41ccf9b827f43e07898230978f48d855d61f83e1e"
+      "sha256": "3956719895cef51781cfe961ab5fc93db68330d4d8121094ab9cd61192f4dc20"
     },
     {
       "name": "example-2",
@@ -329,15 +330,16 @@
         "status": "ok",
         "result": {
           "schema": "oceanolog-profile-stratification/1",
-          "station": null,
+          "provider": null,
+          "station_code": null,
           "dataset": null,
-          "longitude_deg": 12.7,
-          "latitude_deg": 54.7,
+          "longitude": 12.7,
+          "latitude": 54.7,
           "periods": "month",
           "first_time": "2014-12-22T00:00:00Z",
           "last_time": "2014-12-22T00:00:00Z",
           "halocline_gradient_per_m": 0.07,
-          "thermocline_gradient_c_per_m": 0.05,
+          "thermocline_gradient_degc_per_m": 0.05,
           "profiles": [
             {
               "period": {
@@ -362,7 +364,7 @@
                   "upper_depth_m": 2.0,
                   "lower_depth_m": 19.0,
                   "salinity_gradient_per_m": 0.48235294117647065,
-                  "temperature_gradient_c_per_m": 0.005882352941176502,
+                  "temperature_gradient_degc_per_m": 0.005882352941176502,
                   "sigma0_gradient_kg_per_m4": 0.37789992616795004,
                   "n2_per_s2": 0.0036587925039572545
                 }
@@ -378,7 +380,7 @@
                 "depth_m": 10.5,
                 "upper_depth_m": 2.0,
                 "lower_depth_m": 19.0,
-                "temperature_gradient_c_per_m": 0.005882352941176502,
+                "temperature_gradient_degc_per_m": 0.005882352941176502,
                 "present": false
               },
               "pycnocline": {
@@ -392,7 +394,7 @@
         },
         "notices": []
       },
-      "sha256": "1cc8a272aa046cb857b7a280568652fe35adaca6243ce8ce6201578d5e617cfd"
+      "sha256": "58063a35627d68e0111459b27a03aedf941dc1b4e2b064b0fae9e2b68b7e758e"
     },
     {
       "name": "month",
@@ -405,15 +407,16 @@
         "status": "ok",
         "result": {
           "schema": "oceanolog-profile-stratification/1",
-          "station": "CMEMS-6600024",
+          "provider": null,
+          "station_code": "CMEMS-6600024",
           "dataset": "xx.cmems.mooring_profiles",
-          "longitude_deg": 12.7,
-          "latitude_deg": 54.7,
+          "longitude": 12.7,
+          "latitude": 54.7,
           "periods": "month",
           "first_time": "2014-11-01T00:00:00Z",
           "last_time": "2015-01-20T18:00:00Z",
           "halocline_gradient_per_m": 0.07,
-          "thermocline_gradient_c_per_m": 0.05,
+          "thermocline_gradient_degc_per_m": 0.05,
           "profiles": [
             {
               "period": {
@@ -442,7 +445,7 @@
                   "upper_depth_m": 2.0,
                   "lower_depth_m": 5.0,
                   "salinity_gradient_per_m": 0.18845833333333317,
-                  "temperature_gradient_c_per_m": -0.03962500000000032,
+                  "temperature_gradient_degc_per_m": -0.03962500000000032,
                   "sigma0_gradient_kg_per_m4": 0.15070261770590795,
                   "n2_per_s2": 0.0014646555823141104
                 },
@@ -450,7 +453,7 @@
                   "upper_depth_m": 5.0,
                   "lower_depth_m": 7.0,
                   "salinity_gradient_per_m": -0.15200000000000014,
-                  "temperature_gradient_c_per_m": -0.007437499999999542,
+                  "temperature_gradient_degc_per_m": -0.007437499999999542,
                   "sigma0_gradient_kg_per_m4": -0.11952127817371405,
                   "n2_per_s2": -0.0011636273658304065
                 },
@@ -458,7 +461,7 @@
                   "upper_depth_m": 7.0,
                   "lower_depth_m": 12.0,
                   "salinity_gradient_per_m": 0.47375000000000006,
-                  "temperature_gradient_c_per_m": 0.027974999999999816,
+                  "temperature_gradient_degc_per_m": 0.027974999999999816,
                   "sigma0_gradient_kg_per_m4": 0.3722306625998243,
                   "n2_per_s2": 0.0036191831693269563
                 },
@@ -466,7 +469,7 @@
                   "upper_depth_m": 12.0,
                   "lower_depth_m": 17.0,
                   "salinity_gradient_per_m": 0.4357749999999999,
-                  "temperature_gradient_c_per_m": 0.04562500000000007,
+                  "temperature_gradient_degc_per_m": 0.04562500000000007,
                   "sigma0_gradient_kg_per_m4": 0.34066520874474404,
                   "n2_per_s2": 0.0033067197691814204
                 },
@@ -474,7 +477,7 @@
                   "upper_depth_m": 17.0,
                   "lower_depth_m": 19.0,
                   "salinity_gradient_per_m": 0.3095000000000008,
-                  "temperature_gradient_c_per_m": 0.0017499999999999183,
+                  "temperature_gradient_degc_per_m": 0.0017499999999999183,
                   "sigma0_gradient_kg_per_m4": 0.24371432565421003,
                   "n2_per_s2": 0.002362491469486893
                 }
@@ -490,7 +493,7 @@
                 "depth_m": 14.5,
                 "upper_depth_m": 12.0,
                 "lower_depth_m": 17.0,
-                "temperature_gradient_c_per_m": 0.04562500000000007,
+                "temperature_gradient_degc_per_m": 0.04562500000000007,
                 "present": false
               },
               "pycnocline": {
@@ -527,7 +530,7 @@
                   "upper_depth_m": 2.0,
                   "lower_depth_m": 5.0,
                   "salinity_gradient_per_m": 0.10270833333333347,
-                  "temperature_gradient_c_per_m": 0.016000000000000014,
+                  "temperature_gradient_degc_per_m": 0.016000000000000014,
                   "sigma0_gradient_kg_per_m4": 0.07646225482983955,
                   "n2_per_s2": 0.0007485436786015141
                 },
@@ -535,7 +538,7 @@
                   "upper_depth_m": 5.0,
                   "lower_depth_m": 7.0,
                   "salinity_gradient_per_m": 0.15506249999999966,
-                  "temperature_gradient_c_per_m": 0.02981250000000113,
+                  "temperature_gradient_degc_per_m": 0.02981250000000113,
                   "sigma0_gradient_kg_per_m4": 0.11441224803775896,
                   "n2_per_s2": 0.001121532544605938
                 },
@@ -543,7 +546,7 @@
                   "upper_depth_m": 7.0,
                   "lower_depth_m": 12.0,
                   "salinity_gradient_per_m": 0.21342500000000014,
-                  "temperature_gradient_c_per_m": -0.01560000000000059,
+                  "temperature_gradient_degc_per_m": -0.01560000000000059,
                   "sigma0_gradient_kg_per_m4": 0.16669728647497947,
                   "n2_per_s2": 0.0016206366057334078
                 },
@@ -551,7 +554,7 @@
                   "upper_depth_m": 12.0,
                   "lower_depth_m": 17.0,
                   "salinity_gradient_per_m": 0.27242500000000014,
-                  "temperature_gradient_c_per_m": 0.07775000000000035,
+                  "temperature_gradient_degc_per_m": 0.07775000000000035,
                   "sigma0_gradient_kg_per_m4": 0.19775119605432395,
                   "n2_per_s2": 0.001926210062887805
                 },
@@ -559,7 +562,7 @@
                   "upper_depth_m": 17.0,
                   "lower_depth_m": 19.0,
                   "salinity_gradient_per_m": 0.39156249999999915,
-                  "temperature_gradient_c_per_m": 0.1535624999999996,
+                  "temperature_gradient_degc_per_m": 0.1535624999999996,
                   "sigma0_gradient_kg_per_m4": 0.2758370076920684,
                   "n2_per_s2": 0.002694869031709531
                 }
@@ -575,7 +578,7 @@
                 "depth_m": 18.0,
                 "upper_depth_m": 17.0,
                 "lower_depth_m": 19.0,
-                "temperature_gradient_c_per_m": 0.1535624999999996,
+                "temperature_gradient_degc_per_m": 0.1535624999999996,
                 "present": true
               },
               "pycnocline": {
@@ -612,7 +615,7 @@
                   "upper_depth_m": 2.0,
                   "lower_depth_m": 5.0,
                   "salinity_gradient_per_m": -0.2999444444444439,
-                  "temperature_gradient_c_per_m": -0.010041666666666357,
+                  "temperature_gradient_degc_per_m": -0.010041666666666357,
                   "sigma0_gradient_kg_per_m4": -0.238951952694786,
                   "n2_per_s2": -0.00232316886547641
                 },
@@ -620,7 +623,7 @@
                   "upper_depth_m": 5.0,
                   "lower_depth_m": 7.0,
                   "salinity_gradient_per_m": 0.5682999999999998,
-                  "temperature_gradient_c_per_m": 0.0019999999999997797,
+                  "temperature_gradient_degc_per_m": 0.0019999999999997797,
                   "sigma0_gradient_kg_per_m4": 0.45127685435030873,
                   "n2_per_s2": 0.004383381986777983
                 },
@@ -628,7 +631,7 @@
                   "upper_depth_m": 7.0,
                   "lower_depth_m": 12.0,
                   "salinity_gradient_per_m": 0.8516549999999998,
-                  "temperature_gradient_c_per_m": 0.008050000000000068,
+                  "temperature_gradient_degc_per_m": 0.008050000000000068,
                   "sigma0_gradient_kg_per_m4": 0.6691716925210027,
                   "n2_per_s2": 0.006494407366119954
                 },
@@ -636,7 +639,7 @@
                   "upper_depth_m": 12.0,
                   "lower_depth_m": 17.0,
                   "salinity_gradient_per_m": 0.11367499999999993,
-                  "temperature_gradient_c_per_m": 0.039924999999999856,
+                  "temperature_gradient_degc_per_m": 0.039924999999999856,
                   "sigma0_gradient_kg_per_m4": 0.0856672996329337,
                   "n2_per_s2": 0.0008293261408322432
                 },
@@ -644,7 +647,7 @@
                   "upper_depth_m": 17.0,
                   "lower_depth_m": 19.0,
                   "salinity_gradient_per_m": 1.1116607142857156,
-                  "temperature_gradient_c_per_m": 0.46481249999999985,
+                  "temperature_gradient_degc_per_m": 0.46481249999999985,
                   "sigma0_gradient_kg_per_m4": 0.8342326950514689,
                   "n2_per_s2": 0.008093626255697603
                 }
@@ -660,7 +663,7 @@
                 "depth_m": 18.0,
                 "upper_depth_m": 17.0,
                 "lower_depth_m": 19.0,
-                "temperature_gradient_c_per_m": 0.46481249999999985,
+                "temperature_gradient_degc_per_m": 0.46481249999999985,
                 "present": true
               },
               "pycnocline": {
@@ -682,7 +685,7 @@
           }
         ]
       },
-      "sha256": "95c218e6128f65dae6015a6efcb44d851ab31f6418f3963b49ca2b5552490e95"
+      "sha256": "47877f35a664b706ba56fcb2c0454dd0ae88fd4015023affdf0d53111aee7a69"
     },
     {
       "name": "thresholds-and-depths",
@@ -703,15 +706,16 @@
         "status": "ok",
         "result": {
           "schema": "oceanolog-profile-stratification/1",
-          "station": "CMEMS-6600024",
+          "provider": null,
+          "station_code": "CMEMS-6600024",
           "dataset": "xx.cmems.mooring_profiles",
-          "longitude_deg": 12.7,
-          "latitude_deg": 54.7,
+          "longitude": 12.7,
+          "latitude": 54.7,
           "periods": "year_month",
           "first_time": "2014-11-01T00:00:00Z",
           "last_time": "2015-01-20T18:00:00Z",
           "halocline_gradient_per_m": 2.0,
-          "thermocline_gradient_c_per_m": 0.0,
+          "thermocline_gradient_degc_per_m": 0.0,
           "profiles": [
             {
               "period": {
@@ -737,7 +741,7 @@
                   "upper_depth_m": 2.0,
                   "lower_depth_m": 12.0,
                   "salinity_gradient_per_m": 0.16853750000000006,
-                  "temperature_gradient_c_per_m": 0.002962499999999935,
+                  "temperature_gradient_degc_per_m": 0.002962499999999935,
                   "sigma0_gradient_kg_per_m4": 0.1291697692939934,
                   "n2_per_s2": 0.0012591846040801706
                 },
@@ -745,7 +749,7 @@
                   "upper_depth_m": 12.0,
                   "lower_depth_m": 19.0,
                   "salinity_gradient_per_m": 0.3064642857142856,
-                  "temperature_gradient_c_per_m": 0.09941071428571442,
+                  "temperature_gradient_degc_per_m": 0.09941071428571442,
                   "sigma0_gradient_kg_per_m4": 0.22006142795082237,
                   "n2_per_s2": 0.0021458214820698927
                 }
@@ -761,7 +765,7 @@
                 "depth_m": 15.5,
                 "upper_depth_m": 12.0,
                 "lower_depth_m": 19.0,
-                "temperature_gradient_c_per_m": 0.09941071428571442,
+                "temperature_gradient_degc_per_m": 0.09941071428571442,
                 "present": true
               },
               "pycnocline": {
@@ -795,7 +799,7 @@
                   "upper_depth_m": 2.0,
                   "lower_depth_m": 12.0,
                   "salinity_gradient_per_m": 0.4495041666666667,
-                  "temperature_gradient_c_per_m": 0.0014125000000000832,
+                  "temperature_gradient_degc_per_m": 0.0014125000000000832,
                   "sigma0_gradient_kg_per_m4": 0.3531556313221273,
                   "n2_per_s2": 0.0034270401219911283
                 },
@@ -803,7 +807,7 @@
                   "upper_depth_m": 12.0,
                   "lower_depth_m": 19.0,
                   "salinity_gradient_per_m": 0.3988137755102044,
-                  "temperature_gradient_c_per_m": 0.16132142857142842,
+                  "temperature_gradient_degc_per_m": 0.16132142857142842,
                   "sigma0_gradient_kg_per_m4": 0.2995431268953723,
                   "n2_per_s2": 0.002904942335219541
                 }
@@ -819,7 +823,7 @@
                 "depth_m": 15.5,
                 "upper_depth_m": 12.0,
                 "lower_depth_m": 19.0,
-                "temperature_gradient_c_per_m": 0.16132142857142842,
+                "temperature_gradient_degc_per_m": 0.16132142857142842,
                 "present": true
               },
               "pycnocline": {
@@ -853,7 +857,7 @@
                   "upper_depth_m": 2.0,
                   "lower_depth_m": 12.0,
                   "salinity_gradient_per_m": 0.2630125,
-                  "temperature_gradient_c_per_m": 0.0006124999999999048,
+                  "temperature_gradient_degc_per_m": 0.0006124999999999048,
                   "sigma0_gradient_kg_per_m4": 0.20742186097694174,
                   "n2_per_s2": 0.0020163275827393408
                 },
@@ -861,7 +865,7 @@
                   "upper_depth_m": 12.0,
                   "lower_depth_m": 19.0,
                   "salinity_gradient_per_m": 0.39969642857142873,
-                  "temperature_gradient_c_per_m": 0.033089285714285745,
+                  "temperature_gradient_degc_per_m": 0.033089285714285745,
                   "sigma0_gradient_kg_per_m4": 0.3129649564331629,
                   "n2_per_s2": 0.003036905416617686
                 }
@@ -877,7 +881,7 @@
                 "depth_m": 15.5,
                 "upper_depth_m": 12.0,
                 "lower_depth_m": 19.0,
-                "temperature_gradient_c_per_m": 0.033089285714285745,
+                "temperature_gradient_degc_per_m": 0.033089285714285745,
                 "present": true
               },
               "pycnocline": {
@@ -899,7 +903,7 @@
           }
         ]
       },
-      "sha256": "e927f333d26934fa66b99a4ba88d98a012c401f0b3669e0a06fbea7fe903f675"
+      "sha256": "b8d8cd72e27177e8e4b460e789546dbe359390a8d779ff69d8b6ac914fcf05db"
     },
     {
       "name": "one-depth",
@@ -931,15 +935,16 @@
         "status": "ok",
         "result": {
           "schema": "oceanolog-profile-stratification/1",
-          "station": null,
+          "provider": null,
+          "station_code": null,
           "dataset": null,
-          "longitude_deg": 12.7,
-          "latitude_deg": 54.7,
+          "longitude": 12.7,
+          "latitude": 54.7,
           "periods": "month",
           "first_time": "2015-01-01T00:00:00Z",
           "last_time": "2015-01-01T00:00:00Z",
           "halocline_gradient_per_m": 0.07,
-          "thermocline_gradient_c_per_m": 0.05,
+          "thermocline_gradient_degc_per_m": 0.05,
           "profiles": [
             {
               "period": {
@@ -967,7 +972,7 @@
         },
         "notices": []
       },
-      "sha256": "58b5a26b60e9b2fa03c40c067d3181ecee685949b087b20517e8f8c367041670"
+      "sha256": "c1c58c67576fa8d9789d99d289c3589b7523af8d9af163e8496ea35bc21c7fe9"
     },
     {
       "name": "depth-step",
@@ -981,15 +986,16 @@
         "status": "ok",
         "result": {
           "schema": "oceanolog-profile-stratification/1",
-          "station": "CMEMS-6600024",
+          "provider": null,
+          "station_code": "CMEMS-6600024",
           "dataset": "xx.cmems.mooring_profiles",
-          "longitude_deg": 12.7,
-          "latitude_deg": 54.7,
+          "longitude": 12.7,
+          "latitude": 54.7,
           "periods": "month",
           "first_time": "2014-11-01T00:00:00Z",
           "last_time": "2015-01-20T18:00:00Z",
           "halocline_gradient_per_m": 0.07,
-          "thermocline_gradient_c_per_m": 0.05,
+          "thermocline_gradient_degc_per_m": 0.05,
           "profiles": [
             {
               "period": {
@@ -1018,7 +1024,7 @@
                   "upper_depth_m": 2.5,
                   "lower_depth_m": 5.0,
                   "salinity_gradient_per_m": 0.2261499999999998,
-                  "temperature_gradient_c_per_m": -0.047550000000000384,
+                  "temperature_gradient_degc_per_m": -0.047550000000000384,
                   "sigma0_gradient_kg_per_m4": 0.18084285050610446,
                   "n2_per_s2": 0.0017575805846556066
                 },
@@ -1026,7 +1032,7 @@
                   "upper_depth_m": 5.0,
                   "lower_depth_m": 7.5,
                   "salinity_gradient_per_m": -0.12160000000000011,
-                  "temperature_gradient_c_per_m": -0.0059499999999996335,
+                  "temperature_gradient_degc_per_m": -0.0059499999999996335,
                   "sigma0_gradient_kg_per_m4": -0.09561674461298253,
                   "n2_per_s2": -0.0009308951692827709
                 },
@@ -1034,7 +1040,7 @@
                   "upper_depth_m": 7.5,
                   "lower_depth_m": 12.5,
                   "salinity_gradient_per_m": 0.47375000000000006,
-                  "temperature_gradient_c_per_m": 0.027974999999999816,
+                  "temperature_gradient_degc_per_m": 0.027974999999999816,
                   "sigma0_gradient_kg_per_m4": 0.37223072613675184,
                   "n2_per_s2": 0.003619151829854955
                 },
@@ -1042,7 +1048,7 @@
                   "upper_depth_m": 12.5,
                   "lower_depth_m": 17.5,
                   "salinity_gradient_per_m": 0.4357749999999999,
-                  "temperature_gradient_c_per_m": 0.04562500000000007,
+                  "temperature_gradient_degc_per_m": 0.04562500000000007,
                   "sigma0_gradient_kg_per_m4": 0.3406652847980894,
                   "n2_per_s2": 0.003306688734544137
                 },
@@ -1050,7 +1056,7 @@
                   "upper_depth_m": 17.5,
                   "lower_depth_m": 20.0,
                   "salinity_gradient_per_m": 0.24760000000000063,
-                  "temperature_gradient_c_per_m": 0.0013999999999999347,
+                  "temperature_gradient_degc_per_m": 0.0013999999999999347,
                   "sigma0_gradient_kg_per_m4": 0.19497207855610554,
                   "n2_per_s2": 0.0018899773071291367
                 }
@@ -1066,7 +1072,7 @@
                 "depth_m": 3.75,
                 "upper_depth_m": 2.5,
                 "lower_depth_m": 5.0,
-                "temperature_gradient_c_per_m": -0.047550000000000384,
+                "temperature_gradient_degc_per_m": -0.047550000000000384,
                 "present": false
               },
               "pycnocline": {
@@ -1103,7 +1109,7 @@
                   "upper_depth_m": 2.5,
                   "lower_depth_m": 5.0,
                   "salinity_gradient_per_m": 0.12325000000000016,
-                  "temperature_gradient_c_per_m": 0.019200000000000016,
+                  "temperature_gradient_degc_per_m": 0.019200000000000016,
                   "sigma0_gradient_kg_per_m4": 0.09175200052211493,
                   "n2_per_s2": 0.0008982217930743166
                 },
@@ -1111,7 +1117,7 @@
                   "upper_depth_m": 5.0,
                   "lower_depth_m": 7.5,
                   "salinity_gradient_per_m": 0.12404999999999973,
-                  "temperature_gradient_c_per_m": 0.023850000000000905,
+                  "temperature_gradient_degc_per_m": 0.023850000000000905,
                   "sigma0_gradient_kg_per_m4": 0.09153261542224414,
                   "n2_per_s2": 0.0008972487256517071
                 },
@@ -1119,7 +1125,7 @@
                   "upper_depth_m": 7.5,
                   "lower_depth_m": 12.5,
                   "salinity_gradient_per_m": 0.21342500000000014,
-                  "temperature_gradient_c_per_m": -0.01560000000000059,
+                  "temperature_gradient_degc_per_m": -0.01560000000000059,
                   "sigma0_gradient_kg_per_m4": 0.16669731436969074,
                   "n2_per_s2": 0.0016206272405625863
                 },
@@ -1127,7 +1133,7 @@
                   "upper_depth_m": 12.5,
                   "lower_depth_m": 17.5,
                   "salinity_gradient_per_m": 0.27242500000000014,
-                  "temperature_gradient_c_per_m": 0.07775000000000035,
+                  "temperature_gradient_degc_per_m": 0.07775000000000035,
                   "sigma0_gradient_kg_per_m4": 0.1977513526876294,
                   "n2_per_s2": 0.0019261888008183226
                 },
@@ -1135,7 +1141,7 @@
                   "upper_depth_m": 17.5,
                   "lower_depth_m": 20.0,
                   "salinity_gradient_per_m": 0.3132499999999993,
-                  "temperature_gradient_c_per_m": 0.12284999999999968,
+                  "temperature_gradient_degc_per_m": 0.12284999999999968,
                   "sigma0_gradient_kg_per_m4": 0.22067325319699194,
                   "n2_per_s2": 0.002155886345754144
                 }
@@ -1151,7 +1157,7 @@
                 "depth_m": 18.75,
                 "upper_depth_m": 17.5,
                 "lower_depth_m": 20.0,
-                "temperature_gradient_c_per_m": 0.12284999999999968,
+                "temperature_gradient_degc_per_m": 0.12284999999999968,
                 "present": true
               },
               "pycnocline": {
@@ -1188,7 +1194,7 @@
                   "upper_depth_m": 2.5,
                   "lower_depth_m": 5.0,
                   "salinity_gradient_per_m": -0.35993333333333266,
-                  "temperature_gradient_c_per_m": -0.012049999999999627,
+                  "temperature_gradient_degc_per_m": -0.012049999999999627,
                   "sigma0_gradient_kg_per_m4": -0.2867430706567838,
                   "n2_per_s2": -0.0027878034745666453
                 },
@@ -1196,7 +1202,7 @@
                   "upper_depth_m": 5.0,
                   "lower_depth_m": 7.5,
                   "salinity_gradient_per_m": 0.4546399999999998,
-                  "temperature_gradient_c_per_m": 0.0015999999999998238,
+                  "temperature_gradient_degc_per_m": 0.0015999999999998238,
                   "sigma0_gradient_kg_per_m4": 0.3610222312296926,
                   "n2_per_s2": 0.0035067036107035428
                 },
@@ -1204,7 +1210,7 @@
                   "upper_depth_m": 7.5,
                   "lower_depth_m": 12.5,
                   "salinity_gradient_per_m": 0.8516549999999998,
-                  "temperature_gradient_c_per_m": 0.008050000000000068,
+                  "temperature_gradient_degc_per_m": 0.008050000000000068,
                   "sigma0_gradient_kg_per_m4": 0.6691718084791767,
                   "n2_per_s2": 0.006494362398877381
                 },
@@ -1212,7 +1218,7 @@
                   "upper_depth_m": 12.5,
                   "lower_depth_m": 17.5,
                   "salinity_gradient_per_m": 0.11367499999999993,
-                  "temperature_gradient_c_per_m": 0.039924999999999856,
+                  "temperature_gradient_degc_per_m": 0.039924999999999856,
                   "sigma0_gradient_kg_per_m4": 0.08566734649511432,
                   "n2_per_s2": 0.0008293150051034394
                 },
@@ -1220,7 +1226,7 @@
                   "upper_depth_m": 17.5,
                   "lower_depth_m": 20.0,
                   "salinity_gradient_per_m": 0.8893285714285725,
-                  "temperature_gradient_c_per_m": 0.3718499999999999,
+                  "temperature_gradient_degc_per_m": 0.3718499999999999,
                   "sigma0_gradient_kg_per_m4": 0.6673879981112556,
                   "n2_per_s2": 0.006474791286169687
                 }
@@ -1236,7 +1242,7 @@
                 "depth_m": 18.75,
                 "upper_depth_m": 17.5,
                 "lower_depth_m": 20.0,
-                "temperature_gradient_c_per_m": 0.3718499999999999,
+                "temperature_gradient_degc_per_m": 0.3718499999999999,
                 "present": true
               },
               "pycnocline": {
@@ -1258,7 +1264,7 @@
           }
         ]
       },
-      "sha256": "9dec69c933c3fe1c2127a830b46b5f885030267d4ab3be803e1b06eb339871d4"
+      "sha256": "29106c409dd2f558c241d89a0341d250c4e3778f9ca343301e7db303ea34dc6f"
     },
     {
       "name": "error-depth-not-found",

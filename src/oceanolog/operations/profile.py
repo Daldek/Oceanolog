@@ -54,13 +54,13 @@ __all__ = [
 ProfilePeriods = Literal["month", "year_month"]
 
 _TEOS10_PANELS: tuple[tuple[str, str, str], ...] = (
-    ("temperature_c", "Temperature", "°C"),
+    ("temperature_degc", "Temperature", "°C"),
     ("absolute_salinity_g_per_kg", "Absolute salinity", "g/kg"),
     ("sigma0_kg_per_m3", "σ₀", "kg/m³"),
 )
 """The panels of a drawing of records with both temperature and salinity."""
 _MEASURED_PANELS: tuple[tuple[str, str, str], ...] = (
-    ("temperature_c", "Temperature", "°C"),
+    ("temperature_degc", "Temperature", "°C"),
     ("practical_salinity", "Practical salinity", "PSS-78"),
 )
 """The panels of a drawing of records without a TEOS-10 quantity."""
@@ -92,9 +92,9 @@ class MonthlyProfiles(JsonResultMixin):
 
     Attributes
     ----------
-    station, dataset : str or None
+    provider, station_code, dataset : str or None
         The platform and its dataset, when the input names them.
-    longitude_deg, latitude_deg : float
+    longitude, latitude : float
         The place, for TEOS-10.
     periods : str
         The kind of period: ``month`` or ``year_month``.
@@ -106,10 +106,11 @@ class MonthlyProfiles(JsonResultMixin):
         One per period with a record, in calendar order.
     """
 
-    station: str | None
+    provider: str | None
+    station_code: str | None
     dataset: str | None
-    longitude_deg: float
-    latitude_deg: float
+    longitude: float
+    latitude: float
     periods: str
     first_time: str
     last_time: str
@@ -162,9 +163,9 @@ class StratificationProfiles(JsonResultMixin):
 
     Attributes
     ----------
-    station, dataset : str or None
+    provider, station_code, dataset : str or None
         The platform and its dataset, when the input names them.
-    longitude_deg, latitude_deg : float
+    longitude, latitude : float
         The place, for TEOS-10.
     periods : str
         The kind of period: ``month`` or ``year_month``.
@@ -172,21 +173,22 @@ class StratificationProfiles(JsonResultMixin):
         The first and last hour with a record (ISO 8601, UTC).
     halocline_gradient_per_m : float
         The least salinity gradient of a halocline [1/m].
-    thermocline_gradient_c_per_m : float
+    thermocline_gradient_degc_per_m : float
         The least size of the temperature gradient of a thermocline [°C/m].
     profiles : list of PeriodStratification
         One per period with a record, in calendar order.
     """
 
-    station: str | None
+    provider: str | None
+    station_code: str | None
     dataset: str | None
-    longitude_deg: float
-    latitude_deg: float
+    longitude: float
+    latitude: float
     periods: str
     first_time: str
     last_time: str
     halocline_gradient_per_m: float
-    thermocline_gradient_c_per_m: float
+    thermocline_gradient_degc_per_m: float
     profiles: list[PeriodStratification] = field(default_factory=list)
 
 
@@ -233,8 +235,8 @@ def _records(
     notices.extend(notice("variable_absent", variable=name) for name in absent)
     found = profile_records(
         profiles,
-        longitude_deg=longitude,
-        latitude_deg=latitude,
+        longitude=longitude,
+        latitude=latitude,
         option="records" if profile_file is None else "input_file",
     )
     if depths is not None:
@@ -360,10 +362,11 @@ def profile_monthly(
         )
     first, last = first_and_last(found.times)
     result = MonthlyProfiles(
-        station=profiles.station,
+        provider=profiles.provider,
+        station_code=profiles.station_code,
         dataset=profiles.dataset,
-        longitude_deg=float(longitude),
-        latitude_deg=float(latitude),
+        longitude=float(longitude),
+        latitude=float(latitude),
         periods=periods,
         first_time=first,
         last_time=last,
@@ -376,7 +379,7 @@ def profile_monthly(
         band = "; band: 10th to 90th percentile" if len(items) == 1 else ""
         svg = profile_svg(
             _drawing_panels(items),
-            title=profiles.station or "Depth profiles",
+            title=profiles.station_code or "Depth profiles",
             subtitle=f"{first[:10]} to {last[:10]}, {kind}{band}",
             footer=footer_lines(),
         )
@@ -455,9 +458,9 @@ def profile_stratification(
         first, last = first_and_last(found.times[rows])
         layered = stratification(
             mean_profile(found, rows),
-            latitude_deg=latitude,
+            latitude=latitude,
             halocline_gradient_per_m=halocline_gradient_per_m,
-            thermocline_gradient_c_per_m=thermocline_gradient_degc_per_m,
+            thermocline_gradient_degc_per_m=thermocline_gradient_degc_per_m,
         )
         items.append(
             PeriodStratification(
@@ -466,15 +469,16 @@ def profile_stratification(
         )
     first, last = first_and_last(found.times)
     result = StratificationProfiles(
-        station=profiles.station,
+        provider=profiles.provider,
+        station_code=profiles.station_code,
         dataset=profiles.dataset,
-        longitude_deg=float(longitude),
-        latitude_deg=float(latitude),
+        longitude=float(longitude),
+        latitude=float(latitude),
         periods=periods,
         first_time=first,
         last_time=last,
         halocline_gradient_per_m=float(halocline_gradient_per_m),
-        thermocline_gradient_c_per_m=float(thermocline_gradient_degc_per_m),
+        thermocline_gradient_degc_per_m=float(thermocline_gradient_degc_per_m),
         profiles=items,
     )
     return OperationOutput(result, notices)

@@ -112,7 +112,7 @@ Every command has a `computation_version` (`oceanolog commands schema` gives it;
 [ADR-003](decisions/003-gaps-calms-and-limits.md)), a route `/api/v1/<group>/<verb>` (`POST`),
 the errors `validation_error`, `not_found`, `data_error`, `calculation_error` and
 `forbidden`, and takes the providers' lines of inline data as `attribution`. A result
-carries `station` and `dataset` when the input names them, and `first_time` and
+carries `provider`, `station_code` and `dataset` when the input names them, and `first_time` and
 `last_time` of the hours used. A value outside its physical range is refused
 (`validation_error` or `data_error` with `details.reason` `outside_physical_range`,
 CMP-3.1). A provider's code of a missing value (99.0, 999.0, 9999.0 and the like; the
@@ -128,10 +128,10 @@ a value of a variable), `gap_code_repeated`.
 
 - **Input:** `practical_salinity`, `temperature_degc` [°C] per sample; `depth_m` [m] or
   `pressure_dbar` [dbar] (one value or one per sample); `longitude`, `latitude` (required).
-- **Result `oceanolog-seawater-properties/1`:** `longitude_deg`, `latitude_deg`,
-  `samples[]`: `practical_salinity`, `temperature_c`, `depth_m`, `pressure_dbar`,
-  `absolute_salinity_g_per_kg`, `conservative_temperature_c`,
-  `potential_temperature_c`, `sigma0_kg_per_m3`, `density_kg_per_m3`.
+- **Result `oceanolog-seawater-properties/1`:** `longitude`, `latitude`,
+  `samples[]`: `practical_salinity`, `temperature_degc`, `depth_m`, `pressure_dbar`,
+  `absolute_salinity_g_per_kg`, `conservative_temperature_degc`,
+  `potential_temperature_degc`, `sigma0_kg_per_m3`, `density_kg_per_m3`.
 - **Computation:** TEOS-10 (IOC, SCOR and IAPSO 2010) by gsw: `p_from_z`,
   `SA_from_SP` (the Baltic Sea's composition, Feistel et al. 2010, inside the
   Baltic), `CT_from_t`, `pt0_from_t`, `sigma0`, `rho` (delegated, pinned by the
@@ -147,8 +147,8 @@ a value of a variable), `gap_code_repeated`.
   `output`, `force`, `check`.
 - **Result `oceanolog-profile-monthly/1`:** `depths_m`, `profiles[]` per period:
   `period`, `first_time`, `last_time`, `levels[]` per depth: `depth_m` and per
-  quantity (`temperature_c`, `practical_salinity`, `absolute_salinity_g_per_kg`,
-  `conservative_temperature_c`, `sigma0_kg_per_m3`, `density_kg_per_m3`) `{hours,
+  quantity (`temperature_degc`, `practical_salinity`, `absolute_salinity_g_per_kg`,
+  `conservative_temperature_degc`, `sigma0_kg_per_m3`, `density_kg_per_m3`) `{hours,
   mean, median, p10, p90}`; `files` with `output`.
 - **Rules:** the TEOS-10 quantities of a record need its temperature and salinity of
   the same hour and depth; percentiles linear between order statistics. The SVG draws
@@ -162,7 +162,7 @@ a value of a variable), `gap_code_repeated`.
 - **Result `oceanolog-profile-stratification/1`:** per period `depths_m`,
   `top_depth_m`, `bottom_depth_m`, `salinity_difference`,
   `sigma0_difference_kg_per_m3`, `layers[]` (`upper_depth_m`, `lower_depth_m`,
-  `salinity_gradient_per_m`, `temperature_gradient_c_per_m`,
+  `salinity_gradient_per_m`, `temperature_gradient_degc_per_m`,
   `sigma0_gradient_kg_per_m4`, `n2_per_s2`), `halocline`, `thermocline` (each
   `depth_m`, its layer, gradient, `present`) and `pycnocline` (`depth_m`, its layer,
   `n2_per_s2`).
@@ -326,7 +326,9 @@ a value of a variable), `gap_code_repeated`.
   (the reference years; the series' first and last by default) or
   `shift_m` [m] with `datum_name`; `output` (CSV of the series on the datum), `force`,
   `check`.
-- **Result `oceanolog-sealevel-datum/1`:** `series_datum`, `datum`, `datum_rule`
+- **Result `oceanolog-sealevel-datum/1`:** `series_vertical_crs`, `vertical_crs`,
+  `vertical_epoch` (`MSL` with the reference years, one as a number, `2023`, a span as
+  a text, `"1991-2020"`, or the key of `datum_name`, Nogat DAT-5.2), `datum_rule`
   (`reference_years`, `shift`), `first_year`, `last_year`, `years_used`,
   `years_left_out`, `mean_sea_level_m` (on the input's datum), `shift_m`, `hours`,
   `hours_with_value`, `months[]` (`year`, `month`, `days`, `days_with_mean`, `mean_m`)
@@ -373,12 +375,12 @@ a value of a variable), `gap_code_repeated`.
   series in one analysis of at most four years; `year`, each calendar year alone),
   `output` (CSV of every hour's `sea_level [m]`, `predicted [m]` and `residual [m]`),
   `force`, `check`.
-- **Result `oceanolog-tide-harmonics/1`:** `series_datum`, `latitude_deg`,
+- **Result `oceanolog-tide-harmonics/1`:** `series_vertical_crs`, `latitude`,
   `periods`, `hours`, `hours_with_value`, `min_snr` (2), `analyses[]` per period:
   `period`, `first_time`, `last_time`, `hours`, `hours_with_value`, `parameters`,
   `left_out` (the constituents its hours cannot separate), `mean_m` (at
   `reference_time`, on the input's datum), `trend_m_per_day`,
-  `reference_time`, `constituents[]` by decreasing energy: `name`, `frequency_cph`,
+  `reference_time`, `constituents[]` by decreasing energy: `name`, `frequency_per_h`,
   `amplitude_m`, `amplitude_ci_m`, `phase_deg` (Greenwich, UTC), `phase_ci_deg`,
   `snr`, `energy_share`, `significant`.
 - **Computation:** delegated to UTide (`utide.solve`, Codiga 2011): the constituents
@@ -414,9 +416,9 @@ a value of a variable), `gap_code_repeated`.
 - **Result `oceanolog-heatwave-events/1`:** `min_hours`, `first_year`, `last_year`,
   `percentile` (90), `min_duration_days` (5), `max_gap_days` (2), `days`,
   `days_with_mean`, `heatwaves[]`: `start`, `end`, `peak` (dates), `duration_days`,
-  `days_above`, `missing_days`, `intensity_max_c`, `intensity_mean_c`,
-  `intensity_var_c` (a standard deviation), `intensity_cumulative_c_days`,
-  `peak_temperature_c`, `rate_onset_c_per_day`, `rate_decline_c_per_day`, `category`
+  `days_above`, `missing_days`, `intensity_max_degc`, `intensity_mean_degc`,
+  `intensity_var_degc` (a standard deviation), `intensity_cumulative_degc_days`,
+  `peak_temperature_degc`, `rate_onset_degc_per_d`, `rate_decline_degc_per_d`, `category`
   (`moderate`, `strong`, `severe`, `extreme`; `none`), `open_start`, `open_end`.
 - **Computation:** the mean of each UTC day with at least `min_hours` hours (Tier B
   `daily_means_of_hours`); a day without one counts as its climatological mean. For

@@ -1,6 +1,6 @@
 {
   "command": "wave storms",
-  "computation_version": 2,
+  "computation_version": 3,
   "cases": [
     {
       "name": "example-1",
@@ -11,7 +11,8 @@
         "status": "ok",
         "result": {
           "schema": "oceanolog-wave-storms/1",
-          "station": null,
+          "provider": null,
+          "station_code": null,
           "dataset": null,
           "first_time": "2023-05-01T00:00:00Z",
           "last_time": "2023-05-10T23:00:00Z",
@@ -60,7 +61,7 @@
         },
         "notices": []
       },
-      "sha256": "6f818edb740663fa2b325a440706d7ad54f14b42647e4ac4ab50ef96c2ecc389"
+      "sha256": "a0504970a70a1f8fa45c58c43150d7148f42a09655b882fda3d465c009d2ee82"
     },
     {
       "name": "example-2",
@@ -75,7 +76,8 @@
         "status": "ok",
         "result": {
           "schema": "oceanolog-wave-storms/1",
-          "station": null,
+          "provider": null,
+          "station_code": null,
           "dataset": null,
           "first_time": "2023-05-01T00:00:00Z",
           "last_time": "2023-05-10T23:00:00Z",
@@ -139,7 +141,7 @@
         },
         "notices": []
       },
-      "sha256": "62ddf23faadaf6ce3eef3436c7ab99082d67f26c0103beb02729f0f597765990"
+      "sha256": "ef32f7961237d1d6aea637304d0f301bfb7e1879f49b8861a93c165a94d4b4b5"
     },
     {
       "name": "example-3",
@@ -168,7 +170,8 @@
         "status": "ok",
         "result": {
           "schema": "oceanolog-wave-storms/1",
-          "station": null,
+          "provider": null,
+          "station_code": null,
           "dataset": null,
           "first_time": "2023-05-05T18:00:00Z",
           "last_time": "2023-05-05T21:00:00Z",
@@ -225,7 +228,7 @@
           }
         ]
       },
-      "sha256": "d3534ff7d8caee96c8030d10b2bbadcad84c6c0cf14fa9ab062a958137adceec"
+      "sha256": "6209a1e83f95af641180825fbf2a5ef3bc7a37e82b3c3471e1ebd7c53a2e3503"
     },
     {
       "name": "threshold-duration-gap-by-month",
@@ -240,7 +243,8 @@
         "status": "ok",
         "result": {
           "schema": "oceanolog-wave-storms/1",
-          "station": null,
+          "provider": null,
+          "station_code": null,
           "dataset": null,
           "first_time": "2023-05-01T00:00:00Z",
           "last_time": "2023-05-10T23:00:00Z",
@@ -304,7 +308,7 @@
         },
         "notices": []
       },
-      "sha256": "327428fa43e4835798d6ef1e3a8f9f17415d3b46b2136aa84f6c0d93b8bc25e2"
+      "sha256": "a7ea21c6b7292bc3d59ba0dcb8349dea85a0ce9d226157595cf7afc9407118cf"
     },
     {
       "name": "boccotti-by-season",
@@ -316,7 +320,8 @@
         "status": "ok",
         "result": {
           "schema": "oceanolog-wave-storms/1",
-          "station": null,
+          "provider": null,
+          "station_code": null,
           "dataset": null,
           "first_time": "2023-05-01T00:00:00Z",
           "last_time": "2023-05-10T23:00:00Z",
@@ -365,7 +370,7 @@
         },
         "notices": []
       },
-      "sha256": "145dc0c48ab72c2fef9d3b037d3f5605ee76935029854f25c0dbfd0040a7e51b"
+      "sha256": "9fceeaeb7f030873a13cb0321f706e97ddc75947b22f67e9e346bac60eb71c3d"
     },
     {
       "name": "no-storm",
@@ -377,7 +382,8 @@
         "status": "ok",
         "result": {
           "schema": "oceanolog-wave-storms/1",
-          "station": null,
+          "provider": null,
+          "station_code": null,
           "dataset": null,
           "first_time": "2023-05-01T00:00:00Z",
           "last_time": "2023-05-10T23:00:00Z",
@@ -410,7 +416,7 @@
         },
         "notices": []
       },
-      "sha256": "fd06aa813101ada10d3a2859091f6dca6cbaf2381a78584ac2476049d7d2ee51"
+      "sha256": "c30685d4a115f68178886039115e54a0d8a5e451ac8d2547265b2a35b2e82eaf"
     },
     {
       "name": "inline-gap-bridged",
@@ -443,7 +449,8 @@
         "status": "ok",
         "result": {
           "schema": "oceanolog-wave-storms/1",
-          "station": null,
+          "provider": null,
+          "station_code": null,
           "dataset": null,
           "first_time": "2023-05-01T00:00:00Z",
           "last_time": "2023-05-01T05:00:00Z",
@@ -515,7 +522,7 @@
           }
         ]
       },
-      "sha256": "b4d32270f333be1ad59453a4f8377947bff59dc88cbb219508b407b2317d0c90"
+      "sha256": "e9233b35e0dda0a7879cb526bf6b97b740004897569349a1d98a32b7596c915b"
     },
     {
       "name": "error-not-applicable",

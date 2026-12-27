@@ -166,7 +166,8 @@ class _Request:
 class _Waves:
     """The hourly series of a wave buoy as a command reads it."""
 
-    station: str | None
+    provider: str | None
+    station_code: str | None
     dataset: str | None
     times: NDArray[np.datetime64]
     values: dict[str, NDArray[np.float64]]
@@ -253,7 +254,8 @@ def _load(
             )
         notices += repeated_code_notice(values, quantity.physical, named, hourly.times)
     waves = _Waves(
-        station=hourly.station,
+        provider=hourly.provider,
+        station_code=hourly.station_code,
         dataset=hourly.dataset,
         times=hourly.times,
         values=hourly.columns,
@@ -356,7 +358,7 @@ class WaveRoses(JsonResultMixin):
 
     Attributes
     ----------
-    station, dataset : str or None
+    provider, station_code, dataset : str or None
         The buoy and its dataset, when the input names them.
     convention : str
         ``"from"``: a direction is where the waves come from.
@@ -380,7 +382,8 @@ class WaveRoses(JsonResultMixin):
         One per period.
     """
 
-    station: str | None
+    provider: str | None
+    station_code: str | None
     dataset: str | None
     convention: str
     periods: str
@@ -527,11 +530,15 @@ def wave_rose(
     if shape is None:
         raise CalculationError(
             "No period of the input has an hour with Hm0 and a direction",
-            details={"n_values": int(waves.times.size), "n_missing": 0},
+            details={
+                "n_values": int(waves.times.size),
+                "n_missing": int(waves.times.size),
+            },
         )
     first, last = first_and_last(waves.times)
     result = WaveRoses(
-        station=waves.station,
+        provider=waves.provider,
+        station_code=waves.station_code,
         dataset=waves.dataset,
         convention="from",
         periods=periods,
@@ -559,7 +566,7 @@ def wave_rose(
             )
             for item in roses
         ]
-        name = waves.station or "Waves"
+        name = waves.station_code or "Waves"
         svg = rose_svg(
             panels,
             title=f"Wave rose, {name}",
@@ -621,7 +628,7 @@ class WaveJointFrequencies(JsonResultMixin):
 
     Attributes
     ----------
-    station, dataset : str or None
+    provider, station_code, dataset : str or None
         The buoy and its dataset, when the input names them.
     against : str
         The quantity of the columns: ``peak_period`` (Tp), ``mean_period`` (Tm02) or
@@ -645,7 +652,8 @@ class WaveJointFrequencies(JsonResultMixin):
         One per period.
     """
 
-    station: str | None
+    provider: str | None
+    station_code: str | None
     dataset: str | None
     against: str
     periods: str
@@ -823,12 +831,16 @@ direction_column : str, optional
     if not tables:
         raise CalculationError(
             f"No period of the input has an hour with Hm0 and {column.label}",
-            details={"n_values": int(waves.times.size), "n_missing": 0},
+            details={
+                "n_values": int(waves.times.size),
+                "n_missing": int(waves.times.size),
+            },
         )
     first, last = first_and_last(waves.times)
     direction = against == "direction"
     result = WaveJointFrequencies(
-        station=waves.station,
+        provider=waves.provider,
+        station_code=waves.station_code,
         dataset=waves.dataset,
         against=against,
         periods=periods,
@@ -917,7 +929,7 @@ class WaveParameters(JsonResultMixin):
 
     Attributes
     ----------
-    station, dataset : str or None
+    provider, station_code, dataset : str or None
         The buoy and its dataset, when the input names them.
     periods : str
         The kind of period.
@@ -936,7 +948,8 @@ class WaveParameters(JsonResultMixin):
         One per period.
     """
 
-    station: str | None
+    provider: str | None
+    station_code: str | None
     dataset: str | None
     periods: str
     first_time: str
@@ -1133,7 +1146,8 @@ sequence of float, optional
         )
     first, last = first_and_last(waves.times)
     result = WaveParameters(
-        station=waves.station,
+        provider=waves.provider,
+        station_code=waves.station_code,
         dataset=waves.dataset,
         periods=periods,
         first_time=first,
@@ -1156,7 +1170,7 @@ class WaveStorms(JsonResultMixin):
 
     Attributes
     ----------
-    station, dataset : str or None
+    provider, station_code, dataset : str or None
         The buoy and its dataset, when the input names them.
     first_time, last_time : str
         The first and last hour of the series (ISO 8601, UTC).
@@ -1185,7 +1199,8 @@ class WaveStorms(JsonResultMixin):
         Per period the storms that start in it and their hours.
     """
 
-    station: str | None
+    provider: str | None
+    station_code: str | None
     dataset: str | None
     first_time: str
     last_time: str
@@ -1298,7 +1313,8 @@ def wave_storms(
     )
     first, last = first_and_last(waves.times)
     result = WaveStorms(
-        station=waves.station,
+        provider=waves.provider,
+        station_code=waves.station_code,
         dataset=waves.dataset,
         first_time=first,
         last_time=last,
@@ -1326,7 +1342,7 @@ class WaveReturnValues(JsonResultMixin):
 
     Attributes
     ----------
-    station, dataset : str or None
+    provider, station_code, dataset : str or None
         The buoy and its dataset, when the input names them.
     first_time, last_time : str
         The first and last hour of the series (ISO 8601, UTC).
@@ -1346,7 +1362,8 @@ class WaveReturnValues(JsonResultMixin):
         fitted distribution with its quantiles, intervals and goodness of fit.
     """
 
-    station: str | None
+    provider: str | None
+    station_code: str | None
     dataset: str | None
     first_time: str
     last_time: str
@@ -1455,7 +1472,8 @@ def wave_return_values(
     best = frequency.distributions[0]
     first, last = first_and_last(waves.times)
     result = WaveReturnValues(
-        station=waves.station,
+        provider=waves.provider,
+        station_code=waves.station_code,
         dataset=waves.dataset,
         first_time=first,
         last_time=last,

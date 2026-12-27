@@ -6,6 +6,8 @@
   "type": "object",
   "required": [
     "schema",
+    "provider",
+    "station_code",
     "dataset",
     "periods",
     "first_time",
@@ -20,17 +22,8 @@
     "schema": {
       "const": "oceanolog-wave-parameters/1"
     },
+    "provider": {},
     "station_code": {},
-    "provider": {
-      "type": [
-        "null",
-        "string"
-      ]
-    },
-    "station": {
-      "deprecated": true,
-      "description": "The old name of `station_code`"
-    },
     "dataset": {},
     "periods": {
       "type": "string"
@@ -59,21 +52,5 @@
     "parameters": {
       "type": "array"
     }
-  },
-  "allOf": [
-    {
-      "anyOf": [
-        {
-          "required": [
-            "station_code"
-          ]
-        },
-        {
-          "required": [
-            "station"
-          ]
-        }
-      ]
-    }
-  ]
+  }
 }

@@ -43,8 +43,8 @@ def test_the_properties_are_the_toolboxs_check_values(cast):
         salinity,
         _cast("t_chck_cast", cast)[:count],
         pressure_dbar=_cast("p_chck_cast", cast)[:count],
-        longitude_deg=float(CHECK_VALUES["long_chck_cast"][cast]),
-        latitude_deg=float(CHECK_VALUES["lat_chck_cast"][cast]),
+        longitude=float(CHECK_VALUES["long_chck_cast"][cast]),
+        latitude=float(CHECK_VALUES["lat_chck_cast"][cast]),
     )
 
     _assert_within(
@@ -53,12 +53,12 @@ def test_the_properties_are_the_toolboxs_check_values(cast):
         "SA_from_SP_ca",
     )
     _assert_within(
-        found.conservative_temperature_c,
+        found.conservative_temperature_degc,
         _cast("CT_from_t", cast)[:count],
         "CT_from_t_ca",
     )
     _assert_within(
-        found.potential_temperature_c,
+        found.potential_temperature_degc,
         _cast("pt0_from_t", cast)[:count],
         "pt0_from_t_ca",
     )
@@ -83,8 +83,8 @@ def test_the_pressure_of_a_depth_is_the_toolboxs(cast):
         np.full(pressure.size, 35.0),
         np.full(pressure.size, 10.0),
         depth_m=-heights,
-        longitude_deg=0.0,
-        latitude_deg=latitude,
+        longitude=0.0,
+        latitude=latitude,
     )
 
     _assert_within(found.pressure_dbar, pressure, "p_from_z_ca")
@@ -92,7 +92,7 @@ def test_the_pressure_of_a_depth_is_the_toolboxs(cast):
 
 def test_the_surface_has_no_negative_pressure():
     found = seawater_properties(
-        [7.0], [5.0], depth_m=[0.0], longitude_deg=12.7, latitude_deg=54.7
+        [7.0], [5.0], depth_m=[0.0], longitude=12.7, latitude=54.7
     )
 
     assert found.pressure_dbar[0] == 0.0
@@ -114,7 +114,7 @@ def test_an_input_outside_its_physical_range_is_refused(
 ):
     with pytest.raises(InvalidParameterError) as caught:
         seawater_properties(
-            salinity, temperature, depth_m=depth, longitude_deg=12.7, latitude_deg=54.7
+            salinity, temperature, depth_m=depth, longitude=12.7, latitude=54.7
         )
 
     assert caught.value.details["option"] == option
@@ -123,7 +123,7 @@ def test_an_input_outside_its_physical_range_is_refused(
 
 def test_a_gap_stays_a_gap():
     found = seawater_properties(
-        [7.0, np.nan], [5.0, 6.0], depth_m=[1.0], longitude_deg=12.7, latitude_deg=54.7
+        [7.0, np.nan], [5.0, 6.0], depth_m=[1.0], longitude=12.7, latitude=54.7
     )
 
     assert np.isfinite(found.absolute_salinity_g_per_kg[0])

@@ -188,8 +188,9 @@ GUIDE: Final = Guide(
         ),
         Flow(
             "Sea level on one datum and the storm surges of a tide gauge",
-            "Obserwator exports a tide gauge's hourly sea level, metres above its "
-            "national realization of BSCD2000; never compare two datums.",
+            "Obserwator exports a tide gauge's hourly sea level, metres above "
+            "BSCD2000, one datum in all its national realizations. Its zero is not the "
+            "mean sea level: convert a level on another datum before a comparison.",
             (
                 Step(
                     "Obserwator: the hourly sea level of Warnemünde.",

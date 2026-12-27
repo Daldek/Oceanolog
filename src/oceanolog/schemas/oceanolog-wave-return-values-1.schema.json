@@ -6,6 +6,8 @@
   "type": "object",
   "required": [
     "schema",
+    "provider",
+    "station_code",
     "dataset",
     "first_time",
     "last_time",
@@ -20,17 +22,8 @@
     "schema": {
       "const": "oceanolog-wave-return-values/1"
     },
+    "provider": {},
     "station_code": {},
-    "provider": {
-      "type": [
-        "null",
-        "string"
-      ]
-    },
-    "station": {
-      "deprecated": true,
-      "description": "The old name of `station_code`"
-    },
     "dataset": {},
     "first_time": {
       "type": "string"
@@ -56,21 +49,5 @@
     "frequency": {
       "type": "object"
     }
-  },
-  "allOf": [
-    {
-      "anyOf": [
-        {
-          "required": [
-            "station_code"
-          ]
-        },
-        {
-          "required": [
-            "station"
-          ]
-        }
-      ]
-    }
-  ]
+  }
 }

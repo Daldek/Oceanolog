@@ -110,10 +110,10 @@ oceanolog seawater properties --practical-salinity 8.2,17.5 --temperature-degc 4
 ```
 
 ```text
-    practical_salinity  temperature_c  depth_m  pressure_dbar  absolute_salinity_g_per_kg  conservative_temperature_c  potential_temperature_c  sigma0_kg_per_m3  density_kg_per_m3
-    ------------------  -------------  -------  -------------  --------------------------  --------------------------  -----------------------  ----------------  -----------------
-                   8.2            4.1        2        2.01815                     8.30528                     4.30228                  4.09996           6.56522            1006.58
-                  17.5              7       19        19.1732                      17.626                     7.21632                  6.99878           13.6989            1013.79
+    practical_salinity  temperature_degc  depth_m  pressure_dbar  absolute_salinity_g_per_kg  conservative_temperature_degc  potential_temperature_degc  sigma0_kg_per_m3  density_kg_per_m3
+    ------------------  ----------------  -------  -------------  --------------------------  -----------------------------  --------------------------  ----------------  -----------------
+                   8.2               4.1        2        2.01815                     8.30528                        4.30228                     4.09996           6.56522            1006.58
+                  17.5                 7       19        19.1732                      17.626                        7.21632                     6.99878           13.6989            1013.79
 ```
 
 `--pressure-dbar` [dbar] replaces `--depth-m` for a CTD's samples. The place is not checked
@@ -129,8 +129,8 @@ oceanolog profile monthly --input-file darss-ts.json --longitude 12.7 --latitude
   --output darss-profile-monthly.svg --json > darss-profile-monthly.json
 ```
 
-Per month and depth: `hours`, `mean`, `median`, `p10`, `p90` of `temperature_c`,
-`practical_salinity`, `absolute_salinity_g_per_kg`, `conservative_temperature_c`,
+Per month and depth: `hours`, `mean`, `median`, `p10`, `p90` of `temperature_degc`,
+`practical_salinity`, `absolute_salinity_g_per_kg`, `conservative_temperature_degc`,
 `sigma0_kg_per_m3` and `density_kg_per_m3`. The SVG draws the mean profiles of
 temperature, absolute salinity and σ₀ of the twelve months, depth downwards, with
 Copernicus Marine's line under them. `--periods year_month` gives each month of each
@@ -296,9 +296,10 @@ al., and is not found here.
 ## 8. Sea level and tides: `sealevel datum`, `sealevel surge`, `tide harmonics`
 
 A tide gauge's hourly export (`xx.cmems.tide_gauge_hourly`, column `sea_level`) gives
-metres above the gauge's own datum, its country's realization of BSCD2000 (Germany
-BSCD2000(DHHN2016), Poland BSCD2000(PL-EVRF2007-NH), Denmark BSCD2000(DVR90)), whose
-zero is not the mean sea level. Never compare two datums: put each gauge on the mean
+metres above its country's realization of BSCD2000 (Germany BSCD2000(DHHN2016), Poland
+BSCD2000(PL-EVRF2007-NH), Denmark BSCD2000(DVR90)). They are one datum, `BSCD2000`, so
+the gauges of two countries are compared as they are. Its zero is not the mean sea
+level: a level on any other datum is converted first, or each gauge is put on the mean
 sea level of the same years.
 
 ```bash
@@ -373,8 +374,8 @@ one counts as its climatological mean (`days_without_mean`). The climatology of 
 of the year is the 90th percentile and mean of the baseline years within five days of
 it, smoothed over 31 days; a marine heatwave is five or more days above that
 percentile, gaps of up to two days joined. Each has its `peak`, its intensities above
-the climatological mean (`intensity_max_c`, `intensity_mean_c`, `intensity_var_c`,
-`intensity_cumulative_c_days`), its rates of onset and decline and its `category`: the
+the climatological mean (`intensity_max_degc`, `intensity_mean_degc`, `intensity_var_degc`,
+`intensity_cumulative_degc_days`), its rates of onset and decline and its `category`: the
 largest whole multiple of the threshold's excess over the mean that a day reaches,
 `moderate` (1×), `strong` (2×), `severe` (3×), `extreme` (4×) (Hobday et al. 2018).
 The numbers are those of Oliver's marineHeatWaves.

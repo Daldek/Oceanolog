@@ -6,6 +6,8 @@
   "type": "object",
   "required": [
     "schema",
+    "provider",
+    "station_code",
     "dataset",
     "first_time",
     "last_time",
@@ -24,22 +26,18 @@
     "schema": {
       "const": "oceanolog-inflow-major/1"
     },
+    "provider": {},
     "station_code": {
-      "type": "string"
-    },
-    "provider": {
       "type": [
         "null",
         "string"
       ]
     },
-    "station": {
-      "type": "string",
-      "deprecated": true,
-      "description": "The old name of `station_code`"
-    },
     "dataset": {
-      "type": "string"
+      "type": [
+        "null",
+        "string"
+      ]
     },
     "first_time": {
       "type": "string"
@@ -77,21 +75,5 @@
     "inflows": {
       "type": "array"
     }
-  },
-  "allOf": [
-    {
-      "anyOf": [
-        {
-          "required": [
-            "station_code"
-          ]
-        },
-        {
-          "required": [
-            "station"
-          ]
-        }
-      ]
-    }
-  ]
+  }
 }

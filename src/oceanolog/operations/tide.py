@@ -24,6 +24,7 @@ from oceanolog._periods import Period, group_periods
 from oceanolog.catalog.notices import notice
 from oceanolog.operations._common import (
     first_and_last,
+    given_system,
     iso,
     option_error,
     plan_drawing,
@@ -96,12 +97,13 @@ class TideHarmonics(JsonResultMixin):
 
     Attributes
     ----------
-    station, dataset : str or None
+    provider, station_code, dataset : str or None
         The tide gauge and its dataset, when the input names them.
-    series_datum : str or None
-        The datum of the input's levels as the call names it; ``None`` when unnamed.
+    series_vertical_crs : str or None
+        The system of the input's levels: the key of the name the call gives, or the
+        name itself where Nogat's table has none (DAT-5.2); ``None`` when unnamed.
         The mean and the predicted levels are on it.
-    latitude_deg : float
+    latitude : float
         The gauge's latitude, for the nodal corrections [degrees north].
     periods : str
         ``"record"``: one analysis of the whole series; ``"year"``: one per calendar
@@ -119,10 +121,11 @@ class TideHarmonics(JsonResultMixin):
         One per period that could be analysed, in time order.
     """
 
-    station: str | None
+    provider: str | None
+    station_code: str | None
     dataset: str | None
-    series_datum: str | None
-    latitude_deg: float
+    series_vertical_crs: str | None
+    latitude: float
     periods: str
     first_time: str
     last_time: str
@@ -235,7 +238,7 @@ def tide_harmonics(
         at, level = series.times[hours], series.levels[hours]
         valued = int(np.isfinite(level).sum())
         try:
-            fit = analyse(at, level, latitude_deg=float(latitude))
+            fit = analyse(at, level, latitude=float(latitude))
         except TideFitError as error:
             if periods == "record":
                 raise CalculationError(
@@ -288,10 +291,11 @@ def tide_harmonics(
         )
     first, last = first_and_last(series.times)
     result = TideHarmonics(
-        station=series.station,
+        provider=series.provider,
+        station_code=series.station_code,
         dataset=series.dataset,
-        series_datum=series_datum,
-        latitude_deg=float(latitude),
+        series_vertical_crs=given_system(series_datum),
+        latitude=float(latitude),
         periods=periods,
         first_time=first,
         last_time=last,
