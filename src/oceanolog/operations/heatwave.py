@@ -53,7 +53,8 @@ RECOMMENDED_YEARS: int = 30
 class _Temperatures:
     """A station's water temperature as the command reads it."""
 
-    station: str | None
+    provider: str | None
+    station_code: str | None
     dataset: str | None
     times: NDArray[np.datetime64]
     values: NDArray[np.float64]
@@ -109,17 +110,18 @@ def _load(
             "xx.cmems.tide_gauge_hourly --variables T`).",
         ) from None
     values = hourly.columns["temperature"]
-    low, high = PHYSICAL_RANGES["temperature_c"]
+    low, high = PHYSICAL_RANGES["temperature_degc"]
     refuse_outside(
         values,
-        variable="temperature_c",
+        variable="temperature_degc",
         low=low,
         high=high,
         option="temperatures_degc" if inline else "input_file",
         times=hourly.times,
     )
     return _Temperatures(
-        station=hourly.station,
+        provider=hourly.provider,
+        station_code=hourly.station_code,
         dataset=hourly.dataset,
         times=hourly.times,
         values=values,
@@ -132,7 +134,7 @@ class HeatwaveEvents(JsonResultMixin):
 
     Attributes
     ----------
-    station, dataset : str or None
+    provider, station_code, dataset : str or None
         The station and its dataset, when the input names them.
     first_time, last_time : str
         The first and last time of the series (ISO 8601, UTC).
@@ -154,7 +156,8 @@ class HeatwaveEvents(JsonResultMixin):
         The marine heatwaves in time order.
     """
 
-    station: str | None
+    provider: str | None
+    station_code: str | None
     dataset: str | None
     first_time: str
     last_time: str
@@ -287,7 +290,8 @@ def heatwave_events(
     found = find_heatwaves(daily.days, daily.means, clim)
     first, last = first_and_last(series.times)
     result = HeatwaveEvents(
-        station=series.station,
+        provider=series.provider,
+        station_code=series.station_code,
         dataset=series.dataset,
         first_time=first,
         last_time=last,

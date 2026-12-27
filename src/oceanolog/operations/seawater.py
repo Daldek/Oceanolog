@@ -19,12 +19,12 @@ class SeawaterSample(JsonResultMixin):
     """The TEOS-10 properties of one sample (``oceanolog-seawater-properties/1``)."""
 
     practical_salinity: float
-    temperature_c: float
+    temperature_degc: float
     depth_m: float | None
     pressure_dbar: float
     absolute_salinity_g_per_kg: float
-    conservative_temperature_c: float
-    potential_temperature_c: float
+    conservative_temperature_degc: float
+    potential_temperature_degc: float
     sigma0_kg_per_m3: float
     density_kg_per_m3: float
 
@@ -33,8 +33,8 @@ class SeawaterSample(JsonResultMixin):
 class SeawaterSamples(JsonResultMixin):
     """The result of ``seawater properties``: the place and its samples."""
 
-    longitude_deg: float
-    latitude_deg: float
+    longitude: float
+    latitude: float
     samples: list[SeawaterSample] = field(default_factory=list)
 
 
@@ -107,8 +107,8 @@ def seawater_properties(
         temperature_degc,
         depth_m=depth_m,
         pressure_dbar=pressure_dbar,
-        longitude_deg=longitude,
-        latitude_deg=latitude,
+        longitude=longitude,
+        latitude=latitude,
     )
     salinity = np.broadcast_to(np.asarray(practical_salinity, dtype=float), count)
     temperatures = np.broadcast_to(np.asarray(temperature_degc, dtype=float), count)
@@ -118,11 +118,13 @@ def seawater_properties(
     samples = [
         SeawaterSample(
             practical_salinity=float(salinity[index]),
-            temperature_c=float(temperatures[index]),
+            temperature_degc=float(temperatures[index]),
             pressure_dbar=float(found.pressure_dbar[index]),
             absolute_salinity_g_per_kg=float(found.absolute_salinity_g_per_kg[index]),
-            conservative_temperature_c=float(found.conservative_temperature_c[index]),
-            potential_temperature_c=float(found.potential_temperature_c[index]),
+            conservative_temperature_degc=float(
+                found.conservative_temperature_degc[index]
+            ),
+            potential_temperature_degc=float(found.potential_temperature_degc[index]),
             sigma0_kg_per_m3=float(found.sigma0_kg_per_m3[index]),
             density_kg_per_m3=float(found.density_kg_per_m3[index]),
             depth_m=None if depths is None else float(depths[index]),
@@ -131,8 +133,8 @@ def seawater_properties(
     ]
     return OperationOutput(
         SeawaterSamples(
-            longitude_deg=float(longitude),
-            latitude_deg=float(latitude),
+            longitude=float(longitude),
+            latitude=float(latitude),
             samples=samples,
         )
     )

@@ -78,7 +78,8 @@ CURRENT_VARIABLES: tuple[str, ...] = (
 class _Currents:
     """The currents of the input: per record its time, depth, speed and direction."""
 
-    station: str | None
+    provider: str | None
+    station_code: str | None
     dataset: str | None
     times: NDArray[np.datetime64]
     depths: NDArray[np.float64] | None
@@ -148,20 +149,21 @@ def _from_profile(
         check_physical(
             name, values, option=source, times=joined.times, depths=joined.depths
         )
-    notices += repeated_code_notice(
-        direction, "direction_deg", "current_direction", joined.times
-    )
-    speed, direction, derived = current_pairs(speed, direction, east, north)
-    if derived.any():
-        notices.append(notice("components_used", records=int(derived.sum())))
     keep = (
         np.ones(joined.times.size, dtype=bool)
         if depths is None
         else select_depths(joined.depths, depths, option="depths_m")
     )
+    notices += repeated_code_notice(
+        direction[keep], "direction_deg", "current_direction", joined.times[keep]
+    )
+    speed, direction, derived = current_pairs(speed, direction, east, north)
+    if derived[keep].any():
+        notices.append(notice("components_used", records=int(derived[keep].sum())))
     kept_depths = joined.depths[keep]
     found = _Currents(
-        station=profiles.station,
+        provider=profiles.provider,
+        station_code=profiles.station_code,
         dataset=profiles.dataset,
         times=joined.times[keep],
         depths=kept_depths,
@@ -252,7 +254,8 @@ def _from_series(
         direction, "direction_deg", "current_direction", hourly.times
     )
     found = _Currents(
-        station=hourly.station,
+        provider=hourly.provider,
+        station_code=hourly.station_code,
         dataset=hourly.dataset,
         times=hourly.times,
         depths=None,
@@ -282,6 +285,8 @@ def _load(
     if profile_file is not None or records is not None:
         forbid_options(
             {
+                "input_file": series_file,
+                "times": times,
                 "time_column": time_column,
                 "speed_column": speed_column,
                 "direction_column": direction_column,
@@ -386,7 +391,7 @@ class CurrentRoses(JsonResultMixin):
 
     Attributes
     ----------
-    station, dataset : str or None
+    provider, station_code, dataset : str or None
         The platform and its dataset, when the input names them.
     convention : str
         ``"to"``: a direction is where the water flows to.
@@ -410,7 +415,8 @@ class CurrentRoses(JsonResultMixin):
         One per depth and period, depth by depth.
     """
 
-    station: str | None
+    provider: str | None
+    station_code: str | None
     dataset: str | None
     convention: str
     periods: str
@@ -435,7 +441,10 @@ def _bounds(
     if not valid.size:
         raise CalculationError(
             "No hour of the input has a current speed",
-            details={"n_values": int(currents.speed.size), "n_missing": 0},
+            details={
+                "n_values": int(currents.speed.size),
+                "n_missing": int(currents.speed.size),
+            },
         )
     return speed_classes(float(valid.max()))
 
@@ -592,11 +601,15 @@ def current_rose(
     if shape is None:
         raise CalculationError(
             "No depth and period of the input has a pair of speed and direction",
-            details={"n_values": int(currents.times.size), "n_missing": 0},
+            details={
+                "n_values": int(currents.times.size),
+                "n_missing": int(currents.times.size),
+            },
         )
     first, last = first_and_last(currents.times)
     result = CurrentRoses(
-        station=currents.station,
+        provider=currents.provider,
+        station_code=currents.station_code,
         dataset=currents.dataset,
         convention="to",
         periods=periods,
@@ -624,7 +637,7 @@ def current_rose(
             )
             for item in roses
         ]
-        name = currents.station or "Currents"
+        name = currents.station_code or "Currents"
         svg = rose_svg(
             panels,
             title=f"Current rose, {name}",
@@ -701,7 +714,7 @@ class CurrentVectors(JsonResultMixin):
 
     Attributes
     ----------
-    station, dataset : str or None
+    provider, station_code, dataset : str or None
         The platform and its dataset, when the input names them.
     convention : str
         ``"to"``: a direction is where the water flows to.
@@ -710,7 +723,7 @@ class CurrentVectors(JsonResultMixin):
     first_time, last_time : str
         The first and last hour with a record (ISO 8601, UTC).
     layer_depths_m : list of float or None
-        The depths averaged into one layer current, with ``layer``.
+        The depths averaged into one layer current, with ``depth_mean``.
     axis_deg : float or None
         The bearing of the axis of inflow, when given.
     threshold_m_per_s : float or None
@@ -722,7 +735,8 @@ class CurrentVectors(JsonResultMixin):
         layer) over the whole input, in time order per depth.
     """
 
-    station: str | None
+    provider: str | None
+    station_code: str | None
     dataset: str | None
     convention: str
     periods: str
@@ -748,7 +762,8 @@ def _layer(currents: _Currents) -> _Currents:
     )
     speed, direction = speed_and_direction(mean_east, mean_north)
     return _Currents(
-        station=currents.station,
+        provider=currents.provider,
+        station_code=currents.station_code,
         dataset=currents.dataset,
         times=times,
         depths=None,
@@ -976,11 +991,15 @@ def current_vector(
     if not vectors:
         raise CalculationError(
             "No depth and period of the input has a pair of speed and direction",
-            details={"n_values": int(currents.times.size), "n_missing": 0},
+            details={
+                "n_values": int(currents.times.size),
+                "n_missing": int(currents.times.size),
+            },
         )
     first, last = first_and_last(currents.times)
     result = CurrentVectors(
-        station=currents.station,
+        provider=currents.provider,
+        station_code=currents.station_code,
         dataset=currents.dataset,
         convention="to",
         periods=periods,

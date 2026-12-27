@@ -1017,8 +1017,9 @@ TIER_B: Final[tuple[TierBSpec, ...]] = (
         "surface salinity when "
         "the bottom passes, has an unknown outcome and interrupts like an hour that "
         "fails; max_gap_h 47 by default, Franck et al.'s interruption 'shorter than 2 "
-        "days' (Mohrholz 2018), without its unpublished limits on the salinity of the "
-        "interruption; S the 'average salinity' of the water column, which reproduces "
+        "days' (Mohrholz 2018), without its limits on the salinity and the "
+        "stratification of the interruption, which the sources read here do not give; "
+        "S the 'average salinity' of the water column, which reproduces "
         "Feistel et al.'s 18.3 of January 2003 at the Darss Sill's 7 m and 19 m",
         source=_MATTHAEUS_2006,
     ),

@@ -65,6 +65,7 @@ from __future__ import annotations
 import math
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
+from fractions import Fraction
 from typing import Final
 
 import numpy as np
@@ -974,8 +975,12 @@ def class_bounds(maximum: float, step: float) -> list[float]:
     >>> class_bounds(1.7, 0.5)
     [0.0, 0.5, 1.0, 1.5]
     """
-    count = 0 if not math.isfinite(maximum) else max(0, math.floor(maximum / step))
-    return [index * step for index in range(count + 1)]
+    if not math.isfinite(maximum) or maximum <= 0.0:
+        return [0.0]
+    # in decimals, as they are written: 0.3 / 0.1 is below 3 in float64
+    width = Fraction(repr(float(step)))
+    count = math.floor(Fraction(repr(float(maximum))) / width)
+    return [float(index * width) for index in range(count + 1)]
 
 
 def hourly_calendar(
@@ -1337,7 +1342,7 @@ def annual_maxima(
     ...  annual_maxima(times, np.array([1.0, 2.5]), min_coverage=0.0)]
     [(2021, 2.5, 8760)]
     """
-    hourly_calendar(times)
+    calendar, positions = hourly_calendar(times)
     present = np.isfinite(hm0)
     years = year_of(times)
     found: list[AnnualMaximum] = []
@@ -1351,7 +1356,7 @@ def annual_maxima(
             AnnualMaximum(
                 year=int(year),
                 hm0_m=float(hm0[at]),
-                time=_iso(times[at]),
+                time=_iso(calendar[positions[at]]),
                 hours_with_value=int(rows.size),
                 hours=hours,
                 coverage=coverage,

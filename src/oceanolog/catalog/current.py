@@ -56,7 +56,6 @@ _DIRECTION_COLUMN = Option(
 _SPEEDS = Option(
     name="speeds_m_per_s",
     type="number_list",
-    deprecated_names=("speeds",),
     unit="m/s",
     minimum=0,
     description="The current speed of each of `times` [m/s] inline.",
@@ -65,7 +64,6 @@ _SPEEDS = Option(
 _DIRECTIONS = Option(
     name="directions_deg",
     type="number_list",
-    deprecated_names=("directions",),
     unit="deg",
     minimum=0,
     maximum=360,
@@ -81,7 +79,6 @@ _DIRECTIONS = Option(
 _BOUNDS = Option(
     name="class_bounds_m_per_s",
     type="number_list",
-    deprecated_names=("bounds",),
     unit="m/s",
     minimum=0,
     description=(
@@ -96,7 +93,6 @@ _BOUNDS = Option(
 _CALM = Option(
     name="calm_m_per_s",
     type="number",
-    deprecated_names=("calm",),
     unit="m/s",
     minimum=0,
     description=(
@@ -111,7 +107,6 @@ _CALM = Option(
 _LAYER = Option(
     name="depth_mean",
     type="boolean",
-    deprecated_names=("layer",),
     default=False,
     description=(
         "Average the east and north components of the depths (all, or `depths_m`) hour "
@@ -126,7 +121,6 @@ _LAYER = Option(
 _AXIS = Option(
     name="axis_deg",
     type="number",
-    deprecated_names=("axis",),
     unit="deg",
     minimum=0,
     maximum=360,
@@ -142,7 +136,6 @@ _AXIS = Option(
 _THRESHOLD = Option(
     name="threshold_m_per_s",
     type="number",
-    deprecated_names=("threshold",),
     unit="m/s",
     minimum=0,
     description=(
@@ -158,7 +151,6 @@ _THRESHOLD = Option(
 _MIN_DURATION = Option(
     name="min_duration_h",
     type="integer",
-    deprecated_names=("min_duration",),
     unit="h",
     minimum=1,
     description=(
@@ -173,7 +165,6 @@ _MIN_DURATION = Option(
 _MAX_GAP = Option(
     name="max_gap_h",
     type="integer",
-    deprecated_names=("max_gap",),
     unit="h",
     minimum=0,
     description=(
@@ -251,7 +242,7 @@ COMMANDS: tuple[Command, ...] = (
             ATTRIBUTION,
         ),
         one_of=_ONE_OF,
-        computation_version=2,
+        computation_version=3,
         result_schema="oceanolog-current-rose/1",
         cardinality="bounded",
         errors=(*_ERRORS, "conflict", "io_error"),
@@ -285,7 +276,7 @@ COMMANDS: tuple[Command, ...] = (
         ),
         example_results=(
             {
-                "station": "CMEMS-DrogdenCU",
+                "station_code": "CMEMS-DrogdenCU",
                 "convention": "to",
                 "sectors": 16,
                 "roses": [{"depth_m": 1.0, "hours": 96}],
@@ -340,7 +331,7 @@ COMMANDS: tuple[Command, ...] = (
             ATTRIBUTION,
         ),
         one_of=_ONE_OF,
-        computation_version=2,
+        computation_version=3,
         result_schema="oceanolog-current-vector/1",
         cardinality="bounded",
         errors=_ERRORS,

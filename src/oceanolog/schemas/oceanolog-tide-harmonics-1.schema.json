@@ -6,7 +6,11 @@
   "type": "object",
   "required": [
     "schema",
+    "provider",
+    "station_code",
     "dataset",
+    "series_vertical_crs",
+    "latitude",
     "periods",
     "first_time",
     "last_time",
@@ -19,25 +23,17 @@
     "schema": {
       "const": "oceanolog-tide-harmonics/1"
     },
-    "station_code": {
-      "type": [
-        "null",
-        "string"
-      ]
-    },
     "provider": {
       "type": [
         "null",
         "string"
       ]
     },
-    "station": {
+    "station_code": {
       "type": [
         "null",
         "string"
-      ],
-      "deprecated": true,
-      "description": "The old name of `station_code`"
+      ]
     },
     "dataset": {
       "type": [
@@ -51,21 +47,8 @@
         "string"
       ]
     },
-    "series_datum": {
-      "type": [
-        "null",
-        "string"
-      ],
-      "deprecated": true,
-      "description": "The old name of `series_vertical_crs`"
-    },
     "latitude": {
       "type": "number"
-    },
-    "latitude_deg": {
-      "type": "number",
-      "deprecated": true,
-      "description": "The old name of `latitude`"
     },
     "periods": {
       "type": "string"
@@ -88,49 +71,5 @@
     "analyses": {
       "type": "array"
     }
-  },
-  "allOf": [
-    {
-      "anyOf": [
-        {
-          "required": [
-            "station_code"
-          ]
-        },
-        {
-          "required": [
-            "station"
-          ]
-        }
-      ]
-    },
-    {
-      "anyOf": [
-        {
-          "required": [
-            "series_vertical_crs"
-          ]
-        },
-        {
-          "required": [
-            "series_datum"
-          ]
-        }
-      ]
-    },
-    {
-      "anyOf": [
-        {
-          "required": [
-            "latitude"
-          ]
-        },
-        {
-          "required": [
-            "latitude_deg"
-          ]
-        }
-      ]
-    }
-  ]
+  }
 }

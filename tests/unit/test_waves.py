@@ -452,3 +452,13 @@ def test_the_fit_takes_the_kept_maxima_in_time_order():
 def test_class_bounds_hold_a_maximum_on_a_bound_in_the_last_class():
     assert class_bounds(1.5, 0.5) == [0.0, 0.5, 1.0, 1.5]
     assert class_bounds(1.49, 0.5) == [0.0, 0.5, 1.0]
+
+
+def test_class_bounds_hold_a_maximum_on_a_decimal_bound():
+    assert class_bounds(0.3, 0.1) == [0.0, 0.1, 0.2, 0.3]
+
+
+def test_an_annual_maximum_is_dated_by_the_start_of_its_hour():
+    times = np.array(["2021-06-01T00:25", "2021-06-01T01:25"], dtype="datetime64[s]")
+    (row,) = annual_maxima(times, np.array([1.0, 2.5]), min_coverage=0.0)
+    assert row.time == "2021-06-01T01:00:00Z"
