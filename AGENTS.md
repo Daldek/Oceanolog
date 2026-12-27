@@ -14,7 +14,7 @@ Use it on numbers or local files that Obserwator exports (Copernicus Marine's Ba
 
 ## Install
 
-Python >= 3.12: `pip install "oceanolog @ git+https://github.com/Daldek/Oceanolog.git@v0.4.0"`. Extras: `mcp` (the MCP server), `server` (the REST server), `all`.
+Python >= 3.12: `pip install "oceanolog @ git+https://github.com/Daldek/Oceanolog.git@v0.5.0"`. Extras: `mcp` (the MCP server), `server` (the REST server), `all`.
 
 ## Interfaces
 
