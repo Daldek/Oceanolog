@@ -17,7 +17,7 @@ import os
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import Any, Final
 
 import numpy as np
 from numpy.typing import NDArray
@@ -38,6 +38,7 @@ from oceanolog._physical import repeated_gap_code
 from oceanolog.catalog.notices import notice
 
 __all__ = [
+    "MAX_CELLS",
     "Drawing",
     "first_and_last",
     "footer_lines",
@@ -51,6 +52,9 @@ __all__ = [
     "series_csv",
     "write_drawing",
 ]
+
+MAX_CELLS: Final = 100_000
+"""Most cells of a table of classes: 300 by 300, or 277 classes in 360 sectors."""
 
 
 def option_error(

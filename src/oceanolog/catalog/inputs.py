@@ -98,6 +98,7 @@ from szkarpawa import (
     InputDataError,
     InvalidParameterError,
     NotFoundError,
+    check_work,
     cite,
     describe_input,
     notify,
@@ -110,6 +111,7 @@ __all__ = [
     "ATTRIBUTION_COLUMNS",
     "ENVELOPE_SCHEMA",
     "EXPORT_SCHEMA",
+    "MAX_HOURS",
     "PROFILE_SCHEMA",
     "PROFILE_UNITS",
     "Hourly",
@@ -117,6 +119,7 @@ __all__ = [
     "Joined",
     "Profiles",
     "Samples",
+    "check_span",
     "load_hourly",
     "load_profiles",
     "parse_times",
@@ -160,6 +163,9 @@ _NUMBER: Final = re.compile(r"[+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+)(?:[eE][+-]?\d+)?"
 _THOUSANDS: Final = re.compile(r"[+-]?[1-9]\d{0,2}[.,]\d{3}")
 """A number whose mark may part its thousands (``1,234``, ``1.234``)."""
 _SHOWN_CHARS: Final = 60
+MAX_HOURS: Final = 6_500_000
+"""Most hours from the first to the last time a client of a server may give: five times
+the longest record of a tide gauge, since 1886."""
 
 
 def _shown(value: object) -> str:
@@ -385,6 +391,30 @@ def _all_with_offset(cells: Sequence[object]) -> bool:
     """Whether every time carries its own offset (``+01:00``), which ``Z`` is not."""
     found = (_TIME.fullmatch(cell.strip()) for cell in cells if isinstance(cell, str))
     return all(match is not None and match[5] is not None for match in found)
+
+
+def check_span(times: NDArray[np.datetime64], option: str) -> None:
+    """Refuse a client of a server a series on more than :data:`MAX_HOURS` hours.
+
+    A series is laid on the calendar of its hours, so two times far apart take as much
+    memory as the hours between them.
+
+    Parameters
+    ----------
+    times : numpy.ndarray of datetime64
+        The times in order.
+    option : str
+        The option that gives them.
+
+    Raises
+    ------
+    InvalidParameterError
+        With the reason ``too_much_work``, the ``count`` of hours and the ``maximum``.
+    """
+    if times.size == 0:
+        return
+    hours = int((times[-1] - times[0]) // np.timedelta64(1, "h")) + 1
+    check_work(option, hours, MAX_HOURS, "hours from the first time to the last")
 
 
 def _check_increasing(
@@ -1072,6 +1102,7 @@ def load_hourly(
         exchanged=table.exchanged,
     )
     _check_increasing(parsed, path=path, column=resolved_time)
+    check_span(parsed, "input_file")
     values: dict[str, NDArray[np.float64]] = {}
     present: dict[str, bool] = {}
     read: list[str] = []
@@ -1126,6 +1157,7 @@ def _hourly_inline(times: list[str], columns: Mapping[str, HourlyColumn]) -> Hou
         )
     parsed = parse_times(times, column="times")
     _check_increasing(parsed, path=None, column="times")
+    check_span(parsed, "times")
     values: dict[str, NDArray[np.float64]] = {}
     present: dict[str, bool] = {}
     for key, spec in columns.items():

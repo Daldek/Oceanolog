@@ -25,6 +25,7 @@ from szkarpawa import (
     JsonResultMixin,
     Notice,
     OperationOutput,
+    check_work,
     cite,
 )
 
@@ -46,6 +47,7 @@ from oceanolog.currents import (
     speed_classes,
 )
 from oceanolog.operations._common import (
+    MAX_CELLS,
     first_and_last,
     footer_lines,
     forbid_options,
@@ -546,6 +548,8 @@ def current_rose(
         depths=depths_m,
     )
     classes = _bounds(currents, class_bounds_m_per_s)
+    cells = sectors * len(classes)
+    check_work("class_bounds_m_per_s", cells, MAX_CELLS, "classes in all sectors")
     roses: list[CurrentRose] = []
     shape = None
     for depth, rows in currents.levels():

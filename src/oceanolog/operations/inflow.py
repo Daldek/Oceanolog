@@ -26,7 +26,7 @@ from szkarpawa import (
 )
 
 from oceanolog._physical import refuse_outside
-from oceanolog.catalog.inputs import load_profiles
+from oceanolog.catalog.inputs import check_span, load_profiles
 from oceanolog.catalog.notices import notice
 from oceanolog.inflows import (
     MAX_GAP_H,
@@ -204,6 +204,7 @@ def inflow_major(
     )
     at_bottom = select_depths(samples.depths, [bottom_depth_m], option="bottom_depth_m")
     times = np.union1d(samples.times[at_surface], samples.times[at_bottom])
+    check_span(times, source)
     try:
         calendar, _ = hourly_calendar(times)
     except ValueError as error:

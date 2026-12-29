@@ -4,6 +4,30 @@ All notable changes to Oceanolog. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow
 [Semantic Versioning](https://semver.org/) (Nogat REL-1.1).
 
+## [0.5.1] - 2026-12-29
+
+Update public servers to this release.
+
+### Fixed
+
+- The REST server bounds the work of a call. A client that asks for far more than any
+  use of a command gets a `validation_error`, `too_much_work`, with the `count` and the
+  `maximum`:
+
+  | Command | Limit on the server |
+  |---|---|
+  | the commands of an hourly series | 6,500,000 hours from the first time to the last |
+  | `wave rose`, `current rose`, `wave joint-frequency` | 100,000 cells of the table |
+  | `wave return-values` | 1,000 return periods |
+
+  The command line, Python and MCP over stdio have no such limit, and no result changes.
+- Szkarpawa `v0.9.0` → `v0.9.1`, Statystyk `v0.6.0` → `v0.6.1`: an unexpected failure of
+  the REST server answers one fixed sentence with an `error_id`, no longer the
+  exception's text, in which a path of the server could stand; the server's log has the
+  cause under that id. The memory of the server is bounded: of request bodies, of
+  answers and of the results of ended jobs ([Szkarpawa's
+  changelog](https://github.com/Daldek/Szkarpawa/blob/v0.9.1/CHANGELOG.md)).
+
 ## [0.5.0] - 2026-12-27
 
 ### Fixed
