@@ -32,6 +32,7 @@ from szkarpawa import (
     JsonResultMixin,
     Notice,
     OperationOutput,
+    check_work,
     cite,
 )
 
@@ -41,6 +42,7 @@ from oceanolog._svg import RosePanel, rose_svg
 from oceanolog.catalog.inputs import HourlyColumn, load_hourly
 from oceanolog.catalog.notices import notice
 from oceanolog.operations._common import (
+    MAX_CELLS,
     first_and_last,
     footer_lines,
     forbid_options,
@@ -127,6 +129,7 @@ class _Quantity:
         return self.physical.rpartition("_")[2]
 
 
+_MAX_RETURN_PERIODS: Final = 1_000  # each has a quantile in 999 bootstrap samples
 _HM0: Final = _Quantity(
     "hm0", "height_column", "wave_height", "heights_m", "hm0_m", "Hm0"
 )
@@ -487,6 +490,9 @@ def wave_rose(
         if class_bounds_m is not None
         else _default_bounds(hm0, HEIGHT_CLASS_STEP, _HM0)
     )
+    check_work(
+        "class_bounds_m", sectors * len(classes), MAX_CELLS, "classes in all sectors"
+    )
     roses: list[WaveRose] = []
     shape = None
     for period, hours in group_periods(waves.times, periods):
@@ -797,6 +803,8 @@ direction_column : str, optional
             if period_bounds_s is not None
             else _default_bounds(other, PERIOD_CLASS_STEP, column)
         )
+    cells = len(rows) * len(columns)
+    check_work("height_bounds_m", cells, MAX_CELLS, "cells of the table")
     tables: list[WaveJointTable] = []
     for period, hours in group_periods(waves.times, periods):
         try:
@@ -1438,6 +1446,8 @@ def wave_return_values(
         Fewer than three years keep their maximum, or a fit fails.
     """
     cite(attribution)
+    asked = len(return_periods_years)
+    check_work("return_periods_years", asked, _MAX_RETURN_PERIODS, "return periods")
     waves, notices = _load(
         series_file=input_file,
         times=times,
